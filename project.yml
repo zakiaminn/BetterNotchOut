@@ -76,6 +76,12 @@ targets:
       - path: App
     # Libraries the app links.
     dependencies:
+      # The Now Playing adapter: copied into Contents/Frameworks for perl to load, never linked.
+      - target: MediaAdapter
+        link: false
+        embed: true
+        copy:
+          destination: frameworks
       # Core services.
       - package: NotchKit
       # Motion system.
@@ -110,6 +116,36 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         # Keep the generated Info.plist free of iOS-only keys.
         SUPPORTED_PLATFORMS: macosx
+
+  # The Now Playing adapter (docs/adr/0003-now-playing-through-system-perl.md): a small library the
+  # system's perl loads to read MediaRemote, which no longer answers unentitled apps.
+  MediaAdapter:
+    # A plain dynamic library.
+    type: library.dynamic
+    platform: macOS
+    # Signed the same way as the app, so local signing overrides apply to it too.
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    # Its one Objective-C file.
+    sources:
+      - path: MediaAdapter
+    settings:
+      base:
+        # The file name perl loads: libBNOMediaAdapter.dylib.
+        PRODUCT_NAME: BNOMediaAdapter
+        # The conventional prefix for a dynamic library.
+        EXECUTABLE_PREFIX: lib
+        # Same identifier family as the app.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.zakiaminn.betternotchout.media-adapter
+        # Automatic reference counting for the Objective-C code.
+        CLANG_ENABLE_OBJC_ARC: YES
+        # Found next to the app's other embedded code.
+        LD_DYLIB_INSTALL_NAME: "@rpath/libBNOMediaAdapter.dylib"
+        # Hardened runtime, like the app.
+        ENABLE_HARDENED_RUNTIME: YES
+        # Only Foundation; MediaRemote is opened at run time.
+        OTHER_LDFLAGS: "-framework Foundation"
 
 # The shared scheme CI and Scripts/ci.sh build.
 schemes:
