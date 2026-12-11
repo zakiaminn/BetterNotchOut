@@ -28,7 +28,8 @@ public struct Permission: Hashable, Sendable, Comparable, Identifiable, CustomSt
         id
     }
 
-    /// Privacy & Security → Accessibility. The only permission asked for at first launch (PRD §10).
+    /// Privacy & Security → Accessibility. The only permission asked for at first launch; every
+    /// other one waits until the user turns on a feature that needs it.
     public static let accessibility = Permission("accessibility")
 }
 

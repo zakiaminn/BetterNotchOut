@@ -24,7 +24,7 @@ public final class SettingsNavigation {
 
 /// Opens the Settings window on demand and releases it when closed.
 ///
-/// PRD rule 6 (lazy everything): the window and its SwiftUI tree exist only while it's open, so a
+/// Built on demand: the window and its SwiftUI tree exist only while it's open, so a
 /// closed Settings window costs no memory.
 @MainActor
 public final class SettingsWindowController: NSObject, NSWindowDelegate {

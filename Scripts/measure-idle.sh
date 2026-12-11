@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measures BetterNotchOut's idle cost against the PRD §6 budgets.
+# Measures BetterNotchOut's idle cost against its CPU, wakeup and memory budgets (set below).
 #
 # Samples the running app with `top` every 10 s for 7 windows, discards the first window
 # (launch and warm-up noise), and prints the median CPU %, idle wakeups per second and memory

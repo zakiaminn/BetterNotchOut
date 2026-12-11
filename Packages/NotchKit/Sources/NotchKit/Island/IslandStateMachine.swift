@@ -1,7 +1,7 @@
 // Foundation provides UUID and TimeInterval.
 import Foundation
 
-/// The island's base state (PRD §8.3): hidden → closed → peek → open.
+/// The island's base state: hidden → closed → peek → open.
 public enum IslandState: String, Sendable, CaseIterable {
     /// Not on screen at all.
     case hidden

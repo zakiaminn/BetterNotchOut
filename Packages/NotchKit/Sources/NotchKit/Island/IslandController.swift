@@ -640,7 +640,7 @@ public final class IslandController {
             self?.settle(current)
         }
         // The base state, without a SwiftUI animation: a running one would pace every frame of
-        // the island on SwiftUI's uneven clock (see docs/perf/transitions.md).
+        // the island on SwiftUI's uneven clock, which makes it judder.
         state = newState
         // The popup slot.
         popup = newPopup

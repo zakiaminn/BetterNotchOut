@@ -21,7 +21,7 @@ public enum FeatureStatus: Equatable, Sendable {
 
 /// Starts and stops features as they're turned on and off, and checks they clean up.
 ///
-/// Features are constructed only when enabled (PRD rule 6) and released when disabled. After each
+/// Features are constructed only when enabled and released when disabled. After each
 /// `stop()` the registry inspects the feature's ledger; anything left is logged as a leak and
 /// released, so a buggy feature can't keep costing battery after it's off.
 @MainActor

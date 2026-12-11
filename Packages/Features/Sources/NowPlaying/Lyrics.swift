@@ -107,7 +107,8 @@ struct LyricsQuery: Hashable, Sendable {
 }
 
 /// Fetches synced lyrics from LRCLIB (MUS-04). Sends the title, artist, album and length, and
-/// nothing else; only runs while the user has lyrics turned on (PRD §11).
+/// nothing else; only runs while the user has lyrics turned on, because nothing leaves the Mac
+/// until the user turns on a feature that needs the network.
 actor LyricsClient {
     /// LRCLIB's lookup endpoint.
     static let endpoint = URL(string: "https://lrclib.net/api/get")
