@@ -145,7 +145,7 @@ final class CalendarFeature: Feature {
         // Settings can't reach a stopped model.
         Self.liveModel = nil
         // No activity tab any more.
-        context.setActivityTab(nil)
+        context.clearActivityTab(Self.tabID)
         // Note the stop.
         context.logger.info("calendar stopped")
     }
@@ -357,7 +357,7 @@ final class CalendarFeature: Feature {
             // Take it down.
             context.hideActivity(id: Self.activityID)
             // No activity tab.
-            context.setActivityTab(nil)
+            context.clearActivityTab(Self.tabID)
             // Done.
             return
         }
