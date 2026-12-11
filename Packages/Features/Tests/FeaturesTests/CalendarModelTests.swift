@@ -217,9 +217,11 @@ struct CalendarModelTests {
     /// Up Next counts down today, and names the day for later events instead of counting hours.
     @Test func upNextLineNamesLaterDays() {
         // In 25 minutes: the time and a countdown.
-        let soon = CalendarFormatting.upNextLine(for: event("Standup", in: 25), now: now, calendar: calendar)
-        // Counts down.
-        #expect(soon.hasSuffix("· in 25 mins"))
+        let standup = event("Standup", in: 25)
+        // The line for it.
+        let soon = CalendarFormatting.upNextLine(for: standup, now: now, calendar: calendar)
+        // Ends with the countdown, however this Mac's language writes minutes.
+        #expect(soon.hasSuffix(" · \(CalendarFormatting.countdown(to: standup, now: now))"))
         // Tomorrow at 9:00.
         let tomorrow = CalendarFormatting.upNextLine(for: event("Review", in: 23 * 60), now: now, calendar: calendar)
         // Named, not counted.
@@ -238,10 +240,13 @@ struct CalendarModelTests {
         // Not a weekday name.
         #expect(far != weekday && !far.isEmpty)
         // Running: how long is left.
-        let running = CalendarFormatting.upNextLine(
-            for: event("Call", in: -5, length: 30), now: now, calendar: calendar)
-        // Counts the rest.
-        #expect(running.hasSuffix("25 mins left"))
+        let call = event("Call", in: -5, length: 30)
+        // The line for it.
+        let running = CalendarFormatting.upNextLine(for: call, now: now, calendar: calendar)
+        // Ends with the time left, which differs from the countdown to a start.
+        #expect(running.hasSuffix(" · \(CalendarFormatting.countdown(to: call, now: now))"))
+        // And it is the "left" form, not "in".
+        #expect(CalendarFormatting.countdown(to: call, now: now) != CalendarFormatting.countdown(to: standup, now: now))
     }
 
     /// A long due list shows three reminders and counts the rest until the user asks for all of them.
