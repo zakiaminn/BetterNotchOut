@@ -108,8 +108,12 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         # Copyright line.
         INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3."
+        # Why the app asks to control browsers (the speed button, MUS-11).
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut changes the speed of video playing in this browser when you use the speed button."
         # Hardened runtime, as for any distributed Mac app.
         ENABLE_HARDENED_RUNTIME: YES
+        # The hardened runtime's exceptions: Apple Events only.
+        CODE_SIGN_ENTITLEMENTS: App/BetterNotchOut.entitlements
         # Not sandboxed (Accessibility, event taps and private frameworks need it; see PRD §7).
         ENABLE_APP_SANDBOX: NO
         # No asset catalog app icon yet.
