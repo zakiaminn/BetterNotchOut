@@ -95,8 +95,8 @@ final class NowPlayingModel {
         guard !info.title.isEmpty, !info.artist.isEmpty else { return nil }
         // Not spoken word, whatever the skip setting says.
         guard !Self.isSpokenWord(bundleID: app?.bundleID, mediaType: info.mediaType) else { return nil }
-        // Not a browser.
-        if let bundleID = app?.bundleID, MediaApps.browsers.contains(bundleID) { return nil }
+        // Not a browser, known or not.
+        if let bundleID = app?.bundleID, Self.isBrowser(bundleID) { return nil }
         // The song.
         return LyricsQuery(
             title: info.title, artist: info.artist, album: info.album,
@@ -241,10 +241,33 @@ final class NowPlayingModel {
         // Calls never take over.
         if ids.contains(where: MediaApps.calls.contains) { return true }
         // Browsers only when wanted.
-        if !includeBrowsers && ids.contains(where: MediaApps.browsers.contains) { return true }
+        if !includeBrowsers && ids.contains(where: isBrowser) { return true }
         // The user's list.
         return ids.contains(where: ignoredApps.contains)
     }
+
+    /// Whether an app is a web browser: one we know, a helper of one ("com.google.Chrome.helper"),
+    /// or any app that opens web links. The last catches browsers missing from the list, so their
+    /// playback (browsing history) is never sent for lyrics.
+    /// - Parameter bundleID: The app's bundle ID.
+    static func isBrowser(_ bundleID: String) -> Bool {
+        // Known browsers.
+        if MediaApps.browsers.contains(bundleID) { return true }
+        // Their helper processes.
+        if MediaApps.browsers.contains(where: { bundleID.hasPrefix($0 + ".") }) { return true }
+        // Anything that opens https links.
+        return webLinkHandlers.contains(bundleID)
+    }
+
+    /// Bundle IDs of the apps that can open https links, looked up once per launch.
+    static let webLinkHandlers: Set<String> = {
+        // Any https address will do.
+        guard let url = URL(string: "https://example.com") else { return [] }
+        // The apps Launch Services offers for it.
+        let apps = NSWorkspace.shared.urlsForApplications(toOpen: url)
+        // Their bundle IDs.
+        return Set(apps.compactMap { Bundle(url: $0)?.bundleIdentifier })
+    }()
 
     /// Whether an item is a podcast or audiobook.
     /// - Parameters:
