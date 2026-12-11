@@ -32,10 +32,9 @@ struct EqualizerBars: NSViewRepresentable {
     ///   - view: The view.
     ///   - context: SwiftUI's context.
     func updateNSView(_ view: EqualizerBarsView, context: Context) {
-        // Low Power Mode parks decorative motion.
-        let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        // Apply.
-        view.update(color: color, animating: isAnimating && !reduceMotion && !lowPower)
+        // Moving while playing, unless Reduce Motion is on; the view adds Low Power Mode itself,
+        // because it can change without SwiftUI updating this view.
+        view.update(color: color, animating: isAnimating && !reduceMotion)
     }
 }
 
@@ -45,6 +44,10 @@ final class EqualizerBarsView: NSView {
     private var bars: [CALayer] = []
     /// Whether the animations are installed.
     private var isAnimating = false
+    /// Whether SwiftUI wants the bars moving (playing, no Reduce Motion).
+    private var wantsAnimation = false
+    /// The Low Power Mode observer, once installed.
+    private var powerObserver: NSObjectProtocol?
     /// The resting height of a still bar, as a fraction of the full height.
     private static let restingScale: CGFloat = 0.3
 
@@ -71,6 +74,28 @@ final class EqualizerBarsView: NSView {
     }
 
     /// Not used: the view is only made in code.
+    /// Watches Low Power Mode, once, so the bars stop or start when it changes mid-song.
+    private func observePowerState() {
+        // Already watching.
+        guard powerObserver == nil else { return }
+        // Delivered on the main queue.
+        powerObserver = NotificationCenter.default.addObserver(
+            forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            // The main queue is the main actor's.
+            MainActor.assumeIsolated {
+                // Re-check.
+                self?.applyAnimation()
+            }
+        }
+    }
+
+    /// Stops watching the power state.
+    isolated deinit {
+        // Remove the observer.
+        if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
+    }
+
     required init?(coder: NSCoder) {
         // Unsupported.
         nil
@@ -112,6 +137,10 @@ final class EqualizerBarsView: NSView {
     ///   - color: The bars' color.
     ///   - animating: Whether they move.
     func update(color: NSColor, animating: Bool) {
+        // Remember what SwiftUI asked for, for power changes later.
+        wantsAnimation = animating
+        // Follow the power state from now on.
+        observePowerState()
         // No implicit fades for the color.
         CATransaction.begin()
         // Turn them off.
@@ -123,6 +152,14 @@ final class EqualizerBarsView: NSView {
         }
         // Apply.
         CATransaction.commit()
+        // Apply it, minus Low Power Mode.
+        applyAnimation()
+    }
+
+    /// Starts or stops the bounce to match what SwiftUI asked for and Low Power Mode.
+    private func applyAnimation() {
+        // Never in Low Power Mode.
+        let animating = wantsAnimation && !ProcessInfo.processInfo.isLowPowerModeEnabled
         // Nothing else changed.
         guard animating != isAnimating else { return }
         // Remember.
