@@ -134,6 +134,52 @@ final class FakeInputMonitor: IslandInputMonitoring {
     }
 }
 
+/// A frame source that delivers 120 Hz frames when a test steps it.
+@MainActor
+final class SteppedFrames: OutlineFrameSource {
+    /// The fake clock, in seconds.
+    var now: TimeInterval = 50
+    /// The callback while started.
+    private var tick: (@MainActor (TimeInterval) -> Void)?
+
+    /// Remembers the callback.
+    func start(_ tick: @escaping @MainActor (TimeInterval) -> Void) {
+        // Keep it.
+        self.tick = tick
+    }
+
+    /// Forgets the callback.
+    func stop() {
+        // Nothing fires any more.
+        tick = nil
+    }
+
+    /// Whether frames are being requested.
+    var isRunning: Bool {
+        // A stored callback means started.
+        tick != nil
+    }
+
+    /// Delivers frames until nobody asks for more, up to a limit.
+    /// - Parameter limit: The most frames to deliver.
+    /// - Returns: How many frames were delivered.
+    @discardableResult func run(limit: Int = 600) -> Int {
+        // Frames delivered so far.
+        var count = 0
+        // Step while someone listens.
+        while let tick, count < limit {
+            // One refresh later.
+            now += 1.0 / 120
+            // Deliver it.
+            tick(now)
+            // Count it.
+            count += 1
+        }
+        // Report.
+        return count
+    }
+}
+
 /// Everything one island test needs.
 @MainActor
 struct IslandFixture {
@@ -261,6 +307,36 @@ struct IslandTests {
         #expect(fixture.island.state == .open)
         // The hover countdown was cancelled.
         #expect(fixture.scheduler.pendingDelays.isEmpty)
+    }
+
+    /// The outline lands on each presentation's own, and the window settles only once it has.
+    @Test func outlineSettlesTheWindow() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Without frames the closed outline is already in place.
+        #expect(fixture.island.outline.current == fixture.island.layout.outline(for: .closed))
+        // Frames stepped by hand.
+        let frames = SteppedFrames()
+        // Attach them.
+        fixture.island.outline.frameSource = frames
+        // The frames the window was settled to.
+        var settled: [CGRect?] = []
+        // Record each settle.
+        fixture.island.onFrameDidSettle = { settled.append($0) }
+        // Open.
+        fixture.island.send(.click)
+        // The state changes at once.
+        #expect(fixture.island.state == .open)
+        // But the window waits for the outline.
+        #expect(settled.isEmpty)
+        // Let the spring run.
+        let count = frames.run()
+        // It took a believable number of frames: more than a few, under two seconds.
+        #expect(count > 10 && count < 240)
+        // The outline landed on the open one.
+        #expect(fixture.island.outline.current == fixture.island.layout.outline(for: .open))
+        // And the window settled once, to the open frame.
+        #expect(settled == [fixture.island.layout.windowFrame(for: .open)])
     }
 
     /// The shortcut opens with the pointer elsewhere; only the idle timeout closes it then.
