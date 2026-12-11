@@ -50,6 +50,16 @@ let featureDependencies: [Target.Dependency] = [
     .product(name: "SystemBridge", package: "SystemBridge"),
 ]
 
+/// Extra libraries a single feature needs, by feature folder name. Add a line here rather than
+/// reshaping the manifest, so parallel branches merge cleanly.
+let featureExtras: [String: [Target.Dependency]] = [
+    // Clipboard history lives in SQLite through GRDB (PRD §8.4); ⌃⌥C is a recordable shortcut.
+    "Clipboard": [
+        .product(name: "GRDB", package: "GRDB.swift"),
+        .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
+    ]
+]
+
 /// The Features package: one target per feature, plus a `Features` umbrella the app links.
 let package = Package(
     // The package name shown in Xcode and used by `swift test`.
@@ -71,12 +81,16 @@ let package = Package(
         .package(path: "../NotchUI"),
         // Low-level wrappers.
         .package(path: "../SystemBridge"),
+        // SQLite stores (MIT; docs/adr/0004-grdb-for-local-stores.md).
+        .package(url: "https://github.com/groue/GRDB.swift", exact: "7.9.0"),
+        // Global shortcuts; the same pinned version NotchKit uses.
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
     // One target per feature folder, then the umbrella and the tests.
     targets: featureNames.map { name in
         // A feature target named after its folder, with its resources if it has any.
         .target(
-            name: name, dependencies: featureDependencies,
+            name: name, dependencies: featureDependencies + (featureExtras[name] ?? []),
             resources: hasResources(name) ? [.process("Resources")] : nil)
     } + [
         // The umbrella: depends on every feature so they all link into the app.
@@ -84,9 +98,12 @@ let package = Package(
             name: "Features",
             dependencies: [.product(name: "NotchKit", package: "NotchKit")]
                 + featureNames.map { .target(name: $0) }),
-        // Lifecycle tests run against every discovered feature.
+        // Lifecycle tests run against every discovered feature; features' own tests import them.
         .testTarget(
             name: "FeaturesTests",
-            dependencies: ["Features", .product(name: "NotchKit", package: "NotchKit")]),
+            dependencies: [
+                "Features", .product(name: "NotchKit", package: "NotchKit"),
+                .product(name: "SystemBridge", package: "SystemBridge"),
+            ] + featureNames.map { .target(name: $0) }),
     ]
 )
