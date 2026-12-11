@@ -48,8 +48,9 @@ public enum IslandSwipe: String, Sendable {
 @MainActor
 @Observable
 public final class IslandController {
-    /// Seconds after which a transition counts as settled even if SwiftUI never reports completion.
-    public static let settleFallbackDelay: TimeInterval = 0.9
+    /// Seconds after which a transition counts as settled even if the outline never lands (its
+    /// window gets no frames while off screen). Longer than the slowest spring: gentle at half speed.
+    public static let settleFallbackDelay: TimeInterval = 2.5
 
     /// The display this island lives on.
     public let displayID: DisplayID
@@ -69,6 +70,8 @@ public final class IslandController {
     public private(set) var hideReasons: Set<IslandHideReason> = []
     /// A size being dragged out with the panel corner, before it's saved (CORE-07).
     public private(set) var resizeOverride: CGSize?
+    /// The island's size and corners, moved frame by frame toward the presentation's own.
+    public let outline: OutlineAnimator
 
     /// Called just before the window must grow: the union of the old and new island frames, and
     /// whether anything will be visible.
@@ -139,6 +142,8 @@ public final class IslandController {
         self.displayID = displayID
         // Store the layout.
         self.layout = layout
+        // The outline rests where a hidden island would be.
+        outline = OutlineAnimator(outline: layout.outline(for: .hidden))
         // Store the settings.
         self.settings = settings
         // Store the motion system.
@@ -312,7 +317,6 @@ public final class IslandController {
         motion.perform(.content) {
             // Switch.
             selectedTabID = id
-        } completion: {
         }
         // A small tick on the trackpad.
         motion.playHaptic(.step)
@@ -423,6 +427,8 @@ public final class IslandController {
         guard presentation != .hidden else {
             // Store it.
             layout = newLayout
+            // Keep the outline in step, unless it's still shrinking out of sight.
+            if !outline.isMoving { outline.jump(to: newLayout.outline(for: .hidden)) }
             // Done.
             return
         }
@@ -434,6 +440,8 @@ public final class IslandController {
             onFrameWillChange?(frame.union(layout.windowFrame(for: presentation)), true)
             // Swap.
             layout = newLayout
+            // The outline follows at once.
+            outline.jump(to: newLayout.outline(for: presentation))
             // Shrink to fit.
             onFrameDidSettle?(frame)
             // Done.
@@ -459,6 +467,8 @@ public final class IslandController {
         onFrameDidSettle = nil
         // And the layout callback.
         onNeedsLayout = nil
+        // Release the display link; a movement in flight lands where it was heading.
+        outline.frameSource = nil
     }
 
     // MARK: Popups
@@ -610,7 +620,16 @@ public final class IslandController {
         }
         // Start an Instruments interval for this transition.
         transitionSignpost = Log.signposter.beginInterval("island transition", "\(to.rawValue, privacy: .public)")
-        // Animate the change.
+        // Replace any earlier fallback; scheduled first so an outline that lands at once cancels it.
+        settleWork?.cancel()
+        // Settle anyway if the outline never lands (e.g. its window gets no frames).
+        settleWork = scheduler.schedule(after: Self.settleFallbackDelay) { [weak self] in
+            // Land the outline where it was heading; its completion settles.
+            self?.outline.finish()
+            // Settle here too, in case the outline had nothing left to do.
+            self?.settle(current)
+        }
+        // Fades, content transitions and the opacity animate with SwiftUI.
         motion.perform(kind) {
             // The base state.
             state = newState
@@ -618,15 +637,10 @@ public final class IslandController {
             popup = newPopup
             // The layout, if it changed.
             if layout != newLayout { layout = newLayout }
-        } completion: { [weak self] in
-            // SwiftUI says the animation is done.
-            self?.settle(current)
         }
-        // Replace any earlier fallback.
-        settleWork?.cancel()
-        // Settle anyway if SwiftUI never reports completion (e.g. the view isn't on screen).
-        settleWork = scheduler.schedule(after: Self.settleFallbackDelay) { [weak self] in
-            // Same settle path.
+        // The outline follows the same curve, evaluated at each frame's display time.
+        outline.animate(to: newLayout.outline(for: to), curve: motion.curve(for: kind)) { [weak self] in
+            // The outline has landed: the transition is over.
             self?.settle(current)
         }
     }
