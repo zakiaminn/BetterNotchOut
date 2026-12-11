@@ -39,6 +39,24 @@ struct CalendarTabView: View {
     @Environment(\.islandTheme) private var theme
     /// The open editor, if any.
     @State private var editor: EditorTarget?
+    /// Whether every due reminder shows, after "Show more".
+    @State private var showsAllReminders = false
+
+    /// How many due reminders show before "Show more", so a long overdue list doesn't push today's events out
+    /// of sight.
+    static let reminderLimit = 3
+
+    /// The reminders to list and how many are left out.
+    /// - Parameters:
+    ///   - reminders: Every due reminder, in order.
+    ///   - showsAll: Whether the user asked for all of them.
+    /// - Returns: The ones to show, and the count hidden behind "Show more".
+    static func visibleReminders(_ reminders: [DueReminder], showsAll: Bool) -> (shown: [DueReminder], hidden: Int) {
+        // All of them when asked, or when they fit anyway.
+        if showsAll || reminders.count <= reminderLimit { return (reminders, 0) }
+        // The first few, and the rest counted.
+        return (Array(reminders.prefix(reminderLimit)), reminders.count - reminderLimit)
+    }
 
     /// The tab.
     var body: some View {
@@ -196,13 +214,32 @@ struct CalendarTabView: View {
             .padding(.top, isToday ? 0 : 4)
         // Today's due reminders.
         if isToday {
+            // The first few, unless the user asked for all.
+            let visible = Self.visibleReminders(model.reminders, showsAll: showsAllReminders)
             // Each reminder.
-            ForEach(model.reminders) { reminder in
+            ForEach(visible.shown) { reminder in
                 // The row.
                 ReminderRow(reminder: reminder, now: now) { done in
                     // Mark it done.
                     Task { await model.complete(done) }
                 }
+            }
+            // The rest, behind one button.
+            if visible.hidden > 0 {
+                // Shows them all.
+                Button {
+                    // Expand in place.
+                    showsAllReminders = true
+                } label: {
+                    // "Show 4 more".
+                    Text("Show \(visible.hidden) more", bundle: .module)
+                        // Small.
+                        .font(theme.font(.caption))
+                        // Dimmed.
+                        .foregroundStyle(theme.secondary)
+                }
+                // No button chrome.
+                .buttonStyle(.plain)
             }
         }
         // All-day events, then timed ones.

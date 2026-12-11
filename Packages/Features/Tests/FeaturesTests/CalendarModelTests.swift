@@ -244,6 +244,27 @@ struct CalendarModelTests {
         #expect(running.hasSuffix("25 mins left"))
     }
 
+    /// A long due list shows three reminders and counts the rest until the user asks for all of them.
+    @Test func limitsDueReminders() {
+        // Five overdue reminders.
+        let reminders = (1...5).map { index in
+            // One an hour further back each.
+            DueReminder(
+                id: "r\(index)", title: "Reminder \(index)", due: now.addingTimeInterval(Double(-index) * 3600),
+                hasTime: true, listTitle: "Home", colorHex: nil)
+        }
+        // Collapsed.
+        let collapsed = CalendarTabView.visibleReminders(reminders, showsAll: false)
+        // The first three, in order.
+        #expect(collapsed.shown.map(\.id) == ["r1", "r2", "r3"])
+        // Two behind "Show more".
+        #expect(collapsed.hidden == 2)
+        // Expanded: all five.
+        #expect(CalendarTabView.visibleReminders(reminders, showsAll: true).shown.count == 5)
+        // Three fit without a button.
+        #expect(CalendarTabView.visibleReminders(Array(reminders.prefix(3)), showsAll: false).hidden == 0)
+    }
+
     /// Without access, nothing is read and the model says so.
     @Test func withoutAccessShowsNothing() async {
         // A store that refuses.
