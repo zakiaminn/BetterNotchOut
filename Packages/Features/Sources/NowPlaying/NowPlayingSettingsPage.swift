@@ -16,6 +16,8 @@ extension NowPlayingFeature {
         let island = String(localized: "On the island", bundle: .module)
         // The player heading.
         let player = String(localized: "Player", bundle: .module)
+        // The lyrics heading.
+        let lyrics = String(localized: "Lyrics", bundle: .module)
         // The sources heading.
         let sources = String(localized: "Apps", bundle: .module)
         // The page.
@@ -118,6 +120,45 @@ extension NowPlayingFeature {
                             localized: "The app the play button starts when nothing is playing.", bundle: .module),
                         choices: playerChoices())
                 },
+                // Where lyrics show.
+                SettingsRow(
+                    id: "lyrics", title: String(localized: "Synced lyrics", bundle: .module), section: lyrics,
+                    keywords: ["lyrics", "karaoke", "lrclib", "words", "sing"]
+                ) {
+                    // A menu of three, with what turning it on sends.
+                    ChoicePickerRow(
+                        settings: settings, key: NowPlayingSettings.lyrics,
+                        title: String(localized: "Synced lyrics", bundle: .module),
+                        detail: String(
+                            localized:
+                                "Lyrics come from LRCLIB, which is sent the song's title, artist, album and length. Podcasts and browser playback are never looked up.",
+                            bundle: .module),
+                        choices: [
+                            // Off.
+                            SettingChoice(.off, String(localized: "Off", bundle: .module)),
+                            // In the player.
+                            SettingChoice(.player, String(localized: "In the player", bundle: .module)),
+                            // Also on the island.
+                            SettingChoice(
+                                .pill, String(localized: "In the player and beside the notch", bundle: .module)),
+                        ])
+                },
+                // Timing offset.
+                SettingsRow(
+                    id: "lyricsOffset", title: String(localized: "Lyrics timing", bundle: .module), section: lyrics,
+                    keywords: ["lyrics", "offset", "timing", "delay", "sync"]
+                ) {
+                    // Earlier or later by up to a second.
+                    ChoicePickerRow(
+                        settings: settings, key: NowPlayingSettings.lyricsOffset,
+                        title: String(localized: "Lyrics timing", bundle: .module),
+                        detail: String(
+                            localized: "Move every line earlier or later when they're out of step.", bundle: .module),
+                        choices: NowPlayingSettings.lyricsOffsetChoices.map { offset in
+                            // The choice and its label.
+                            SettingChoice(offset, lyricsOffsetLabel(offset))
+                        })
+                },
                 // Browsers.
                 SettingsRow(
                     id: "includeBrowsers", title: String(localized: "Include browsers", bundle: .module),
@@ -149,6 +190,19 @@ extension NowPlayingFeature {
                     }
                 },
             ])
+    }
+
+    /// A label for a lyrics offset: "On time", "0.5 s earlier", "1 s later".
+    /// - Parameter offset: Seconds; positive shows lines earlier.
+    static func lyricsOffsetLabel(_ offset: Double) -> String {
+        // No shift.
+        guard offset != 0 else { return String(localized: "On time", bundle: .module) }
+        // The size of the shift, without trailing zeros.
+        let amount = abs(offset).formatted(.number.precision(.fractionLength(0...2)))
+        // Earlier or later.
+        return offset > 0
+            ? String(localized: "\(amount) s earlier", bundle: .module)
+            : String(localized: "\(amount) s later", bundle: .module)
     }
 
     /// The players offered for the play button: Music, then other installed players.

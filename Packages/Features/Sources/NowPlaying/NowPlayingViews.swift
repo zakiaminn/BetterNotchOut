@@ -76,23 +76,80 @@ struct NowPlayingBars: View {
     }
 }
 
-/// The left wing of the closed island: artwork, and the title when the user wants it always.
+/// The lyric line showing now (MUS-04), or `fallback` before the first line and for songs without
+/// lyrics. Redraws only when a line starts, on a schedule built from the line times, so lyrics cost
+/// one redraw per line rather than a timer.
+struct LyricLineText: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Seconds to show lines early (negative: late).
+    let offset: TimeInterval
+    /// What to show when no line is.
+    let fallback: String
+    /// The font.
+    let font: Font
+    /// The lyric's color.
+    let color: Color
+    /// The fallback's color.
+    let fallbackColor: Color
+
+    /// The line, redrawn as each one starts.
+    var body: some View {
+        // Now, then every upcoming line start; just now while paused.
+        let now = Date()
+        // Each redraw shows the line at that moment.
+        TimelineView(.explicit([now] + model.lyricDates(from: now, offset: offset))) { context in
+            // The line showing.
+            let line = model.lyricIndex(at: context.date, offset: offset).map { model.lyrics[$0].text }
+            // A gap between lines shows a note; no line shows the fallback.
+            let text = line.map { $0.isEmpty ? "♪" : $0 } ?? fallback
+            // One line, cut off at the end.
+            Text(text)
+                // The given font.
+                .font(font)
+                // Lyrics in their color, the fallback in its own.
+                .foregroundStyle(line == nil ? fallbackColor : color)
+                // One line.
+                .lineLimit(1)
+                // Cut at the end.
+                .truncationMode(.tail)
+                // Cross-fade from line to line.
+                .contentTransition(.opacity)
+                // Over a short fade.
+                .animation(.easeOut(duration: 0.2), value: text)
+        }
+    }
+}
+
+/// The left wing of the closed island: artwork, then the title or the current lyric when the user
+/// wants text beside it.
 struct NowPlayingLeadingWing: View {
     /// The shared state.
     let model: NowPlayingModel
     /// Whether the title shows beside the artwork.
     let showsTitle: Bool
+    /// Whether the current lyric shows beside the artwork (the title stands in between lines).
+    var showsLyrics = false
+    /// Seconds to show lines early.
+    var lyricsOffset: TimeInterval = 0
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
-    /// Artwork, then the title.
+    /// Artwork, then the text.
     var body: some View {
         // Side by side.
         HStack(spacing: 6) {
             // The artwork, small.
             ArtworkView(model: model, size: 20 * theme.layoutScale)
-            // The title, when wanted.
-            if showsTitle {
+            // The current lyric, or the title.
+            if showsLyrics {
+                // Redrawn as each line starts.
+                LyricLineText(
+                    model: model, offset: lyricsOffset, fallback: model.displayTitle, font: theme.font(.pill),
+                    color: theme.primary, fallbackColor: theme.secondary)
+                // Push everything left.
+                Spacer(minLength: 0)
+            } else if showsTitle {
                 // One line, cut off at the end.
                 Text(model.displayTitle)
                     // Pill text.
@@ -108,7 +165,7 @@ struct NowPlayingLeadingWing: View {
             }
         }
         // A little air from the rounded edge.
-        .padding(.leading, showsTitle ? 10 : 0)
+        .padding(.leading, showsTitle || showsLyrics ? 10 : 0)
         // Fill the wing.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // One element for VoiceOver.
@@ -364,6 +421,10 @@ struct NowPlayingTabView: View {
     let squareArtwork: Bool
     /// Whether to tint from the artwork.
     let tinted: Bool
+    /// Whether the current lyric replaces the artist line (MUS-04).
+    var showsLyrics = false
+    /// Seconds to show lines early.
+    var lyricsOffset: TimeInterval = 0
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
@@ -404,14 +465,22 @@ struct NowPlayingTabView: View {
                     .foregroundStyle(theme.primary)
                     // One line.
                     .lineLimit(1)
-                // Artist and album.
-                Text(model.displaySubtitle)
-                    // Caption.
-                    .font(theme.font(.caption))
-                    // Dimmed.
-                    .foregroundStyle(theme.secondary)
-                    // One line.
-                    .lineLimit(1)
+                // The current lyric when there are lyrics, else artist and album.
+                if showsLyrics && !model.lyrics.isEmpty {
+                    // Redrawn as each line starts; artist and album before the first line.
+                    LyricLineText(
+                        model: model, offset: lyricsOffset, fallback: model.displaySubtitle,
+                        font: theme.font(.caption).weight(.medium), color: tint, fallbackColor: theme.secondary)
+                } else {
+                    // Artist and album.
+                    Text(model.displaySubtitle)
+                        // Caption.
+                        .font(theme.font(.caption))
+                        // Dimmed.
+                        .foregroundStyle(theme.secondary)
+                        // One line.
+                        .lineLimit(1)
+                }
                 // Progress, updated once a second while playing.
                 progress
                 // The controls, centered under the progress bar.

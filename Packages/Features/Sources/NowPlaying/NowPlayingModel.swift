@@ -47,6 +47,8 @@ final class NowPlayingModel {
     private(set) var app: PlayerApp?
     /// Whether it's a podcast or audiobook, which skip by 15 seconds (MUS-10).
     private(set) var isSpokenWord = false
+    /// Synced lyrics for the item, sorted by time; empty when there are none or they're off.
+    private(set) var lyrics: [LyricLine] = []
     /// Why Now Playing can't work on this Mac, or nil when it can.
     var unavailableReason: String?
     /// When the info was last applied; the views compute the position from it.
@@ -83,6 +85,79 @@ final class NowPlayingModel {
         return parts.joined(separator: " — ")
     }
 
+    /// The song as the lyrics service knows it, or nil when it shouldn't be looked up: no title or
+    /// artist, a podcast or audiobook, an advert, or anything playing in a browser (a video's
+    /// title is browsing history, so it never leaves the Mac).
+    var lyricsQuery: LyricsQuery? {
+        // Needs an item.
+        guard let info, !info.isAdvertisement else { return nil }
+        // Needs a title and an artist.
+        guard !info.title.isEmpty, !info.artist.isEmpty else { return nil }
+        // Not spoken word, whatever the skip setting says.
+        guard !Self.isSpokenWord(bundleID: app?.bundleID, mediaType: info.mediaType) else { return nil }
+        // Not a browser.
+        if let bundleID = app?.bundleID, MediaApps.browsers.contains(bundleID) { return nil }
+        // The song.
+        return LyricsQuery(
+            title: info.title, artist: info.artist, album: info.album,
+            duration: info.duration.flatMap { $0 > 0 ? Int($0.rounded()) : nil })
+    }
+
+    /// Stores lyrics if they're still for the item playing.
+    /// - Parameters:
+    ///   - lines: The lines.
+    ///   - query: The song they were looked up for.
+    /// - Returns: Whether they were stored.
+    @discardableResult
+    func setLyrics(_ lines: [LyricLine], for query: LyricsQuery) -> Bool {
+        // A different song by now: drop them.
+        guard query == lyricsQuery else { return false }
+        // Store.
+        lyrics = lines
+        // Stored.
+        return true
+    }
+
+    /// Forgets the lyrics.
+    func clearLyrics() {
+        // None.
+        lyrics = []
+    }
+
+    /// The lyric line showing at `date`, or nil before the first line or without lyrics.
+    /// - Parameters:
+    ///   - date: The moment.
+    ///   - offset: Seconds to show lines early (negative: late).
+    func lyricIndex(at date: Date, offset: TimeInterval) -> Int? {
+        // Needs lines and a position.
+        guard !lyrics.isEmpty, let position = position(at: date) else { return nil }
+        // A hundredth of a second of slack, so a redraw scheduled for a line's start finds it.
+        return LyricsParser.index(at: position + offset + 0.01, in: lyrics)
+    }
+
+    /// When each upcoming lyric line starts, from `date`, so a view redraws only when the line
+    /// changes; empty while paused.
+    /// - Parameters:
+    ///   - date: Now.
+    ///   - offset: Seconds to show lines early (negative: late).
+    func lyricDates(from date: Date, offset: TimeInterval) -> [Date] {
+        // Only while playing, with lines and a position.
+        guard isPlaying, !lyrics.isEmpty, let position = position(at: date) else { return [] }
+        // The speed; stopped or reversed means no schedule.
+        let rate = info?.playbackRate ?? 1
+        // Nothing moves.
+        guard rate > 0 else { return [] }
+        // Each line still to come, as a date.
+        return lyrics.compactMap { line in
+            // Seconds of song until the line shows.
+            let ahead = line.time - offset - position
+            // Already showing or past.
+            guard ahead > 0 else { return nil }
+            // In wall-clock time.
+            return date.addingTimeInterval(ahead / rate)
+        }
+    }
+
     /// The position at `date`.
     /// - Parameter date: The moment.
     func position(at date: Date) -> TimeInterval? {
@@ -111,6 +186,8 @@ final class NowPlayingModel {
         let isNewItem = info.map { !$0.isSameItem(as: newInfo) } ?? true
         // Whether playback started or stopped.
         let playbackChanged = state.isPlaying != isPlaying
+        // A new item's lyrics are looked up afresh.
+        if isNewItem { lyrics = [] }
         // Store the details.
         info = newInfo
         // Store the playing flag.
@@ -149,6 +226,8 @@ final class NowPlayingModel {
         resolvedProcessID = nil
         // Not spoken word.
         isSpokenWord = false
+        // No lyrics.
+        lyrics = []
     }
 
     /// Whether an app's playback should be left out (MUS-15 and the user's choices).

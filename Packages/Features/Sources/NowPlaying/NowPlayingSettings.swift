@@ -13,7 +13,17 @@ enum TrackInfoPolicy: String, CaseIterable, Sendable, SettingValue {
     case always
 }
 
-/// Now Playing settings (MUS-01…03, MUS-10, MUS-13, MUS-15).
+/// Where synced lyrics show (MUS-04).
+enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
+    /// No lyrics, and nothing is looked up.
+    case off
+    /// The current line in the player tab, in place of the artist.
+    case player
+    /// Also beside the artwork on the closed island.
+    case pill
+}
+
+/// Now Playing settings (MUS-01…04, MUS-10, MUS-13, MUS-15).
 enum NowPlayingSettings {
     /// When the title shows on the closed island.
     static let trackInfo = SettingKey<TrackInfoPolicy>("nowPlaying.trackInfo", default: .onChange)
@@ -34,6 +44,13 @@ enum NowPlayingSettings {
     static let squareArtwork = SettingKey<Bool>("nowPlaying.squareArtwork", default: false)
     /// Tint the bars and the player's accents from the artwork (MUS-03).
     static let tintFromArtwork = SettingKey<Bool>("nowPlaying.tintFromArtwork", default: true)
+    /// Where synced lyrics show; off by default because turning them on sends the song's title,
+    /// artist, album and length to LRCLIB (MUS-04, PRD §11).
+    static let lyrics = SettingKey<LyricsPosition>("nowPlaying.lyrics", default: .off)
+    /// Seconds to shift lyrics by: positive shows each line earlier.
+    static let lyricsOffset = SettingKey<Double>("nowPlaying.lyricsOffset", default: 0)
+    /// The choices offered for `lyricsOffset`.
+    static let lyricsOffsetChoices: [Double] = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1]
     /// The app the play button opens when nothing is playing (MUS-13); empty means Music.
     static let defaultPlayer = SettingKey<String>("nowPlaying.defaultPlayer", default: "")
 }

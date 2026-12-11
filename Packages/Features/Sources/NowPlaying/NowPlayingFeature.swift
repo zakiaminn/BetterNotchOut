@@ -10,8 +10,9 @@ import SwiftUI
 import SystemBridge
 
 /// What's playing on the Mac, beside the notch (MUS-01), as a mini player on hover (MUS-02) and as
-/// a full player tab (MUS-03). Podcasts get 15-second skips (MUS-10), the play button opens the
-/// chosen player (MUS-13), and call apps never take over (MUS-15).
+/// a full player tab (MUS-03), with synced lyrics when the user turns them on (MUS-04). Podcasts get
+/// 15-second skips (MUS-10), the play button opens the chosen player (MUS-13), and call apps never
+/// take over (MUS-15).
 ///
 /// Reads Now Playing through the adapter process (docs/adr/0003). The adapter sleeps until
 /// something changes, so a Mac with nothing playing costs nothing; while music plays the bars are
@@ -51,6 +52,10 @@ final class NowPlayingFeature: Feature {
     private let model = NowPlayingModel()
     /// Runs the adapter process.
     private let bridge = NowPlayingBridge()
+    /// Looks lyrics up; only used while lyrics are on.
+    private let lyricsClient = LyricsClient()
+    /// The pending lyrics lookup.
+    private var lyricsToken: ResourceLedger.Token?
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
     /// Whether a state has arrived since starting, so the first item doesn't pop up.
@@ -86,7 +91,9 @@ final class NowPlayingFeature: Feature {
                 // The full player.
                 NowPlayingTabView(
                     model: model, squareArtwork: settings[NowPlayingSettings.squareArtwork],
-                    tinted: settings[NowPlayingSettings.tintFromArtwork])
+                    tinted: settings[NowPlayingSettings.tintFromArtwork],
+                    showsLyrics: settings[NowPlayingSettings.lyrics] != .off,
+                    lyricsOffset: settings[NowPlayingSettings.lyricsOffset])
             })
         // Settings that change the closed island re-post the activity.
         watchSettings()
@@ -114,6 +121,8 @@ final class NowPlayingFeature: Feature {
         context.resources.releaseAll()
         // Forget the timer token.
         hideToken = nil
+        // And the lookup's.
+        lyricsToken = nil
         // End the adapter process.
         await bridge.stop()
         // Nothing is playing as far as the island knows.
@@ -248,6 +257,8 @@ final class NowPlayingFeature: Feature {
             // Nothing to show.
             hideActivity()
         case .newItem:
+            // Look its lyrics up, when wanted.
+            fetchLyrics()
             // Show the new item.
             updateActivity()
             // Pop the title up, unless it's the first state or the user doesn't want it.
@@ -259,6 +270,73 @@ final class NowPlayingFeature: Feature {
             // Nothing new.
             break
         }
+    }
+
+    // MARK: Lyrics
+
+    /// Looks up the playing song's lyrics when the user wants them, replacing any lookup still
+    /// running. Waits a moment first so skipping through songs doesn't send a request per song.
+    private func fetchLyrics() {
+        // Drop the previous lookup.
+        cancelLyricsLookup()
+        // Off: nothing leaves the Mac.
+        guard context.settings[NowPlayingSettings.lyrics] != .off, let query = model.lyricsQuery else { return }
+        // A task owned by the ledger.
+        lyricsToken = context.resources.task { [weak self, lyricsClient] in
+            // Let quick skips settle.
+            try? await Task.sleep(for: .milliseconds(800))
+            // Skipped again, or stopped.
+            guard !Task.isCancelled else { return }
+            // Ask (cached songs answer at once).
+            let lines = await lyricsClient.lyrics(for: query)
+            // Stopped meanwhile.
+            guard !Task.isCancelled else { return }
+            // Use them.
+            self?.lyricsArrived(lines, for: query)
+        }
+    }
+
+    /// Stores lyrics that arrived; the views pick them up.
+    /// - Parameters:
+    ///   - lines: The lines, or nil when the lookup failed.
+    ///   - query: The song they're for.
+    private func lyricsArrived(_ lines: [LyricLine]?, for query: LyricsQuery) {
+        // The lookup is over.
+        cancelLyricsLookup()
+        // A failed lookup leaves the player as it was.
+        guard let lines else {
+            // Note it without the song's name.
+            context.logger.info("lyrics lookup failed")
+            // Done.
+            return
+        }
+        // Store them if the song is still playing.
+        model.setLyrics(lines, for: query)
+    }
+
+    /// Cancels a lookup still waiting or running.
+    private func cancelLyricsLookup() {
+        // Release the token, which cancels the task.
+        if let lyricsToken { context.resources.release(lyricsToken) }
+        // Forget it.
+        lyricsToken = nil
+    }
+
+    /// Reacts to the lyrics setting: looks up the current song when turned on, forgets lyrics when
+    /// turned off, and resizes the wing.
+    private func lyricsSettingChanged() {
+        // Turned off.
+        if context.settings[NowPlayingSettings.lyrics] == .off {
+            // No lookup.
+            cancelLyricsLookup()
+            // No lines.
+            model.clearLyrics()
+        } else if model.lyrics.isEmpty {
+            // Turned on: look the current song up.
+            fetchLyrics()
+        }
+        // The wing's width depends on it.
+        repostIfShown()
     }
 
     /// Forgets what's playing, as when the adapter stops.
@@ -299,6 +377,11 @@ final class NowPlayingFeature: Feature {
         let settings = context.settings
         // Whether the title sits beside the artwork.
         let showsTitle = settings[NowPlayingSettings.trackInfo] == .always
+        // Whether lyrics sit beside the artwork; the title stands in between lines and for songs
+        // without lyrics, so the wing keeps one width from song to song.
+        let showsLyrics = settings[NowPlayingSettings.lyrics] == .pill
+        // Seconds to shift lyrics by.
+        let lyricsOffset = settings[NowPlayingSettings.lyricsOffset]
         // Whether to tint from the artwork.
         let tinted = settings[NowPlayingSettings.tintFromArtwork]
         // Square artwork in the hover view.
@@ -309,9 +392,12 @@ final class NowPlayingFeature: Feature {
         let activity = LiveActivity(
             id: Self.activityID, priority: .nowPlaying, tabID: Self.tabID,
             accent: tinted ? model.accent : nil,
-            wingWidth: showsTitle ? 104 : 36,
+            wingWidth: showsLyrics ? 150 : showsTitle ? 104 : 36,
             expandedSize: Self.miniPlayerSize,
-            leading: { NowPlayingLeadingWing(model: model, showsTitle: showsTitle) },
+            leading: {
+                NowPlayingLeadingWing(
+                    model: model, showsTitle: showsTitle, showsLyrics: showsLyrics, lyricsOffset: lyricsOffset)
+            },
             trailing: { NowPlayingTrailingWing(model: model, tinted: tinted) },
             minimal: { NowPlayingMinimal(model: model) },
             expanded: { AnyView(NowPlayingMiniPlayer(model: model, squareArtwork: square)) },
@@ -424,6 +510,16 @@ final class NowPlayingFeature: Feature {
         context.onSettingChange(NowPlayingSettings.ignoredApps) { [weak self] _ in
             // Ask again.
             self?.model.send(.refresh)
+        }
+        // Lyrics on or off, or moved.
+        context.onSettingChange(NowPlayingSettings.lyrics) { [weak self] _ in
+            // Look up, forget or resize.
+            self?.lyricsSettingChanged()
+        }
+        // The lyrics offset changes what the wing shows.
+        context.onSettingChange(NowPlayingSettings.lyricsOffset) { [weak self] _ in
+            // Refresh.
+            self?.repostIfShown()
         }
     }
 
