@@ -329,7 +329,7 @@ struct HeaderButtonView: View {
     let showsHoverLabel: Bool
     /// Whether the pointer is over it.
     @State private var isHovering = false
-    /// Set when the button has been held long enough to show its menu on release.
+    /// Set when the button has been held long enough to run its hold action on release.
     @State private var didHold = false
     /// The theme.
     @Environment(\.islandTheme) private var theme
@@ -340,13 +340,13 @@ struct HeaderButtonView: View {
         let active = button.isActive(context)
         // A plain button.
         Button {
-            // Released after a hold: show the menu instead of clicking.
-            if didHold, let makeMenu = button.holdMenu {
+            // Released after a hold: run the hold action instead of the click.
+            if didHold, let holdAction = button.holdAction {
                 // Ready for the next click.
                 didHold = false
-                // Show the menu at the pointer (screen coordinates, since no view is given).
-                makeMenu(context).popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-                // Skip the action.
+                // Run it.
+                holdAction(context)
+                // Skip the click.
                 return
             }
             // Run it.
@@ -365,18 +365,18 @@ struct HeaderButtonView: View {
         }
         // No system button chrome.
         .buttonStyle(.plain)
-        // Holding a button that has a menu arms the menu for the release.
+        // Holding a button that has a hold action arms it for the release.
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.45).onEnded { _ in
-                // Only buttons with a menu.
-                didHold = button.holdMenu != nil
+                // Only buttons with a hold action.
+                didHold = button.holdAction != nil
             }
         )
         // Track the pointer; leaving disarms a hold released elsewhere.
         .onHover { hovering in
             // Remember the hover.
             isHovering = hovering
-            // A hold released outside the button shouldn't open the menu on the next click.
+            // A hold released outside the button shouldn't fire on the next click.
             if !hovering { didHold = false }
         }
         // The name, just under the button, while hovered.

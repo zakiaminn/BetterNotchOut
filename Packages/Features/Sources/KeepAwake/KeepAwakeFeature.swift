@@ -81,7 +81,10 @@ final class KeepAwakeFeature: Feature {
                 id: "keepAwake", title: String(localized: "Keep Awake", bundle: .module),
                 systemImage: "cup.and.saucer", activeSystemImage: "cup.and.saucer.fill",
                 isActive: { [controller] _ in controller.isOn },
-                holdMenu: { [controller] _ in KeepAwakeMenu.make(for: controller) },
+                holdAction: { [controller] _ in
+                    // The durations menu at the pointer (screen coordinates, since no view is given).
+                    KeepAwakeMenu.make(for: controller).popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+                },
                 action: { [weak self] _ in
                     // Toggle with the default length.
                     self?.toggle()
