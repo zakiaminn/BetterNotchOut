@@ -1,7 +1,85 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Allow" : {
 
+    },
+    "Allow Contacts to find people by name." : {
+
+    },
+    "BetterNotchOut isn't allowed to control Messages. Turn it on in System Settings → Privacy & Security → Automation." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "iMessage" : {
+
+    },
+    "Message" : {
+
+    },
+    "Messages are sent through the Messages app after you confirm. The first send asks you to let BetterNotchOut control Messages. Text messages need iPhone Text Message Forwarding." : {
+
+    },
+    "Messages couldn't send it: %@" : {
+
+    },
+    "Name, phone number or email" : {
+
+    },
+    "No contact with that name." : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Quick Message" : {
+
+    },
+    "Send" : {
+
+    },
+    "Send an iMessage or text message from the notch." : {
+
+    },
+    "Send as" : {
+
+    },
+    "Send to %@ by iMessage?" : {
+
+    },
+    "Send to %@ by SMS?" : {
+
+    },
+    "Send…" : {
+
+    },
+    "Sending…" : {
+
+    },
+    "Sent." : {
+
+    },
+    "SMS" : {
+
+    },
+    "Text messages need a phone number." : {
+
+    },
+    "To:" : {
+
+    }
   },
   "version" : "1.0"
 }

@@ -1,7 +1,98 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@%@ h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@ h"
+          }
+        }
+      }
+    },
+    "+%lld days" : {
 
+    },
+    "−%lld days" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a city" : {
+
+    },
+    "Add cities in Settings → World Clock." : {
+
+    },
+    "Added" : {
+
+    },
+    "Beside the notch" : {
+
+    },
+    "Cities" : {
+
+    },
+    "City beside the notch" : {
+
+    },
+    "First city in the list" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move up" : {
+
+    },
+    "No cities yet. Search below to add one." : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Same time" : {
+
+    },
+    "Search for a city or time zone" : {
+
+    },
+    "Show a city's time beside the notch" : {
+
+    },
+    "The Home card shows the first four." : {
+
+    },
+    "The time in other cities on a Home card and, if you like, beside the notch." : {
+
+    },
+    "The time sits on the left of the notch and changes once a minute." : {
+
+    },
+    "Tomorrow" : {
+
+    },
+    "Unknown time zone" : {
+
+    },
+    "World Clock" : {
+
+    },
+    "Yesterday" : {
+
+    }
   },
   "version" : "1.0"
 }

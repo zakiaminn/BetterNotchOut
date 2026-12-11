@@ -1,7 +1,109 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” is in the wrong place." : {
 
+    },
+    "“%@” isn't something the calculator understands." : {
+
+    },
+    "%lld of the last %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of the last %2$lld."
+          }
+        }
+      }
+    },
+    "A calculator tab with percentages, functions and a history." : {
+
+    },
+    "A parenthesis is never closed." : {
+
+    },
+    "Angles" : {
+
+    },
+    "Calculator" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Clear History" : {
+
+    },
+    "Copy Result" : {
+
+    },
+    "Decimal places" : {
+
+    },
+    "Degrees" : {
+
+    },
+    "Edit this sum again" : {
+
+    },
+    "History" : {
+
+    },
+    "None yet." : {
+
+    },
+    "Put what “%@” applies to in parentheses." : {
+
+    },
+    "Radians" : {
+
+    },
+    "Results" : {
+
+    },
+    "Results are rounded to this many digits after the point." : {
+
+    },
+    "Saved results" : {
+
+    },
+    "The result is too large." : {
+
+    },
+    "The result isn't a real number." : {
+
+    },
+    "The sum isn't finished." : {
+
+    },
+    "The unit sin, cos, tan and their inverses use." : {
+
+    },
+    "There's no function called “%@”." : {
+
+    },
+    "There's no previous result for “ans” yet." : {
+
+    },
+    "Try %@. Return keeps a result; ans uses it." : {
+
+    },
+    "Type a sum" : {
+
+    },
+    "Type a sum." : {
+
+    },
+    "Use “of” after a percentage, as in %@." : {
+
+    },
+    "Use Result" : {
+
+    },
+    "You can't divide by zero." : {
+
+    }
   },
   "version" : "1.0"
 }

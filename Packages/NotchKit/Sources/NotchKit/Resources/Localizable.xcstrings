@@ -112,6 +112,9 @@
     "Buttons in the minimal layout" : {
 
     },
+    "Calendars" : {
+
+    },
     "Checking…" : {
 
     },
@@ -149,6 +152,9 @@
 
     },
     "Compact" : {
+
+    },
+    "Contacts" : {
 
     },
     "Corner radius" : {
@@ -209,6 +215,9 @@
 
     },
     "Fill opacity" : {
+
+    },
+    "Finds the person you type when sending a quick message. Nothing is copied or sent anywhere." : {
 
     },
     "Fixed" : {
@@ -496,6 +505,9 @@
     "Reduce motion" : {
 
     },
+    "Reminders" : {
+
+    },
     "Remove %@" : {
 
     },
@@ -577,6 +589,12 @@
     "Show the time on the pill" : {
 
     },
+    "Shows reminders that are due and lets you add and complete them from the notch." : {
+
+    },
+    "Shows your events from the accounts in System Settings → Internet Accounts, and adds or changes events you edit from the notch." : {
+
+    },
     "Size" : {
 
     },
@@ -628,7 +646,16 @@
     "Text size" : {
 
     },
+    "The answer couldn't be read: %@" : {
+
+    },
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
+
+    },
+    "The server answered with error %lld." : {
+
+    },
+    "The server didn't answer." : {
 
     },
     "This build doesn't include any features yet." : {

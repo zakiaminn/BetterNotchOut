@@ -1,7 +1,398 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
 
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+
+    },
+    "%lld min before" : {
+
+    },
+    "Access" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add Account" : {
+
+    },
+    "Add Google, Outlook or Exchange Account…" : {
+
+    },
+    "Agenda" : {
+
+    },
+    "All day" : {
+
+    },
+    "Allow Access" : {
+
+    },
+    "Allow Calendar access in the Calendar tab." : {
+
+    },
+    "Allowed" : {
+
+    },
+    "App password" : {
+
+    },
+    "At the start" : {
+
+    },
+    "Before a meeting" : {
+
+    },
+    "Both" : {
+
+    },
+    "CalDAV accounts" : {
+
+    },
+    "Calendar" : {
+
+    },
+    "Calendar in the menu bar" : {
+
+    },
+    "Calendar links (.ics)" : {
+
+    },
+    "Calendar Month" : {
+
+    },
+    "Calendar needs access to show your events." : {
+
+    },
+    "Calendar's default" : {
+
+    },
+    "Calendars" : {
+
+    },
+    "Calendars appear here once Calendar is on and has access, or once a link or account is added." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Complete %@" : {
+
+    },
+    "Count down on the island" : {
+
+    },
+    "Covers every display with a Join button when a meeting is about to start." : {
+
+    },
+    "Days in the agenda" : {
+
+    },
+    "Days in the menu" : {
+
+    },
+    "Declined events never count down or alert." : {
+
+    },
+    "Delete" : {
+
+    },
+    "Design review" : {
+
+    },
+    "Details" : {
+
+    },
+    "Dismiss" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Ended" : {
+
+    },
+    "Ends" : {
+
+    },
+    "Enter the server's https:// address." : {
+
+    },
+    "Fewer Details" : {
+
+    },
+    "Full-screen alert" : {
+
+    },
+    "Full-screen meeting alert" : {
+
+    },
+    "Give the event a title." : {
+
+    },
+    "Google: Settings → your calendar → Secret address in iCal format. Outlook: Settings → Shared calendars → Publish." : {
+
+    },
+    "https://caldav.example.com" : {
+
+    },
+    "in %@" : {
+
+    },
+    "Join" : {
+
+    },
+    "Join %@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Join %1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "Join on %@" : {
+
+    },
+    "Join the next meeting" : {
+
+    },
+    "Location" : {
+
+    },
+    "Lunch with Sam tomorrow at 1pm" : {
+
+    },
+    "Menu bar" : {
+
+    },
+    "Menu bar shows" : {
+
+    },
+    "Name" : {
+
+    },
+    "New Event" : {
+
+    },
+    "New event length" : {
+
+    },
+    "New events go to" : {
+
+    },
+    "Next meeting" : {
+
+    },
+    "Next Month" : {
+
+    },
+    "Next: %@" : {
+
+    },
+    "No events" : {
+
+    },
+    "not a calendar file" : {
+
+    },
+    "Nothing coming up." : {
+
+    },
+    "Nothing else today." : {
+
+    },
+    "Now" : {
+
+    },
+    "Only for online meetings" : {
+
+    },
+    "Open Calendar" : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Open the next event" : {
+
+    },
+    "Overdue" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Preview the alert" : {
+
+    },
+    "Previous Month" : {
+
+    },
+    "Refresh" : {
+
+    },
+    "Reminders" : {
+
+    },
+    "Reminders due today appear above today's events." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Repeating events can only be changed in Calendar." : {
+
+    },
+    "Room 4" : {
+
+    },
+    "Save" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Show declined events" : {
+
+    },
+    "Show due reminders" : {
+
+    },
+    "Show the alert" : {
+
+    },
+    "Shown calendars" : {
+
+    },
+    "Skip events without a meeting link." : {
+
+    },
+    "Start the countdown" : {
+
+    },
+    "Starts" : {
+
+    },
+    "Take it off the island" : {
+
+    },
+    "That calendar can't be changed." : {
+
+    },
+    "That event no longer exists." : {
+
+    },
+    "That isn't a calendar link." : {
+
+    },
+    "The account has no calendars." : {
+
+    },
+    "The event ends before it starts." : {
+
+    },
+    "The link is missing or isn't a web link." : {
+
+    },
+    "The next meeting and a month view, one click away." : {
+
+    },
+    "The next meeting shows beside the notch, with a ring while it runs." : {
+
+    },
+    "The server or password is missing." : {
+
+    },
+    "Title" : {
+
+    },
+    "Today" : {
+
+    },
+    "Today's date" : {
+
+    },
+    "Tomorrow" : {
+
+    },
+    "Type a title with a day and time." : {
+
+    },
+    "Up Next" : {
+
+    },
+    "Username" : {
+
+    },
+    "webcal:// or https:// link" : {
+
+    },
+    "When I join or dismiss it" : {
+
+    },
+    "When it ends" : {
+
+    },
+    "When it starts" : {
+
+    },
+    "Work" : {
+
+    },
+    "Your Mac's calendars need access." : {
+
+    },
+    "Your week with one-click Join, a countdown before meetings and an alert you can't miss." : {
+
+    }
   },
   "version" : "1.0"
 }

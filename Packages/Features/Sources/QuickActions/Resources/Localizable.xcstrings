@@ -1,7 +1,102 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A Home card of buttons that open links, apps and shortcuts." : {
 
+    },
+    "A Home card of your favorite links, one click from the notch." : {
+
+    },
+    "Add Button" : {
+
+    },
+    "Add Link" : {
+
+    },
+    "Add links, apps and shortcuts in Settings → Quick Actions." : {
+
+    },
+    "App" : {
+
+    },
+    "App URL" : {
+
+    },
+    "app://path" : {
+
+    },
+    "Buttons" : {
+
+    },
+    "Choose" : {
+
+    },
+    "Choose App…" : {
+
+    },
+    "com.example.App" : {
+
+    },
+    "example.com" : {
+
+    },
+    "Label" : {
+
+    },
+    "Link" : {
+
+    },
+    "Links" : {
+
+    },
+    "Links open in your browser. Nothing is downloaded for them, not even icons." : {
+
+    },
+    "Move Down" : {
+
+    },
+    "Move Up" : {
+
+    },
+    "No buttons yet." : {
+
+    },
+    "No links yet." : {
+
+    },
+    "Opens" : {
+
+    },
+    "Quick Actions" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Save links in Settings → Saved Links." : {
+
+    },
+    "Saved Links" : {
+
+    },
+    "Saved links must be web addresses (http or https)." : {
+
+    },
+    "Shortcut" : {
+
+    },
+    "Shortcut name" : {
+
+    },
+    "Symbol" : {
+
+    },
+    "This can't be opened. Check the address, bundle ID or name." : {
+
+    },
+    "Title" : {
+
+    }
   },
   "version" : "1.0"
 }

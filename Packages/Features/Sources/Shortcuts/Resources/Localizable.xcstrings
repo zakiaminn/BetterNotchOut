@@ -1,7 +1,111 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A Home card of buttons that run your scene and accessory shortcuts." : {
 
+    },
+    "A tab that searches and runs your Apple Shortcuts." : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a button" : {
+
+    },
+    "All shortcuts" : {
+
+    },
+    "Buttons" : {
+
+    },
+    "Choose a shortcut" : {
+
+    },
+    "Choose shortcuts in Settings → Home Controls." : {
+
+    },
+    "Clear Search" : {
+
+    },
+    "Done" : {
+
+    },
+    "Failed" : {
+
+    },
+    "Home Controls" : {
+
+    },
+    "Leave empty to list every shortcut. Shortcuts run in the background with macOS's shortcuts command and stop after 90 seconds." : {
+
+    },
+    "List" : {
+
+    },
+    "Loading your shortcuts…" : {
+
+    },
+    "macOS doesn't let apps control HomeKit directly, so each button runs one of your shortcuts. Make a shortcut for each scene or accessory in the Shortcuts app, then add it here." : {
+
+    },
+    "Move Down" : {
+
+    },
+    "Move Up" : {
+
+    },
+    "No buttons yet." : {
+
+    },
+    "No shortcuts in the folder “%@”." : {
+
+    },
+    "No shortcuts match “%@”." : {
+
+    },
+    "No shortcuts yet. Make one in the Shortcuts app." : {
+
+    },
+    "Only this folder" : {
+
+    },
+    "Refresh" : {
+
+    },
+    "Refresh the list of shortcuts" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Running…" : {
+
+    },
+    "Search shortcuts" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Shortcuts couldn't start: %@" : {
+
+    },
+    "Shortcuts stopped with error %lld." : {
+
+    },
+    "Shortcuts took too long and was stopped." : {
+
+    },
+    "Symbol" : {
+
+    },
+    "The shortcuts command isn't available on this Mac." : {
+
+    },
+    "Try Again" : {
+
+    }
   },
   "version" : "1.0"
 }
