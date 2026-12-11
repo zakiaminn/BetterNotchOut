@@ -25,6 +25,14 @@ enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
     case belowNotch
 }
 
+/// What moves the bars beside the notch (MUS-07).
+enum VisualizerStyle: String, CaseIterable, Sendable, SettingValue {
+    /// Their own gentle rhythm, which needs no permission.
+    case rhythm
+    /// The Mac's audio, through a system audio tap (needs System Audio Recording).
+    case live
+}
+
 /// Now Playing settings (MUS-01…06, MUS-10, MUS-13, MUS-15).
 enum NowPlayingSettings {
     /// When the title shows on the closed island.
@@ -38,6 +46,8 @@ enum NowPlayingSettings {
     static let includeBrowsers = SettingKey<Bool>("nowPlaying.includeBrowsers", default: true)
     /// Bundle IDs whose playback is ignored, on top of call apps (MUS-15).
     static let ignoredApps = SettingKey<[String]>("nowPlaying.ignoredApps", default: [])
+    /// What moves the bars (MUS-07).
+    static let visualizer = SettingKey<VisualizerStyle>("nowPlaying.visualizer", default: .rhythm)
     /// Whether play, next and previous keys drive the app shown on the island (MUS-12).
     static let mediaKeys = SettingKey<Bool>("nowPlaying.mediaKeys", default: false)
     /// Browsers the speed control may change (MUS-11); each needs JavaScript from Apple Events.

@@ -80,6 +80,26 @@ extension NowPlayingFeature {
                         settings: settings, key: NowPlayingSettings.squareArtwork,
                         title: String(localized: "Square artwork", bundle: .module))
                 },
+                // What moves the bars.
+                SettingsRow(
+                    id: "visualizer", title: String(localized: "Bars", bundle: .module), section: player,
+                    keywords: ["visualizer", "bars", "equalizer", "spectrum", "audio"]
+                ) {
+                    // Rhythm or live.
+                    ChoicePickerRow(
+                        settings: settings, key: NowPlayingSettings.visualizer,
+                        title: String(localized: "Bars", bundle: .module),
+                        detail: String(
+                            localized:
+                                "Live audio follows what the Mac plays. macOS asks once for System Audio Recording; nothing is recorded or kept, and the bars stop listening when playback pauses or Low Power Mode is on.",
+                            bundle: .module),
+                        choices: [
+                            // Their own rhythm.
+                            SettingChoice(.rhythm, String(localized: "Gentle rhythm", bundle: .module)),
+                            // The Mac's audio.
+                            SettingChoice(.live, String(localized: "Live audio", bundle: .module)),
+                        ])
+                },
                 // Tint.
                 SettingsRow(
                     id: "tintFromArtwork", title: String(localized: "Color from artwork", bundle: .module),

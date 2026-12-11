@@ -70,6 +70,10 @@ final class NowPlayingFeature: Feature {
     private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
+    /// The system audio tap, while the live visualizer runs (MUS-07).
+    private var audioTap: SystemAudioTap?
+    /// Its ledger entry, which stops it.
+    private var audioTapToken: ResourceLedger.Token?
     /// The media key tap, while the setting is on (MUS-12).
     private var mediaKeyTap: MediaKeyTap?
     /// Its ledger entry, which stops it.
@@ -134,6 +138,11 @@ final class NowPlayingFeature: Feature {
         watchScreen()
         // Media keys, when wanted.
         updateMediaKeys()
+        // Low Power Mode parks the live bars.
+        context.resources.observe(.NSProcessInfoPowerStateDidChange) { [weak self] in
+            // Start or stop to match.
+            self?.updateVisualizer()
+        }
         // Accessibility granted or taken away: try the media keys again.
         context.resources.own(
             context.permissions.onChange { [weak self] in
@@ -166,6 +175,10 @@ final class NowPlayingFeature: Feature {
         hideToken = nil
         // And the lookup's.
         lyricsToken = nil
+        // The audio tap was stopped with the rest.
+        audioTap = nil
+        // And its token.
+        audioTapToken = nil
         // The media key tap was stopped with the rest.
         mediaKeyTap = nil
         // And its token.
@@ -329,6 +342,8 @@ final class NowPlayingFeature: Feature {
         }
         // The floating windows follow playback.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
     }
 
     // MARK: Lyrics
@@ -617,6 +632,8 @@ final class NowPlayingFeature: Feature {
         context.showActivity(activity)
         // The floating player comes with it.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
         // "Open on current activity" goes to the player (CORE-06).
         context.setActivityTab(Self.tabID)
     }
@@ -631,6 +648,8 @@ final class NowPlayingFeature: Feature {
         context.clearActivityTab(Self.tabID)
         // The floating player goes with it.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
     }
 
     /// Lets go of a paused activity after the chosen time (0 keeps it).
@@ -667,6 +686,84 @@ final class NowPlayingFeature: Feature {
         hasSeenState = false
         // Ask again.
         model.send(.refresh)
+    }
+
+    // MARK: Visualizer
+
+    /// Runs the system audio tap only while the live bars are wanted and showing: live chosen,
+    /// something playing on the island and Low Power Mode off (MUS-07). Otherwise the bars park
+    /// or bounce on their own.
+    private func updateVisualizer() {
+        // Every condition.
+        let wanted =
+            context.settings[NowPlayingSettings.visualizer] == .live && model.isPlaying
+            && context.isShowingActivity(id: Self.activityID) && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        // Not wanted: stop it.
+        guard wanted else {
+            // Releasing the token stops the tap and the feed.
+            if let audioTapToken { context.resources.release(audioTapToken) }
+            // Done.
+            return
+        }
+        // Already running.
+        if audioTap != nil { return }
+        // Heights go to the bars.
+        let tap = SystemAudioTap(onBlock: Self.spectrumHandler())
+        // Start it; macOS asks for System Audio Recording the first time.
+        do {
+            // Start.
+            try tap.start()
+        } catch {
+            // The bars keep their rhythm.
+            context.logger.info("live visualizer unavailable: \(String(describing: error), privacy: .public)")
+            // Done.
+            return
+        }
+        // Keep it.
+        audioTap = tap
+        // Stopped with the feature or when it's no longer wanted.
+        audioTapToken = context.resources.track(.observer) { [weak self] in
+            // Stop listening.
+            tap.stop()
+            // The bars go back to their rhythm.
+            SpectrumFeed.shared.publish(nil)
+            // Forget it.
+            self?.audioTap = nil
+            // And the token.
+            self?.audioTapToken = nil
+        }
+    }
+
+    /// Analyzes each block on the tap's queue and publishes heights about 30 times a second.
+    /// Long silence while playing (System Audio Recording denied) hands the bars back to their
+    /// rhythm until sound returns.
+    private static func spectrumHandler() -> @Sendable ([Float], Double) -> Void {
+        // State confined to the tap's queue.
+        let state = SpectrumState()
+        // Called per block.
+        return { samples, sampleRate in
+            // The analyzer, made for the tap's rate.
+            if state.analyzer?.sampleRate != sampleRate {
+                // Four bars.
+                state.analyzer = SpectrumAnalyzer(frameCount: samples.count, bandCount: 4, sampleRate: sampleRate)
+            }
+            // The heights.
+            guard let levels = state.analyzer?.analyze(samples) else { return }
+            // Now.
+            let now = Date()
+            // Sound resets the silence clock.
+            if levels.contains(where: { $0 > 0.02 }) { state.lastSound = now }
+            // Silent for three seconds: hand back to the rhythm.
+            let silent = now.timeIntervalSince(state.lastSound) > 3
+            // About 30 updates a second.
+            guard now.timeIntervalSince(state.lastPublish) >= 1.0 / 30 || silent != state.wasSilent else { return }
+            // Note the time.
+            state.lastPublish = now
+            // And the silence.
+            state.wasSilent = silent
+            // To the bars.
+            Task { @MainActor in SpectrumFeed.shared.publish(silent ? nil : levels) }
+        }
     }
 
     // MARK: Media keys
@@ -834,6 +931,11 @@ final class NowPlayingFeature: Feature {
             // Ask again.
             self?.refilter()
         }
+        // Rhythm or live bars.
+        context.onSettingChange(NowPlayingSettings.visualizer) { [weak self] _ in
+            // Start or stop the tap.
+            self?.updateVisualizer()
+        }
         // Media keys on or off.
         context.onSettingChange(NowPlayingSettings.mediaKeys) { [weak self] _ in
             // Start or stop the tap.
@@ -870,4 +972,16 @@ final class NowPlayingFeature: Feature {
         // Again, with the new settings.
         postActivity()
     }
+}
+
+/// The live visualizer's state, touched only on the audio tap's queue.
+private final class SpectrumState: @unchecked Sendable {
+    /// The analyzer for the current sample rate.
+    var analyzer: SpectrumAnalyzer?
+    /// When sound was last heard.
+    var lastSound = Date()
+    /// When heights were last published.
+    var lastPublish = Date.distantPast
+    /// Whether the last publish was for silence.
+    var wasSilent = false
 }

@@ -48,6 +48,11 @@ final class EqualizerBarsView: NSView {
     private var wantsAnimation = false
     /// The Low Power Mode observer, once installed.
     private var powerObserver: NSObjectProtocol?
+    /// Heights from the system's audio while the live visualizer runs (MUS-07); nil for the
+    /// bars' own rhythm.
+    private var liveLevels: [Float]?
+    /// The live feed subscription.
+    private var feedID: UUID?
     /// The resting height of a still bar, as a fraction of the full height.
     private static let restingScale: CGFloat = 0.3
 
@@ -73,7 +78,6 @@ final class EqualizerBarsView: NSView {
         }
     }
 
-    /// Not used: the view is only made in code.
     /// Watches Low Power Mode, once, so the bars stop or start when it changes mid-song.
     private func observePowerState() {
         // Already watching.
@@ -90,12 +94,34 @@ final class EqualizerBarsView: NSView {
         }
     }
 
-    /// Stops watching the power state.
+    /// Stops watching the power state and the live feed.
     isolated deinit {
         // Remove the observer.
         if let powerObserver { NotificationCenter.default.removeObserver(powerObserver) }
+        // Leave the feed.
+        if let feedID { SpectrumFeed.shared.unsubscribe(feedID) }
     }
 
+    /// Follows the live feed once: heights while it runs, the rhythm when it stops.
+    private func followFeed() {
+        // Already following.
+        guard feedID == nil else { return }
+        // Each update.
+        feedID = SpectrumFeed.shared.subscribe { [weak self] levels in
+            // Gone.
+            guard let self else { return }
+            // Whether live heights started or stopped.
+            let switched = (levels == nil) != (liveLevels == nil)
+            // Keep them.
+            liveLevels = levels
+            // Switching between live and rhythm restarts the motion.
+            if switched { isAnimating = false }
+            // Apply.
+            applyAnimation()
+        }
+    }
+
+    /// Not used: the view is only made in code.
     required init?(coder: NSCoder) {
         // Unsupported.
         nil
@@ -141,6 +167,8 @@ final class EqualizerBarsView: NSView {
         wantsAnimation = animating
         // Follow the power state from now on.
         observePowerState()
+        // And the live feed.
+        followFeed()
         // No implicit fades for the color.
         CATransaction.begin()
         // Turn them off.
@@ -160,6 +188,15 @@ final class EqualizerBarsView: NSView {
     private func applyAnimation() {
         // Never in Low Power Mode.
         let animating = wantsAnimation && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        // Live heights replace the rhythm.
+        if animating, let liveLevels {
+            // Show them.
+            showLive(liveLevels)
+            // Done.
+            return
+        }
+        // Still or bouncing: start from the resting height, in case live heights were showing.
+        if !animating || !isAnimating { rest() }
         // Nothing else changed.
         guard animating != isAnimating else { return }
         // Remember.
@@ -189,6 +226,45 @@ final class EqualizerBarsView: NSView {
                 bar.removeAnimation(forKey: "bounce")
             }
         }
+    }
+
+    /// Puts every bar back at its resting height at once.
+    private func rest() {
+        // No implicit animation.
+        CATransaction.begin()
+        // Turn it off.
+        CATransaction.setDisableActions(true)
+        // Each bar.
+        for bar in bars { bar.transform = CATransform3DMakeScale(1, Self.restingScale, 1) }
+        // Apply.
+        CATransaction.commit()
+    }
+
+    /// Sets each bar to a live height.
+    /// - Parameter levels: 0…1 per bar.
+    private func showLive(_ levels: [Float]) {
+        // The rhythm stops.
+        if isAnimating {
+            // Each bar.
+            for bar in bars { bar.removeAnimation(forKey: "bounce") }
+            // Not bouncing now.
+            isAnimating = false
+        }
+        // A short glide between updates.
+        CATransaction.begin()
+        // About one update long.
+        CATransaction.setAnimationDuration(0.06)
+        // Even motion.
+        CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .linear))
+        // Each bar.
+        for (index, bar) in bars.enumerated() {
+            // Its band, or the last one.
+            let level = CGFloat(levels.isEmpty ? 0 : levels[min(index, levels.count - 1)])
+            // Never below the resting height.
+            bar.transform = CATransform3DMakeScale(1, max(Self.restingScale, level), 1)
+        }
+        // Apply.
+        CATransaction.commit()
     }
 
     /// The heights a bar passes through, as fractions of the full height.
