@@ -240,8 +240,11 @@ public final class VisibilityMonitor {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         // Run the queries on the bridge's actor.
         fullScreenTask = Task { @MainActor [weak self] in
+            // Which displays show a full-screen Space; nil if SkyLight can't say.
+            let known = await SpacesBridge.shared.fullScreenDisplays(displays)
             // Who's full screen where.
-            let owners = await WindowListBridge.shared.fullScreenOwners(displays: displays, ignoringPID: ownPID)
+            let owners = await WindowListBridge.shared.fullScreenOwners(
+                displays: displays, knownFullScreen: known, ignoringPID: ownPID)
             // Who's playing video, only when it matters and something is full screen.
             let media =
                 wantsMedia && !owners.isEmpty ? await WindowListBridge.shared.processesPreventingDisplaySleep() : []
@@ -253,6 +256,8 @@ public final class VisibilityMonitor {
             self.fullScreenOwners = owners
             // Store the video players.
             self.mediaPIDs = media
+            // Note it (counts only, no app names).
+            Log.island.debug("full screen on \(owners.count) displays, \(media.count) apps playing video")
             // Tell the owner.
             self.onChange?()
         }
