@@ -1,0 +1,122 @@
+# XcodeGen spec. Run `xcodegen generate` to create BetterNotchOut.xcodeproj (gitignored).
+
+# The project (and .xcodeproj) name.
+name: BetterNotchOut
+
+# Project-wide options.
+options:
+  # Bundle IDs start with the maintainer's reverse-DNS prefix.
+  bundleIdPrefix: io.github.zakiaminn
+  # macOS 14 Sonoma is the oldest supported system.
+  deploymentTarget:
+    macOS: "14.0"
+  # English is the development language.
+  developmentLanguage: en
+  # Mirror folders as Xcode groups.
+  createIntermediateGroups: true
+  # Pin the Xcode version the project format targets.
+  xcodeVersion: "26.0"
+
+# Settings shared by every target and configuration.
+settings:
+  base:
+    # Swift 6 language mode: complete strict concurrency checking.
+    SWIFT_VERSION: "6.0"
+    # Treat concurrency diagnostics as complete (already implied by Swift 6; stated for clarity).
+    SWIFT_STRICT_CONCURRENCY: complete
+    # macOS 14 deployment target.
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    # Universal binary: arm64 + x86_64.
+    ARCHS: $(ARCHS_STANDARD)
+    # Extract localizable strings into the String Catalogs.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Use String Catalogs (.xcstrings) for localization.
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # Strip code nothing references.
+    DEAD_CODE_STRIPPING: YES
+  configs:
+    # Debug builds only the Mac's own architecture, for speed.
+    Debug:
+      ONLY_ACTIVE_ARCH: YES
+    # Release builds both architectures.
+    Release:
+      ONLY_ACTIVE_ARCH: NO
+
+# Local Swift packages (sibling folders under Packages/).
+packages:
+  # The core.
+  NotchKit:
+    path: Packages/NotchKit
+  # The design system.
+  NotchUI:
+    path: Packages/NotchUI
+  # Private and low-level API wrappers.
+  SystemBridge:
+    path: Packages/SystemBridge
+  # Every feature, behind one umbrella library.
+  Features:
+    path: Packages/Features
+
+# Build targets.
+targets:
+  # The agent app.
+  BetterNotchOut:
+    # A macOS application bundle.
+    type: application
+    platform: macOS
+    # Signing settings come from here so Signing.local.xcconfig can override them.
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    # The app's own code and its String Catalog.
+    sources:
+      - path: App
+    # Libraries the app links.
+    dependencies:
+      # Core services.
+      - package: NotchKit
+      # Motion system.
+      - package: NotchUI
+      # Every feature.
+      - package: Features
+    settings:
+      base:
+        # The bundle identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.zakiaminn.betternotchout
+        # The app's name.
+        PRODUCT_NAME: BetterNotchOut
+        # Version shown in About.
+        MARKETING_VERSION: 0.1.0
+        # Build number.
+        CURRENT_PROJECT_VERSION: 1
+        # Xcode writes Info.plist from the INFOPLIST_KEY_ settings below.
+        GENERATE_INFOPLIST_FILE: YES
+        # Agent app: no Dock icon, no app menu bar.
+        INFOPLIST_KEY_LSUIElement: YES
+        # The name Finder and the menu bar show.
+        INFOPLIST_KEY_CFBundleDisplayName: BetterNotchOut
+        # App Store-style category (shown in Finder's Get Info).
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        # Copyright line.
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3."
+        # Hardened runtime, as for any distributed Mac app.
+        ENABLE_HARDENED_RUNTIME: YES
+        # Not sandboxed (Accessibility, event taps and private frameworks need it; see PRD §7).
+        ENABLE_APP_SANDBOX: NO
+        # No asset catalog app icon yet.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # Keep the generated Info.plist free of iOS-only keys.
+        SUPPORTED_PLATFORMS: macosx
+
+# The shared scheme CI and Scripts/ci.sh build.
+schemes:
+  # Same name as the target.
+  BetterNotchOut:
+    build:
+      targets:
+        # Build the app for running, testing and archiving.
+        BetterNotchOut: all
+    run:
+      config: Debug
+    archive:
+      config: Release

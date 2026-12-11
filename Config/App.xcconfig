@@ -1,0 +1,15 @@
+// Build settings for the BetterNotchOut app target that a local file may override.
+// project.yml attaches this file to the app target; everything else lives in project.yml.
+
+// Ad-hoc signing by default: builds and runs on this Mac without any certificate or account.
+CODE_SIGN_IDENTITY = -
+// Manual style so Xcode never tries to create certificates or profiles on its own.
+CODE_SIGN_STYLE = Manual
+// No team unless Signing.local.xcconfig sets one.
+DEVELOPMENT_TEAM =
+// Xcode leaves the hardened runtime off for ad-hoc signatures, so ask codesign for it directly.
+OTHER_CODE_SIGN_FLAGS = $(inherited) --options=runtime
+
+// Optional, gitignored per-developer overrides (e.g. a free Personal Team), read last so they win.
+// Copy Signing.local.xcconfig.example to Signing.local.xcconfig to use it.
+#include? "Signing.local.xcconfig"

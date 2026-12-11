@@ -1,0 +1,10 @@
+// Copy this file to Config/Signing.local.xcconfig (gitignored) to sign local builds with your own
+// certificate. A stable identity keeps macOS permission grants (Accessibility, …) across rebuilds;
+// ad-hoc builds lose them whenever the binary changes.
+
+// Your team ID: Xcode → Settings → Accounts → your Apple ID → the team's "Team ID".
+DEVELOPMENT_TEAM = ABCDE12345
+// Let Xcode manage the free Personal Team certificate.
+CODE_SIGN_STYLE = Automatic
+// The standard development identity.
+CODE_SIGN_IDENTITY = Apple Development
