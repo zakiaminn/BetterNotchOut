@@ -52,8 +52,8 @@ struct BreakRemindersTests {
         scheduler.onRemind = { reminded.append($0) }
         // The eye break every 50 ms.
         scheduler.configure([.eyes: .milliseconds(50)])
-        // Wait for one.
-        try await Task.sleep(for: .milliseconds(200))
+        // Wait for one (up to two seconds on a busy machine).
+        await Self.waitUntil { !reminded.isEmpty }
         // At least one reminder, and still armed for the next.
         #expect(reminded.first == .eyes && scheduler.isArmed(.eyes))
         // Stop.
@@ -74,8 +74,8 @@ struct BreakRemindersTests {
         scheduler.onRemind = { _ in reminded += 1 }
         // Water every 30 ms.
         scheduler.configure([.water: .milliseconds(30)])
-        // Wait.
-        try await Task.sleep(for: .milliseconds(150))
+        // Wait for two checks (up to two seconds on a busy machine).
+        await Self.waitUntil { conditions.quietChecks >= 2 }
         // Never shown, but checked (and snoozed) more than once.
         #expect(reminded == 0 && conditions.quietChecks >= 2)
         // The call ends but the user walked away.
@@ -144,5 +144,17 @@ struct BreakRemindersTests {
         #expect(
             !feature.scheduler.isArmed(.eyes) && !context.isShowingActivity(id: BreakRemindersFeature.eyeActivityID)
                 && context.resources.isEmpty)
+    }
+
+    /// Waits until a condition holds, checking every 10 ms, for at most two seconds.
+    /// - Parameter condition: The condition.
+    static func waitUntil(_ condition: @MainActor () -> Bool) async {
+        // The give-up time.
+        let deadline = ContinuousClock.now + .seconds(2)
+        // Until it holds or time runs out.
+        while !condition() && ContinuousClock.now < deadline {
+            // Let the alarms run.
+            try? await Task.sleep(for: .milliseconds(10))
+        }
     }
 }
