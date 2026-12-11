@@ -50,10 +50,15 @@ public final class PermissionsCenter {
         }
     }
 
-    /// Registers the permissions the core knows about. M0: Accessibility.
+    /// Registers the permissions the core knows about. M0: Accessibility; M4: Input Monitoring
+    /// and Full Disk Access (asked for only when a feature needing them is turned on).
     public func registerCoreDescriptors() {
         // Accessibility is the only permission asked for at first launch.
         register(Self.accessibilityDescriptor)
+        // Typing sounds and activity counts.
+        register(Self.inputMonitoringDescriptor)
+        // The Focus mode list.
+        register(Self.fullDiskAccessDescriptor)
     }
 
     /// The descriptor for a permission, if registered.
