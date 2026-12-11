@@ -45,6 +45,8 @@ struct IslandRootView: View {
                 )
                 // Fades in and out with the pose.
                 .opacity(pose.wings)
+                // Takes clicks only while resting or peeking, not while fading out.
+                .allowsHitTesting(presentation == .closed || presentation == .peek)
             }
             // The open panel, while open or still fading.
             if presentation == .open || IslandPose.isPresent(pose.open) {
@@ -54,6 +56,8 @@ struct IslandRootView: View {
                     .opacity(IslandPose.opacity(pose.open))
                     // And, without Reduce Motion, grows slightly from the top edge.
                     .scaleEffect(services.motion.contentScale(at: pose.open), anchor: .top)
+                    // Takes clicks only while open, not while fading out.
+                    .allowsHitTesting(presentation == .open)
             }
             // A popup's icon and text, while up or still fading.
             if presentation == .popup || IslandPose.isPresent(pose.popup), let popup = island.shownPopup {
@@ -63,6 +67,8 @@ struct IslandRootView: View {
                     .opacity(IslandPose.opacity(pose.popup))
                     // Same growth as the panel.
                     .scaleEffect(services.motion.contentScale(at: pose.popup), anchor: .top)
+                    // Takes clicks only while up, not while fading out.
+                    .allowsHitTesting(presentation == .popup)
             }
         }
         // This frame's size.
