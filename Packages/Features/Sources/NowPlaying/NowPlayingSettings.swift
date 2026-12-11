@@ -38,6 +38,8 @@ enum NowPlayingSettings {
     static let includeBrowsers = SettingKey<Bool>("nowPlaying.includeBrowsers", default: true)
     /// Bundle IDs whose playback is ignored, on top of call apps (MUS-15).
     static let ignoredApps = SettingKey<[String]>("nowPlaying.ignoredApps", default: [])
+    /// Whether play, next and previous keys drive the app shown on the island (MUS-12).
+    static let mediaKeys = SettingKey<Bool>("nowPlaying.mediaKeys", default: false)
     /// Browsers the speed control may change (MUS-11); each needs JavaScript from Apple Events.
     static let browserSpeedApps = SettingKey<[String]>("nowPlaying.browserSpeedApps", default: [])
     /// Sideways swipes over the closed island change track (BEH-07).

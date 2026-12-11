@@ -190,6 +190,20 @@ extension NowPlayingFeature {
                                 "A small player stays above your windows while something plays. Drag it anywhere.",
                             bundle: .module))
                 },
+                // Media keys.
+                SettingsRow(
+                    id: "mediaKeys", title: String(localized: "Media keys", bundle: .module), section: player,
+                    keywords: ["media keys", "play", "pause", "next", "previous", "keyboard", "f8"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: NowPlayingSettings.mediaKeys,
+                        title: String(localized: "Media keys control the island's player", bundle: .module),
+                        detail: String(
+                            localized:
+                                "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → Permissions); without it the keys work as usual.",
+                            bundle: .module))
+                },
                 // Browsers.
                 SettingsRow(
                     id: "includeBrowsers", title: String(localized: "Include browsers", bundle: .module),

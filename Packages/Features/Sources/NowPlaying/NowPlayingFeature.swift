@@ -70,6 +70,10 @@ final class NowPlayingFeature: Feature {
     private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
+    /// The media key tap, while the setting is on (MUS-12).
+    private var mediaKeyTap: MediaKeyTap?
+    /// Its ledger entry, which stops it.
+    private var mediaKeyToken: ResourceLedger.Token?
     /// Whether a state has arrived since starting, so the first item doesn't pop up.
     private var hasSeenState = false
 
@@ -128,6 +132,14 @@ final class NowPlayingFeature: Feature {
         watchSettings()
         // Lock and display changes hide or show the floating lyrics.
         watchScreen()
+        // Media keys, when wanted.
+        updateMediaKeys()
+        // Accessibility granted or taken away: try the media keys again.
+        context.resources.own(
+            context.permissions.onChange { [weak self] in
+                // Start or stop to match.
+                self?.updateMediaKeys()
+            })
         // Where the adapter library is.
         let adapterURL = NowPlayingBridge.adapterURL()
         // Whether it can run.
@@ -154,6 +166,10 @@ final class NowPlayingFeature: Feature {
         hideToken = nil
         // And the lookup's.
         lyricsToken = nil
+        // The media key tap was stopped with the rest.
+        mediaKeyTap = nil
+        // And its token.
+        mediaKeyToken = nil
         // The floating windows were closed with the rest.
         floatingPlayer = nil
         // And its token.
@@ -653,6 +669,67 @@ final class NowPlayingFeature: Feature {
         model.send(.refresh)
     }
 
+    // MARK: Media keys
+
+    /// Starts the media key tap when the setting is on and Accessibility allows it, or stops it.
+    private func updateMediaKeys() {
+        // Off: stop it.
+        guard context.settings[NowPlayingSettings.mediaKeys] else {
+            // Releasing the token stops the tap.
+            if let mediaKeyToken { context.resources.release(mediaKeyToken) }
+            // Done.
+            return
+        }
+        // Already running.
+        if mediaKeyTap?.isRunning == true { return }
+        // The tap, handing presses to this feature.
+        let tap = MediaKeyTap { [weak self] press in
+            // Swallowed only when handled.
+            self?.handleMediaKey(press) ?? false
+        }
+        // Without Accessibility the system refuses; the keys keep working as before.
+        guard tap.start() else {
+            // Note it; the permissions watcher tries again once it's granted.
+            context.logger.info("media keys need accessibility")
+            // Done.
+            return
+        }
+        // Keep it.
+        mediaKeyTap = tap
+        // Stopped with the feature, or when the setting goes off.
+        mediaKeyToken = context.resources.track(.eventTap) { [weak self] in
+            // Stop it.
+            tap.stop()
+            // Forget it.
+            self?.mediaKeyTap = nil
+            // And the token.
+            self?.mediaKeyToken = nil
+        }
+    }
+
+    /// Handles a media key press: drives the app on the island, or leaves the key to the system
+    /// when nothing is playing.
+    /// - Parameter press: The press.
+    /// - Returns: True to keep it from the system.
+    private func handleMediaKey(_ press: MediaKey.Press) -> Bool {
+        // Nothing to drive: the system (or the user's player) takes it.
+        guard model.hasItem else { return false }
+        // Act on the first press only; releases and repeats are swallowed with it.
+        if press.isDown && !press.isRepeat {
+            // Pick the command.
+            switch press.key {
+            // Play or pause.
+            case .playPause: model.send(.togglePlayPause)
+            // Forward: 15 seconds for spoken word.
+            case .next: model.send(model.isSpokenWord ? .skipForward : .nextTrack)
+            // Back: 15 seconds for spoken word.
+            case .previous: model.send(model.isSpokenWord ? .skipBackward : .previousTrack)
+            }
+        }
+        // Handled.
+        return true
+    }
+
     /// Changes the playback speed (MUS-11): MediaRemote for apps, JavaScript for opted-in browsers.
     /// - Parameter rate: The new speed.
     private func changeSpeed(_ rate: Double) {
@@ -756,6 +833,11 @@ final class NowPlayingFeature: Feature {
         context.onSettingChange(NowPlayingSettings.includeBrowsers) { [weak self] _ in
             // Ask again.
             self?.refilter()
+        }
+        // Media keys on or off.
+        context.onSettingChange(NowPlayingSettings.mediaKeys) { [weak self] _ in
+            // Start or stop the tap.
+            self?.updateMediaKeys()
         }
         // Browsers the speed control may change.
         context.onSettingChange(NowPlayingSettings.browserSpeedApps) { [weak self] apps in
