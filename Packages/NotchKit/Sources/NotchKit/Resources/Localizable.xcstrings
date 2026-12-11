@@ -22,6 +22,9 @@
     "A light tap when the island opens or changes tab." : {
 
     },
+    "A popup over an activity shows a short line in the activity's color." : {
+
+    },
     "A smaller island with only the tabs and buttons you pick. Other settings are kept." : {
 
     },
@@ -319,6 +322,9 @@
     "Jumps to Now Playing or a running timer when one is active." : {
 
     },
+    "Keep a line under popups" : {
+
+    },
     "Keep showing" : {
 
     },
@@ -338,6 +344,9 @@
 
     },
     "Linear gradient" : {
+
+    },
+    "Live activities" : {
 
     },
     "Low levels turn red, middle ones amber, good ones green." : {
@@ -508,6 +517,9 @@
     "Restart BetterNotchOut" : {
 
     },
+    "Resting the pointer on an activity shows its controls instead of opening the panel. Click to open." : {
+
+    },
     "Round the screen corners" : {
 
     },
@@ -550,6 +562,9 @@
     "Shortcuts" : {
 
     },
+    "Show details on hover" : {
+
+    },
     "Show names on hover" : {
 
     },
@@ -578,6 +593,9 @@
 
     },
     "Source code on GitHub" : {
+
+    },
+    "Split between two activities" : {
 
     },
     "Standard" : {
@@ -659,6 +677,9 @@
 
     },
     "Weekday, month and day" : {
+
+    },
+    "When two things happen at once, each gets one side of the notch." : {
 
     },
     "When you open the island with a click or the shortcut, ⌘1–⌘9 and the arrow keys switch tabs. Drag the panel's bottom-right corner to give a tab its own size. Right-click a tab to move it to All Tools or the menu bar." : {
