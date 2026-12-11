@@ -3,8 +3,14 @@
 <!-- What the hardened runtime lets the app do beyond the defaults. -->
 <plist version="1.0">
 <dict>
-	<!-- Send Apple Events, so the speed button can change video speed in browsers the user opted in (MUS-11). macOS still asks the user once per browser. -->
+	<!-- Send Apple Events: the speed button changes video speed in browsers the user opted in (MUS-11), quick notes go to Notes (CAL-09) and quick messages to Messages (HOME-11). macOS still asks the user once per app. -->
 	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+	<!-- Read and change calendars and reminders through EventKit (CAL-01…07). macOS still asks the user first. -->
+	<key>com.apple.security.personal-information.calendars</key>
+	<true/>
+	<!-- Look up the person a quick message goes to (HOME-11). macOS still asks the user first. -->
+	<key>com.apple.security.personal-information.addressbook</key>
 	<true/>
 </dict>
 </plist>
