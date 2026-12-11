@@ -398,6 +398,29 @@ public final class EventTapCenter {
     /// Creates a center; the app uses `shared`, tests make their own.
     public init() {}
 
+    /// A center that never installs a real tap or checks permissions, for feature tests; feed it
+    /// events with `deliver(_:)`.
+    public static func detached() -> EventTapCenter {
+        // A fresh center.
+        let center = EventTapCenter()
+        // Never a real tap.
+        center.installsTaps = false
+        // Never a missing permission.
+        center.permissionCheck = { _ in nil }
+        // Ready.
+        return center
+    }
+
+    /// Hands an event to the subscribers just as the tap's thread would (feature tests use it with
+    /// a detached center).
+    /// - Parameter event: The event.
+    /// - Returns: Whether a filtering subscriber swallowed it.
+    @discardableResult
+    public func deliver(_ event: TapEvent) -> TapDecision {
+        // The same path as real events.
+        dispatcher.dispatch(event)
+    }
+
     /// Subscribes to input events until the subscription is cancelled.
     /// - Parameters:
     ///   - mask: The event kinds wanted.
