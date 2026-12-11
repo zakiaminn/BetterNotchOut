@@ -195,6 +195,8 @@ public enum NowPlayingCommand: Sendable, Equatable {
     case skipForward
     /// Jump to a position in seconds.
     case seek(TimeInterval)
+    /// Change the playback speed (MUS-11); the adapter keeps it between 0.5× and 2×.
+    case rate(Double)
     /// Send the current state again even if unchanged.
     case refresh
 
@@ -224,6 +226,8 @@ public enum NowPlayingCommand: Sendable, Equatable {
         case .skipForward: "forward15"
         // Seek, never to a negative or non-finite position.
         case .seek(let position): "seek \(position.isFinite ? max(0, position) : 0)"
+        // Speed, 1× when not a real number.
+        case .rate(let rate): "rate \(rate.isFinite ? rate : 1)"
         // Refresh.
         case .refresh: "refresh"
         }

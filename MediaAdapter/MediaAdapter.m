@@ -61,6 +61,8 @@ static RegisterFunction registerForNotifications;
 static SendCommandFunction sendCommand;
 // Seeking (optional).
 static SetElapsedFunction setElapsed;
+// The option key that carries a new playback rate (optional).
+static CFStringRef *playbackRateKey;
 
 // MediaRemote command numbers, the ones every macOS since 10.12 agrees on.
 enum {
@@ -84,6 +86,8 @@ enum {
     kCommandSkipBackward = 12,
     // Forward 15 seconds.
     kCommandSkipForward = 13,
+    // Change the playback rate; the rate goes in the options (WebKit's MediaRemoteSPI.h order).
+    kCommandChangePlaybackRate = 19,
 };
 
 // The serial queue every MediaRemote reply arrives on, so state below is touched by one thread.
@@ -147,6 +151,8 @@ static void loadMediaRemote(void) {
     clientParentBundleID = (ClientStringFunction)symbol(handle, "MRNowPlayingClientGetParentAppBundleIdentifier");
     // Optional: seeking.
     setElapsed = (SetElapsedFunction)symbol(handle, "MRMediaRemoteSetElapsedTime");
+    // Optional: the playback rate's option key.
+    playbackRateKey = (CFStringRef *)symbol(handle, "kMRMediaRemoteOptionPlaybackRate");
     // Name the first required function that's missing.
     if (getInfo == NULL) fail(@"MRMediaRemoteGetNowPlayingInfo is missing");
     // Next one.
@@ -337,6 +343,13 @@ static void handleCommand(NSString *line) {
     } else if ([name isEqualToString:@"seek"] && words.count == 2 && setElapsed != NULL) {
         // Seek to the given second.
         setElapsed(words[1].doubleValue);
+    } else if ([name isEqualToString:@"rate"] && words.count == 2 && playbackRateKey != NULL) {
+        // The new rate, kept between half and double speed.
+        double rate = MAX(0.5, MIN(2.0, words[1].doubleValue));
+        // The options: just the rate.
+        NSDictionary *options = @{(__bridge NSString *)*playbackRateKey : @(rate)};
+        // Ask the app to change speed.
+        sendCommand(kCommandChangePlaybackRate, (__bridge CFDictionaryRef)options);
     } else if ([name isEqualToString:@"refresh"]) {
         // Forget the last message so the next state is sent even if unchanged.
         lastLine = nil;
