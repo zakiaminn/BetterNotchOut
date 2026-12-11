@@ -73,6 +73,8 @@ public final class DisplayCoordinator {
     private var tabsSubscription: ChangeSubscription?
     /// Follows status items.
     private var statusWatcher: ObservationWatcher?
+    /// Follows the live activities' sizes.
+    private var activityWatcher: ObservationWatcher?
     /// Whether the user hid every island (BEH-06).
     public private(set) var isUserHidden = false
     /// The visibility settings last applied, so unrelated changes don't re-check the window server.
@@ -134,6 +136,19 @@ public final class DisplayCoordinator {
             // Re-lay out.
             self?.refreshLayouts(animated: true)
         }
+        // Live activities change the wings and the hover view (CORE-09).
+        activityWatcher = ObservationWatcher { [services] in
+            // Watch only what the size depends on.
+            _ = services.activities.layoutKey
+        } onChange: { [weak self] in
+            // Re-lay out.
+            self?.refreshLayouts(animated: true)
+        }
+        // Features' popups go where the user wants them.
+        services.activities.popupHandler = { [weak self] popup in
+            // The display with the pointer, or every display.
+            self?.showPopup(popup)
+        }
         // The visibility monitor reports through one callback.
         visibility.onChange = { [weak self] in
             // Show or hide islands.
@@ -141,6 +156,8 @@ public final class DisplayCoordinator {
         }
         // Apply the motion settings.
         applyMotionSettings()
+        // Apply the activity settings.
+        applyActivitySettings()
         // Build the islands for the displays connected now.
         rebuild()
         // Start the visibility rules the settings ask for.
@@ -162,6 +179,10 @@ public final class DisplayCoordinator {
         tabsSubscription?.cancel()
         // Stop following status items.
         statusWatcher?.cancel()
+        // Stop following activities.
+        activityWatcher?.cancel()
+        // Features' popups have nowhere to go now.
+        services.activities.popupHandler = nil
         // Stop the visibility rules.
         visibility.stop()
         // Remove the notch blackout.
@@ -322,6 +343,16 @@ public final class DisplayCoordinator {
             // The same tabs the bar shows for this island's width.
             island.map { services.arrangement(for: $0.layout).navigableIDs } ?? []
         }
+        // Sideways swipes over the closed island go to the top activity (next or previous track).
+        island.onClosedSwipe = { swipe in
+            // Hand it over.
+            services.activities.handleSwipe(swipe)
+        }
+        // An activity's hover view stays up instead of opening the panel (CORE-09, MUS-02).
+        island.holdsPeek = {
+            // Only while the layout has room for it.
+            services.activityHoldsPeek
+        }
         // Remember the last tab used.
         island.onTabSelected = { tabID in
             // Persist it, unless it's the All Tools grid.
@@ -428,12 +459,22 @@ public final class DisplayCoordinator {
             case .dock: (34 * scale).rounded()
             }
         // Status wings only when something is posted (CORE-10).
-        let wing = services.status.hasItems ? metrics.statusWingWidth * scale : 0
+        let statusWing = services.status.hasItems ? metrics.statusWingWidth * scale : 0
+        // What the live activities need (CORE-09).
+        let activities = services.activities.layoutKey
+        // Wide enough for the widest of the two.
+        let wing = max(statusWing, (activities.wingWidth * scale).rounded())
+        // The hover view's size, only when hovering shows it.
+        let expanded = settings[ActivitySettings.hoverShowsDetails] ? activities.expandedSize : nil
         // Put it together.
         return IslandLayout(
             geometry: geometry, metrics: metrics, style: style, closedScale: pillScale * scale,
             closedExtraHeight: extraHeight, openWidth: width, openContentHeight: height, tabBarRowHeight: rowHeight,
-            statusWingWidth: wing)
+            statusWingWidth: wing,
+            expandedPeek: expanded.map {
+                CGSize(width: ($0.width * scale).rounded(), height: ($0.height * scale).rounded())
+            },
+            activityBelowHeight: (activities.belowHeight * scale).rounded())
     }
 
     /// Recomputes every island's layout.
@@ -477,6 +518,8 @@ public final class DisplayCoordinator {
     private func settingsChanged() {
         // Motion presets, speed, Reduce Motion and haptics.
         applyMotionSettings()
+        // Split island.
+        applyActivitySettings()
         // Displays turned on or off, shapes and sizes, animating open panels.
         rebuild(animated: true)
         // New visibility rules, only when they changed.
@@ -525,6 +568,14 @@ public final class DisplayCoordinator {
             // Store it.
             motion.hapticsEnabled = settings[AppearanceSettings.haptics]
         }
+    }
+
+    /// Copies the activity settings into the shared activity center (CORE-09).
+    private func applyActivitySettings() {
+        // The split-island switch.
+        let split = services.settings[ActivitySettings.splitIsland]
+        // Only on change, so the island doesn't redraw for nothing.
+        if services.activities.allowsSplit != split { services.activities.allowsSplit = split }
     }
 
     /// Applies the hide-the-notch settings to the current displays (LOOK-12).

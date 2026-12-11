@@ -1,3 +1,5 @@
+// AppKit provides NSApp, for the click count.
+import AppKit
 // NotchUI provides the island shape, background, theme and motion system.
 import NotchUI
 // SwiftUI provides the view types.
@@ -36,17 +38,42 @@ struct IslandRootView: View {
         ZStack(alignment: .top) {
             // Black, glass or a custom fill.
             IslandBackground(theme: theme, shape: shape, expansion: pose.expansion)
+            // An activity's own hover view (CORE-09, MUS-02), when hovering shows one instead of
+            // the grown wings.
+            let activityPeek = layout.expandedPeek != nil ? services.activities.arrangement.primary?.expanded : nil
+            // The wings fade with the resting weight alone when the activity's view takes the peek.
+            let wingsWeight = activityPeek == nil ? pose.wings : IslandPose.opacity(pose.closed)
+            // Whether the wings are what's resting or peeking now.
+            let wingsAreLive = presentation == .closed || (presentation == .peek && activityPeek == nil)
             // The resting island's wings and clock, while resting or still fading.
-            if presentation == .closed || presentation == .peek || IslandPose.isPresent(pose.wings) {
+            if wingsAreLive || IslandPose.isPresent(wingsWeight) {
                 // Laid out at this frame's size.
                 ClosedIslandContent(
                     layout: layout, bodySize: pose.bodySize(style: layout.style),
                     flare: pose.flareWidth(style: layout.style), services: services
                 )
                 // Fades in and out with the pose.
-                .opacity(pose.wings)
+                .opacity(wingsWeight)
                 // Takes clicks only while resting or peeking, not while fading out.
-                .allowsHitTesting(presentation == .closed || presentation == .peek)
+                .allowsHitTesting(wingsAreLive)
+            }
+            // The activity's hover view, while peeking or still fading.
+            if let activityPeek, presentation == .peek || IslandPose.isPresent(pose.peek) {
+                // Laid out at full hover size and revealed by the clip as the shape grows; clicks
+                // outside its buttons open the island.
+                ActivityPeekView(
+                    layout: layout, content: activityPeek,
+                    onOpen: { clicks in
+                        // Under the island's own click rules.
+                        island.openFromHoverView(clickCount: clicks)
+                    }
+                )
+                // Fades with the pose.
+                .opacity(IslandPose.opacity(pose.peek))
+                // Same growth as the panel.
+                .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
+                // Takes clicks only while peeking, not while fading out.
+                .allowsHitTesting(presentation == .peek)
             }
             // The open panel, while open or still fading.
             if presentation == .open || IslandPose.isPresent(pose.open) {
@@ -61,8 +88,8 @@ struct IslandRootView: View {
             }
             // A popup's icon and text, while up or still fading.
             if presentation == .popup || IslandPose.isPresent(pose.popup), let popup = island.shownPopup {
-                // Laid out at full popup size.
-                PopupContentView(popup: popup, layout: layout)
+                // Laid out at full popup size, with the covered activity's line when wanted.
+                PopupContentView(popup: popup, layout: layout, coveredActivity: coveredActivityColor(theme: theme))
                     // Fades with the pose.
                     .opacity(IslandPose.opacity(pose.popup))
                     // Same growth as the panel.
@@ -92,8 +119,8 @@ struct IslandRootView: View {
     private func opacity(for pose: IslandPose) -> Double {
         // Shorthand.
         let settings = services.settings
-        // Invisible until hover (BEH-01): status items count as activities and keep it visible.
-        let fadesWhenClosed = settings[BehaviorSettings.invisibleUntilHover] && !services.status.hasItems
+        // Invisible until hover (BEH-01): status items and live activities keep it visible.
+        let fadesWhenClosed = settings[BehaviorSettings.invisibleUntilHover] && !services.hasClosedContent
         // The resting pill dims to 1 %: not zero, or the pointer would fall through to the menu bar.
         let dimming = fadesWhenClosed ? 0.99 * IslandPose.opacity(pose.closed) : 0
         // Off screen when hidden, dimmed while resting invisibly, otherwise fully visible.
@@ -101,8 +128,64 @@ struct IslandRootView: View {
     }
 }
 
-/// The resting island: status wings either side of the notch, and the clock on displays without
-/// a notch (LOOK-05, CORE-10).
+extension IslandRootView {
+    /// The color of the line a popup leaves for the activity it covers, or nil for no line
+    /// (CORE-09).
+    /// - Parameter theme: The island's look.
+    fileprivate func coveredActivityColor(theme: IslandTheme) -> Color? {
+        // Only when wanted, and only when an activity is going on.
+        guard services.settings[ActivitySettings.lineUnderPopups],
+            let activity = services.activities.arrangement.primary
+        else { return nil }
+        // Monochrome keeps it white (LOOK-07); otherwise the activity's own color.
+        guard !theme.monochrome, let accent = activity.accent else { return theme.primary }
+        // The accent.
+        return accent.color
+    }
+}
+
+/// An activity's hover view below the notch row (CORE-09, MUS-02).
+struct ActivityPeekView: View {
+    /// Sizes for this display.
+    let layout: IslandLayout
+    /// Builds the activity's hover view.
+    let content: @MainActor () -> AnyView
+    /// Opens the island; called with the click count for clicks that miss the view's own buttons.
+    let onOpen: @MainActor (Int) -> Void
+
+    /// The notch row left clear, then the view.
+    var body: some View {
+        // The hover body's size.
+        let body = layout.bodySize(for: .peek)
+        // The flares on each side of a notch-hugging island.
+        let flare = layout.style == .notch ? layout.topRadius(for: .peek) : 0
+        // Row above view.
+        VStack(spacing: 0) {
+            // The notch row stays empty: the camera sits there.
+            Color.clear
+                // Exactly the notch row's height.
+                .frame(height: layout.notchRowHeight)
+            // The activity's view fills the rest.
+            content()
+                // Fill the space below the notch row.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // Always the full hover body size.
+        .frame(width: body.width, height: body.height, alignment: .top)
+        // Clicks anywhere in it count, not just on drawn pixels.
+        .contentShape(Rectangle())
+        // Clicks the view's buttons don't take open the island.
+        .onTapGesture {
+            // Pass the click count, so double-click to open still applies.
+            onOpen(NSApp.currentEvent?.clickCount ?? 1)
+        }
+        // Clear the flares.
+        .padding(.horizontal, flare)
+    }
+}
+
+/// The resting island: live activities (CORE-09) or status items (CORE-10) on the wings either
+/// side of the notch, and the clock on displays without a notch (LOOK-05).
 struct ClosedIslandContent: View {
     /// Sizes for this display.
     let layout: IslandLayout
@@ -117,25 +200,75 @@ struct ClosedIslandContent: View {
 
     /// Wing, middle, wing.
     var body: some View {
+        // What the activities want shown.
+        let arrangement = services.activities.arrangement
+        // The top activity's strip under the notch row, when the layout makes room for it.
+        let below = layout.activityBelowHeight > 0 ? arrangement.primary?.below : nil
+        // Its height this frame: all of it at rest, less while the body is still growing.
+        let belowHeight = below == nil ? 0 : min(layout.activityBelowHeight, bodySize.height)
+        // The wings' row above the strip.
+        VStack(spacing: 0) {
+            // The notch row.
+            row(arrangement: arrangement)
+                // What's left above the strip.
+                .frame(height: max(0, bodySize.height - belowHeight))
+            // The strip.
+            if let below {
+                // The activity's view.
+                below()
+                    // Its height.
+                    .frame(width: bodySize.width, height: belowHeight)
+                    // Never spills while the body grows or shrinks.
+                    .clipped()
+            }
+        }
+        // The body's size.
+        .frame(width: bodySize.width, height: bodySize.height)
+        // Clear the flares.
+        .padding(.horizontal, flare)
+    }
+
+    /// Wing, middle, wing.
+    /// - Parameter arrangement: What the activities want shown.
+    private func row(arrangement: ActivityArrangement) -> some View {
         // Side by side.
         HStack(spacing: 0) {
-            // The leading status item.
-            StatusWingView(item: services.status.shown(on: .leading))
+            // The leading wing.
+            wing(.leading, arrangement: arrangement)
                 // The wing's width.
                 .frame(width: layout.statusWingWidth)
             // The middle: the notch, or the clock where there's none.
             middle
                 // Takes what the wings leave.
                 .frame(maxWidth: .infinity)
-            // The trailing status item.
-            StatusWingView(item: services.status.shown(on: .trailing))
+            // The trailing wing.
+            wing(.trailing, arrangement: arrangement)
                 // The wing's width.
                 .frame(width: layout.statusWingWidth)
         }
-        // The body's size, with the content centered vertically.
-        .frame(width: bodySize.width, height: bodySize.height)
-        // Clear the flares.
-        .padding(.horizontal, flare)
+        // The body's width, with the content centered vertically in the row.
+        .frame(width: bodySize.width)
+    }
+
+    /// One wing: an activity's view when one is going on, otherwise the side's status item.
+    /// - Parameters:
+    ///   - side: Which wing.
+    ///   - arrangement: What the activities want shown.
+    @ViewBuilder private func wing(_ side: StatusSide, arrangement: ActivityArrangement) -> some View {
+        // Activities win over status items.
+        if let primary = arrangement.primary {
+            // Two activities split the wings; one takes both.
+            if let secondary = arrangement.secondary {
+                // The top activity on the left, the runner-up on the right.
+                (side == .leading ? primary : secondary).minimal()
+            } else {
+                // The top activity's own view for this side.
+                side == .leading ? primary.leading() : primary.trailing()
+            }
+        } else {
+            // The side's status item, if any.
+            StatusWingView(item: services.status.shown(on: side))
+        }
     }
 
     /// The middle of the closed island.
@@ -218,11 +351,35 @@ struct PopupContentView: View {
     let popup: IslandPopup
     /// Sizes for this display.
     let layout: IslandLayout
+    /// The color of the line for the activity the popup covers, or nil for none (CORE-09).
+    var coveredActivity: Color?
     /// The theme.
     @Environment(\.islandTheme) private var theme
 
-    /// The layout that suits the display.
+    /// The layout that suits the display, with the covered activity's line along the bottom.
     var body: some View {
+        // The content.
+        content
+            // The line, centered at the bottom.
+            .overlay(alignment: .bottom) {
+                // Only while an activity is covered.
+                if let coveredActivity {
+                    // A short rounded bar.
+                    Capsule()
+                        // In the activity's color.
+                        .fill(coveredActivity)
+                        // Short and thin.
+                        .frame(width: 32, height: 3)
+                        // Clear of the rounded bottom edge.
+                        .padding(.bottom, 4)
+                        // Decoration only.
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    /// The popup's icon and text.
+    @ViewBuilder private var content: some View {
         // The popup body's size.
         let body = layout.bodySize(for: .popup)
         // Pick by whether a camera housing sits in the middle.

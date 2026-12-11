@@ -92,6 +92,9 @@ public final class IslandController {
     @ObservationIgnored public var onTabSelected: ((String) -> Void)?
     /// Called for horizontal swipes over the closed island (changing tracks, from M2 on).
     @ObservationIgnored public var onClosedSwipe: ((IslandSwipe) -> Void)?
+    /// Whether a peek shows an activity's hover view and stays a peek instead of opening after the
+    /// hover delay (CORE-09, MUS-02); a click still opens. Nil means never.
+    @ObservationIgnored public var holdsPeek: (() -> Bool)?
 
     /// Typed preferences (hover delay, exit delay, idle timeout…).
     @ObservationIgnored private let settings: SettingsStore
@@ -201,8 +204,10 @@ public final class IslandController {
             cancelExitAndIdle()
             // After an intentional close, wait for the pointer to leave before peeking again.
             if hoverSuppressedUntilExit { return }
-            // With hover-to-open off, or in notifications-only mode, a closed island ignores hovering.
-            if state == .closed && (!settings[CoreSettings.openOnHover] || opensOnlyOnRequest) { return }
+            // In notifications-only mode a closed island ignores hovering.
+            if state == .closed && opensOnlyOnRequest { return }
+            // With hover-to-open off it does too, unless hovering shows an activity's details.
+            if state == .closed && !settings[CoreSettings.openOnHover] && !peekIsHeld { return }
         case .pointerExited:
             // Remember the pointer left.
             isPointerInside = false
@@ -252,6 +257,8 @@ public final class IslandController {
     public func handleClick(count clickCount: Int) -> Bool {
         // Inside the open panel, clicks belong to its buttons.
         guard state != .open else { return false }
+        // An activity's hover view has its own buttons; the view opens the island on other clicks.
+        if state == .peek && peekIsHeld { return false }
         // Notifications-only mode never opens on a click (LOOK-11).
         guard !opensOnlyOnRequest else { return false }
         // With double-click opening on, a single click does nothing (but is still ours).
@@ -260,6 +267,20 @@ public final class IslandController {
         send(.click)
         // Used.
         return true
+    }
+
+    /// A click on an activity's hover view outside its buttons: opens the island under the same
+    /// rules as a click on the island itself (double-click to open, notifications-only mode).
+    /// - Parameter clickCount: 1 for a single click, 2 for the second click of a double-click.
+    public func openFromHoverView(clickCount: Int) {
+        // Only while the hover view is up.
+        guard state == .peek else { return }
+        // Notifications-only mode never opens on a click (LOOK-11).
+        guard !opensOnlyOnRequest else { return }
+        // With double-click opening on, a single click does nothing.
+        if settings[BehaviorSettings.doubleClickToOpen] && clickCount < 2 { return }
+        // Open.
+        send(.click)
     }
 
     /// Handles a two-finger swipe over the island (BEH-07).
@@ -447,11 +468,31 @@ public final class IslandController {
             pose.jump(to: IslandPose(layout: newLayout, presentation: presentation))
             // Shrink to fit.
             onFrameDidSettle?(frame)
+            // A held peek may have lost its activity.
+            releasePeekIfNoLongerHeld()
             // Done.
             return
         }
         // Animate like any other change.
         commit(state: state, popup: popup, layout: newLayout, motion: .content)
+        // A held peek may have lost its activity.
+        releasePeekIfNoLongerHeld()
+    }
+
+    /// Treats a held peek whose activity went away (or stopped showing details) like any other
+    /// peek: the hover countdown starts, or, with hover-to-open off, the island closes. Without
+    /// this it would sit in peek until the pointer left.
+    public func releasePeekIfNoLongerHeld() {
+        // Only a peek with no countdown that nothing holds any more.
+        guard state == .peek, hoverWork == nil, !peekIsHeld else { return }
+        // Hovering opens: count down as if the pointer had just arrived.
+        if settings[CoreSettings.openOnHover] && !opensOnlyOnRequest {
+            // Start the countdown.
+            startHoverDelay()
+        } else {
+            // Hovering doesn't open: back to resting.
+            transition(to: .closed, because: .pointerExited)
+        }
     }
 
     /// Stops monitors and timers; call before dropping the controller.
@@ -675,8 +716,16 @@ public final class IslandController {
 
     // MARK: Timers and monitors
 
+    /// Whether the current peek is an activity's hover view that doesn't open on its own.
+    private var peekIsHeld: Bool {
+        // Ask the owner; no hook means never.
+        holdsPeek?() ?? false
+    }
+
     /// Starts the countdown from peek to open.
     private func startHoverDelay() {
+        // An activity's hover view stays until the pointer leaves or the user clicks.
+        guard !peekIsHeld else { return }
         // The configured delay, clamped to the allowed range.
         let delay = min(
             max(settings[CoreSettings.hoverOpenDelay], CoreSettings.hoverOpenDelayRange.lowerBound),

@@ -1,5 +1,7 @@
 // Foundation provides NotificationCenter and URL.
 import Foundation
+// NotchUI provides the motion system.
+import NotchUI
 // SwiftUI provides Text for the test tab.
 import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
@@ -32,6 +34,13 @@ actor FakePermissionState {
 final class CleanTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.clean"
+    /// A one-row Settings page, to check feature pages get registered.
+    static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
+        // The switch and nothing else.
+        SettingsPage(
+            id: FeatureSettingsContext.pageID(for: id), title: "Clean", systemImage: "checkmark",
+            order: FeatureSettingsPages.order, rows: [context.enabledRow()])
+    }
     /// Display name.
     static let displayName = "Clean"
     /// The context the registry gave us.
@@ -180,6 +189,27 @@ struct FeatureLifecycleTests {
         ledger.releaseAll()
         // Newest first.
         #expect(order == [3, 2, 1])
+    }
+
+    /// Features that declare a Settings page get one; the others don't.
+    @Test func featurePagesAreRegistered() throws {
+        // Shared services over a private defaults suite.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // A registry with a feature that has a page and one that doesn't.
+        let registry = FeatureRegistry(
+            featureTypes: [CleanTestFeature.self, LeakyTestFeature.self], settings: settings,
+            permissions: PermissionsCenter(), tabs: TabRegistry())
+        // Island services for the context.
+        let island = IslandServices(
+            settings: settings, motion: MotionSystem(readSystemReduceMotion: { false }), tabs: TabRegistry(),
+            buttons: HeaderButtonRegistry(), status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+        // Build the pages.
+        let pages = FeatureSettingsPages.pages(
+            registry: registry, settings: settings, permissions: PermissionsCenter(), island: island)
+        // Only the clean feature's.
+        #expect(pages.map(\.id) == ["feature.test.clean"])
+        // Its switch row comes first.
+        #expect(pages.first?.rows.first?.id == "enabled")
     }
 
     /// A clean feature holds resources while running and none after the registry stops it.

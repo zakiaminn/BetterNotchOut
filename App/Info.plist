@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keys Xcode has no INFOPLIST_KEY_ setting for; merged into the generated Info.plist. -->
+<plist version="1.0">
+<dict>
+	<!-- Why the app asks for System Audio Recording (the live visualizer, MUS-07). -->
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>BetterNotchOut listens to what your Mac plays to move the bars beside the notch. Nothing is recorded or kept.</string>
+</dict>
+</plist>
