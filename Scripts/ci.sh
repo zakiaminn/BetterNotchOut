@@ -55,12 +55,14 @@ xcodegen generate --quiet
 
 # Universal Release build, signed ad hoc.
 step "xcodebuild release (arm64 + x86_64)"
-# -quiet keeps the log to warnings and errors.
+# The generic destination builds every architecture (a "My Mac" destination builds only this
+# Mac's); -quiet keeps the log to warnings and errors.
 xcodebuild \
     -project BetterNotchOut.xcodeproj \
     -scheme BetterNotchOut \
     -configuration Release \
     -derivedDataPath "$DERIVED_DATA" \
+    -destination 'generic/platform=macOS' \
     -quiet \
     build
 
