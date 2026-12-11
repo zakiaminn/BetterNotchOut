@@ -400,13 +400,14 @@ public final class EventTapCenter {
 
     /// A center that never installs a real tap or checks permissions, for feature tests; feed it
     /// events with `deliver(_:)`.
-    public static func detached() -> EventTapCenter {
+    /// - Parameter failing: A failure to report for every tap, to test a missing permission.
+    public static func detached(failing: TapFailure? = nil) -> EventTapCenter {
         // A fresh center.
         let center = EventTapCenter()
         // Never a real tap.
         center.installsTaps = false
-        // Never a missing permission.
-        center.permissionCheck = { _ in nil }
+        // The given failure, or none.
+        center.permissionCheck = { _ in failing }
         // Ready.
         return center
     }
@@ -456,9 +457,9 @@ public final class EventTapCenter {
     /// The permission a configuration lacks, if any.
     /// - Parameter configuration: The tap wanted.
     static func checkPermissions(_ configuration: TapConfiguration) -> TapFailure? {
-        // A filtering tap needs Accessibility.
-        if configuration.filters && !AXIsProcessTrusted() { return .needsAccessibility }
-        // Keys need Input Monitoring (checked without prompting).
+        // A filtering (active) tap needs Accessibility, which also covers the keys it sees.
+        if configuration.filters { return AXIsProcessTrusted() ? nil : .needsAccessibility }
+        // A listen-only tap on keys needs Input Monitoring (checked without prompting).
         if configuration.mask.includesKeyboard && !CGPreflightListenEventAccess() { return .needsInputMonitoring }
         // Nothing missing.
         return nil

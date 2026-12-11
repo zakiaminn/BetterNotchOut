@@ -31,7 +31,7 @@ final class KeySoundPlayer: KeyClicking {
     /// Player nodes in the pool.
     static let poolSize = 6
     /// The longest custom file used, in seconds (a click, not a song).
-    static let customFileLimit = 2.0
+    nonisolated static let customFileLimit = 2.0
 
     /// The volume, 0 to 1; applied live.
     var volume: Double = 0.4 {
@@ -179,9 +179,9 @@ final class KeySoundPlayer: KeyClicking {
         return (format, rendered)
     }
 
-    /// Loads up to `customFileLimit` seconds of a sound file.
+    /// Loads up to `customFileLimit` seconds of a sound file (any thread).
     /// - Parameter url: The file.
-    static func load(_ url: URL) -> AVAudioPCMBuffer? {
+    nonisolated static func load(_ url: URL) -> AVAudioPCMBuffer? {
         // Open it; an unreadable file plays nothing.
         guard let file = try? AVAudioFile(forReading: url) else { return nil }
         // No more than the limit.

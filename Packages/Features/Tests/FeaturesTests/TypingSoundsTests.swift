@@ -79,46 +79,6 @@ final class FakeAudio: AudioActivityChecking {
 /// TIME-12: which presses click, and that the synthesized sounds are real.
 @MainActor
 struct TypingSoundsTests {
-    /// The gate: password fields, repeats, the allow list and other audio.
-    @Test func gateDecides() {
-        // Defaults: every app, pause for audio.
-        var gate = TypingSoundGate()
-        // A plain press clicks.
-        #expect(gate.shouldPlay(KeyPressFacts()))
-        // Never with secure input on.
-        #expect(!gate.shouldPlay(KeyPressFacts(secureInput: true)))
-        // Never for auto-repeat.
-        #expect(!gate.shouldPlay(KeyPressFacts(isRepeat: true)))
-        // Quiet while other audio plays.
-        #expect(!gate.shouldPlay(KeyPressFacts(otherAudioPlaying: true)))
-        // Unless that's turned off.
-        gate.pausesForOtherAudio = false
-        // Then it clicks.
-        #expect(gate.shouldPlay(KeyPressFacts(otherAudioPlaying: true)))
-        // An allow list.
-        gate.allowList = ["com.example.editor"]
-        // A listed app clicks.
-        #expect(gate.shouldPlay(KeyPressFacts(frontApp: "com.example.editor")))
-        // Another app doesn't.
-        #expect(!gate.shouldPlay(KeyPressFacts(frontApp: "com.example.other")))
-        // An unknown app doesn't.
-        #expect(!gate.shouldPlay(KeyPressFacts()))
-        // Secure input wins even in a listed app.
-        #expect(!gate.shouldPlay(KeyPressFacts(secureInput: true, frontApp: "com.example.editor")))
-    }
-
-    /// Key codes map to the kinds that sound different.
-    @Test func keyKinds() {
-        // Space.
-        #expect(KeyKind(keyCode: 49) == .space)
-        // Return and keypad Enter.
-        #expect(KeyKind(keyCode: 36) == .returnKey && KeyKind(keyCode: 76) == .returnKey)
-        // Delete.
-        #expect(KeyKind(keyCode: 51) == .delete)
-        // A letter.
-        #expect(KeyKind(keyCode: 0) == .normal)
-    }
-
     /// Through the event tap: presses click, releases and repeats don't, and a password field
     /// silences everything without even asking about other audio.
     @Test func featureFollowsTheTap() async throws {
@@ -212,6 +172,57 @@ struct TypingSoundsTests {
         await feature.stop()
     }
 
+    /// Yields so queued main-actor tasks run.
+    static func settle() async {
+        // A few turns of the main actor.
+        for _ in 0..<5 { await Task.yield() }
+        // And a short sleep for good measure.
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+}
+
+/// TIME-12's pure parts, off the main actor so rendering doesn't hold up timing tests.
+struct TypingSoundSynthTests {
+    /// The gate: password fields, repeats, the allow list and other audio.
+    @Test func gateDecides() {
+        // Defaults: every app, pause for audio.
+        var gate = TypingSoundGate()
+        // A plain press clicks.
+        #expect(gate.shouldPlay(KeyPressFacts()))
+        // Never with secure input on.
+        #expect(!gate.shouldPlay(KeyPressFacts(secureInput: true)))
+        // Never for auto-repeat.
+        #expect(!gate.shouldPlay(KeyPressFacts(isRepeat: true)))
+        // Quiet while other audio plays.
+        #expect(!gate.shouldPlay(KeyPressFacts(otherAudioPlaying: true)))
+        // Unless that's turned off.
+        gate.pausesForOtherAudio = false
+        // Then it clicks.
+        #expect(gate.shouldPlay(KeyPressFacts(otherAudioPlaying: true)))
+        // An allow list.
+        gate.allowList = ["com.example.editor"]
+        // A listed app clicks.
+        #expect(gate.shouldPlay(KeyPressFacts(frontApp: "com.example.editor")))
+        // Another app doesn't.
+        #expect(!gate.shouldPlay(KeyPressFacts(frontApp: "com.example.other")))
+        // An unknown app doesn't.
+        #expect(!gate.shouldPlay(KeyPressFacts()))
+        // Secure input wins even in a listed app.
+        #expect(!gate.shouldPlay(KeyPressFacts(secureInput: true, frontApp: "com.example.editor")))
+    }
+
+    /// Key codes map to the kinds that sound different.
+    @Test func keyKinds() {
+        // Space.
+        #expect(KeyKind(keyCode: 49) == .space)
+        // Return and keypad Enter.
+        #expect(KeyKind(keyCode: 36) == .returnKey && KeyKind(keyCode: 76) == .returnKey)
+        // Delete.
+        #expect(KeyKind(keyCode: 51) == .delete)
+        // A letter.
+        #expect(KeyKind(keyCode: 0) == .normal)
+    }
+
     /// Every synthesized preset makes a short, audible, unclipped sound for every kind of key,
     /// and the presets sound different from each other.
     @Test func presetsAreAudibleAndDistinct() throws {
@@ -301,13 +312,5 @@ struct TypingSoundsTests {
         #expect(Double(loaded.frameLength) / loaded.format.sampleRate <= KeySoundPlayer.customFileLimit + 0.01)
         // A missing file loads nothing.
         #expect(KeySoundPlayer.load(url.appendingPathExtension("missing")) == nil)
-    }
-
-    /// Yields so queued main-actor tasks run.
-    static func settle() async {
-        // A few turns of the main actor.
-        for _ in 0..<5 { await Task.yield() }
-        // And a short sleep for good measure.
-        try? await Task.sleep(for: .milliseconds(20))
     }
 }
