@@ -8,7 +8,7 @@ import NotchKit
 /// Reads a monotonic clock that keeps counting while the Mac sleeps.
 ///
 /// Timers keep a deadline on this clock and compute what's left from it instead of counting
-/// ticks, so a late or missed tick changes nothing and they never drift (PRD §13, M4: under
+/// ticks, so a late or missed tick changes nothing and they never drift (the goal: under
 /// 100 ms per hour). Tests inject a manual source.
 protocol TimeSource: Sendable {
     /// The current instant.

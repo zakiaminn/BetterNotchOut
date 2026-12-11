@@ -10,7 +10,7 @@ import os
 // The module under test.
 @testable import NotchKit
 
-/// Tests for the one shared event tap (PRD §6 rule 7).
+/// Tests for the one shared event tap.
 @MainActor
 @Suite("Event tap")
 struct EventTapTests {

@@ -86,7 +86,7 @@ public enum TapDecision: Sendable {
 
 /// How a subscriber uses the tap.
 public enum TapMode: Sendable {
-    /// Only watches (counts, sounds). The tap stays listen-only (PRD §6 rule 7), which needs
+    /// Only watches (counts, sounds). The tap stays listen-only (one shared, listen-only tap), which needs
     /// Input Monitoring for keys.
     case listen
     /// May swallow events (the keyboard cleaner). Makes the tap an active one, which needs
@@ -352,7 +352,7 @@ final class TapThread {
     }
 }
 
-/// The one shared event tap (PRD §6 rule 7).
+/// The one shared event tap: installed only while a feature needs it, listen-only unless one filters.
 ///
 /// Features subscribe through `FeatureContext.listen(to:mode:handler:)`. The tap is installed only
 /// while at least one subscriber exists, stays listen-only unless a subscriber must swallow events,
@@ -521,7 +521,7 @@ public final class EventTapCenter {
 }
 
 extension FeatureContext {
-    /// Subscribes to the shared event tap until the feature stops (PRD §6 rule 7).
+    /// Subscribes to the shared event tap until the feature stops.
     /// - Parameters:
     ///   - mask: The event kinds wanted.
     ///   - mode: Listen only, or filter (may swallow).

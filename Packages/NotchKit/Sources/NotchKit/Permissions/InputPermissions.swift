@@ -4,9 +4,9 @@ import CoreGraphics
 import Foundation
 
 extension Permission {
-    /// Privacy & Security → Input Monitoring: needed to see key presses (PRD §10).
+    /// Privacy & Security → Input Monitoring: needed to see key presses.
     public static let inputMonitoring = Permission("inputMonitoring")
-    /// Privacy & Security → Full Disk Access: needed to read the Focus mode list (PRD §10).
+    /// Privacy & Security → Full Disk Access: needed to read the Focus mode list.
     public static let fullDiskAccess = Permission("fullDiskAccess")
 }
 
