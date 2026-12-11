@@ -130,6 +130,14 @@ struct SystemBridgeTests {
         let shared: [[String: Any]] = [["Display Identifier": "Main", "Current Space": ["type": 4]]]
         // Both displays.
         #expect(SpacesBridge.fullScreenDisplays(in: shared, displays: [(1, "AAA"), (2, "BBB")]) == [1, 2])
+        // Desktops everywhere: known, and empty.
+        let desktops: [[String: Any]] = [["Display Identifier": "AAA", "Current Space": ["type": 0]]]
+        // An empty set, not nil.
+        #expect(SpacesBridge.fullScreenDisplays(in: desktops, displays: [(1, "AAA")]) == [])
+        // A format we don't recognize gives nil, so the caller falls back to window frames.
+        let changed: [[String: Any]] = [["Display Identifier": "AAA", "Current": ["kind": "fullscreen"]]]
+        // Nil.
+        #expect(SpacesBridge.fullScreenDisplays(in: changed, displays: [(1, "AAA")]) == nil)
     }
 
     /// The Spaces bridge answers on a supported Mac and its kill switch turns it off.

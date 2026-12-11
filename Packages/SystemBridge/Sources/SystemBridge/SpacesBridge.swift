@@ -93,20 +93,29 @@ public actor SpacesBridge {
     }
 
     /// Picks the full-screen displays out of SkyLight's answer. Pure, so it's unit-tested.
+    /// Returns nil when no entry has the expected shape, so a changed format falls back to window
+    /// frames instead of silently reporting "no full screen".
     /// - Parameters:
     ///   - spaces: SkyLight's array of per-display dictionaries.
     ///   - displays: Each display with its UUID string.
     static func fullScreenDisplays(
         in spaces: [[String: Any]], displays: [(id: CGDirectDisplayID, uuid: String?)]
-    ) -> Set<CGDirectDisplayID> {
+    ) -> Set<CGDirectDisplayID>? {
         // The answer so far.
         var result = Set<CGDirectDisplayID>()
+        // Whether any entry looked like what we know.
+        var recognized = false
         // Each display entry.
         for entry in spaces {
-            // Its current Space.
-            guard let current = entry["Current Space"] as? [String: Any],
-                (current["type"] as? Int) == fullScreenSpaceType
-            else { continue }
+            // An entry we understand has a current Space with a numeric type.
+            guard let current = entry["Current Space"] as? [String: Any], let type = current["type"] as? Int else {
+                // Skip anything else.
+                continue
+            }
+            // At least one entry made sense.
+            recognized = true
+            // Only full-screen Spaces count.
+            guard type == fullScreenSpaceType else { continue }
             // Which display it belongs to.
             let identifier = entry["Display Identifier"] as? String
             // "Main" means displays share Spaces: it applies to every display.
@@ -118,8 +127,8 @@ public actor SpacesBridge {
                 result.formUnion(displays.filter { $0.uuid == identifier }.map(\.id))
             }
         }
-        // Hand back the set.
-        return result
+        // Nothing recognizable means the format changed: let the caller fall back.
+        return recognized ? result : nil
     }
 
     /// A display's UUID string, as SkyLight names displays.
