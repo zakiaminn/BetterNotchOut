@@ -1,0 +1,420 @@
+// Foundation provides Bundle and URL.
+import Foundation
+// KeyboardShortcuts provides the shortcut recorder.
+import KeyboardShortcuts
+// SwiftUI provides the view types.
+import SwiftUI
+
+/// Stable IDs of the core Settings pages, for deep links (`settingsWindow.show(pageID:)`).
+public enum CorePageID {
+    /// General: login item and recovery.
+    public static let general = "general"
+    /// Island: opening and closing behavior.
+    public static let island = "island"
+    /// Shortcuts: the recordable shortcuts.
+    public static let shortcuts = "shortcuts"
+    /// Features: one switch per feature.
+    public static let features = "features"
+    /// Permissions: the permissions center.
+    public static let permissions = "permissions"
+    /// About: version, license, privacy.
+    public static let about = "about"
+}
+
+/// The services the core pages read and change.
+@MainActor
+public struct CoreSettingsServices {
+    /// Typed preferences.
+    public let settings: SettingsStore
+    /// Feature switches.
+    public let features: FeatureRegistry
+    /// Permission states.
+    public let permissions: PermissionsCenter
+    /// Open at login.
+    public let loginItem: LoginItemController
+
+    /// Bundles the services.
+    /// - Parameters:
+    ///   - settings: Typed preferences.
+    ///   - features: Feature switches.
+    ///   - permissions: Permission states.
+    ///   - loginItem: Open at login.
+    public init(
+        settings: SettingsStore,
+        features: FeatureRegistry,
+        permissions: PermissionsCenter,
+        loginItem: LoginItemController
+    ) {
+        // Store the settings.
+        self.settings = settings
+        // Store the registry.
+        self.features = features
+        // Store the permissions center.
+        self.permissions = permissions
+        // Store the login item.
+        self.loginItem = loginItem
+    }
+}
+
+/// Builds and registers the core Settings pages. Later milestones add their own pages the same way.
+@MainActor
+public enum CoreSettingsPages {
+    /// Registers every core page.
+    /// - Parameters:
+    ///   - catalog: Where pages go.
+    ///   - services: What the pages read and change.
+    public static func register(in catalog: SettingsCatalog, services: CoreSettingsServices) {
+        // General.
+        catalog.register(general(services))
+        // Island behavior.
+        catalog.register(island(services))
+        // Shortcuts.
+        catalog.register(shortcuts())
+        // Feature switches.
+        catalog.register(features(services))
+        // Permissions.
+        catalog.register(permissions(services))
+        // About.
+        catalog.register(about())
+    }
+
+    /// General: open at login and recovery (CORE-11, CORE-12).
+    /// - Parameter services: The shared services.
+    static func general(_ services: CoreSettingsServices) -> SettingsPage {
+        // The "Recovery" heading.
+        let recovery = String(localized: "Recovery", bundle: .module)
+        // Build the page.
+        return SettingsPage(
+            id: CorePageID.general,
+            title: String(localized: "General", bundle: .module),
+            systemImage: "gearshape",
+            order: 0,
+            rows: [
+                // Open at login.
+                SettingsRow(
+                    id: "loginItem", title: String(localized: "Open at login", bundle: .module),
+                    keywords: ["startup", "launch", "boot", "login item"]
+                ) {
+                    // Toggle plus notes.
+                    LoginItemRow(loginItem: services.loginItem)
+                },
+                // The emergency shortcut switch.
+                SettingsRow(
+                    id: "emergencyShortcut", title: String(localized: "Emergency quit shortcut", bundle: .module),
+                    section: recovery, keywords: ["escape", "panic", "kill", "stuck", "force quit"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: services.settings, key: CoreSettings.emergencyShortcutEnabled,
+                        title: String(localized: "Emergency quit shortcut", bundle: .module),
+                        detail: String(
+                            localized: "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way.",
+                            bundle: .module))
+                },
+                // Restart.
+                SettingsRow(
+                    id: "restart", title: String(localized: "Restart BetterNotchOut", bundle: .module),
+                    section: recovery, keywords: ["relaunch", "reload"]
+                ) {
+                    // Label plus button.
+                    LabeledContent(String(localized: "Restart BetterNotchOut", bundle: .module)) {
+                        // Quit and reopen.
+                        Button {
+                            // Relaunch.
+                            AppLifecycle.restart()
+                        } label: {
+                            // Label.
+                            Text("Restart", bundle: .module)
+                        }
+                    }
+                },
+                // Force quit.
+                SettingsRow(
+                    id: "forceQuit", title: String(localized: "Force quit BetterNotchOut", bundle: .module),
+                    section: recovery, keywords: ["kill", "stop", "exit"]
+                ) {
+                    // Label plus button.
+                    LabeledContent(String(localized: "Force quit BetterNotchOut", bundle: .module)) {
+                        // Quit without cleanup.
+                        Button(role: .destructive) {
+                            // End the process.
+                            AppLifecycle.forceQuit()
+                        } label: {
+                            // Label.
+                            Text("Force Quit", bundle: .module)
+                        }
+                    }
+                },
+            ])
+    }
+
+    /// Island: how it opens and closes (CORE-04, CORE-05).
+    /// - Parameter services: The shared services.
+    static func island(_ services: CoreSettingsServices) -> SettingsPage {
+        // Shorthand for the store.
+        let settings = services.settings
+        // The "Opening" heading.
+        let opening = String(localized: "Opening", bundle: .module)
+        // The "Closing" heading.
+        let closing = String(localized: "Closing", bundle: .module)
+        // Build the page.
+        return SettingsPage(
+            id: CorePageID.island,
+            title: String(localized: "Island", bundle: .module),
+            systemImage: "rectangle.topthird.inset.filled",
+            order: 10,
+            rows: [
+                // Hover to open.
+                SettingsRow(
+                    id: "openOnHover", title: String(localized: "Open when hovering", bundle: .module),
+                    section: opening, keywords: ["hover", "mouse", "pointer", "peek"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: CoreSettings.openOnHover,
+                        title: String(localized: "Open when hovering", bundle: .module),
+                        detail: String(
+                            localized: "You can always click the island or press the shortcut to open it.",
+                            bundle: .module))
+                },
+                // Hover delay.
+                SettingsRow(
+                    id: "hoverOpenDelay", title: String(localized: "Hover delay", bundle: .module),
+                    section: opening, keywords: ["hover", "delay", "wait", "speed"]
+                ) {
+                    // Seconds slider.
+                    SecondsSliderRow(
+                        settings: settings, key: CoreSettings.hoverOpenDelay,
+                        title: String(localized: "Hover delay", bundle: .module),
+                        range: CoreSettings.hoverOpenDelayRange)
+                },
+                // Close on pointer exit.
+                SettingsRow(
+                    id: "closeOnPointerExit",
+                    title: String(localized: "Close when the pointer leaves", bundle: .module),
+                    section: closing, keywords: ["leave", "exit", "mouse", "auto"]
+                ) {
+                    // Toggle.
+                    SettingToggleRow(
+                        settings: settings, key: CoreSettings.closeOnPointerExit,
+                        title: String(localized: "Close when the pointer leaves", bundle: .module))
+                },
+                // Exit delay.
+                SettingsRow(
+                    id: "pointerExitCloseDelay", title: String(localized: "Close delay", bundle: .module),
+                    section: closing, keywords: ["leave", "exit", "delay"]
+                ) {
+                    // Seconds slider.
+                    SecondsSliderRow(
+                        settings: settings, key: CoreSettings.pointerExitCloseDelay,
+                        title: String(localized: "Close delay", bundle: .module),
+                        range: CoreSettings.pointerExitCloseDelayRange)
+                },
+                // Idle timeout.
+                SettingsRow(
+                    id: "idleCloseTimeout", title: String(localized: "Close after inactivity", bundle: .module),
+                    section: closing, keywords: ["idle", "timeout", "inactive", "never"]
+                ) {
+                    // Picker.
+                    TimeoutPickerRow(
+                        settings: settings, key: CoreSettings.idleCloseTimeout,
+                        title: String(localized: "Close after inactivity", bundle: .module),
+                        choices: CoreSettings.idleCloseTimeoutChoices)
+                },
+                // Click outside.
+                SettingsRow(
+                    id: "closeOnClickOutside",
+                    title: String(localized: "Close when clicking elsewhere", bundle: .module),
+                    section: closing, keywords: ["click", "outside", "elsewhere"]
+                ) {
+                    // Toggle with a note about Esc.
+                    SettingToggleRow(
+                        settings: settings, key: CoreSettings.closeOnClickOutside,
+                        title: String(localized: "Close when clicking elsewhere", bundle: .module),
+                        detail: String(localized: "Esc always closes the open island.", bundle: .module))
+                },
+            ])
+    }
+
+    /// Shortcuts: the recordable ones (INP-01; more arrive with later features).
+    static func shortcuts() -> SettingsPage {
+        // Build the page.
+        SettingsPage(
+            id: CorePageID.shortcuts,
+            title: String(localized: "Shortcuts", bundle: .module),
+            systemImage: "keyboard",
+            order: 20,
+            rows: [
+                // Toggle shortcut recorder.
+                SettingsRow(
+                    id: "toggleIsland", title: String(localized: "Open or close the island", bundle: .module),
+                    keywords: ["hotkey", "keyboard", "control option n", "⌃⌥N"]
+                ) {
+                    // Label plus recorder.
+                    LabeledContent(String(localized: "Open or close the island", bundle: .module)) {
+                        // KeyboardShortcuts stores the user's choice itself.
+                        KeyboardShortcuts.Recorder(for: .toggleIsland)
+                    }
+                },
+                // The fixed emergency shortcut, for reference.
+                SettingsRow(
+                    id: "emergencyShortcutInfo", title: String(localized: "Emergency quit", bundle: .module),
+                    keywords: ["escape", "panic", "force quit"]
+                ) {
+                    // Label plus the key combination.
+                    LabeledContent {
+                        // The keys.
+                        Text(verbatim: "⌃⌥⌘⎋")
+                            // Monospaced reads like keycaps.
+                            .monospaced()
+                    } label: {
+                        // Title.
+                        Text("Emergency quit", bundle: .module)
+                        // Where to turn it off.
+                        Text("Turn it on or off in General → Recovery.", bundle: .module)
+                    }
+                },
+            ])
+    }
+
+    /// Features: one switch per feature found at launch.
+    /// - Parameter services: The shared services.
+    static func features(_ services: CoreSettingsServices) -> SettingsPage {
+        // One row per feature.
+        var rows = services.features.featureTypes.map { type in
+            // The feature's switch.
+            SettingsRow(
+                id: "feature.\(type.id.rawValue)", title: type.displayName,
+                keywords: [type.id.rawValue, type.summary]
+            ) {
+                // Toggle plus status.
+                FeatureToggleRow(type: type, registry: services.features)
+            }
+        }
+        // An explanation for builds without features.
+        if rows.isEmpty {
+            // A plain text row.
+            rows.append(
+                SettingsRow(id: "noFeatures", title: String(localized: "No features yet", bundle: .module)) {
+                    // Explanation.
+                    Text("This build doesn't include any features yet.", bundle: .module)
+                        // Dimmed.
+                        .foregroundStyle(.secondary)
+                })
+        }
+        // Build the page.
+        return SettingsPage(
+            id: CorePageID.features,
+            title: String(localized: "Features", bundle: .module),
+            systemImage: "puzzlepiece.extension",
+            order: 30,
+            rows: rows)
+    }
+
+    /// Permissions: the permissions center (APP-02).
+    /// - Parameter services: The shared services.
+    static func permissions(_ services: CoreSettingsServices) -> SettingsPage {
+        // One row per registered permission.
+        var rows = services.permissions.descriptors.map { descriptor in
+            // The permission's row.
+            SettingsRow(
+                id: "permission.\(descriptor.permission.id)", title: descriptor.title,
+                keywords: ["privacy", "security", "allow", "grant", descriptor.permission.id]
+            ) {
+                // State, reason and actions.
+                PermissionRow(descriptor: descriptor, center: services.permissions)
+            }
+        }
+        // How the app asks for the rest.
+        rows.append(
+            SettingsRow(
+                id: "permissionsPolicy", title: String(localized: "Other permissions", bundle: .module),
+                keywords: ["camera", "microphone", "screen recording", "privacy"]
+            ) {
+                // Explanation.
+                Text(
+                    "BetterNotchOut asks for other permissions only when you turn on a feature that needs one, and says why.",
+                    bundle: .module
+                )
+                // Dimmed.
+                .foregroundStyle(.secondary)
+            })
+        // Build the page.
+        return SettingsPage(
+            id: CorePageID.permissions,
+            title: String(localized: "Permissions", bundle: .module),
+            systemImage: "lock.shield",
+            order: 40,
+            rows: rows)
+    }
+
+    /// About: version, license and privacy.
+    static func about() -> SettingsPage {
+        // The marketing version from Info.plist.
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        // The build number from Info.plist.
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+        // Build the page.
+        return SettingsPage(
+            id: CorePageID.about,
+            title: String(localized: "About", bundle: .module),
+            systemImage: "info.circle",
+            order: 90,
+            rows: [
+                // Version.
+                SettingsRow(id: "version", title: String(localized: "Version", bundle: .module), keywords: ["build"]) {
+                    // Label plus value.
+                    LabeledContent(String(localized: "Version", bundle: .module)) {
+                        // e.g. "0.1.0 (1)".
+                        Text(verbatim: "\(version) (\(build))")
+                            // Selectable for bug reports.
+                            .textSelection(.enabled)
+                    }
+                },
+                // License.
+                SettingsRow(
+                    id: "license", title: String(localized: "License", bundle: .module),
+                    keywords: ["gpl", "open source", "free"]
+                ) {
+                    // Label plus value.
+                    LabeledContent(String(localized: "License", bundle: .module)) {
+                        // The license name.
+                        Text("Free and open source under GPL-3.0", bundle: .module)
+                    }
+                },
+                // Privacy.
+                SettingsRow(
+                    id: "privacy", title: String(localized: "Privacy", bundle: .module),
+                    keywords: ["telemetry", "analytics", "tracking", "network"]
+                ) {
+                    // Label plus statement.
+                    LabeledContent {
+                        // The statement.
+                        Text(
+                            "No telemetry. Nothing leaves your Mac unless you turn on a feature that needs the network.",
+                            bundle: .module
+                        )
+                        // Wrap.
+                        .multilineTextAlignment(.trailing)
+                    } label: {
+                        // Label.
+                        Text("Privacy", bundle: .module)
+                    }
+                },
+                // Source code.
+                SettingsRow(
+                    id: "source", title: String(localized: "Source code", bundle: .module),
+                    keywords: ["github", "issues", "feedback"]
+                ) {
+                    // Only when the URL parses (it always does; this avoids a force unwrap).
+                    if let url = URL(string: "https://github.com/zakiaminn/BetterNotchOut") {
+                        // Opens in the browser.
+                        Link(destination: url) {
+                            // Label.
+                            Text("Source code on GitHub", bundle: .module)
+                        }
+                    }
+                },
+            ])
+    }
+}

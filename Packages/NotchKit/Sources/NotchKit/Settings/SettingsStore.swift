@@ -1,0 +1,157 @@
+// Foundation provides UserDefaults.
+import Foundation
+// Observation provides the @Observable macro.
+import Observation
+// SwiftUI provides Binding.
+import SwiftUI
+
+/// One schema change to stored settings, applied once when the stored version is older.
+public struct SettingsMigration: Sendable {
+    /// The schema version this migration upgrades to. Versions start at 1 and only grow.
+    public let version: Int
+    /// Rewrites stored values (rename keys, convert units, drop dead keys).
+    public let migrate: @Sendable (UserDefaults) -> Void
+
+    /// Creates a migration.
+    /// - Parameters:
+    ///   - version: The schema version this migration upgrades to.
+    ///   - migrate: The rewrite to apply.
+    public init(version: Int, migrate: @escaping @Sendable (UserDefaults) -> Void) {
+        // Remember the target version.
+        self.version = version
+        // Remember the rewrite.
+        self.migrate = migrate
+    }
+}
+
+/// Typed access to user preferences stored in `UserDefaults`.
+///
+/// Reads go straight to `UserDefaults` (it caches in memory), so there is no second copy of the
+/// data to keep in sync. SwiftUI views that read a value redraw when any value changes; code that
+/// needs one key can subscribe with `onChange(of:perform:)`.
+@MainActor
+@Observable
+public final class SettingsStore {
+    /// The defaults key that records the settings schema version.
+    public static let schemaVersionKey = "settings.schemaVersion"
+
+    /// The underlying defaults database; `.standard` in the app, a private suite in tests.
+    @ObservationIgnored public let defaults: UserDefaults
+    /// Bumped on every write so observing views redraw.
+    private var revision = 0
+    /// Change handlers by key name, then by subscription ID.
+    @ObservationIgnored private var handlers: [String: [UUID: @MainActor () -> Void]] = [:]
+
+    /// Creates a store over a defaults database.
+    /// - Parameter defaults: Where values are kept.
+    public init(defaults: UserDefaults = .standard) {
+        // Keep the database.
+        self.defaults = defaults
+    }
+
+    /// Reads a setting, falling back to the key's default.
+    /// - Parameter key: The typed key.
+    public func value<Value>(_ key: SettingKey<Value>) -> Value {
+        // Touch the revision so SwiftUI and Observation track this read.
+        _ = revision
+        // Read the stored value, or use the default when none (or the wrong type) is stored.
+        return Value.read(from: defaults, key: key.name) ?? key.defaultValue
+    }
+
+    /// Writes a setting and notifies observers if it changed.
+    /// - Parameters:
+    ///   - value: The new value.
+    ///   - key: The typed key.
+    public func set<Value>(_ value: Value, for key: SettingKey<Value>) {
+        // Skip writes that change nothing, so observers don't fire for no reason.
+        guard value != self.value(key) else { return }
+        // Persist the value.
+        value.write(to: defaults, key: key.name)
+        // Notify views and subscribers.
+        didChange(key.name)
+    }
+
+    /// Removes a stored value so the key's default applies again.
+    /// - Parameter key: The typed key.
+    public func reset<Value>(_ key: SettingKey<Value>) {
+        // Nothing to do if nothing is stored.
+        guard defaults.object(forKey: key.name) != nil else { return }
+        // Delete the stored value.
+        defaults.removeObject(forKey: key.name)
+        // Notify views and subscribers.
+        didChange(key.name)
+    }
+
+    /// Subscript sugar: `settings[CoreSettings.hoverOpenDelay]`.
+    public subscript<Value>(key: SettingKey<Value>) -> Value {
+        // Read through `value(_:)`.
+        get { value(key) }
+        // Write through `set(_:for:)`.
+        set { set(newValue, for: key) }
+    }
+
+    /// A SwiftUI binding to a setting, for toggles, sliders and pickers.
+    /// - Parameter key: The typed key.
+    public func binding<Value>(_ key: SettingKey<Value>) -> Binding<Value> {
+        // Read and write through the store so changes are persisted and observed.
+        Binding(get: { self.value(key) }, set: { self.set($0, for: key) })
+    }
+
+    /// Calls `handler` with the new value whenever `key` changes through this store.
+    /// - Parameters:
+    ///   - key: The key to watch.
+    ///   - handler: Receives the new value on the main actor.
+    /// - Returns: A subscription; keep it and call `cancel()` (or hand it to a ResourceLedger).
+    public func onChange<Value>(
+        of key: SettingKey<Value>,
+        perform handler: @escaping @MainActor (Value) -> Void
+    ) -> ChangeSubscription {
+        // A unique ID for this subscription.
+        let id = UUID()
+        // Store a handler that reads the fresh value and passes it on.
+        handlers[key.name, default: [:]][id] = { [unowned self] in
+            // Read the value as it is now.
+            handler(self.value(key))
+        }
+        // The subscription removes exactly this handler.
+        return ChangeSubscription { [weak self] in
+            // Remove the handler if the store is still alive.
+            self?.handlers[key.name]?[id] = nil
+        }
+    }
+
+    /// Applies every migration newer than the stored schema version, in order.
+    /// - Parameter migrations: All migrations the app knows about.
+    public func migrate(_ migrations: [SettingsMigration]) {
+        // The version stored by the last launch (0 on a fresh install).
+        let stored = defaults.integer(forKey: Self.schemaVersionKey)
+        // Only the migrations newer than that, oldest first.
+        let pending = migrations.filter { $0.version > stored }.sorted { $0.version < $1.version }
+        // Apply each one.
+        for migration in pending {
+            // Log it, so a bad migration can be traced.
+            Log.settings.info("applying settings migration \(migration.version)")
+            // Rewrite the stored values.
+            migration.migrate(defaults)
+            // Record progress after each step, so a crash mid-way doesn't repeat finished steps.
+            defaults.set(migration.version, forKey: Self.schemaVersionKey)
+        }
+        // Migrations may have changed anything, so tell every observer.
+        if !pending.isEmpty {
+            // Bump the revision for views.
+            revision &+= 1
+        }
+    }
+
+    /// Bumps the revision and runs the handlers for one key.
+    /// - Parameter name: The key that changed.
+    private func didChange(_ name: String) {
+        // Make observing views redraw.
+        revision &+= 1
+        // Run every handler subscribed to this key.
+        for handler in handlers[name, default: [:]].values {
+            // Each handler reads the new value itself.
+            handler()
+        }
+    }
+}

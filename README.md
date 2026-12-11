@@ -18,7 +18,28 @@ The closed notch shows what's happening: music, timers, calls, downloads, AI age
 
 ## Building from source
 
-Coming with milestone M0. You'll need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
+```bash
+xcodegen generate
+open BetterNotchOut.xcodeproj
+```
+
+Pick the **BetterNotchOut** scheme and run. The Xcode project is generated from `project.yml` and isn't committed, so run `xcodegen generate` again after pulling changes that add files or features.
+
+`Scripts/ci.sh` runs the same checks as CI: format lint, every package's tests and a universal Release build. `Scripts/measure-idle.sh` measures the running app's idle CPU, wakeups and memory against the budgets in [the PRD](docs/PRD.md).
+
+### Signing
+
+Builds are signed **ad hoc** by default, so they run on your own Mac without a certificate or an Apple account. The catch: macOS ties permission grants (Accessibility and others) to the app's signature, and an ad hoc signature changes with every build, so you'd have to grant them again after each rebuild.
+
+To keep grants across builds, sign with your free Personal Team instead:
+
+1. In Xcode, open Settings → Accounts, add your Apple ID and note your team's ID.
+2. Copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` and put your team ID in it.
+3. Run `xcodegen generate` again.
+
+`Config/Signing.local.xcconfig` is gitignored, so your team ID never ends up in a commit.
 
 ## License
 
