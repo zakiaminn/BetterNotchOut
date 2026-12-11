@@ -34,6 +34,8 @@ final class NotchPanelController {
         hostingView = IslandHostingView(rootView: IslandRootView(island: island, services: services))
         // Put the host in the window.
         panel.contentView = hostingView
+        // The outline moves on the refreshes of whichever display shows this window.
+        island.outline.frameSource = DisplayLinkFrameSource(view: hostingView)
         // Enter/exit events trigger a geometry check rather than being trusted as they are.
         hostingView.onPointerActivity = { [weak self] in
             // Tell the island where the pointer really is.

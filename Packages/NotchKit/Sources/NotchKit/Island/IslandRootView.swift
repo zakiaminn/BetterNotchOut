@@ -6,9 +6,10 @@ import SwiftUI
 /// The island: a shape hanging from the top edge (or floating just below it), sized for the
 /// current presentation, with the closed wings, the open panel or a popup inside it.
 ///
-/// Nothing in here animates on its own. Every change arrives inside the motion system's
-/// `withAnimation`, so a closed island renders once and then sits idle; the only timer is the
-/// pill clock's once-a-minute tick on displays without a notch.
+/// Nothing in here animates on its own. The outline's size and corners come from the island's
+/// outline animator, one value per display refresh while it moves; everything else arrives inside
+/// the motion system's `withAnimation`. A closed island renders once and then sits idle; the only
+/// timer is the pill clock's once-a-minute tick on displays without a notch.
 struct IslandRootView: View {
     /// The island's state.
     let island: IslandController
@@ -21,16 +22,37 @@ struct IslandRootView: View {
         let presentation = island.presentation
         // Sizes and corners for this display.
         let layout = island.layout
-        // The outline's size for this presentation.
-        let size = layout.shapeSize(for: presentation)
-        // The outline for this presentation.
-        let shape = layout.shape(for: presentation)
         // The look from the Appearance settings.
         let theme = services.theme
-        // Stack the fill and the content, anchored to the top edge.
-        ZStack(alignment: .top) {
+        // Whether the background uses its expanded look.
+        let isExpanded = presentation == .open || presentation == .popup
+        // The fill and the content inside the moving outline.
+        OutlinedIsland(animator: island.outline, flaresTop: layout.style == .notch) { shape in
             // Black, glass or a custom fill.
-            IslandBackground(theme: theme, shape: shape, isExpanded: presentation == .open || presentation == .popup)
+            IslandBackground(theme: theme, shape: shape, isExpanded: isExpanded)
+        } content: {
+            // The content, anchored to the top edge.
+            content(presentation: presentation, layout: layout)
+        }
+        // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
+        .opacity(opacity(for: presentation))
+        // Island views and feature tabs read the theme from the environment.
+        .environment(\.islandTheme, theme)
+        // Fill the panel and pin the island to its top-center.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // VoiceOver sees one container named after the app.
+        .accessibilityElement(children: .contain)
+        // Its label.
+        .accessibilityLabel(Text("BetterNotchOut island", bundle: .module))
+    }
+
+    /// What sits inside the outline for a presentation.
+    /// - Parameters:
+    ///   - presentation: What's showing.
+    ///   - layout: Sizes for this display.
+    private func content(presentation: IslandPresentation, layout: IslandLayout) -> some View {
+        // Stacked, anchored to the top edge.
+        ZStack(alignment: .top) {
             // The resting island's wings and clock.
             if presentation == .closed || presentation == .peek {
                 // Laid out at the current size.
@@ -51,20 +73,6 @@ struct IslandRootView: View {
                     .transition(services.motion.contentTransition)
             }
         }
-        // The animated size.
-        .frame(width: size.width, height: size.height, alignment: .top)
-        // Content never spills outside the outline.
-        .clipShape(shape)
-        // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
-        .opacity(opacity(for: presentation))
-        // Island views and feature tabs read the theme from the environment.
-        .environment(\.islandTheme, theme)
-        // Fill the panel and pin the island to its top-center.
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // VoiceOver sees one container named after the app.
-        .accessibilityElement(children: .contain)
-        // Its label.
-        .accessibilityLabel(Text("BetterNotchOut island", bundle: .module))
     }
 
     /// How opaque the island is for a presentation.
@@ -81,6 +89,61 @@ struct IslandRootView: View {
         }
         // Fully visible.
         return 1
+    }
+}
+
+/// A background and content sized and clipped to the outline animator's current outline.
+///
+/// Only this view reads the animator, so while the outline moves SwiftUI re-evaluates just this
+/// body and the background; the content was built by the parent and stays as it is.
+struct OutlinedIsland<Background: View, Content: View>: View {
+    /// Moves the outline frame by frame.
+    let animator: OutlineAnimator
+    /// Whether the top corners flare outward (notch style) rather than round inward (pill).
+    let flaresTop: Bool
+    /// Draws the fill for an outline.
+    let background: (IslandShape) -> Background
+    /// What sits inside.
+    let content: Content
+
+    /// Creates the view.
+    /// - Parameters:
+    ///   - animator: Moves the outline.
+    ///   - flaresTop: Whether the top corners flare outward.
+    ///   - background: Draws the fill for an outline.
+    ///   - content: What sits inside.
+    init(
+        animator: OutlineAnimator, flaresTop: Bool, @ViewBuilder background: @escaping (IslandShape) -> Background,
+        @ViewBuilder content: () -> Content
+    ) {
+        // Keep the animator.
+        self.animator = animator
+        // Keep the corner style.
+        self.flaresTop = flaresTop
+        // Keep the fill.
+        self.background = background
+        // Build the content once.
+        self.content = content()
+    }
+
+    /// The fill and content at the current outline's size, clipped to it.
+    var body: some View {
+        // This frame's outline.
+        let outline = animator.current
+        // Its shape.
+        let shape = IslandShape(
+            topCornerRadius: outline.topRadius, bottomCornerRadius: outline.bottomRadius, flaresTop: flaresTop)
+        // Fill under content, anchored to the top edge.
+        ZStack(alignment: .top) {
+            // The fill.
+            background(shape)
+            // The content.
+            content
+        }
+        // This frame's size.
+        .frame(width: outline.width, height: outline.height, alignment: .top)
+        // Content never spills outside the outline.
+        .clipShape(shape)
     }
 }
 
