@@ -8,6 +8,8 @@
 # Scripts/frame-pacing.swift. Exits 1 when the median transition misses more than 2 frames.
 #
 # Usage: Scripts/measure-frames.sh <path/to/BetterNotchOut.app> [toggles] [verbose]
+# BNO_ARGS passes launch arguments, which override settings for this run only without saving them,
+# e.g. BNO_ARGS='-feature.sample.enabled <true/>' to open on the Sample tab.
 # Needs Screen Recording permission for the app running this script. Leave the Mac alone while it
 # runs (about 30 s); the island must be on the main display.
 
@@ -40,8 +42,10 @@ fi
 pkill -x BetterNotchOut 2>/dev/null || true
 # Give it a moment to leave.
 sleep 1
+# Launch arguments for this run, split on spaces (none by default).
+read -r -a LAUNCH_ARGS <<<"${BNO_ARGS:-}"
 # Launch the executable directly so we learn its process ID.
-"$APP/Contents/MacOS/BetterNotchOut" >/dev/null 2>&1 &
+"$APP/Contents/MacOS/BetterNotchOut" ${LAUNCH_ARGS[@]+"${LAUNCH_ARGS[@]}"} >/dev/null 2>&1 &
 # Its process ID.
 PID=$!
 # Let it put the island on screen and go idle.
