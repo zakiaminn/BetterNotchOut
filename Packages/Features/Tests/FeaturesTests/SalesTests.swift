@@ -217,8 +217,10 @@ struct SalesTests {
         let fixtures = SalesFixtures()
         // The provider under test.
         let provider = StripeSalesProvider(fetcher: fixtures.fetcher)
+        // A made-up restricted key, matched by the fixtures.
+        let fakeKey = "rk_test_123"
         // Today's sales.
-        let orders = try await provider.orders(since: SalesFixtures.startOfDay, apiKey: "rk_test_123")
+        let orders = try await provider.orders(since: SalesFixtures.startOfDay, apiKey: fakeKey)
         // Three sales, identified by their charge or payment.
         #expect(orders.map(\.id) == ["ch_A1", "py_A2", "ch_A5"])
         // Amounts and currency.
@@ -269,8 +271,10 @@ struct SalesTests {
         let fixtures = SalesFixtures()
         // The provider under test.
         let provider = GumroadSalesProvider(fetcher: fixtures.fetcher)
+        // A made-up access token, matched by the fixtures.
+        let fakeToken = "gum_token"
         // Today's sales.
-        let orders = try await provider.orders(since: SalesFixtures.startOfDay, apiKey: "gum_token")
+        let orders = try await provider.orders(since: SalesFixtures.startOfDay, apiKey: fakeToken)
         // Two sales count.
         #expect(orders.map(\.id) == ["G1==", "G5=="])
         // In dollars.
