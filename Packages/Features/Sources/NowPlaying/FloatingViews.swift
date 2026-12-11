@@ -52,8 +52,8 @@ struct FloatingPlayerView: View {
         // The dark rounded card.
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                // Nearly black, like the island.
-                .fill(.black.opacity(0.9))
+                // Solid black, like the island, so nothing behind shows through the text.
+                .fill(.black)
                 // A faint edge so it reads on dark wallpapers.
                 .overlay(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)

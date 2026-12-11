@@ -184,14 +184,17 @@ struct NowPlayingTrailingWing: View {
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
-    /// The bars, small and centered.
+    /// The bars, small, near the outer edge: centered in the narrow wing, and level with the
+    /// artwork on the other side when the wing is wide for a title or lyrics.
     var body: some View {
         // The bars.
         NowPlayingBars(model: model, tinted: tinted)
             // Small.
             .frame(width: 16 * theme.layoutScale, height: 13 * theme.layoutScale)
-            // Centered in the wing.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Toward the outer edge.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            // The same inset as the title on the other side (centers them in the narrow wing).
+            .padding(.trailing, 10)
     }
 }
 
