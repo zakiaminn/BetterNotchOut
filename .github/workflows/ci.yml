@@ -1,5 +1,5 @@
-# Build and test on pull requests and on demand only (private-repo Actions minutes are scarce;
-# see PRD §14). Scripts/ci.sh runs the same checks locally.
+# Build and test on pull requests and on demand only, to keep Actions minutes down.
+# Scripts/ci.sh runs the same checks locally.
 name: CI
 
 # When to run.
