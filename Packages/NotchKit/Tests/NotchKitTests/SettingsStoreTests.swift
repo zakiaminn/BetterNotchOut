@@ -133,4 +133,52 @@ struct SettingsStoreTests {
         // Still 0.25.
         #expect(defaults.double(forKey: "new.name") == 0.25)
     }
+
+    /// String lists round-trip and lists holding other types read as missing.
+    @Test func stringListsRoundTrip() throws {
+        // An empty suite.
+        let defaults = try makeTestDefaults()
+        // A store over it.
+        let store = SettingsStore(defaults: defaults)
+        // A list key that defaults to empty.
+        let key = SettingKey<[String]>("test.apps", default: [])
+        // Nothing stored yet.
+        #expect(store[key].isEmpty)
+        // Store two bundle IDs.
+        store[key] = ["com.example.a", "com.example.b"]
+        // They read back in order.
+        #expect(store[key] == ["com.example.a", "com.example.b"])
+        // A list of numbers written by hand isn't a string list.
+        defaults.set([1, 2], forKey: "test.apps")
+        // So the default applies.
+        #expect(store[key].isEmpty)
+    }
+
+    /// Catch-all handlers run after every change and stop after cancel.
+    @Test func anyChangeHandlersRunForEveryKey() throws {
+        // A store over an empty suite.
+        let store = SettingsStore(defaults: try makeTestDefaults())
+        // Two unrelated keys.
+        let first = SettingKey<Bool>("test.first", default: false)
+        // The second key.
+        let second = SettingKey<Int>("test.second", default: 0)
+        // Count catch-all calls.
+        var calls = 0
+        // Subscribe to everything.
+        let subscription = store.onAnyChange { calls += 1 }
+        // Change the first key.
+        store[first] = true
+        // Change the second key.
+        store[second] = 3
+        // Writing the same value again is not a change.
+        store[second] = 3
+        // One call per real change.
+        #expect(calls == 2)
+        // Stop listening.
+        subscription.cancel()
+        // Change again.
+        store[first] = false
+        // No more calls.
+        #expect(calls == 2)
+    }
 }

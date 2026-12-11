@@ -41,6 +41,8 @@ public final class SettingsStore {
     private var revision = 0
     /// Change handlers by key name, then by subscription ID.
     @ObservationIgnored private var handlers: [String: [UUID: @MainActor () -> Void]] = [:]
+    /// Handlers that run after any change, by subscription ID.
+    @ObservationIgnored private var anyHandlers: [UUID: @MainActor () -> Void] = [:]
 
     /// Creates a store over a defaults database.
     /// - Parameter defaults: Where values are kept.
@@ -120,6 +122,24 @@ public final class SettingsStore {
         }
     }
 
+    /// Calls `handler` after any setting changes through this store (or after migrations).
+    ///
+    /// For code whose output depends on many keys at once (the island's layout reads a dozen), so
+    /// it can recompute once instead of subscribing key by key.
+    /// - Parameter handler: Runs on the main actor after each change.
+    /// - Returns: A subscription; keep it and call `cancel()`.
+    public func onAnyChange(perform handler: @escaping @MainActor () -> Void) -> ChangeSubscription {
+        // A unique ID for this subscription.
+        let id = UUID()
+        // Store the handler in the catch-all list.
+        anyHandlers[id] = handler
+        // The subscription removes exactly this handler.
+        return ChangeSubscription { [weak self] in
+            // Remove the handler if the store is still alive.
+            self?.anyHandlers[id] = nil
+        }
+    }
+
     /// Applies every migration newer than the stored schema version, in order.
     /// - Parameter migrations: All migrations the app knows about.
     public func migrate(_ migrations: [SettingsMigration]) {
@@ -140,6 +160,8 @@ public final class SettingsStore {
         if !pending.isEmpty {
             // Bump the revision for views.
             revision &+= 1
+            // Let catch-all subscribers recompute.
+            runAnyHandlers()
         }
     }
 
@@ -151,6 +173,17 @@ public final class SettingsStore {
         // Run every handler subscribed to this key.
         for handler in handlers[name, default: [:]].values {
             // Each handler reads the new value itself.
+            handler()
+        }
+        // Then every catch-all handler.
+        runAnyHandlers()
+    }
+
+    /// Runs every catch-all handler.
+    private func runAnyHandlers() {
+        // Each one recomputes whatever depends on several keys.
+        for handler in anyHandlers.values {
+            // Run it.
             handler()
         }
     }
