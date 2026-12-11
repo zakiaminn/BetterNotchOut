@@ -1,9 +1,9 @@
 // Foundation provides Data.
 import Foundation
-// os provides OSAllocatedUnfairLock.
-import os
 // Security provides the Keychain API.
 import Security
+// os provides OSAllocatedUnfairLock.
+import os
 
 /// Where API keys, tokens and passwords live (PRD §11: Keychain only, never in UserDefaults, logs
 /// or exports).
