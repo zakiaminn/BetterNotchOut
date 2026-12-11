@@ -136,7 +136,7 @@ final class FakeInputMonitor: IslandInputMonitoring {
 
 /// A frame source that delivers 120 Hz frames when a test steps it.
 @MainActor
-final class SteppedFrames: OutlineFrameSource {
+final class SteppedFrames: FrameSource {
     /// The fake clock, in seconds.
     var now: TimeInterval = 50
     /// The callback while started.
@@ -309,16 +309,16 @@ struct IslandTests {
         #expect(fixture.scheduler.pendingDelays.isEmpty)
     }
 
-    /// The outline lands on each presentation's own, and the window settles only once it has.
-    @Test func outlineSettlesTheWindow() throws {
+    /// The pose lands on each presentation's own, and the window settles only once it has.
+    @Test func poseSettlesTheWindow() throws {
         // A fresh closed island.
         let fixture = try IslandFixture()
-        // Without frames the closed outline is already in place.
-        #expect(fixture.island.outline.current == fixture.island.layout.outline(for: .closed))
+        // Without frames the closed pose is already in place.
+        #expect(fixture.island.pose.current == IslandPose(layout: fixture.island.layout, presentation: .closed))
         // Frames stepped by hand.
         let frames = SteppedFrames()
         // Attach them.
-        fixture.island.outline.frameSource = frames
+        fixture.island.pose.frameSource = frames
         // The frames the window was settled to.
         var settled: [CGRect?] = []
         // Record each settle.
@@ -333,10 +333,40 @@ struct IslandTests {
         let count = frames.run()
         // It took a believable number of frames: more than a few, under two seconds.
         #expect(count > 10 && count < 240)
-        // The outline landed on the open one.
-        #expect(fixture.island.outline.current == fixture.island.layout.outline(for: .open))
+        // The pose landed on the open one: open outline, only the panel showing.
+        #expect(fixture.island.pose.current == IslandPose(layout: fixture.island.layout, presentation: .open))
         // And the window settled once, to the open frame.
         #expect(settled == [fixture.island.layout.windowFrame(for: .open)])
+    }
+
+    /// A dismissed popup keeps showing while it fades, and is gone once the pose lands.
+    @Test func popupFadesBeforeLeaving() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Frames stepped by hand.
+        let frames = SteppedFrames()
+        // Attach them.
+        fixture.island.pose.frameSource = frames
+        // A popup.
+        let popup = IslandPopup(systemImage: "speaker.wave.2", title: "Volume")
+        // Show it.
+        fixture.island.showPopup(popup)
+        // Let it land.
+        frames.run()
+        // It's fully shown.
+        #expect(fixture.island.pose.current.popup == 1)
+        // Dismiss it.
+        fixture.island.dismissPopup()
+        // The slot is empty at once.
+        #expect(fixture.island.popup == nil)
+        // But it's still drawn while it fades.
+        #expect(fixture.island.shownPopup == popup)
+        // Let the fade finish.
+        frames.run()
+        // Gone from the pose.
+        #expect(fixture.island.pose.current.popup == 0)
+        // And no longer drawn.
+        #expect(fixture.island.shownPopup == nil)
     }
 
     /// The shortcut opens with the pointer elsewhere; only the idle timeout closes it then.
