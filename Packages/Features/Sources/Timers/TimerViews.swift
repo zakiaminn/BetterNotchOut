@@ -1,3 +1,5 @@
+// NotchKit provides Duration.timeInterval.
+import NotchKit
 // NotchUI provides the island theme.
 import NotchUI
 // SwiftUI provides the views.
@@ -11,7 +13,7 @@ enum TimeText {
     ///   - roundUp: Round partial seconds up (countdowns) instead of down (stopwatches).
     static func clock(_ duration: Duration, roundUp: Bool = true) -> String {
         // Whole seconds, rounded the requested way.
-        let total = max(0, Int(roundUp ? duration.seconds.rounded(.up) : duration.seconds.rounded(.down)))
+        let total = max(0, Int(roundUp ? duration.timeInterval.rounded(.up) : duration.timeInterval.rounded(.down)))
         // Hours, minutes and seconds.
         let (hours, minutes, seconds) = (total / 3600, total / 60 % 60, total % 60)
         // Hours only when needed.
@@ -23,7 +25,7 @@ enum TimeText {
     /// - Parameter duration: The elapsed time.
     static func tenths(_ duration: Duration) -> String {
         // Tenths of a second, rounded down.
-        let tenths = max(0, Int((duration.seconds * 10).rounded(.down)))
+        let tenths = max(0, Int((duration.timeInterval * 10).rounded(.down)))
         // The whole seconds part.
         let whole = clock(.seconds(tenths / 10), roundUp: false)
         // Append the tenth.
@@ -37,7 +39,7 @@ enum TimeText {
     ///   - now: The continuous clock's now.
     static func alignedStart(deadline: ContinuousClock.Instant, now: ContinuousClock.Instant) -> Date {
         // Whole seconds left, plus one so the start is safely in the past.
-        let back = (deadline - now).seconds.rounded(.up) + 1
+        let back = (deadline - now).timeInterval.rounded(.up) + 1
         // That far before the deadline, as a date.
         return ClockBridge.date(of: deadline, now: now).addingTimeInterval(-back)
     }
@@ -267,8 +269,8 @@ struct CountdownPane: View {
                     // Minutes.
                     Stepper(
                         value: Binding(
-                            get: { Int(countdown.length.seconds) / 60 },
-                            set: { onLengthChange(.seconds($0 * 60 + Int(countdown.length.seconds) % 60)) }),
+                            get: { Int(countdown.length.timeInterval) / 60 },
+                            set: { onLengthChange(.seconds($0 * 60 + Int(countdown.length.timeInterval) % 60)) }),
                         in: 0...600
                     ) {
                         // The label.
@@ -277,9 +279,10 @@ struct CountdownPane: View {
                     // Seconds, in steps of five.
                     Stepper(
                         value: Binding(
-                            get: { Int(countdown.length.seconds) % 60 },
+                            get: { Int(countdown.length.timeInterval) % 60 },
                             set: {
-                                onLengthChange(.seconds(Int(countdown.length.seconds) / 60 * 60 + max(0, min(59, $0))))
+                                onLengthChange(
+                                    .seconds(Int(countdown.length.timeInterval) / 60 * 60 + max(0, min(59, $0))))
                             }),
                         in: 0...55, step: 5
                     ) {

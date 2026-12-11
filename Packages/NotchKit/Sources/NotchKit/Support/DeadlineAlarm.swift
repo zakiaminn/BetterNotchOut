@@ -3,25 +3,26 @@ import Foundation
 
 /// Wakes once at a deadline on the continuous clock, and never in between.
 ///
-/// A running timer needs exactly one wake-up: when it ends. This sleeps until that instant with a
+/// A running timer needs exactly one wake-up: when it ends. Features hold one per deadline and
+/// cancel it when they stop. This sleeps until that instant with a
 /// small tolerance (so macOS can coalesce it with other wake-ups) and then calls back. Changing the
 /// deadline (pause, +1 min) cancels the sleep and starts a new one.
 @MainActor
-final class DeadlineAlarm {
+public final class DeadlineAlarm {
     /// How late macOS may deliver the wake-up so it can batch it with others; well under the
     /// 100 ms-per-hour drift budget.
-    static let tolerance: Duration = .milliseconds(20)
+    public static let tolerance: Duration = .milliseconds(20)
 
     /// The sleep in flight, if any.
     private var task: Task<Void, Never>?
     /// The deadline being waited for.
-    private(set) var deadline: ContinuousClock.Instant?
+    public private(set) var deadline: ContinuousClock.Instant?
 
     /// Creates an idle alarm.
-    init() {}
+    public init() {}
 
     /// Whether a wake-up is scheduled.
-    var isArmed: Bool {
+    public var isArmed: Bool {
         // A sleep in flight means armed.
         task != nil
     }
@@ -30,7 +31,7 @@ final class DeadlineAlarm {
     /// - Parameters:
     ///   - deadline: When to wake, on the continuous clock.
     ///   - fire: Runs on the main actor at the deadline; not called if cancelled first.
-    func arm(at deadline: ContinuousClock.Instant, fire: @escaping @MainActor () -> Void) {
+    public func arm(at deadline: ContinuousClock.Instant, fire: @escaping @MainActor () -> Void) {
         // An unchanged deadline keeps the sleep already in flight.
         guard deadline != self.deadline || task == nil else { return }
         // Drop the earlier sleep.
@@ -57,12 +58,20 @@ final class DeadlineAlarm {
     }
 
     /// Cancels the wake-up, if any.
-    func cancel() {
+    public func cancel() {
         // Stop the sleep.
         task?.cancel()
         // Nothing in flight.
         task = nil
         // No deadline.
         deadline = nil
+    }
+}
+
+extension Duration {
+    /// The duration in seconds, as a `TimeInterval`.
+    public var timeInterval: TimeInterval {
+        // Whole seconds plus the attosecond fraction.
+        Double(components.seconds) + Double(components.attoseconds) / 1e18
     }
 }

@@ -2,6 +2,8 @@
 import CoreGraphics
 // Foundation provides Date.
 import Foundation
+// NotchKit provides Duration.timeInterval.
+import NotchKit
 
 /// Reads a monotonic clock that keeps counting while the Mac sleeps.
 ///
@@ -52,19 +54,13 @@ enum ClockBridge {
     ///   - date: The wall clock's now.
     static func date(of instant: ContinuousClock.Instant, now: ContinuousClock.Instant, date: Date = Date()) -> Date {
         // The offset from now, in seconds (negative for the past).
-        let offset = (instant - now).seconds
+        let offset = (instant - now).timeInterval
         // Shift the wall clock by the same amount.
         return date.addingTimeInterval(offset)
     }
 }
 
 extension Duration {
-    /// The duration in seconds, as a Double.
-    var seconds: Double {
-        // Whole seconds plus the attosecond fraction.
-        Double(components.seconds) + Double(components.attoseconds) / 1e18
-    }
-
     /// A duration of a whole number of minutes.
     /// - Parameter minutes: The number of minutes.
     static func minutes(_ minutes: Int) -> Duration {

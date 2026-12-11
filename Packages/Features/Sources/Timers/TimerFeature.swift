@@ -310,7 +310,7 @@ struct TimerTabRoot: View {
                 // Apply the length.
                 model.setLength(length)
                 // Remember it.
-                settings[TimerSettings.length] = length.seconds
+                settings[TimerSettings.length] = length.timeInterval
             })
     }
 }

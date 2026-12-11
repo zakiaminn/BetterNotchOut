@@ -1,5 +1,7 @@
 // Foundation provides basic types.
 import Foundation
+// NotchKit provides Duration.timeInterval.
+import NotchKit
 
 /// A countdown timer as a plain value (TIME-01).
 ///
@@ -95,7 +97,7 @@ struct Countdown: Equatable, Sendable {
         // A zero-length countdown is complete.
         guard length > .zero else { return 1 }
         // One minus the share left, clamped.
-        return min(1, max(0, 1 - remaining(at: now).seconds / length.seconds))
+        return min(1, max(0, 1 - remaining(at: now).timeInterval / length.timeInterval))
     }
 
     /// Changes the length while idle (the running length changes with `add`).
@@ -208,7 +210,7 @@ enum TimerRepeatRule {
     ///   - idleSeconds: Seconds since the user's last input.
     static func shouldRepeat(length: Duration, idleSeconds: TimeInterval) -> Bool {
         // Away for a whole round, or for five minutes, means away.
-        let awayAfter = min(length.seconds, longestAway)
+        let awayAfter = min(length.timeInterval, longestAway)
         // Repeat only when someone was there more recently than that.
         return idleSeconds < awayAfter
     }

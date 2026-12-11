@@ -1,5 +1,7 @@
 // Foundation provides Date, Calendar and ProcessInfo.
 import Foundation
+// NotchKit provides the deadline alarm.
+import NotchKit
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -37,7 +39,7 @@ struct TimerEngineTests {
             // What a view would show then is exactly deadline minus now.
             let expected = max(0, 3600 - tick)
             // Compare with what the countdown says, to the millisecond.
-            #expect(abs(countdown.remaining(at: at(tick)).seconds - expected) < 0.001)
+            #expect(abs(countdown.remaining(at: at(tick)).timeInterval - expected) < 0.001)
         }
         // Not finished a millisecond early.
         let early = countdown.finishIfDue(at: at(3599.999))
@@ -159,7 +161,7 @@ struct TimerEngineTests {
                 return
             }
             // Notice the end 300 ms late.
-            now = (deadline - origin).seconds + 0.3
+            now = (deadline - origin).timeInterval + 0.3
             // End the phase.
             let transition = pomodoro.completeIfDue(at: at(now))
             // Record the next phase.

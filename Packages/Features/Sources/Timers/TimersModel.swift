@@ -1,5 +1,7 @@
 // Foundation provides Date.
 import Foundation
+// NotchKit provides the deadline alarm.
+import NotchKit
 // Observation provides the @Observable macro.
 import Observation
 
@@ -326,7 +328,7 @@ final class TimersModel {
             // Count finished focus sessions.
             if transition.focusedTime > .zero {
                 // Record it on today's date.
-                stats.record(minutes: Int(transition.focusedTime.seconds / 60), on: Date())
+                stats.record(minutes: Int(transition.focusedTime.timeInterval / 60), on: Date())
             }
             // A phase that didn't start by itself waits for the user.
             pomodoroAwaitingStart = !transition.autoStarted
