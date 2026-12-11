@@ -642,3 +642,60 @@ struct LocalSendTests {
         await server.stop()
     }
 }
+
+/// Screenshot recognition and the shelf's selection rules (FILE-01, FILE-04).
+@Suite("Shelf model")
+@MainActor
+struct ShelfModelTests {
+    /// Screenshot names from macOS and common tools count; other images and temporary files don't.
+    @Test func screenshots() {
+        // macOS.
+        #expect(ScreenshotDetector.looksLikeScreenshot(name: "Screenshot 2026-12-11 at 10.00.00.png"))
+        // CleanShot.
+        #expect(ScreenshotDetector.looksLikeScreenshot(name: "CleanShot 2026-12-11 at 10.00.00@2x.png"))
+        // Not an image.
+        #expect(!ScreenshotDetector.looksLikeScreenshot(name: "Screenshot notes.txt"))
+        // Another image.
+        #expect(!ScreenshotDetector.looksLikeScreenshot(name: "holiday.jpg"))
+        // Unfinished download.
+        #expect(ScreenshotDetector.isTemporary("movie.mp4.crdownload"))
+        // Hidden.
+        #expect(ScreenshotDetector.isTemporary(".DS_Store"))
+        // Normal.
+        #expect(!ScreenshotDetector.isTemporary("report.pdf"))
+    }
+
+    /// Makes an item.
+    /// - Parameter name: Its name.
+    static func item(_ name: String) -> ShelfItem {
+        // A plain dropped file.
+        ShelfItem(
+            id: UUID(), name: name, relativePath: "x/\(name)", originalPath: nil, addedAt: Date(), source: .dropped)
+    }
+
+    /// Click, ⌘-click and ⇧-click select like Finder; actions use the selection when it holds the item.
+    @Test func selection() {
+        // The model.
+        let model = ShelfModel()
+        // Four items.
+        let items = ["a", "b", "c", "d"].map(Self.item)
+        // Shown.
+        model.items = items
+        // Click b.
+        model.click(items[1], command: false, shift: false)
+        // Just b.
+        #expect(model.selection == [items[1].id])
+        // ⇧-click d.
+        model.click(items[3], command: false, shift: true)
+        // b to d.
+        #expect(model.selection == Set(items[1...3].map(\.id)))
+        // ⌘-click c.
+        model.click(items[2], command: true, shift: false)
+        // c out.
+        #expect(model.selection == [items[1].id, items[3].id])
+        // Acting on d acts on b and d, in order.
+        #expect(model.targets(for: items[3]).map(\.name) == ["b", "d"])
+        // Acting on a (unselected) acts on a alone.
+        #expect(model.targets(for: items[0]).map(\.name) == ["a"])
+    }
+}

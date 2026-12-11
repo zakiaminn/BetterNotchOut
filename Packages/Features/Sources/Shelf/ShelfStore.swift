@@ -91,9 +91,9 @@ actor ShelfStore {
         return items
     }
 
-    /// The copy's location.
+    /// The copy's location (needs only the root, so it's readable from anywhere).
     /// - Parameter item: The item.
-    func url(for item: ShelfItem) -> URL {
+    nonisolated func url(for item: ShelfItem) -> URL {
         // Under the root.
         root.appending(path: item.relativePath)
     }
