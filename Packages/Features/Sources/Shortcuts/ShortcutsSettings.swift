@@ -92,6 +92,7 @@ enum HomeControlsStore {
     }
 }
 
+/// Reordering for the lists edited in Settings.
 extension Array where Element: Identifiable {
     /// A copy with one element moved up (negative offset) or down (positive), kept inside the list.
     /// - Parameters:
