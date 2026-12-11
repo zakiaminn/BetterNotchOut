@@ -87,8 +87,8 @@ final class NotchHider {
     ///   - fullScreen: Whether it also shows over full-screen apps.
     ///   - view: What it draws.
     private static func overlay(frame: CGRect, level: NSWindow.Level, fullScreen: Bool, view: NSView) -> NSWindow {
-        // A borderless panel that never becomes key.
-        let window = NSPanel(
+        // A borderless panel that never becomes key and keeps its frame over the menu bar.
+        let window = OverlayPanel(
             contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         // Transparent outside what the view draws.
         window.isOpaque = false
@@ -141,6 +141,19 @@ enum ScreenCorner: CaseIterable {
         let y = self == .bottomLeft || self == .bottomRight ? area.minY : area.maxY - radius
         // The square.
         return CGRect(x: x, y: y, width: radius, height: radius)
+    }
+}
+
+/// A panel that keeps exactly the frame it's given. A plain panel below the menu bar's level is
+/// pushed down out of the menu bar by AppKit, which would put the strip under it instead of on it.
+private final class OverlayPanel: NSPanel {
+    /// Returns the frame unchanged.
+    /// - Parameters:
+    ///   - frameRect: The requested frame.
+    ///   - screen: The screen AppKit would constrain it to (ignored).
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        // Keep exactly the frame we asked for.
+        frameRect
     }
 }
 
