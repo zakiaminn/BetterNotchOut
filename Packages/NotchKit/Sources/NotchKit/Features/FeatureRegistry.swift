@@ -1,0 +1,264 @@
+// Foundation provides basic types.
+import Foundation
+// Observation provides the @Observable macro.
+import Observation
+
+/// Where a feature is in its lifecycle.
+public enum FeatureStatus: Equatable, Sendable {
+    /// Turned off (or never turned on); no instance exists.
+    case off
+    /// `start()` is running.
+    case starting
+    /// Running normally.
+    case running
+    /// `stop()` is running.
+    case stopping
+    /// Turned on but waiting for these permissions.
+    case needsPermission([Permission])
+    /// `start()` threw; the message is shown in Settings.
+    case failed(String)
+}
+
+/// Starts and stops features as they're turned on and off, and checks they clean up.
+///
+/// Features are constructed only when enabled (PRD rule 6) and released when disabled. After each
+/// `stop()` the registry inspects the feature's ledger; anything left is logged as a leak and
+/// released, so a buggy feature can't keep costing battery after it's off.
+@MainActor
+@Observable
+public final class FeatureRegistry {
+    /// Every feature compiled into the app, sorted by ID.
+    @ObservationIgnored public let featureTypes: [any Feature.Type]
+    /// Each feature's lifecycle status (absent means `.off`).
+    public private(set) var statuses: [FeatureID: FeatureStatus] = [:]
+    /// Resources left behind by a feature's last `stop()`, for diagnostics and tests.
+    public private(set) var leaks: [FeatureID: [ResourceLedger.Kind: Int]] = [:]
+
+    /// A running feature and the context it was given.
+    private struct Active {
+        /// The live instance.
+        let feature: any Feature
+        /// Its context, which owns its ledger.
+        let context: FeatureContext
+    }
+
+    /// Running features by ID.
+    @ObservationIgnored private var active: [FeatureID: Active] = [:]
+    /// The shared settings store.
+    @ObservationIgnored private let settings: SettingsStore
+    /// The shared permissions center.
+    @ObservationIgnored private let permissions: PermissionsCenter
+    /// The shared tab registry.
+    @ObservationIgnored private let tabs: TabRegistry
+    /// The reconcile pass in flight, so passes never interleave.
+    @ObservationIgnored private var reconcileTask: Task<Void, Never>?
+    /// Re-reconciles when permissions change.
+    @ObservationIgnored private var permissionSubscription: ChangeSubscription?
+
+    /// Creates a registry.
+    /// - Parameters:
+    ///   - featureTypes: The features to manage, usually from `FeatureDiscovery`.
+    ///   - settings: The shared settings store (holds each feature's on/off switch).
+    ///   - permissions: The shared permissions center.
+    ///   - tabs: The shared tab registry handed to each feature's context.
+    public init(
+        featureTypes: [any Feature.Type],
+        settings: SettingsStore,
+        permissions: PermissionsCenter,
+        tabs: TabRegistry
+    ) {
+        // Keep a stable order for Settings.
+        self.featureTypes = featureTypes.sorted { $0.id < $1.id }
+        // Keep the services.
+        self.settings = settings
+        // Keep the permissions center.
+        self.permissions = permissions
+        // Keep the tab registry.
+        self.tabs = tabs
+    }
+
+    /// The on/off setting for a feature: `feature.<id>.enabled`.
+    /// - Parameter type: The feature.
+    public static func enabledKey(for type: any Feature.Type) -> SettingKey<Bool> {
+        // One Bool per feature, defaulting to the feature's own preference.
+        SettingKey("feature.\(type.id.rawValue).enabled", default: type.isEnabledByDefault)
+    }
+
+    /// Whether the user has a feature turned on.
+    /// - Parameter type: The feature.
+    public func isEnabled(_ type: any Feature.Type) -> Bool {
+        // Read its switch.
+        settings[Self.enabledKey(for: type)]
+    }
+
+    /// A feature's current status.
+    /// - Parameter id: The feature's ID.
+    public func status(of id: FeatureID) -> FeatureStatus {
+        // Absent means off.
+        statuses[id] ?? .off
+    }
+
+    /// The live instance of a running feature (for tests and diagnostics).
+    /// - Parameter id: The feature's ID.
+    public func instance(of id: FeatureID) -> (any Feature)? {
+        // Look it up.
+        active[id]?.feature
+    }
+
+    /// Turns a feature on or off and applies the change.
+    /// - Parameters:
+    ///   - enabled: The new switch position.
+    ///   - type: The feature.
+    public func setEnabled(_ enabled: Bool, for type: any Feature.Type) async {
+        // Persist the switch.
+        settings[Self.enabledKey(for: type)] = enabled
+        // Start or stop to match.
+        await reconcile()
+    }
+
+    /// Starts listening for permission changes and starts every enabled feature.
+    public func start() async {
+        // Re-check features whenever a permission changes (e.g. the user just granted one).
+        if permissionSubscription == nil {
+            // Subscribe once.
+            permissionSubscription = permissions.onChange { [weak self] in
+                // Reconcile in a task; the handler itself is synchronous.
+                Task { await self?.reconcile() }
+            }
+        }
+        // Bring running features in line with their switches.
+        await reconcile()
+    }
+
+    /// Stops every running feature (on quit).
+    public func stopAll() async {
+        // Stop listening for permission changes.
+        permissionSubscription?.cancel()
+        // Forget the subscription.
+        permissionSubscription = nil
+        // Wait for any reconcile in flight.
+        await reconcileTask?.value
+        // Stop each running feature.
+        for id in active.keys.sorted() {
+            // Stop and check its ledger.
+            await stopFeature(id)
+        }
+    }
+
+    /// Starts enabled features whose permissions are granted and stops the rest.
+    ///
+    /// Passes are serialized: a call made while one is running waits for it, then runs its own.
+    public func reconcile() async {
+        // The pass currently running, if any.
+        let previous = reconcileTask
+        // Queue a new pass behind it.
+        let pass = Task { @MainActor [weak self] in
+            // Let the earlier pass finish first.
+            await previous?.value
+            // Run this pass.
+            await self?.reconcilePass()
+        }
+        // Later calls wait for this one.
+        reconcileTask = pass
+        // Wait for this pass to finish.
+        await pass.value
+    }
+
+    /// One reconcile pass over every feature.
+    private func reconcilePass() async {
+        // Visit each feature in ID order.
+        for type in featureTypes {
+            // The feature's ID.
+            let id = type.id
+            // Permissions it lacks right now.
+            let missing = permissions.missing(from: type.requiredPermissions)
+            // It should run when switched on and fully permitted.
+            let shouldRun = isEnabled(type) && missing.isEmpty
+            // Is it running now?
+            let isRunning = active[id] != nil
+            // Start, stop, or just update the status.
+            if shouldRun && !isRunning {
+                // Construct and start it.
+                await startFeature(type)
+            } else if !shouldRun && isRunning {
+                // Stop it and check its ledger.
+                await stopFeature(id)
+            }
+            // A switched-on feature waiting for permissions says so in Settings.
+            if isEnabled(type) && !missing.isEmpty {
+                // Record what it's waiting for.
+                statuses[id] = .needsPermission(missing)
+            }
+        }
+    }
+
+    /// Constructs and starts one feature.
+    /// - Parameter type: The feature to start.
+    private func startFeature(_ type: any Feature.Type) async {
+        // The feature's ID.
+        let id = type.id
+        // A fresh context with an empty ledger.
+        let context = FeatureContext(featureID: id, settings: settings, permissions: permissions, tabs: tabs)
+        // Construct the instance (cheap by contract).
+        let feature = type.init(context: context)
+        // Show progress in Settings.
+        statuses[id] = .starting
+        // Mark the start in Instruments.
+        let signpost = Log.signposter.beginInterval("feature start", "\(id.rawValue, privacy: .public)")
+        // End the interval however start goes.
+        defer { Log.signposter.endInterval("feature start", signpost) }
+        // Let the feature acquire its resources.
+        do {
+            // Start it.
+            try await feature.start()
+            // Remember it as running.
+            active[id] = Active(feature: feature, context: context)
+            // Report success.
+            statuses[id] = .running
+            // Log it.
+            Log.features.info("started \(id.rawValue, privacy: .public)")
+        } catch {
+            // A failed start must not leave half its resources behind.
+            await feature.stop()
+            // Release whatever stop() missed.
+            context.resources.releaseAll()
+            // Show the error in Settings.
+            statuses[id] = .failed(error.localizedDescription)
+            // Log it.
+            Log.features.error(
+                "\(id.rawValue, privacy: .public) failed to start: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Stops one running feature and checks that it released everything.
+    /// - Parameter id: The feature to stop.
+    private func stopFeature(_ id: FeatureID) async {
+        // Nothing to do if it isn't running.
+        guard let running = active[id] else { return }
+        // Show progress in Settings.
+        statuses[id] = .stopping
+        // Let the feature release its resources.
+        await running.feature.stop()
+        // Anything still in the ledger is a leak.
+        let leftovers = running.context.resources.summary
+        // Report and clean up leaks.
+        if leftovers.isEmpty {
+            // A clean stop clears any old leak report.
+            leaks[id] = nil
+        } else {
+            // Keep the report for diagnostics and tests.
+            leaks[id] = leftovers
+            // Log it loudly; this is a bug in the feature.
+            Log.features.fault(
+                "\(id.rawValue, privacy: .public) leaked \(String(describing: leftovers), privacy: .public)")
+            // Release them so the leak costs nothing.
+            running.context.resources.releaseAll()
+        }
+        // Drop the instance so its memory goes too.
+        active[id] = nil
+        // Report it off.
+        statuses[id] = .off
+        // Log it.
+        Log.features.info("stopped \(id.rawValue, privacy: .public)")
+    }
+}
