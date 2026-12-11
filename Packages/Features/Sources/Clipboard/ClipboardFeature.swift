@@ -15,7 +15,7 @@ import SystemBridge
 /// expansion and on-device rewriting.
 ///
 /// The pasteboard is watched by `ClipboardEngine` off the main thread with an adaptive poll of
-/// its change count (PRD §6 rule 2); the main thread only hears about new copies.
+/// its change count (the longest interval that still feels instant, 10 % leeway, slower when idle); the main thread only hears about new copies.
 @MainActor
 final class ClipboardFeature: Feature, ClipboardModelDelegate {
     /// Stable key; also names its on/off setting `feature.clipboard.enabled`.

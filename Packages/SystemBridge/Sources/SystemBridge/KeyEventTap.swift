@@ -48,7 +48,7 @@ public struct KeyStroke: Sendable, Equatable {
     }
 }
 
-/// The app's one keyboard event tap (PRD §6 rule 7): listen-only, and installed only while at
+/// The app's one keyboard event tap: listen-only, and installed only while at
 /// least one feature is subscribed. Text expansion (CLIP-10) uses it; other features that need
 /// keystrokes should subscribe here instead of creating their own tap.
 ///

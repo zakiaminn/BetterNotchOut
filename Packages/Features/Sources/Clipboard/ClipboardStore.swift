@@ -3,7 +3,7 @@ import Foundation
 // GRDB provides the SQLite database.
 import GRDB
 
-/// Clipboard history, saved lists and snippets in SQLite (CLIP-01, CLIP-09), through GRDB (PRD §8.4).
+/// Clipboard history, saved lists and snippets in SQLite (CLIP-01, CLIP-09), through GRDB.
 ///
 /// Every call is async and runs on GRDB's own queues, never the main thread, so image bytes never
 /// pass through the UI thread. The store is `Sendable`: GRDB serializes writes and allows

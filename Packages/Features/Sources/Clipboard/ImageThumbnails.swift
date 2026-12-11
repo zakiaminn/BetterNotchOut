@@ -5,7 +5,7 @@ import ImageIO
 // UniformTypeIdentifiers names the PNG output type.
 import UniformTypeIdentifiers
 
-/// Small PNG thumbnails for image clips and link icons (PRD §6 rule 6: downsample with ImageIO).
+/// Small PNG thumbnails for image clips and link icons (downsampled with ImageIO, never decoded at full size).
 /// Pure functions, called off the main thread.
 enum ImageThumbnails {
     /// Longest side of a thumbnail, in pixels (two rows of a list at 2×).

@@ -35,7 +35,7 @@ public struct FeatureID: Hashable, Sendable, Comparable, CustomStringConvertible
     }
 }
 
-/// A user-facing capability that can be turned on and off (PRD §8.3).
+/// A user-facing capability that can be turned on and off.
 ///
 /// To add a feature, write a class conforming to `Feature` anywhere in the Features package. It
 /// is found at launch by `FeatureDiscovery`; no list to edit. It is constructed only when enabled
@@ -289,6 +289,13 @@ public final class FeatureContext {
     public func setActivityTab(_ tabID: String?) {
         // Forward to the registry.
         tabs.setActivityTab(tabID)
+    }
+
+    /// Clears the current-activity mark if it's still on this tab; another feature's mark stays.
+    /// - Parameter tabID: The tab whose activity ended.
+    public func clearActivityTab(_ tabID: String) {
+        // Forward to the registry.
+        tabs.clearActivityTab(tabID)
     }
 
     /// Runs `handler` whenever a setting changes, until the feature stops.

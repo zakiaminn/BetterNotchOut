@@ -17,7 +17,7 @@ struct PollConditions: Sendable, Equatable {
     var secondsSinceLastChange: TimeInterval = .infinity
 }
 
-/// The clipboard poll's schedule (PRD §6 rule 2).
+/// The clipboard poll's schedule: the longest interval that still feels instant, with leeway, backing off when nobody's there.
 ///
 /// `NSPasteboard` has no change notification, so `changeCount` has to be polled. The schedule
 /// keeps that to the fewest wakeups that still feel instant:
@@ -39,9 +39,9 @@ enum PollPolicy {
     static let burstWindow: TimeInterval = 4
     /// Interval once the user is idle.
     static let idle: Duration = .seconds(6)
-    /// Seconds without input after which the user counts as idle (PRD: > 60 s).
+    /// Seconds without input after which the user counts as idle (over 60 s).
     static let idleThreshold: TimeInterval = 60
-    /// Fraction of each interval macOS may shift a wakeup by, to batch it with others (PRD: ≥ 10%).
+    /// Fraction of each interval macOS may shift a wakeup by, to batch it with others (at least 10 %).
     static let leewayFraction = 0.2
     /// The slowest the poll ever gets while running.
     static let longest: Duration = .seconds(30)

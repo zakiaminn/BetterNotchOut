@@ -25,6 +25,32 @@ struct FloatingPanelTests {
         #expect(FloatingPanel.origin(for: size, placement: .bottomCenter, in: visible) == CGPoint(x: 576, y: 72))
     }
 
+    /// A window made again under the same ID right after the first closes keeps saving its place.
+    @Test func remadeWindowKeepsItsName() throws {
+        // A throwaway settings store.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // One ID for both.
+        let id = "test.remade.\(UUID().uuidString)"
+        // The first window.
+        let first = FloatingPanel(
+            id: id, size: CGSize(width: 100, height: 40), placement: .bottomTrailing, settings: settings,
+            content: AnyView(Color.black))
+        // It holds the name.
+        #expect(first.window.frameAutosaveName == FloatingPanel.autosaveName(id))
+        // Closed while still alive.
+        first.close()
+        // The second, made at once.
+        let second = FloatingPanel(
+            id: id, size: CGSize(width: 100, height: 40), placement: .bottomTrailing, settings: settings,
+            content: AnyView(Color.black))
+        // It got the name.
+        #expect(second.window.frameAutosaveName == FloatingPanel.autosaveName(id))
+        // Tidy up.
+        second.close()
+        // The first is still referenced here, so it really was alive.
+        #expect(!first.isVisible)
+    }
+
     /// Captures follow the setting unless the window always hides; the ledger closes it.
     @Test func privacyAndCleanup() throws {
         // A throwaway settings store.

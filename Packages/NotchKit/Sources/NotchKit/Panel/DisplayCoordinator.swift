@@ -487,7 +487,8 @@ public final class DisplayCoordinator {
             statusWingWidth: wing,
             expandedPeek: expanded.map {
                 CGSize(width: ($0.width * scale).rounded(), height: ($0.height * scale).rounded())
-            })
+            },
+            activityBelowHeight: (activities.belowHeight * scale).rounded())
     }
 
     /// Recomputes every island's layout.

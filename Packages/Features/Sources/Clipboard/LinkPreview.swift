@@ -10,7 +10,7 @@ struct LinkPreview: Sendable, Equatable {
 }
 
 /// Fetches page titles and icons for copied links (CLIP-06). Off by default: turning it on
-/// contacts each copied link's site (PRD §11). Only HTTPS, no cookies, small reads.
+/// contacts each copied link's site. Only HTTPS, no cookies, small reads.
 enum LinkPreviewFetcher {
     /// Most bytes of a page read for its title.
     static let maxPageBytes = 256 * 1024

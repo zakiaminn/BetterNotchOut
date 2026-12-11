@@ -53,7 +53,7 @@ let featureDependencies: [Target.Dependency] = [
 /// Extra libraries a single feature needs, by feature folder name. Add a line here rather than
 /// reshaping the manifest, so parallel branches merge cleanly.
 let featureExtras: [String: [Target.Dependency]] = [
-    // Clipboard history lives in SQLite through GRDB (PRD §8.4); ⌃⌥C is a recordable shortcut.
+    // Clipboard history lives in SQLite through GRDB (bulk data goes in SQLite, settings in UserDefaults); ⌃⌥C is a recordable shortcut.
     "Clipboard": [
         .product(name: "GRDB", package: "GRDB.swift"),
         .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),

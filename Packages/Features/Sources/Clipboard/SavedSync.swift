@@ -4,7 +4,7 @@ import Foundation
 import OSLog
 
 /// Keeps saved lists and text snippets in a JSON file in iCloud Drive, so other Macs signed in
-/// to the same account see them (CLIP-09). No CloudKit entitlement is needed (PRD §7).
+/// to the same account see them (CLIP-09). No CloudKit entitlement is needed.
 ///
 /// Changes from other Macs are noticed with a file-system watch on the folder, not by polling.
 /// Each side merges by item: the newer edit wins and deletions travel as tombstones.

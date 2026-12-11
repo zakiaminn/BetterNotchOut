@@ -1,3 +1,5 @@
+// AppKit provides NSApp, for the click count.
+import AppKit
 // NotchUI provides the island shape, background, theme and motion system.
 import NotchUI
 // SwiftUI provides the view types.
@@ -59,13 +61,19 @@ struct IslandRootView: View {
             if let activityPeek, presentation == .peek || IslandPose.isPresent(pose.peek) {
                 // Laid out at full hover size and revealed by the clip as the shape grows; clicks
                 // outside its buttons open the island.
-                ActivityPeekView(layout: layout, content: activityPeek, onOpen: { island.send(.click) })
-                    // Fades with the pose.
-                    .opacity(IslandPose.opacity(pose.peek))
-                    // Same growth as the panel.
-                    .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
-                    // Takes clicks only while peeking, not while fading out.
-                    .allowsHitTesting(presentation == .peek)
+                ActivityPeekView(
+                    layout: layout, content: activityPeek,
+                    onOpen: { clicks in
+                        // Under the island's own click rules.
+                        island.openFromHoverView(clickCount: clicks)
+                    }
+                )
+                // Fades with the pose.
+                .opacity(IslandPose.opacity(pose.peek))
+                // Same growth as the panel.
+                .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
+                // Takes clicks only while peeking, not while fading out.
+                .allowsHitTesting(presentation == .peek)
             }
             // The open panel, while open or still fading.
             if presentation == .open || IslandPose.isPresent(pose.open) {
@@ -144,8 +152,8 @@ struct ActivityPeekView: View {
     let layout: IslandLayout
     /// Builds the activity's hover view.
     let content: @MainActor () -> AnyView
-    /// Opens the island; called for clicks that miss the view's own buttons.
-    let onOpen: @MainActor () -> Void
+    /// Opens the island; called with the click count for clicks that miss the view's own buttons.
+    let onOpen: @MainActor (Int) -> Void
 
     /// The notch row left clear, then the view.
     var body: some View {
@@ -169,7 +177,10 @@ struct ActivityPeekView: View {
         // Clicks anywhere in it count, not just on drawn pixels.
         .contentShape(Rectangle())
         // Clicks the view's buttons don't take open the island.
-        .onTapGesture { onOpen() }
+        .onTapGesture {
+            // Pass the click count, so double-click to open still applies.
+            onOpen(NSApp.currentEvent?.clickCount ?? 1)
+        }
         // Clear the flares.
         .padding(.horizontal, flare)
     }
@@ -193,6 +204,35 @@ struct ClosedIslandContent: View {
     var body: some View {
         // What the activities want shown.
         let arrangement = services.activities.arrangement
+        // The top activity's strip under the notch row, when the layout makes room for it.
+        let below = layout.activityBelowHeight > 0 ? arrangement.primary?.below : nil
+        // Its height this frame: all of it at rest, less while the body is still growing.
+        let belowHeight = below == nil ? 0 : min(layout.activityBelowHeight, bodySize.height)
+        // The wings' row above the strip.
+        VStack(spacing: 0) {
+            // The notch row.
+            row(arrangement: arrangement)
+                // What's left above the strip.
+                .frame(height: max(0, bodySize.height - belowHeight))
+            // The strip.
+            if let below {
+                // The activity's view.
+                below()
+                    // Its height.
+                    .frame(width: bodySize.width, height: belowHeight)
+                    // Never spills while the body grows or shrinks.
+                    .clipped()
+            }
+        }
+        // The body's size.
+        .frame(width: bodySize.width, height: bodySize.height)
+        // Clear the flares.
+        .padding(.horizontal, flare)
+    }
+
+    /// Wing, middle, wing.
+    /// - Parameter arrangement: What the activities want shown.
+    private func row(arrangement: ActivityArrangement) -> some View {
         // Side by side.
         HStack(spacing: 0) {
             // The leading wing.
@@ -208,10 +248,8 @@ struct ClosedIslandContent: View {
                 // The wing's width.
                 .frame(width: layout.statusWingWidth)
         }
-        // The body's size, with the content centered vertically.
-        .frame(width: bodySize.width, height: bodySize.height)
-        // Clear the flares.
-        .padding(.horizontal, flare)
+        // The body's width, with the content centered vertically in the row.
+        .frame(width: bodySize.width)
     }
 
     /// One wing: an activity's view when one is going on, otherwise the side's status item.

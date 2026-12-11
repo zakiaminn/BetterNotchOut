@@ -78,7 +78,7 @@ struct ClipboardPrivacyTests {
     }
 }
 
-/// The poll schedule (PRD §6 rule 2).
+/// The poll schedule.
 @Suite("Clipboard poll policy")
 struct PollPolicyTests {
     /// Active, burst, idle and suspended rates.
@@ -108,7 +108,7 @@ struct PollPolicyTests {
         #expect(PollPolicy.interval(for: worst) == .seconds(30))
     }
 
-    /// Leeway is at least 10 % (PRD rule 2).
+    /// Leeway is at least 10 %.
     @Test func leewayIsAtLeastTenPercent() {
         // Every rate.
         for interval in [PollPolicy.burst, PollPolicy.active, PollPolicy.idle] {

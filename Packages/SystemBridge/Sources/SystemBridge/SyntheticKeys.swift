@@ -5,7 +5,7 @@ import CoreGraphics
 /// backspaces to remove an abbreviation before its snippet is pasted (CLIP-10).
 ///
 /// Posting events into other apps needs Accessibility. Every call runs on this actor, never on
-/// the main thread (PRD §6 rule 3), and does nothing without the permission.
+/// the main thread, and does nothing without the permission.
 public actor SyntheticKeys {
     /// The app-wide instance.
     public static let shared = SyntheticKeys()

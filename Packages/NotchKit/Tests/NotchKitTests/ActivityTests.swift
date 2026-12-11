@@ -210,10 +210,55 @@ struct ActivityTests {
         #expect(fixture.scheduler.pendingDelays.isEmpty)
         // Clicks go to the hover view's buttons, not to the island.
         #expect(!fixture.island.handleClick(count: 1))
-        // The view opens the island for clicks outside its buttons.
-        fixture.island.send(.click)
+        // With double-click to open on, one click on the view doesn't open it.
+        fixture.settings[BehaviorSettings.doubleClickToOpen] = true
+        // A single click.
+        fixture.island.openFromHoverView(clickCount: 1)
+        // Still peeking.
+        #expect(fixture.island.state == .peek)
+        // The view opens the island for a double-click outside its buttons.
+        fixture.island.openFromHoverView(clickCount: 2)
         // Open.
         #expect(fixture.island.state == .open)
+    }
+
+    /// A held peek whose activity goes away counts down like any peek, or closes with
+    /// hover-to-open off.
+    @Test func heldPeekReleasedWhenActivityLeaves() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Hovering shows an activity's details.
+        var held = true
+        // Asked on every check.
+        fixture.island.holdsPeek = { held }
+        // The pointer arrives.
+        fixture.island.pointerMoved(inside: true)
+        // Held: no countdown.
+        #expect(fixture.scheduler.pendingDelays.isEmpty)
+        // The activity goes away.
+        held = false
+        // The layout change that follows.
+        fixture.island.releasePeekIfNoLongerHeld()
+        // Now it counts down to opening.
+        #expect(fixture.scheduler.pendingDelays.count == 1)
+        // A second island with hover-to-open off.
+        let quiet = try IslandFixture()
+        // Off.
+        quiet.settings[CoreSettings.openOnHover] = false
+        // Held at first.
+        var quietHeld = true
+        // Asked on every check.
+        quiet.island.holdsPeek = { quietHeld }
+        // The pointer arrives.
+        quiet.island.pointerMoved(inside: true)
+        // Peeking.
+        #expect(quiet.island.state == .peek)
+        // The activity goes away.
+        quietHeld = false
+        // The layout change that follows.
+        quiet.island.releasePeekIfNoLongerHeld()
+        // Back to resting.
+        #expect(quiet.island.state == .closed)
     }
 
     /// Hovering still shows an activity's details when hover-to-open is off.
@@ -258,5 +303,41 @@ struct ActivityTests {
         #expect(expanded.bottomRadius(for: .peek) > plain.bottomRadius(for: .peek))
         // The closed size doesn't change.
         #expect(expanded.bodySize(for: .closed) == plain.bodySize(for: .closed))
+    }
+
+    /// A strip under the notch row makes the closed island taller, and only the top activity's
+    /// strip counts.
+    @Test func stripBelowTheNotch() {
+        // The 14" MacBook Pro notch.
+        let geometry = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 1800, height: 1169),
+            notchRect: CGRect(x: 790, y: 1131, width: 220, height: 38), hasHardwareNotch: true)
+        // A plain layout.
+        let plain = IslandLayout(geometry: geometry)
+        // One with a 22-point strip.
+        let strip = IslandLayout(geometry: geometry, activityBelowHeight: 22)
+        // The notch row plus the strip.
+        #expect(strip.bodySize(for: .closed).height == plain.bodySize(for: .closed).height + 22)
+        // No wider.
+        #expect(strip.bodySize(for: .closed).width == plain.bodySize(for: .closed).width)
+        // A strip without a view is no strip.
+        let empty = LiveActivity(
+            id: "a", priority: .nowPlaying, leading: { Color.red }, trailing: { Color.red },
+            minimal: { Color.red }, belowHeight: 22)
+        // Nothing to make room for.
+        #expect(empty.belowHeight == 0)
+        // The center reports the top activity's strip.
+        let center = ActivityCenter()
+        // One with a strip.
+        center.set(
+            LiveActivity(
+                id: "b", priority: .nowPlaying, leading: { Color.red }, trailing: { Color.red },
+                minimal: { Color.red }, belowHeight: 22, below: { @MainActor in AnyView(Color.white) }))
+        // Its height.
+        #expect(center.layoutKey.belowHeight == 22)
+        // A higher-ranked activity without one takes over.
+        center.set(makeActivity("c", .timerEnding))
+        // No strip.
+        #expect(center.layoutKey.belowHeight == 0)
     }
 }
