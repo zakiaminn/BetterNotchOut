@@ -51,7 +51,7 @@ enum MarketHours {
         var day = calendar.startOfDay(for: date)
         // A week is always enough to reach a weekday.
         for _ in 0..<8 {
-            // 9:30 that day.
+            // A weekday whose 9:30 is still ahead.
             if isWeekday(day),
                 let open = calendar.date(
                     bySettingHour: openMinute / 60, minute: openMinute % 60, second: 0, of: day),

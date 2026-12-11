@@ -220,9 +220,9 @@ final class StocksFeature: Feature {
             // Fetch again.
             self?.refresh()
         }
-        // Stale or never fetched: fetch now too.
+        // Fetched under two minutes ago: the timer brings the next one.
         if let lastRefresh, now.timeIntervalSince(lastRefresh) < StocksSettings.refreshInterval { return }
-        // Fetch.
+        // Stale or never fetched: fetch now too.
         refresh(now: now)
     }
 
