@@ -1,54 +1,99 @@
 // AppKit provides NSScreen and the screen-parameters notification.
 import AppKit
+// ColorSync provides CGDisplayCreateUUIDFromDisplayID, a display ID that survives restarts.
+import ColorSync
 // NotchUI provides the motion system and metrics.
 import NotchUI
+// Observation provides the @Observable macro.
+import Observation
 
-/// Keeps one island per connected display (CORE-01, CORE-02).
+/// A connected display, as Settings lists it (CORE-03, LOOK-01).
+public struct ConnectedDisplay: Identifiable, Equatable, Sendable {
+    /// The display's stable key (its UUID), used in settings keys.
+    public let id: String
+    /// The name macOS gives it ("Built-in Retina Display", the monitor's model).
+    public let name: String
+    /// Whether it has a camera housing.
+    public let hasNotch: Bool
+}
+
+/// The displays connected now, for Settings.
+@MainActor
+@Observable
+public final class DisplayDirectory {
+    /// Connected displays, main display first.
+    public internal(set) var displays: [ConnectedDisplay] = []
+
+    /// Creates an empty directory; the coordinator fills it.
+    public init() {}
+}
+
+/// A display's stable identity across reconnections and restarts.
+public enum DisplayIdentity {
+    /// The display's UUID as text, or a fallback from its number when macOS has none.
+    /// - Parameter displayID: The Core Graphics display ID.
+    public static func key(for displayID: DisplayID) -> String {
+        // macOS derives the UUID from the display's EDID, so it's stable for the same monitor.
+        guard let uuid = CGDisplayCreateUUIDFromDisplayID(displayID)?.takeRetainedValue(),
+            let text = CFUUIDCreateString(nil, uuid) as String?
+        else {
+            // Fall back to the session-local number.
+            return "id-\(displayID)"
+        }
+        // The UUID string.
+        return text
+    }
+}
+
+/// Keeps one island per chosen display and applies every Appearance and Behavior setting to them
+/// (CORE-01…03, LOOK-01/02/06/10/12, BEH-*).
 ///
-/// It recomputes every notch when macOS reports a display change (plugging in a monitor, changing
-/// resolution, opening the lid), adds islands for new displays and removes islands for displays
-/// that went away. It listens to one notification and holds no timers.
+/// It recomputes notches when macOS reports a display change, rebuilds layouts when a setting,
+/// the tabs or the status items change, and shows or hides islands as the visibility monitor
+/// reports. It listens to notifications and change callbacks only; it holds no timers.
 @MainActor
 public final class DisplayCoordinator {
-    /// Typed preferences, passed to each island.
-    private let settings: SettingsStore
-    /// The shared motion system.
-    private let motion: MotionSystem
-    /// The shared tab registry.
-    private let tabs: TabRegistry
-    /// App-level actions for island buttons.
-    private let actions: IslandActions
+    /// The shared services.
+    private let services: IslandServices
     /// Size constants.
     private let metrics: IslandMetrics
-    /// One panel controller per display.
+    /// Decides when islands step aside.
+    private let visibility: VisibilityMonitor
+    /// The menu-bar blackout and rounded corners (LOOK-12).
+    private let notchHider = NotchHider()
+    /// The connected displays, for Settings.
+    public let directory: DisplayDirectory
+    /// One panel controller per display that shows the island.
     private var panels: [DisplayID: NotchPanelController] = [:]
     /// The screen-change observer, present between start and stop.
     private var screenObserver: NSObjectProtocol?
+    /// Follows every setting.
+    private var settingsSubscription: ChangeSubscription?
+    /// Follows tabs being added and removed.
+    private var tabsSubscription: ChangeSubscription?
+    /// Follows status items.
+    private var statusWatcher: ObservationWatcher?
+    /// Whether the user hid every island (BEH-06).
+    public private(set) var isUserHidden = false
+    /// The visibility settings last applied, so unrelated changes don't re-check the window server.
+    private var visibilitySnapshot: [String] = []
 
     /// Creates the coordinator.
     /// - Parameters:
-    ///   - settings: Typed preferences.
-    ///   - motion: The shared motion system.
-    ///   - tabs: The shared tab registry.
-    ///   - actions: App-level actions for island buttons.
+    ///   - services: The shared services.
+    ///   - directory: Where connected displays are listed for Settings.
     ///   - metrics: Size constants.
     public init(
-        settings: SettingsStore,
-        motion: MotionSystem,
-        tabs: TabRegistry,
-        actions: IslandActions,
-        metrics: IslandMetrics = .standard
+        services: IslandServices, directory: DisplayDirectory = DisplayDirectory(), metrics: IslandMetrics = .standard
     ) {
-        // Store the settings.
-        self.settings = settings
-        // Store the motion system.
-        self.motion = motion
-        // Store the tabs.
-        self.tabs = tabs
-        // Store the actions.
-        self.actions = actions
+        // Store the services.
+        self.services = services
+        // Store the directory.
+        self.directory = directory
         // Store the metrics.
         self.metrics = metrics
+        // The visibility monitor reads the same settings.
+        self.visibility = VisibilityMonitor(settings: services.settings)
     }
 
     /// Every live island, in display order.
@@ -57,7 +102,7 @@ public final class DisplayCoordinator {
         panels.keys.sorted().compactMap { panels[$0]?.island }
     }
 
-    /// Creates islands for the current displays and starts following display changes.
+    /// Creates islands for the current displays and starts following changes.
     public func start() {
         // Already started.
         guard screenObserver == nil else { return }
@@ -71,19 +116,56 @@ public final class DisplayCoordinator {
                 self?.rebuild()
             }
         }
+        // Any setting can change the look, size or visibility.
+        settingsSubscription = services.settings.onAnyChange { [weak self] in
+            // Apply them all.
+            self?.settingsChanged()
+        }
+        // Tabs change the panel size in dynamic mode and the bar's contents.
+        tabsSubscription = services.tabs.onChange { [weak self] in
+            // Re-lay out.
+            self?.refreshLayouts(animated: true)
+        }
+        // Status items add wings to the closed island.
+        statusWatcher = ObservationWatcher { [services] in
+            // Watch whether there are any.
+            _ = services.status.hasItems
+        } onChange: { [weak self] in
+            // Re-lay out.
+            self?.refreshLayouts(animated: true)
+        }
+        // The visibility monitor reports through one callback.
+        visibility.onChange = { [weak self] in
+            // Show or hide islands.
+            self?.refreshVisibility()
+        }
+        // Apply the motion settings.
+        applyMotionSettings()
         // Build the islands for the displays connected now.
         rebuild()
+        // Start the visibility rules the settings ask for.
+        reconfigureVisibilityIfNeeded()
     }
 
-    /// Removes every island and stops following display changes.
+    /// Removes every island and stops following changes.
     public func stop() {
-        // Remove the observer.
+        // Remove the screen observer.
         if let screenObserver {
             // Stop listening.
             NotificationCenter.default.removeObserver(screenObserver)
         }
         // Forget it.
         screenObserver = nil
+        // Stop following settings.
+        settingsSubscription?.cancel()
+        // Stop following tabs.
+        tabsSubscription?.cancel()
+        // Stop following status items.
+        statusWatcher?.cancel()
+        // Stop the visibility rules.
+        visibility.stop()
+        // Remove the notch blackout.
+        notchHider.update(screens: [], hideNotch: false, roundCorners: false, radius: 0)
         // Tear down each panel.
         for panel in panels.values {
             // Close its window and stop its island.
@@ -93,14 +175,16 @@ public final class DisplayCoordinator {
         panels.removeAll()
     }
 
-    /// The island on the display under the pointer, or on the main display.
+    // MARK: Actions
+
+    /// The island on the display under the pointer, or on the main display, or any island.
     public func islandUnderPointer() -> IslandController? {
         // Where the pointer is, in screen coordinates.
         let pointer = NSEvent.mouseLocation
         // The screen containing it, or the main screen as a fallback.
         let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
-        // That screen's island.
-        return screen?.displayID.flatMap { panels[$0]?.island }
+        // That screen's island, or any island if that display doesn't show one.
+        return screen?.displayID.flatMap { panels[$0]?.island } ?? islands.first
     }
 
     /// Opens or closes the island under the pointer (the ⌃⌥N shortcut and the menu item).
@@ -109,51 +193,363 @@ public final class DisplayCoordinator {
         islandUnderPointer()?.send(.toggle)
     }
 
+    /// Opens the island under the pointer on a tab, or closes it if it's showing that tab.
+    /// - Parameter tabID: The tab (per-tab shortcuts, CORE-07).
+    public func openTab(_ tabID: String) {
+        // Open it there.
+        islandUnderPointer()?.openTab(tabID)
+    }
+
+    /// Hides every island, or shows them again (BEH-06).
+    public func toggleHidden() {
+        // Flip.
+        isUserHidden.toggle()
+        // Log it.
+        Log.island.info("user hid islands: \(self.isUserHidden)")
+        // Apply.
+        refreshVisibility()
+    }
+
+    /// Shows a popup on the display with the pointer, or on every display (CORE-03).
+    /// - Parameter popup: What to show.
+    public func showPopup(_ popup: IslandPopup) {
+        // Follow the setting.
+        if services.settings[DisplaySettings.popupsFollowPointer] {
+            // Only the display with the pointer.
+            islandUnderPointer()?.showPopup(popup)
+        } else {
+            // Every display.
+            for island in islands {
+                // Show it there.
+                island.showPopup(popup)
+            }
+        }
+    }
+
+    // MARK: Building
+
     /// Re-reads every display and adds, updates or removes islands to match.
-    private func rebuild() {
+    /// - Parameter animated: Whether open islands animate into new sizes (settings changes do;
+    ///   display changes don't).
+    private func rebuild(animated: Bool = false) {
         // Displays seen this pass.
         var connected = Set<DisplayID>()
+        // Displays listed for Settings.
+        var listed: [ConnectedDisplay] = []
         // Walk every screen macOS reports.
         for screen in NSScreen.screens {
             // Screens without an ID can't be tracked.
             guard let displayID = screen.displayID else { continue }
-            // Mark it connected.
-            connected.insert(displayID)
+            // Its stable key.
+            let key = DisplayIdentity.key(for: displayID)
             // Where its notch is now.
-            let geometry = NotchGeometry.resolve(for: screen, metrics: metrics)
-            // The layout for that geometry.
-            let layout = IslandLayout(geometry: geometry, metrics: metrics)
+            let geometry = NotchGeometry.resolve(
+                for: screen, metrics: metrics, ignoreHardwareNotch: services.settings[DebugSettings.simulateNoNotch])
+            // List it for Settings.
+            listed.append(ConnectedDisplay(id: key, name: screen.localizedName, hasNotch: geometry.hasHardwareNotch))
+            // The user may have turned the island off on this display.
+            guard services.settings[DisplaySettings.enabled(forDisplay: key)] else { continue }
+            // Mark it as showing an island.
+            connected.insert(displayID)
             // Update an existing island, or create a new one.
             if let existing = panels[displayID] {
                 // Give the island its new layout.
-                existing.island.updateLayout(layout)
-                // Move the window to match.
-                existing.layoutDidChange()
+                existing.island.applyLayout(
+                    layout(geometry: geometry, displayKey: key, island: existing.island), animated: animated)
             } else {
                 // A new island for a new display.
                 let island = IslandController(
-                    displayID: displayID, layout: layout, settings: settings, motion: motion,
-                    scheduler: TaskIslandScheduler(), input: SystemIslandInputMonitor())
+                    displayID: displayID, layout: layout(geometry: geometry, displayKey: key, island: nil),
+                    settings: services.settings, motion: services.motion, scheduler: TaskIslandScheduler(),
+                    input: SystemIslandInputMonitor())
                 // Its window.
-                let panel = NotchPanelController(island: island, tabs: tabs, motion: motion, actions: actions)
+                let panel = NotchPanelController(island: island, services: services)
+                // Wire the island to the services it asks for.
+                connect(island, geometry: geometry, displayKey: key)
                 // Track it.
                 panels[displayID] = panel
-                // Put it on screen.
-                island.send(.show)
                 // Log the geometry (no user data).
                 Log.displays.info(
                     "island on display \(displayID): notch \(String(describing: geometry.notchRect), privacy: .public), hardware \(geometry.hasHardwareNotch)"
                 )
             }
         }
-        // Remove islands whose display went away.
+        // Remove islands whose display went away or was turned off.
         for displayID in panels.keys where !connected.contains(displayID) {
             // Close its window and stop its island.
             panels[displayID]?.tearDown()
             // Forget it.
             panels[displayID] = nil
             // Log it.
-            Log.displays.info("display \(displayID) disconnected")
+            Log.displays.info("display \(displayID) has no island now")
         }
+        // Main display first in Settings.
+        let mainKey = NSScreen.main?.displayID.map(DisplayIdentity.key(for:))
+        // Sort: main first, then by name.
+        let sorted = listed.sorted { ($0.id == mainKey ? 0 : 1, $0.name) < ($1.id == mainKey ? 0 : 1, $1.name) }
+        // Publish only real changes.
+        if directory.displays != sorted { directory.displays = sorted }
+        // The menu-bar blackout follows the displays (LOOK-12).
+        updateNotchHider()
+        // Show or hide every island.
+        refreshVisibility()
+    }
+
+    /// Gives a new island the callbacks it uses to ask for layouts and tabs.
+    /// - Parameters:
+    ///   - island: The new island.
+    ///   - geometry: Its display's geometry (refreshed from the screen on each layout).
+    ///   - displayKey: Its display's stable key.
+    private func connect(_ island: IslandController, geometry: NotchGeometry, displayKey: String) {
+        // The services, captured without self.
+        let services = services
+        // Recompute this island's layout on request (tab switch, corner drag).
+        island.onNeedsLayout = { [weak self, weak island] animated in
+            // Both must still exist.
+            guard let self, let island else { return }
+            // Recompute from the current layout's geometry.
+            island.applyLayout(
+                self.layout(geometry: island.layout.geometry, displayKey: displayKey, island: island),
+                animated: animated)
+        }
+        // The tab to open on (CORE-06).
+        island.tabOnOpen = { [weak island] in
+            // Resolve against the current tabs.
+            Self.tabOnOpen(services: services, current: island?.selectedTabID)
+        }
+        // Keyboard and swipe navigation order (CORE-07).
+        island.navigableTabIDs = { [weak island] in
+            // The same tabs the bar shows for this island's width.
+            island.map { services.arrangement(for: $0.layout).navigableIDs } ?? []
+        }
+        // Remember the last tab used.
+        island.onTabSelected = { tabID in
+            // Persist it, unless it's the All Tools grid.
+            if tabID != TabArrangement.allToolsID { services.settings[TabSettings.lastUsedTab] = tabID }
+        }
+    }
+
+    /// The tab an island opens on (CORE-06): the current activity's, the default, or the last used.
+    /// - Parameters:
+    ///   - services: The shared services.
+    ///   - current: The island's current tab.
+    static func tabOnOpen(services: IslandServices, current: String?) -> String? {
+        // Shorthand.
+        let settings = services.settings
+        // Tabs still in the island.
+        let available = Set(services.arrangement().ordered.map(\.id))
+        // An activity going on wins, when the user wants that.
+        if settings[TabSettings.openOnActivity], let activity = services.tabs.activityTabID,
+            available.contains(activity)
+        {
+            // Jump there.
+            return activity
+        }
+        // A chosen default tab next.
+        let chosen = settings[TabSettings.defaultTab]
+        // Only if it still exists.
+        if !chosen.isEmpty, available.contains(chosen) { return chosen }
+        // Otherwise the last used (this island's own, or the remembered one after a restart).
+        if let current, available.contains(current) || current == TabArrangement.allToolsID { return current }
+        // The remembered one.
+        let last = settings[TabSettings.lastUsedTab]
+        // Only if it still exists; nil lets the panel pick its first tab.
+        return available.contains(last) ? last : nil
+    }
+
+    /// The layout for an island from its display's geometry and the current settings.
+    /// - Parameters:
+    ///   - geometry: The display's notch geometry.
+    ///   - displayKey: The display's stable key.
+    ///   - island: The island, for its selected tab and any corner drag in progress.
+    func layout(geometry: NotchGeometry, displayKey: String, island: IslandController?) -> IslandLayout {
+        // Shorthand.
+        let settings = services.settings
+        // The minimal layout's scale (1 when off).
+        let scale = services.minimalScale
+        // The user's shape for this display.
+        let choice = settings[AppearanceSettings.shape(forDisplay: displayKey)]
+        // Automatic hugs real notches and floats elsewhere.
+        let style: IslandShapeStyle =
+            switch choice {
+            // Follow the hardware.
+            case .automatic: geometry.hasHardwareNotch ? .notch : .pill
+            // Always hug.
+            case .notch: .notch
+            // Always float.
+            case .pill: .pill
+            }
+        // The pill size, clamped.
+        let pillScale = Self.clamp(settings[AppearanceSettings.pillScale], AppearanceSettings.pillScaleRange)
+        // The extra height, clamped.
+        let extraHeight = Self.clamp(
+            settings[AppearanceSettings.pillExtraHeight], AppearanceSettings.pillExtraHeightRange)
+        // The panel size from the settings, scaled for the minimal layout.
+        var width = Self.clamp(settings[AppearanceSettings.panelWidth], AppearanceSettings.panelWidthRange) * scale
+        // The content height in fixed mode.
+        var height = Self.clamp(settings[AppearanceSettings.panelHeight], AppearanceSettings.panelHeightRange) * scale
+        // The tab whose size applies.
+        let tabID = island?.selectedTabID ?? services.arrangement().bar.first?.id
+        // Dynamic mode uses the tab's own height, up to the maximum.
+        if settings[AppearanceSettings.panelHeightMode] == .dynamic, let tabID,
+            let preferred = services.tabs.tab(id: tabID)?.preferredHeight
+        {
+            // The cap.
+            let cap = Self.clamp(settings[AppearanceSettings.panelMaxHeight], AppearanceSettings.panelHeightRange)
+            // The tab's height, capped and scaled.
+            height = min(preferred, cap) * scale
+        }
+        // A size dragged out for this tab wins (CORE-07).
+        if let tabID {
+            // Its width, if set.
+            let tabWidth = settings[TabSettings.width(forTab: tabID)]
+            // Use it.
+            if tabWidth > 0 { width = tabWidth }
+            // Its height, if set.
+            let tabHeight = settings[TabSettings.height(forTab: tabID)]
+            // Use it.
+            if tabHeight > 0 { height = tabHeight }
+        }
+        // A drag in progress wins over everything.
+        if let override = island?.resizeOverride {
+            // The dragged width.
+            width = override.width
+            // The dragged height.
+            height = override.height
+        }
+        // The extra tab bar row, by placement.
+        let rowHeight: CGFloat =
+            switch settings[TabSettings.placement] {
+            // In the notch row: no extra row.
+            case .besideNotch: 0
+            // A row under the notch row.
+            case .header: (30 * scale).rounded()
+            // A row along the bottom.
+            case .dock: (34 * scale).rounded()
+            }
+        // Status wings only when something is posted (CORE-10).
+        let wing = services.status.hasItems ? metrics.statusWingWidth * scale : 0
+        // Put it together.
+        return IslandLayout(
+            geometry: geometry, metrics: metrics, style: style, closedScale: pillScale * scale,
+            closedExtraHeight: extraHeight, openWidth: width, openContentHeight: height, tabBarRowHeight: rowHeight,
+            statusWingWidth: wing)
+    }
+
+    /// Recomputes every island's layout.
+    /// - Parameter animated: Whether to animate open islands into their new size.
+    private func refreshLayouts(animated: Bool) {
+        // Each island in turn.
+        for island in islands {
+            // Ask the island's own hook, which knows its display key.
+            island.onNeedsLayout?(animated)
+        }
+    }
+
+    /// Applies hide reasons and window options to every island.
+    private func refreshVisibility() {
+        // Every display's frame, to place the menu bar.
+        let screens = NSScreen.screens.map(\.frame)
+        // Shorthand.
+        let settings = services.settings
+        // Each island.
+        for (displayID, panel) in panels {
+            // The island.
+            let island = panel.island
+            // The rules' reasons.
+            var reasons = visibility.reasons(
+                for: displayID, screenFrame: island.layout.geometry.screenFrame,
+                closedFrame: island.layout.windowFrame(for: .closed), screens: screens)
+            // Plus the user's own hide.
+            if isUserHidden { reasons.insert(.userHidden) }
+            // Apply.
+            island.setHideReasons(reasons)
+            // Capture privacy and Mission Control behavior.
+            panel.applyWindowOptions(
+                capturePrivacy: settings[BehaviorSettings.capturePrivacy],
+                hideInMissionControl: settings[BehaviorSettings.hideInMissionControl])
+        }
+    }
+
+    // MARK: Settings
+
+    /// Applies a settings change everywhere.
+    private func settingsChanged() {
+        // Motion presets, speed, Reduce Motion and haptics.
+        applyMotionSettings()
+        // Displays turned on or off, shapes and sizes, animating open panels.
+        rebuild(animated: true)
+        // New visibility rules, only when they changed.
+        reconfigureVisibilityIfNeeded()
+    }
+
+    /// Re-arms the visibility monitor when one of its settings changed.
+    private func reconfigureVisibilityIfNeeded() {
+        // Shorthand.
+        let settings = services.settings
+        // Everything the monitor's observers depend on, as text.
+        let snapshot =
+            settings[BehaviorSettings.hiddenApps] + [
+                String(settings[BehaviorSettings.hideWhenMenusOverlap]), settings[BehaviorSettings.fullScreen].rawValue,
+                settings[BehaviorSettings.capturePrivacy].rawValue,
+            ]
+        // Unchanged: nothing to do.
+        guard snapshot != visibilitySnapshot else { return }
+        // Remember it.
+        visibilitySnapshot = snapshot
+        // Re-arm.
+        visibility.reconfigure()
+    }
+
+    /// Copies the motion settings into the shared motion system (LOOK-09).
+    private func applyMotionSettings() {
+        // Shorthand.
+        let settings = services.settings
+        // The motion system.
+        let motion = services.motion
+        // The style preset.
+        if motion.style != settings[AppearanceSettings.motionStyle] {
+            motion.style = settings[AppearanceSettings.motionStyle]
+        }
+        // The speed, clamped.
+        let speed = Self.clamp(settings[AppearanceSettings.motionSpeed], MotionSystem.speedRange)
+        // Only on change.
+        if motion.speedMultiplier != speed { motion.speedMultiplier = speed }
+        // The app's own Reduce Motion.
+        if motion.appReduceMotion != settings[AppearanceSettings.reduceMotion] {
+            // Store it.
+            motion.appReduceMotion = settings[AppearanceSettings.reduceMotion]
+        }
+        // Haptics.
+        if motion.hapticsEnabled != settings[AppearanceSettings.haptics] {
+            // Store it.
+            motion.hapticsEnabled = settings[AppearanceSettings.haptics]
+        }
+    }
+
+    /// Applies the hide-the-notch settings to the current displays (LOOK-12).
+    private func updateNotchHider() {
+        // Shorthand.
+        let settings = services.settings
+        // Every display, with whether it has a notch.
+        let screens = NSScreen.screens.map { screen in
+            // The screen and whether it has a camera housing.
+            (screen: screen, hasNotch: screen.safeAreaInsets.top > 0)
+        }
+        // Apply.
+        notchHider.update(
+            screens: screens, hideNotch: settings[AppearanceSettings.hideNotch],
+            roundCorners: settings[AppearanceSettings.roundScreenCorners],
+            radius: Self.clamp(
+                settings[AppearanceSettings.screenCornerRadius], AppearanceSettings.screenCornerRadiusRange))
+    }
+
+    /// Clamps a value into a range.
+    /// - Parameters:
+    ///   - value: The value.
+    ///   - range: The allowed range.
+    static func clamp(_ value: Double, _ range: ClosedRange<Double>) -> CGFloat {
+        // Bound both ends.
+        CGFloat(min(max(value, range.lowerBound), range.upperBound))
     }
 }
