@@ -11,6 +11,10 @@ public enum CorePageID {
     public static let general = "general"
     /// Island: opening and closing behavior.
     public static let island = "island"
+    /// Appearance: shape, size, materials, fill, clock, panel, type, motion (LOOK-*).
+    public static let appearance = "appearance"
+    /// Tabs: favorites, placement, sizes, shortcuts and header buttons (CORE-06…08).
+    public static let tabs = "tabs"
     /// Shortcuts: the recordable shortcuts.
     public static let shortcuts = "shortcuts"
     /// Features: one switch per feature.
