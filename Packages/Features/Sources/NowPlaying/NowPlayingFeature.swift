@@ -355,6 +355,8 @@ final class NowPlayingFeature: Feature {
         cancelLyricsLookup()
         // Off: nothing leaves the Mac.
         guard wantsLyrics, let query = model.lyricsQuery else { return }
+        // Where to look, in order.
+        let providers = context.settings[NowPlayingSettings.lyricsSource].providers
         // A task owned by the ledger.
         lyricsToken = context.resources.task { [weak self, lyricsClient] in
             // Let quick skips settle.
@@ -362,7 +364,7 @@ final class NowPlayingFeature: Feature {
             // Skipped again, or stopped.
             guard !Task.isCancelled else { return }
             // Ask (cached songs answer at once).
-            let lines = await lyricsClient.lyrics(for: query)
+            let lines = await lyricsClient.lyrics(for: query, from: providers)
             // Stopped meanwhile.
             guard !Task.isCancelled else { return }
             // Use them.
@@ -487,10 +489,14 @@ final class NowPlayingFeature: Feature {
         // Already made.
         if let desktopLyrics { return desktopLyrics }
         // The view.
-        let view = DesktopLyricsView(model: model, offset: context.settings[NowPlayingSettings.lyricsOffset])
+        // Whether translations show under the lines.
+        let translations = context.settings[NowPlayingSettings.lyricsTranslations]
+        let view = DesktopLyricsView(
+            model: model, offset: context.settings[NowPlayingSettings.lyricsOffset], showsTranslations: translations)
         // The window, low in the middle until moved.
         let panel = FloatingPanel(
-            id: "nowPlaying.lyrics", size: DesktopLyricsView.size, placement: .bottomCenter,
+            id: "nowPlaying.lyrics", size: DesktopLyricsView.size(showsTranslations: translations),
+            placement: .bottomCenter,
             settings: context.settings, alwaysHiddenFromCaptures: true, content: AnyView(view))
         // Closed on stop.
         desktopLyricsToken = context.resources.own(panel)
@@ -955,6 +961,20 @@ final class NowPlayingFeature: Feature {
         context.onSettingChange(NowPlayingSettings.lyrics) { [weak self] _ in
             // Look up, forget or resize.
             self?.lyricsSettingChanged()
+        }
+        // A different provider: look the song up again.
+        context.onSettingChange(NowPlayingSettings.lyricsSource) { [weak self] _ in
+            // Forget the old lines.
+            self?.model.clearLyrics()
+            // Ask again.
+            self?.fetchLyrics()
+            // The strip goes until they arrive.
+            self?.repostIfShown()
+        }
+        // Translations on or off change the floating line's size.
+        context.onSettingChange(NowPlayingSettings.lyricsTranslations) { [weak self] _ in
+            // Remade at the new size.
+            self?.remakeFloatingWindows()
         }
         // The lyrics offset changes what the wing and the floating line show.
         context.onSettingChange(NowPlayingSettings.lyricsOffset) { [weak self] _ in

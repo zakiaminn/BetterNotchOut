@@ -196,6 +196,44 @@ extension NowPlayingFeature {
                                 "A line of lyrics floats above your windows while a song plays. Drag it anywhere. It hides while paused, locked or mirroring, and never shows in screenshots or recordings.",
                             bundle: .module))
                 },
+                // Where lyrics come from.
+                SettingsRow(
+                    id: "lyricsSource", title: String(localized: "Lyrics source", bundle: .module), section: lyrics,
+                    keywords: ["lyrics", "source", "provider", "lrclib", "netease", "translation"]
+                ) {
+                    // A menu of three.
+                    ChoicePickerRow(
+                        settings: settings, key: NowPlayingSettings.lyricsSource,
+                        title: String(localized: "Lyrics source", bundle: .module),
+                        detail: String(
+                            localized:
+                                "NetEase Cloud Music has more Asian songs and translations. When it's chosen, it's sent the same song details as LRCLIB.",
+                            bundle: .module),
+                        choices: [
+                            // LRCLIB only.
+                            SettingChoice(.lrclib, String(localized: "LRCLIB", bundle: .module)),
+                            // LRCLIB first.
+                            SettingChoice(
+                                .lrclibThenNetEase, String(localized: "LRCLIB, then NetEase", bundle: .module)),
+                            // NetEase first.
+                            SettingChoice(
+                                .netEaseThenLrclib, String(localized: "NetEase, then LRCLIB", bundle: .module)),
+                        ])
+                },
+                // Translations.
+                SettingsRow(
+                    id: "lyricsTranslations", title: String(localized: "Translations", bundle: .module),
+                    section: lyrics, keywords: ["lyrics", "translation", "translate", "netease"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: NowPlayingSettings.lyricsTranslations,
+                        title: String(localized: "Show translations", bundle: .module),
+                        detail: String(
+                            localized:
+                                "Under the lyrics on the desktop, for songs whose lyrics came from NetEase with a translation.",
+                            bundle: .module))
+                },
                 // Floating player.
                 SettingsRow(
                     id: "floatingPlayer", title: String(localized: "Floating player", bundle: .module),

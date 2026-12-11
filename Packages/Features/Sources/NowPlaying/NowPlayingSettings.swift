@@ -25,6 +25,29 @@ enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
     case belowNotch
 }
 
+/// Where lyrics are looked up (MUS-04).
+enum LyricsSource: String, CaseIterable, Sendable, SettingValue {
+    /// LRCLIB only.
+    case lrclib
+    /// LRCLIB, then NetEase for songs LRCLIB doesn't have.
+    case lrclibThenNetEase
+    /// NetEase first (it has translations), then LRCLIB.
+    case netEaseThenLrclib
+
+    /// The providers to ask, in order.
+    var providers: [LyricsProvider] {
+        // By choice.
+        switch self {
+        // One.
+        case .lrclib: [.lrclib]
+        // LRCLIB first.
+        case .lrclibThenNetEase: [.lrclib, .netEase]
+        // NetEase first.
+        case .netEaseThenLrclib: [.netEase, .lrclib]
+        }
+    }
+}
+
 /// What moves the bars beside the notch (MUS-07).
 enum VisualizerStyle: String, CaseIterable, Sendable, SettingValue {
     /// Their own gentle rhythm, which needs no permission.
@@ -69,6 +92,10 @@ enum NowPlayingSettings {
     static let lyricsOffsetChoices: [Double] = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1]
     /// A floating lyrics line on the desktop (MUS-05); looks lyrics up like `lyrics`.
     static let desktopLyrics = SettingKey<Bool>("nowPlaying.desktopLyrics", default: false)
+    /// Where lyrics are looked up.
+    static let lyricsSource = SettingKey<LyricsSource>("nowPlaying.lyricsSource", default: .lrclib)
+    /// Whether translations show under the lyrics on the desktop, where the provider has them.
+    static let lyricsTranslations = SettingKey<Bool>("nowPlaying.lyricsTranslations", default: false)
     /// A small player floating above other windows (MUS-06).
     static let floatingPlayer = SettingKey<Bool>("nowPlaying.floatingPlayer", default: false)
     /// The app the play button opens when nothing is playing (MUS-13); empty means Music.

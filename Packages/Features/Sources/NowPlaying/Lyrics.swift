@@ -7,6 +7,8 @@ struct LyricLine: Equatable, Sendable {
     let time: TimeInterval
     /// The words; empty for an instrumental gap.
     let text: String
+    /// The line in the user's language, when the provider has one (NetEase translations).
+    var translation: String?
 }
 
 /// Reads LRC text ("[01:23.45] words") into timed lines (MUS-04). Pure, so every rule is tested.
@@ -106,9 +108,26 @@ struct LyricsQuery: Hashable, Sendable {
     let duration: Int?
 }
 
-/// Fetches synced lyrics from LRCLIB (MUS-04). Sends the title, artist, album and length, and
-/// nothing else; only runs while the user has lyrics turned on (PRD §11).
+/// Where lyrics are looked up (MUS-04).
+enum LyricsProvider: Hashable, Sendable {
+    /// LRCLIB, an open lyrics database.
+    case lrclib
+    /// NetEase Cloud Music, which also has translations; optional and off by default (PRD R9).
+    case netEase
+}
+
+/// Fetches synced lyrics from LRCLIB, and from NetEase when the user turns it on (MUS-04). Sends
+/// the title, artist, album and length, and nothing else; only runs while the user has lyrics
+/// turned on (PRD §11).
 actor LyricsClient {
+    /// A cached answer's key: the song and where it was looked up.
+    struct CacheKey: Hashable {
+        /// The song.
+        let query: LyricsQuery
+        /// The providers, in the order asked.
+        let providers: [LyricsProvider]
+    }
+
     /// LRCLIB's lookup endpoint.
     static let endpoint = URL(string: "https://lrclib.net/api/get")
     /// LRCLIB's search endpoint, for when the exact lookup misses.
@@ -118,19 +137,63 @@ actor LyricsClient {
 
     /// A session that stores nothing on disk: no cookies, no cache.
     private let session = URLSession(configuration: .ephemeral)
+    /// NetEase's search endpoint.
+    static let netEaseSearchEndpoint = URL(string: "https://music.163.com/api/search/get")
+    /// NetEase's lyrics endpoint.
+    static let netEaseLyricEndpoint = URL(string: "https://music.163.com/api/song/lyric")
+
     /// Recent answers, including "no lyrics", so a song is looked up once.
-    private var cache: [LyricsQuery: [LyricLine]] = [:]
+    private var cache: [CacheKey: [LyricLine]] = [:]
     /// The order songs were cached in, oldest first, to evict.
-    private var cacheOrder: [LyricsQuery] = []
+    private var cacheOrder: [CacheKey] = []
+
+    /// The lyrics for a song from the first provider that has them: timed lines, empty when none
+    /// has any, or nil when a lookup failed and none had lines (try again later).
+    /// - Parameters:
+    ///   - query: The song.
+    ///   - providers: Where to look, in order.
+    func lyrics(for query: LyricsQuery, from providers: [LyricsProvider] = [.lrclib]) async -> [LyricLine]? {
+        // The cache key.
+        let key = CacheKey(query: query, providers: providers)
+        // Answered before.
+        if let cached = cache[key] { return cached }
+        // Whether any provider failed rather than answering "none".
+        var failed = false
+        // Each provider in turn.
+        for provider in providers {
+            // Its answer.
+            let lines: [LyricLine]?
+            // Ask it.
+            switch provider {
+            // LRCLIB.
+            case .lrclib: lines = await lrclibLyrics(for: query)
+            // NetEase.
+            case .netEase: lines = await netEaseLyrics(for: query)
+            }
+            // Found: remember and hand back.
+            if let lines, !lines.isEmpty {
+                // Remember it.
+                store(lines, for: key)
+                // Hand it back.
+                return lines
+            }
+            // Note a failure.
+            if lines == nil { failed = true }
+        }
+        // A failure may be temporary: don't remember it.
+        if failed { return nil }
+        // Every provider said none: remember that.
+        store([], for: key)
+        // None.
+        return []
+    }
 
     /// The lyrics for a song: timed lines, empty when LRCLIB has none or only plain text, or nil
     /// when the lookup failed (try again later). Asks for the exact song first, then searches by
     /// title and artist when the album or length didn't match (streaming apps name albums
     /// differently).
     /// - Parameter query: The song.
-    func lyrics(for query: LyricsQuery) async -> [LyricLine]? {
-        // Answered before.
-        if let cached = cache[query] { return cached }
+    private func lrclibLyrics(for query: LyricsQuery) async -> [LyricLine]? {
         // The exact lookup needs an album and a length; without them go straight to search.
         if !query.album.isEmpty, query.duration != nil, let request = Self.request(for: query) {
             // Ask.
@@ -141,8 +204,6 @@ actor LyricsClient {
                 let lines = Self.parseResponse(data)
                 // Synced lyrics, or an instrumental: no need to search.
                 if !lines.isEmpty || Self.isInstrumental(data) {
-                    // Remember it.
-                    store(lines, for: query)
                     // Hand it back.
                     return lines
                 }
@@ -154,12 +215,26 @@ actor LyricsClient {
         // Search by title and artist.
         guard let request = Self.searchRequest(for: query), let (data, status) = await fetch(request), status == 200
         else { return nil }
-        // The best synced match.
-        let lines = Self.parseSearch(data, duration: query.duration)
-        // Remember it, even when empty.
-        store(lines, for: query)
-        // Hand it back.
-        return lines
+        // The best synced match, or none.
+        return Self.parseSearch(data, duration: query.duration)
+    }
+
+    /// The lyrics for a song from NetEase, with translations where it has them; empty when it has
+    /// none, nil when a lookup failed.
+    /// - Parameter query: The song.
+    private func netEaseLyrics(for query: LyricsQuery) async -> [LyricLine]? {
+        // Search by title and artist.
+        guard let search = Self.netEaseSearchRequest(for: query), let (data, status) = await fetch(search),
+            status == 200
+        else { return nil }
+        // The best match, or none.
+        guard let songID = Self.parseNetEaseSearch(data, for: query) else { return [] }
+        // Its lyrics.
+        guard let request = Self.netEaseLyricRequest(songID: songID),
+            let (lyricData, lyricStatus) = await fetch(request), lyricStatus == 200
+        else { return nil }
+        // Timed lines with translations.
+        return Self.parseNetEaseLyrics(lyricData)
     }
 
     /// Sends a request and returns the body and status, or nil when it failed.
@@ -176,8 +251,8 @@ actor LyricsClient {
     /// Adds an answer to the cache, dropping the oldest past the limit.
     /// - Parameters:
     ///   - lines: The answer.
-    ///   - query: The song.
-    private func store(_ lines: [LyricLine], for query: LyricsQuery) {
+    ///   - query: The song and where it was looked up.
+    private func store(_ lines: [LyricLine], for query: CacheKey) {
         // New songs go to the end of the order.
         if cache[query] == nil { cacheOrder.append(query) }
         // Store.
@@ -289,5 +364,142 @@ actor LyricsClient {
         guard let synced = object["syncedLyrics"] as? String else { return [] }
         // Parse it.
         return LyricsParser.parse(synced)
+    }
+
+    // MARK: NetEase
+
+    /// NetEase's song search for a song's title and artist.
+    /// - Parameter query: The song.
+    static func netEaseSearchRequest(for query: LyricsQuery) -> URLRequest? {
+        // The endpoint.
+        guard let netEaseSearchEndpoint,
+            var components = URLComponents(url: netEaseSearchEndpoint, resolvingAgainstBaseURL: false)
+        else { return nil }
+        // Title and artist as one search, songs only (type 1), a few results.
+        components.queryItems = [
+            URLQueryItem(name: "s", value: "\(query.title) \(query.artist)"),
+            URLQueryItem(name: "type", value: "1"),
+            URLQueryItem(name: "limit", value: "10"),
+        ]
+        // The URL.
+        guard let url = components.url else { return nil }
+        // Short timeout.
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        // Say who's asking.
+        request.setValue("BetterNotchOut (open source)", forHTTPHeaderField: "User-Agent")
+        // Done.
+        return request
+    }
+
+    /// NetEase's lyrics, with the translation, for a song.
+    /// - Parameter songID: NetEase's song ID.
+    static func netEaseLyricRequest(songID: Int) -> URLRequest? {
+        // The endpoint.
+        guard let netEaseLyricEndpoint,
+            var components = URLComponents(url: netEaseLyricEndpoint, resolvingAgainstBaseURL: false)
+        else { return nil }
+        // The song, the original lyrics (lv) and the translation (tv).
+        components.queryItems = [
+            URLQueryItem(name: "id", value: String(songID)),
+            URLQueryItem(name: "lv", value: "1"),
+            URLQueryItem(name: "tv", value: "-1"),
+        ]
+        // The URL.
+        guard let url = components.url else { return nil }
+        // Short timeout.
+        var request = URLRequest(url: url, timeoutInterval: 10)
+        // Say who's asking.
+        request.setValue("BetterNotchOut (open source)", forHTTPHeaderField: "User-Agent")
+        // Done.
+        return request
+    }
+
+    /// A title or artist reduced for comparing: lowercase, without bracketed parts such as
+    /// "(Remastered)" or "[Live]", or a " - 2009 Remaster" tail.
+    /// - Parameter text: The name.
+    static func comparable(_ text: String) -> String {
+        // Brackets and their contents out.
+        var result = text.replacingOccurrences(
+            of: #"\s*[\(\[（【][^\)\]）】]*[\)\]）】]"#, with: "", options: .regularExpression)
+        // A " - ..." tail out.
+        if let dash = result.range(of: " - ") { result = String(result[..<dash.lowerBound]) }
+        // Lowercase, trimmed.
+        return result.lowercased().trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Picks the search result that is the song: same title and an artist in common, and within
+    /// 3 seconds of its length when that's known.
+    /// - Parameters:
+    ///   - data: The search response.
+    ///   - query: The song.
+    /// - Returns: NetEase's song ID, or nil when nothing matches.
+    static func parseNetEaseSearch(_ data: Data, for query: LyricsQuery) -> Int? {
+        // The songs.
+        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+            let result = object["result"] as? [String: Any], let songs = result["songs"] as? [[String: Any]]
+        else { return nil }
+        // What we're looking for.
+        let title = comparable(query.title)
+        // The artist, lowercase.
+        let artist = query.artist.lowercased()
+        // Each result in order.
+        for song in songs {
+            // Its ID.
+            guard let id = song["id"] as? Int, let name = song["name"] as? String else { continue }
+            // Same title.
+            guard comparable(name) == title else { continue }
+            // Its artists.
+            let artists = (song["artists"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
+            // One of them in ours ("A & B" contains "A").
+            guard artists.contains(where: { !$0.isEmpty && artist.contains($0.lowercased()) }) else { continue }
+            // Within 3 seconds when both lengths are known (NetEase's are in milliseconds).
+            if let duration = query.duration, let length = song["duration"] as? Double,
+                abs(length / 1000 - Double(duration)) > 3
+            {
+                // A different recording.
+                continue
+            }
+            // Found.
+            return id
+        }
+        // Nothing matched.
+        return nil
+    }
+
+    /// Credit lines NetEase puts before the lyrics ("作词 : …", "Composed by : …").
+    static let creditPattern =
+        #"^\s*(作词|作曲|编曲|制作人|监制|混音|母带|和声|录音|出品|发行|吉他|贝斯|鼓|弦乐|lyrics by|lyricist|composed by|composer|arranged by|arranger|produced by|producer|written by)\s*[:：]"#
+
+    /// Reads NetEase's lyrics: the timed original without credit lines, each with the translation
+    /// that starts at the same moment.
+    /// - Parameter data: The lyrics response.
+    static func parseNetEaseLyrics(_ data: Data) -> [LyricLine] {
+        // The response.
+        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return [] }
+        // Instrumental or not yet collected: nothing.
+        if object["nolyric"] as? Bool == true || object["uncollected"] as? Bool == true { return [] }
+        // The original.
+        let original = ((object["lrc"] as? [String: Any])?["lyric"] as? String).map(LyricsParser.parse) ?? []
+        // The translation.
+        let translated = ((object["tlyric"] as? [String: Any])?["lyric"] as? String).map(LyricsParser.parse) ?? []
+        // Translations by start time, to the hundredth of a second.
+        var translations: [Int: String] = [:]
+        // Each translated line.
+        for line in translated where !line.text.isEmpty {
+            // Keyed by time.
+            translations[Int((line.time * 100).rounded())] = line.text
+        }
+        // The original without credits, each with its translation.
+        return original.compactMap { line in
+            // A credit line.
+            if line.text.range(of: creditPattern, options: [.regularExpression, .caseInsensitive]) != nil {
+                // Skip it.
+                return nil
+            }
+            // The translation starting at the same time.
+            let translation = translations[Int((line.time * 100).rounded())]
+            // Put together.
+            return LyricLine(time: line.time, text: line.text, translation: translation)
+        }
     }
 }

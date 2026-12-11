@@ -92,6 +92,8 @@ struct LyricLineText: View {
     let color: Color
     /// The fallback's color.
     let fallbackColor: Color
+    /// The translation's font, to show it under the line; nil leaves translations out.
+    var translationFont: Font?
 
     /// The line, redrawn as each one starts.
     var body: some View {
@@ -100,24 +102,55 @@ struct LyricLineText: View {
         // Each redraw shows the line at that moment.
         TimelineView(.explicit([now] + model.lyricDates(from: now, offset: offset))) { context in
             // The line showing.
-            let line = model.lyricIndex(at: context.date, offset: offset).map { model.lyrics[$0].text }
+            let index = model.lyricIndex(at: context.date, offset: offset)
+            // Its words.
+            let line = index.map { model.lyrics[$0].text }
+            // Its translation, when wanted and there is one.
+            let translation = translationFont == nil ? nil : index.flatMap { model.lyrics[$0].translation }
             // A gap between lines shows a note; no line shows the fallback.
             let text = line.map { $0.isEmpty ? "♪" : $0 } ?? fallback
-            // One line, cut off at the end.
-            Text(text)
-                // The given font.
-                .font(font)
-                // Lyrics in their color, the fallback in its own.
-                .foregroundStyle(line == nil ? fallbackColor : color)
-                // One line.
-                .lineLimit(1)
-                // Cut at the end.
-                .truncationMode(.tail)
-                // Cross-fade from line to line.
-                .contentTransition(.opacity)
-                // Over a short fade.
-                .animation(.easeOut(duration: 0.2), value: text)
+            // The line, with its translation under it.
+            VStack(spacing: 2) {
+                // The words.
+                lineText(text, isLyric: line != nil)
+                // The translation.
+                if let translation, let translationFont, !translation.isEmpty {
+                    // Smaller and dimmer.
+                    Text(translation)
+                        // The given font.
+                        .font(translationFont)
+                        // Dimmer than the line.
+                        .foregroundStyle(color.opacity(0.75))
+                        // One line.
+                        .lineLimit(1)
+                        // Cut at the end.
+                        .truncationMode(.tail)
+                }
+            }
+            // Cross-fade the translation too.
+            .animation(.easeOut(duration: 0.2), value: translation)
         }
+    }
+
+    /// One line of words, cut off at the end.
+    /// - Parameters:
+    ///   - text: The words.
+    ///   - isLyric: A lyric (its color) rather than the fallback (dimmer).
+    private func lineText(_ text: String, isLyric: Bool) -> some View {
+        // One line, cut off at the end.
+        Text(text)
+            // The given font.
+            .font(font)
+            // Lyrics in their color, the fallback in its own.
+            .foregroundStyle(isLyric ? color : fallbackColor)
+            // One line.
+            .lineLimit(1)
+            // Cut at the end.
+            .truncationMode(.tail)
+            // Cross-fade from line to line.
+            .contentTransition(.opacity)
+            // Over a short fade.
+            .animation(.easeOut(duration: 0.2), value: text)
     }
 }
 
