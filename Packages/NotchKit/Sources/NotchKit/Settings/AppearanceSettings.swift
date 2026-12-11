@@ -157,8 +157,8 @@ public enum AppearanceSettings {
     public static let minimalScaleRange: ClosedRange<Double> = 0.6...1
     /// Tabs shown in the minimal layout; empty shows every favorite.
     public static let minimalTabs = SettingKey<[String]>("look.minimal.tabs", default: [])
-    /// Header buttons shown in the minimal layout; empty shows none.
-    public static let minimalButtons = SettingKey<[String]>("look.minimal.buttons", default: [])
+    /// Header buttons shown in the minimal layout; Settings alone by default.
+    public static let minimalButtons = SettingKey<[String]>("look.minimal.buttons", default: [HeaderButtonID.settings])
 
     // MARK: Notifications only (LOOK-11)
 
