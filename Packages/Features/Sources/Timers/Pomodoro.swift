@@ -80,10 +80,6 @@ struct Pomodoro: Equatable, Sendable {
     /// Focus sessions finished since the last long break.
     private(set) var completedInCycle = 0
 
-    /// How late a phase's end may be noticed and the next phase still start exactly at the old
-    /// deadline. Beyond this (the Mac was asleep) the next phase starts when it's noticed.
-    static let chainingWindow: Duration = .seconds(5)
-
     /// Creates an idle cycle at the start of a focus session.
     /// - Parameter plan: Lengths and rules.
     init(plan: PomodoroPlan = PomodoroPlan()) {
@@ -168,7 +164,7 @@ struct Pomodoro: Equatable, Sendable {
         // A fresh countdown of its length.
         countdown = Countdown(length: plan.length(of: next))
         // Start it at the old deadline when noticed promptly, else now.
-        if autoStart { countdown.start(at: now - deadline <= Self.chainingWindow ? deadline : now) }
+        if autoStart { countdown.start(at: now - deadline <= Countdown.chainingWindow ? deadline : now) }
         // Report the change.
         return PomodoroTransition(
             ended: ended, next: next, autoStarted: autoStart,

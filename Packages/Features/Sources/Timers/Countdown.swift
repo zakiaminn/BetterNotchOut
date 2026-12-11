@@ -156,6 +156,24 @@ struct Countdown: Equatable, Sendable {
         }
     }
 
+    /// How late an end may be noticed and the next round still start exactly at the old
+    /// deadline. Beyond this (the Mac was asleep) the next round starts when it's noticed.
+    static let chainingWindow: Duration = .seconds(5)
+
+    /// Starts a finished countdown over, from the moment it was due when that was recent, so
+    /// back-to-back rounds add no drift.
+    /// - Parameter now: The moment the end is handled.
+    mutating func restartFromEnd(at now: ContinuousClock.Instant) {
+        // Only a finished countdown restarts this way.
+        guard case .finished(let due) = phase else { return }
+        // Chain to the old deadline when it was noticed promptly, else start now.
+        let start = now - due <= Self.chainingWindow ? due : now
+        // Back to idle.
+        phase = .idle
+        // Run again for the full length.
+        self.start(at: start)
+    }
+
     /// Back to idle at the full length.
     mutating func reset() {
         // Forget the deadline.
