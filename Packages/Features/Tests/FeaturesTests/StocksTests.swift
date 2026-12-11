@@ -370,7 +370,7 @@ struct StocksTests {
             return .text(body)
         }
         // The feature, with an empty in-memory Keychain.
-        let feature = StocksFeature(context: context, fetcher: fetcher, secrets: InMemorySecretStore())
+        let feature = StocksFeature(context: context, fetcher: fetcher, secrets: MemorySecretStore())
         // One ticker and an alert above 340.
         settings[StocksSettings.symbols] = ["AAPL"]
         // The alert.
@@ -446,7 +446,7 @@ struct StocksTests {
             return .text(Self.finnhubJSON)
         }
         // The feature, with an empty in-memory Keychain.
-        let feature = StocksFeature(context: context, fetcher: fetcher, secrets: InMemorySecretStore())
+        let feature = StocksFeature(context: context, fetcher: fetcher, secrets: MemorySecretStore())
         // Finnhub, two tickers, ticker on.
         settings[StocksSettings.provider] = .finnhub
         // Two tickers.

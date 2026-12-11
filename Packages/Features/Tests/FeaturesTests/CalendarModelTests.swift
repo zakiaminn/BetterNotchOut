@@ -166,7 +166,7 @@ struct CalendarModelTests {
     func makeModel(
         _ store: FakeCalendarStore, settings: SettingsStore,
         http: any HTTPFetching = FixtureFetcher(respond: { _ in nil }),
-        secrets: any SecretStoring = InMemorySecretStore()
+        secrets: any SecretStore = MemorySecretStore()
     ) -> CalendarModel {
         // The model.
         let model = CalendarModel(
@@ -444,7 +444,7 @@ struct CalendarModelTests {
             return request.url?.host() == "calendar.example.com" ? .text(feed) : nil
         })
         // Secrets kept in memory.
-        let secrets = InMemorySecretStore()
+        let secrets = MemorySecretStore()
         // The settings.
         let settings = makeSettings()
         // The model.

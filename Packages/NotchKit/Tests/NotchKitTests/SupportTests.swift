@@ -6,29 +6,9 @@ import Testing
 // The module under test.
 @testable import NotchKit
 
-/// The secret store and web-request helpers that features share.
+/// The web-request helpers that features share.
 @Suite("Support")
 struct SupportTests {
-    /// The in-memory store saves, replaces and deletes; empty strings delete.
-    @Test func inMemorySecrets() {
-        // Start with one secret.
-        let store = InMemorySecretStore(["a": "1"])
-        // It reads back.
-        #expect(store.secret(for: "a") == "1")
-        // Replace it.
-        store.setSecret("2", for: "a")
-        // The new value reads back.
-        #expect(store.secret(for: "a") == "2")
-        // An empty string deletes.
-        store.setSecret("", for: "a")
-        // Gone.
-        #expect(store.secret(for: "a") == nil)
-        // Nil deletes too, even for a missing account.
-        store.setSecret(nil, for: "b")
-        // Still nothing.
-        #expect(store.secret(for: "b") == nil)
-    }
-
     /// The fixture fetcher answers from its picker, 404s the rest, and the helpers check statuses.
     @Test func fixtureFetcher() async throws {
         // Answers one URL with JSON.

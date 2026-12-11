@@ -57,7 +57,7 @@ final class RemindersModel {
     /// Todoist's API.
     @ObservationIgnored private let client: TodoistClient
     /// Where the Todoist token is kept.
-    @ObservationIgnored private let secrets: any SecretStoring
+    @ObservationIgnored private let secrets: any SecretStore
     /// Reads dates out of the quick-add text.
     @ObservationIgnored private let parser: QuickAddParser
     /// The calendar that decides where a day starts.
@@ -89,7 +89,7 @@ final class RemindersModel {
     ///   - now: The current moment.
     init(
         settings: SettingsStore, permissions: PermissionsCenter, store: any ReminderStoring, client: TodoistClient,
-        secrets: any SecretStoring, calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() }
+        secrets: any SecretStore, calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() }
     ) {
         // Keep the store.
         self.settings = settings

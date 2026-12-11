@@ -79,7 +79,7 @@ struct RemoteCalendars: Sendable {
     /// Sends the requests.
     let http: any HTTPFetching
     /// Holds the links and passwords.
-    let secrets: any SecretStoring
+    let secrets: any SecretStore
 
     /// The https URL for a subscription link ("webcal://" is plain https for our purposes).
     /// - Parameter link: The link as the user pasted it.

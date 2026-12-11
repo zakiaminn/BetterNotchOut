@@ -43,7 +43,7 @@ final class StocksFeature: Feature {
     /// Sends every request: quotes and logos.
     private let fetcher: any HTTPFetching
     /// Where the Finnhub key lives.
-    private let secrets: any SecretStoring
+    private let secrets: any SecretStore
     /// How many copies of the card are on screen (one per display showing Home).
     private var visibleCards = 0
     /// The repeating refresh timer, while the card shows or the ticker runs.
@@ -67,7 +67,7 @@ final class StocksFeature: Feature {
     /// - Parameter context: The feature's services and resource ledger.
     convenience init(context: FeatureContext) {
         // The ephemeral session and the login Keychain.
-        self.init(context: context, fetcher: URLSessionFetcher(), secrets: KeychainSecretStore())
+        self.init(context: context, fetcher: URLSessionFetcher(), secrets: KeychainStore())
     }
 
     /// Creates the feature with chosen services; tests pass recorded fixtures and an in-memory
@@ -76,7 +76,7 @@ final class StocksFeature: Feature {
     ///   - context: The feature's services and resource ledger.
     ///   - fetcher: Sends the requests.
     ///   - secrets: Where the Finnhub key lives.
-    init(context: FeatureContext, fetcher: any HTTPFetching, secrets: any SecretStoring) {
+    init(context: FeatureContext, fetcher: any HTTPFetching, secrets: any SecretStore) {
         // Keep the context.
         self.context = context
         // Keep the fetcher.

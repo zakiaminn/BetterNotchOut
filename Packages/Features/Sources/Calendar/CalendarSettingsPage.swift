@@ -519,7 +519,7 @@ struct SubscriptionSettingsRow: View {
             id: UUID().uuidString,
             title: name.isEmpty ? String(localized: "Calendar", bundle: .module) : name)
         // The link goes to the Keychain.
-        KeychainSecretStore().setSecret(link.trimmingCharacters(in: .whitespaces), for: subscription.secretAccount)
+        KeychainStore().setSecret(link.trimmingCharacters(in: .whitespaces), for: subscription.secretAccount)
         // The rest to the settings (which starts the fetch).
         settings[CalendarSettings.subscriptions] = JSONSetting.encode(subscriptions + [subscription])
         // Clear the form.
@@ -534,7 +534,7 @@ struct SubscriptionSettingsRow: View {
     /// - Parameter subscription: The subscription.
     private func remove(_ subscription: ICSSubscription) {
         // Out of the Keychain.
-        KeychainSecretStore().setSecret(nil, for: subscription.secretAccount)
+        KeychainStore().setSecret(nil, for: subscription.secretAccount)
         // Out of the settings.
         settings[CalendarSettings.subscriptions] = JSONSetting.encode(subscriptions.filter { $0 != subscription })
         // Its calendar can't be hidden any more.
@@ -648,7 +648,7 @@ struct CalDAVSettingsRow: View {
                     id: UUID().uuidString, title: title.isEmpty ? url.host() ?? "CalDAV" : title,
                     server: url.absoluteString, username: user)
                 // The password to the Keychain.
-                KeychainSecretStore().setSecret(secret, for: account.secretAccount)
+                KeychainStore().setSecret(secret, for: account.secretAccount)
                 // The rest to the settings (which starts the fetch).
                 settings[CalendarSettings.caldavAccounts] = JSONSetting.encode(accounts + [account])
                 // Clear the form.
@@ -668,7 +668,7 @@ struct CalDAVSettingsRow: View {
     /// - Parameter account: The account.
     private func remove(_ account: CalDAVAccount) {
         // Out of the Keychain.
-        KeychainSecretStore().setSecret(nil, for: account.secretAccount)
+        KeychainStore().setSecret(nil, for: account.secretAccount)
         // Out of the settings.
         settings[CalendarSettings.caldavAccounts] = JSONSetting.encode(accounts.filter { $0 != account })
     }

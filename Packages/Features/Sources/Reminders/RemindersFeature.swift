@@ -40,7 +40,7 @@ final class RemindersFeature: Feature {
     /// Sends Todoist requests.
     private let fetcher: any HTTPFetching
     /// Where the Todoist token is kept.
-    private let secrets: any SecretStoring
+    private let secrets: any SecretStore
     /// What the tab and card show; made on start.
     private var model: RemindersModel?
 
@@ -50,7 +50,7 @@ final class RemindersFeature: Feature {
         // The real services.
         self.init(
             context: context, store: EventKitReminderStore(), fetcher: URLSessionFetcher(),
-            secrets: KeychainSecretStore())
+            secrets: KeychainStore())
     }
 
     /// Uses the given services; tests pass fakes.
@@ -59,7 +59,7 @@ final class RemindersFeature: Feature {
     ///   - store: The reminders database.
     ///   - fetcher: Sends Todoist requests.
     ///   - secrets: Where the Todoist token is kept.
-    init(context: FeatureContext, store: any ReminderStoring, fetcher: any HTTPFetching, secrets: any SecretStoring) {
+    init(context: FeatureContext, store: any ReminderStoring, fetcher: any HTTPFetching, secrets: any SecretStore) {
         // Keep the context.
         self.context = context
         // Keep the database.

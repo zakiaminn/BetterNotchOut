@@ -65,7 +65,7 @@ extension StocksFeature {
                     keywords: ["finnhub", "api", "key", "token"]
                 ) {
                     // Saved to the Keychain.
-                    FinnhubKeyRow(settings: settings, secrets: KeychainSecretStore())
+                    FinnhubKeyRow(settings: settings, secrets: KeychainStore())
                 },
                 // Alerts.
                 SettingsRow(
@@ -259,7 +259,7 @@ struct FinnhubKeyRow: View {
     /// Typed preferences (to grey the row out unless Finnhub is chosen).
     let settings: SettingsStore
     /// The Keychain.
-    let secrets: any SecretStoring
+    let secrets: any SecretStore
     /// What the user typed.
     @State private var entry = ""
     /// Whether a key is saved, read once when the row appears.

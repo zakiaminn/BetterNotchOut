@@ -210,7 +210,7 @@ struct RemindersTests {
     ///   - secrets: The in-memory secrets.
     func makeModel(
         settings: SettingsStore, access: AccessSwitch, store: FakeReminderStore,
-        fetcher: FixtureFetcher = FixtureFetcher { _ in nil }, secrets: InMemorySecretStore = InMemorySecretStore()
+        fetcher: FixtureFetcher = FixtureFetcher { _ in nil }, secrets: MemorySecretStore = MemorySecretStore()
     ) -> RemindersModel {
         // A permissions center that only knows the fake descriptor.
         let permissions = PermissionsCenter()
@@ -656,7 +656,7 @@ struct RemindersTests {
         let model = makeModel(
             settings: settings, access: AccessSwitch(.denied), store: FakeReminderStore(),
             fetcher: todoistFetcher(log: log),
-            secrets: InMemorySecretStore([RemindersSettings.todoistTokenAccount: "test-token"]))
+            secrets: MemorySecretStore([RemindersSettings.todoistTokenAccount: "test-token"]))
         // Load.
         await model.refresh()
         // Shown.
@@ -697,7 +697,7 @@ struct RemindersTests {
         let model = makeModel(
             settings: settings, access: AccessSwitch(.denied), store: FakeReminderStore(),
             fetcher: todoistFetcher(log: RequestLog(), status: 401),
-            secrets: InMemorySecretStore([RemindersSettings.todoistTokenAccount: "wrong"]))
+            secrets: MemorySecretStore([RemindersSettings.todoistTokenAccount: "wrong"]))
         // Load.
         await model.refresh()
         // Failed with the token message.
@@ -733,7 +733,7 @@ struct RemindersTests {
                 log.append(request)
                 // None expected.
                 return nil
-            }, secrets: InMemorySecretStore())
+            }, secrets: MemorySecretStore())
         // Start.
         try await feature.start()
         // The descriptor is listed.

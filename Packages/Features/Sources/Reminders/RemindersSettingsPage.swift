@@ -49,7 +49,7 @@ extension RemindersFeature {
                     keywords: ["todoist", "token", "api", "key"]
                 ) {
                     // Field, buttons and state; the Keychain is read only when the row shows.
-                    TodoistTokenRow(secrets: KeychainSecretStore())
+                    TodoistTokenRow(secrets: KeychainStore())
                 },
             ])
     }
@@ -59,7 +59,7 @@ extension RemindersFeature {
 /// shown again; the row only says whether one is saved.
 struct TodoistTokenRow: View {
     /// Where the token is kept.
-    let secrets: any SecretStoring
+    let secrets: any SecretStore
     /// What's typed in the field.
     @State private var typed = ""
     /// Whether a token is saved; nil until the Keychain has been read.

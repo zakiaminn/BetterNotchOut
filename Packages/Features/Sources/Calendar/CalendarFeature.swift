@@ -82,7 +82,7 @@ final class CalendarFeature: Feature {
         // macOS's calendars, the network sources and the Keychain.
         let model = CalendarModel(
             store: SystemCalendarStore(),
-            remote: RemoteCalendars(http: URLSessionFetcher(), secrets: KeychainSecretStore()),
+            remote: RemoteCalendars(http: URLSessionFetcher(), secrets: KeychainStore()),
             settings: context.settings)
         // Keep it.
         self.model = model
