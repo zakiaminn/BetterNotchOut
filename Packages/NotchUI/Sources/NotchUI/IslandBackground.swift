@@ -81,8 +81,8 @@ struct BottomFadeMask: View {
             // Solid for the top half, then fading out.
             LinearGradient(
                 stops: [
-                    .init(color: .black, location: 0), .init(color: .black, location: 0.5),
-                    .init(color: .clear, location: 1),
+                    .init(color: .black, location: 0), .init(color: .black, location: 0.6),
+                    .init(color: .black.opacity(0.25), location: 1),
                 ],
                 startPoint: .top, endPoint: .bottom)
         } else {
