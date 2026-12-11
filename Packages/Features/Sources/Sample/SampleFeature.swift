@@ -10,8 +10,9 @@ import Observation
 import SwiftUI
 
 /// A small feature that proves the registry end to end: discovered without being listed,
-/// started from its Settings switch, adds an island tab, observes a notification through the
-/// ledger, and leaves nothing behind when switched off. Off by default.
+/// started from its Settings switch, adds an island tab, a header button and a status item beside
+/// the notch, observes a notification through the ledger, and leaves nothing behind when switched
+/// off. Off by default.
 @MainActor
 final class SampleFeature: Feature {
     /// Stable key; also names its on/off setting `feature.sample.enabled`.
@@ -24,7 +25,7 @@ final class SampleFeature: Feature {
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Adds a demo tab that counts app switches.", bundle: .module)
+        String(localized: "Adds a demo tab, button and status badge that count app switches.", bundle: .module)
     }
 
     /// The services the registry gave us.
@@ -45,20 +46,51 @@ final class SampleFeature: Feature {
         model.appSwitches = 0
         // The tab, removed automatically on stop.
         context.addTab(
-            IslandTab(id: "sample", title: String(localized: "Sample", bundle: .module), systemImage: "sparkles") {
-                [model] in
+            IslandTab(
+                id: "sample", title: String(localized: "Sample", bundle: .module), systemImage: "sparkles",
+                preferredHeight: 110
+            ) { [model] in
                 // The tab's view reads the shared model.
                 SampleTabView(model: model)
             })
+        // A header button that resets the count; the user adds it in Settings → Tabs.
+        context.addHeaderButton(
+            IslandHeaderButton(
+                id: "sample.reset", title: String(localized: "Reset Sample Count", bundle: .module),
+                systemImage: "arrow.counterclockwise", activeSystemImage: nil, isActive: { _ in false },
+                action: { [weak self] _ in
+                    // Back to zero.
+                    self?.model.appSwitches = 0
+                    // And the badge.
+                    self?.updateBadge()
+                }))
+        // The count beside the notch.
+        context.showStatus(badgeItem())
         // Count app activations; the ledger removes the observer on stop.
         context.resources.observe(
             NSWorkspace.didActivateApplicationNotification, in: NSWorkspace.shared.notificationCenter
-        ) { [model] in
+        ) { [weak self] in
             // One more switch.
-            model.appSwitches += 1
+            self?.model.appSwitches += 1
+            // Show it beside the notch.
+            self?.updateBadge()
         }
         // Note the start in the feature's log.
         context.logger.info("sample feature started")
+    }
+
+    /// The status item showing the count.
+    private func badgeItem() -> IslandStatusItem {
+        // A sparkle and the count on the right of the notch.
+        IslandStatusItem(
+            id: "sample.count", systemImage: "sparkles", badge: "\(model.appSwitches)", side: .trailing,
+            accessibilityLabel: String(localized: "App switches: \(model.appSwitches)", bundle: .module))
+    }
+
+    /// Replaces the status item with the current count.
+    private func updateBadge() {
+        // Same ID, new badge.
+        context.updateStatus(badgeItem())
     }
 
     /// Releases everything start() acquired.
@@ -82,6 +114,8 @@ final class SampleModel {
 struct SampleTabView: View {
     /// The shared state.
     let model: SampleModel
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
 
     /// Centered text.
     var body: some View {
@@ -90,13 +124,13 @@ struct SampleTabView: View {
             // The headline.
             Text("Hello from a feature", bundle: .module)
                 // Body size, semibold.
-                .font(IslandTypography.body.weight(.semibold))
+                .font(theme.font(.body).weight(.semibold))
             // The counter.
             Text("App switches since enabled: \(model.appSwitches)", bundle: .module)
                 // Caption size.
-                .font(IslandTypography.caption)
+                .font(theme.font(.caption))
                 // Dimmed.
-                .foregroundStyle(IslandPalette.secondary)
+                .foregroundStyle(theme.secondary)
                 // Digits don't jiggle.
                 .monospacedDigit()
         }
