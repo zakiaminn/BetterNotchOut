@@ -15,7 +15,7 @@ final class FakeSystemSetting {
 
 /// A frame source the tests step by hand.
 @MainActor
-final class ManualFrameSource: OutlineFrameSource {
+final class ManualFrameSource: FrameSource {
     /// The fake clock, in seconds.
     var now: TimeInterval = 100
     /// The callback while started.
@@ -144,10 +144,46 @@ struct NotchUITests {
         #expect(motion.curve(for: .open) == .ease(duration: 0.06))
     }
 
+    /// Content grows from 96 % as it appears, and stays full size under Reduce Motion.
+    @Test func contentScaleFollowsPresence() {
+        // Reduce Motion off.
+        let motion = MotionSystem(readSystemReduceMotion: { false })
+        // Gone: 96 %.
+        #expect(motion.contentScale(at: 0) == 0.96)
+        // Fully shown: full size.
+        #expect(motion.contentScale(at: 1) == 1)
+        // A spring's overshoot doesn't grow it past full size.
+        #expect(motion.contentScale(at: 1.05) == 1)
+        // Reduce Motion on.
+        motion.appReduceMotion = true
+        // Only the fade remains.
+        #expect(motion.contentScale(at: 0) == 1)
+    }
+
+    /// The resting pill stays black unless it matches the panel; the panel shows the custom look.
+    @Test func backgroundBlendsTowardTheCustomLook() {
+        // A glass theme the pill doesn't match.
+        var theme = IslandTheme()
+        // Glass.
+        theme.material = .glass
+        // The outline.
+        let shape = IslandShape(topCornerRadius: 6, bottomCornerRadius: 10)
+        // Resting: plain black.
+        #expect(IslandBackground(theme: theme, shape: shape, expansion: 0).customStrength == 0)
+        // Half way open: half the custom look.
+        #expect(IslandBackground(theme: theme, shape: shape, expansion: 0.5).customStrength == 0.5)
+        // A spring's overshoot is clamped.
+        #expect(IslandBackground(theme: theme, shape: shape, expansion: 1.04).customStrength == 1)
+        // A pill that matches the panel always shows the custom look.
+        theme.pillMatchesPanel = true
+        // Even at rest.
+        #expect(IslandBackground(theme: theme, shape: shape, expansion: 0).customStrength == 1)
+    }
+
     /// Without a frame source a change lands at once and reports it straight away.
     @Test func outlineLandsAtOnceWithoutFrames() {
         // An animator at rest on the closed outline.
-        let animator = OutlineAnimator(outline: Self.closed)
+        let animator = FrameAnimator(Self.closed)
         // Whether the completion ran.
         var landed = false
         // Ask for the open outline.
@@ -168,7 +204,7 @@ struct NotchUITests {
         // A frame source stepped by hand.
         let frames = ManualFrameSource()
         // An animator at rest on the closed outline.
-        let animator = OutlineAnimator(outline: Self.closed)
+        let animator = FrameAnimator(Self.closed)
         // Attach the frames.
         animator.frameSource = frames
         // How many times the completion ran.
@@ -210,7 +246,7 @@ struct NotchUITests {
         // A frame source stepped by hand.
         let frames = ManualFrameSource()
         // An animator at rest on the closed outline.
-        let animator = OutlineAnimator(outline: Self.closed)
+        let animator = FrameAnimator(Self.closed)
         // Attach the frames.
         animator.frameSource = frames
         // A firm spring.
@@ -234,7 +270,7 @@ struct NotchUITests {
         // A frame source stepped by hand.
         let frames = ManualFrameSource()
         // An animator at rest on the closed outline.
-        let animator = OutlineAnimator(outline: Self.closed)
+        let animator = FrameAnimator(Self.closed)
         // Attach the frames.
         animator.frameSource = frames
         // The 0.1 s ease (12 frames at 120 Hz).
@@ -256,7 +292,7 @@ struct NotchUITests {
         // A frame source stepped by hand.
         let frames = ManualFrameSource()
         // An animator at rest on the closed outline.
-        let animator = OutlineAnimator(outline: Self.closed)
+        let animator = FrameAnimator(Self.closed)
         // Attach the frames.
         animator.frameSource = frames
         // Whether the completion ran.
