@@ -40,6 +40,8 @@ public final class IslandServices {
     public let status: StatusRegistry
     /// Live activities on the closed island (CORE-09).
     public let activities: ActivityCenter
+    /// Cards running features offer to the Home tab (HOME-02).
+    public let homeCards: HomeCardRegistry
     /// App-level actions.
     public let actions: IslandActions
 
@@ -51,6 +53,7 @@ public final class IslandServices {
     ///   - buttons: The header-button registry.
     ///   - status: The status registry.
     ///   - activities: The activity center.
+    ///   - homeCards: The Home card registry.
     ///   - actions: App-level actions.
     public init(
         settings: SettingsStore,
@@ -59,6 +62,7 @@ public final class IslandServices {
         buttons: HeaderButtonRegistry,
         status: StatusRegistry,
         activities: ActivityCenter = ActivityCenter(),
+        homeCards: HomeCardRegistry = HomeCardRegistry(),
         actions: IslandActions
     ) {
         // Store the settings.
@@ -73,6 +77,8 @@ public final class IslandServices {
         self.status = status
         // Store the activities.
         self.activities = activities
+        // Store the Home cards.
+        self.homeCards = homeCards
         // Store the actions.
         self.actions = actions
         // The core's own header buttons.
