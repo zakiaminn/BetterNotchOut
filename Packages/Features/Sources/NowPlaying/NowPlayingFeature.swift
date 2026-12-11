@@ -10,9 +10,9 @@ import SwiftUI
 import SystemBridge
 
 /// What's playing on the Mac, beside the notch (MUS-01), as a mini player on hover (MUS-02) and as
-/// a full player tab (MUS-03), with synced lyrics when the user turns them on (MUS-04). Podcasts get
-/// 15-second skips (MUS-10), the play button opens the chosen player (MUS-13), and call apps never
-/// take over (MUS-15).
+/// a full player tab (MUS-03), with synced lyrics when the user turns them on (MUS-04), a floating
+/// lyrics line (MUS-05) and a floating player (MUS-06). Podcasts get 15-second skips (MUS-10), the
+/// play button opens the chosen player (MUS-13), and call apps never take over (MUS-15).
 ///
 /// Reads Now Playing through the adapter process (docs/adr/0003). The adapter sleeps until
 /// something changes, so a Mac with nothing playing costs nothing; while music plays the bars are
@@ -56,6 +56,16 @@ final class NowPlayingFeature: Feature {
     private let lyricsClient = LyricsClient()
     /// The pending lyrics lookup.
     private var lyricsToken: ResourceLedger.Token?
+    /// The floating player, made the first time it's wanted.
+    private var floatingPlayer: FloatingPanel?
+    /// The ledger token that closes the floating player.
+    private var floatingPlayerToken: ResourceLedger.Token?
+    /// The floating lyrics line, made the first time it's wanted.
+    private var desktopLyrics: FloatingPanel?
+    /// The ledger token that closes the floating lyrics.
+    private var desktopLyricsToken: ResourceLedger.Token?
+    /// Whether the screen is locked, which hides the floating lyrics.
+    private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
     /// Whether a state has arrived since starting, so the first item doesn't pop up.
@@ -97,6 +107,8 @@ final class NowPlayingFeature: Feature {
             })
         // Settings that change the closed island re-post the activity.
         watchSettings()
+        // Lock and display changes hide or show the floating lyrics.
+        watchScreen()
         // Where the adapter library is.
         let adapterURL = NowPlayingBridge.adapterURL()
         // Whether it can run.
@@ -123,6 +135,16 @@ final class NowPlayingFeature: Feature {
         hideToken = nil
         // And the lookup's.
         lyricsToken = nil
+        // The floating windows were closed with the rest.
+        floatingPlayer = nil
+        // And its token.
+        floatingPlayerToken = nil
+        // The lyrics too.
+        desktopLyrics = nil
+        // And their token.
+        desktopLyricsToken = nil
+        // Unknown until the next start.
+        isScreenLocked = false
         // End the adapter process.
         await bridge.stop()
         // Nothing is playing as far as the island knows.
@@ -270,6 +292,8 @@ final class NowPlayingFeature: Feature {
             // Nothing new.
             break
         }
+        // The floating windows follow playback.
+        updateFloatingWindows()
     }
 
     // MARK: Lyrics
@@ -280,7 +304,7 @@ final class NowPlayingFeature: Feature {
         // Drop the previous lookup.
         cancelLyricsLookup()
         // Off: nothing leaves the Mac.
-        guard context.settings[NowPlayingSettings.lyrics] != .off, let query = model.lyricsQuery else { return }
+        guard wantsLyrics, let query = model.lyricsQuery else { return }
         // A task owned by the ledger.
         lyricsToken = context.resources.task { [weak self, lyricsClient] in
             // Let quick skips settle.
@@ -312,6 +336,14 @@ final class NowPlayingFeature: Feature {
         }
         // Store them if the song is still playing.
         model.setLyrics(lines, for: query)
+        // The floating lyrics show once there are lines.
+        updateFloatingWindows()
+    }
+
+    /// Whether lyrics are shown anywhere, so they're looked up.
+    private var wantsLyrics: Bool {
+        // In the player or the pill, or on the desktop.
+        context.settings[NowPlayingSettings.lyrics] != .off || context.settings[NowPlayingSettings.desktopLyrics]
     }
 
     /// Cancels a lookup still waiting or running.
@@ -325,8 +357,8 @@ final class NowPlayingFeature: Feature {
     /// Reacts to the lyrics setting: looks up the current song when turned on, forgets lyrics when
     /// turned off, and resizes the wing.
     private func lyricsSettingChanged() {
-        // Turned off.
-        if context.settings[NowPlayingSettings.lyrics] == .off {
+        // Turned off everywhere.
+        if !wantsLyrics {
             // No lookup.
             cancelLyricsLookup()
             // No lines.
@@ -337,6 +369,134 @@ final class NowPlayingFeature: Feature {
         }
         // The wing's width depends on it.
         repostIfShown()
+        // So does the floating line.
+        updateFloatingWindows()
+    }
+
+    // MARK: Floating windows
+
+    /// Shows or hides the floating player and the floating lyrics to match the settings and
+    /// playback. The player shows while the activity does; the lyrics only while a song with
+    /// lyrics plays, the screen is unlocked and the main display isn't mirrored (MUS-05).
+    private func updateFloatingWindows() {
+        // Shorthand.
+        let settings = context.settings
+        // The player: wanted and something on the island.
+        if settings[NowPlayingSettings.floatingPlayer] && context.isShowingActivity(id: Self.activityID) {
+            // Make it once, then show it.
+            makeFloatingPlayer().show()
+        } else {
+            // Put it away.
+            floatingPlayer?.hide()
+        }
+        // The lyrics: wanted, playing, with lines, and nobody else looking.
+        let showsLyrics =
+            settings[NowPlayingSettings.desktopLyrics] && model.isPlaying && !model.lyrics.isEmpty
+            && !isScreenLocked && !Self.isMainDisplayMirrored()
+        // Show or hide.
+        if showsLyrics {
+            // Make it once, then show it.
+            makeDesktopLyrics().show()
+        } else {
+            // Put it away.
+            desktopLyrics?.hide()
+        }
+    }
+
+    /// The floating player, made on first use and closed on stop.
+    private func makeFloatingPlayer() -> FloatingPanel {
+        // Already made.
+        if let floatingPlayer { return floatingPlayer }
+        // Shorthand.
+        let settings = context.settings
+        // The view.
+        let view = FloatingPlayerView(
+            model: model, squareArtwork: settings[NowPlayingSettings.squareArtwork],
+            tinted: settings[NowPlayingSettings.tintFromArtwork]
+        ) {
+            // The close button turns the setting off, which hides it.
+            settings[NowPlayingSettings.floatingPlayer] = false
+        }
+        // The window, bottom right until moved.
+        let panel = FloatingPanel(
+            id: "nowPlaying.player", size: FloatingPlayerView.size, placement: .bottomTrailing, settings: settings,
+            content: AnyView(view))
+        // Closed on stop.
+        floatingPlayerToken = context.resources.own(panel)
+        // Keep it.
+        floatingPlayer = panel
+        // Hand it back.
+        return panel
+    }
+
+    /// The floating lyrics, made on first use and closed on stop. Always left out of screenshots,
+    /// recordings and screen sharing (MUS-05 hides it while recording).
+    private func makeDesktopLyrics() -> FloatingPanel {
+        // Already made.
+        if let desktopLyrics { return desktopLyrics }
+        // The view.
+        let view = DesktopLyricsView(model: model, offset: context.settings[NowPlayingSettings.lyricsOffset])
+        // The window, low in the middle until moved.
+        let panel = FloatingPanel(
+            id: "nowPlaying.lyrics", size: DesktopLyricsView.size, placement: .bottomCenter,
+            settings: context.settings, alwaysHiddenFromCaptures: true, content: AnyView(view))
+        // Closed on stop.
+        desktopLyricsToken = context.resources.own(panel)
+        // Keep it.
+        desktopLyrics = panel
+        // Hand it back.
+        return panel
+    }
+
+    /// Closes the floating windows so they're made again with new settings.
+    private func remakeFloatingWindows() {
+        // Releasing the player's token closes it.
+        if let floatingPlayerToken { context.resources.release(floatingPlayerToken) }
+        // Forget it.
+        floatingPlayer = nil
+        // And the token.
+        floatingPlayerToken = nil
+        // Releasing the lyrics' token closes them.
+        if let desktopLyricsToken { context.resources.release(desktopLyricsToken) }
+        // Forget them.
+        desktopLyrics = nil
+        // And the token.
+        desktopLyricsToken = nil
+        // Make and show what's wanted.
+        updateFloatingWindows()
+    }
+
+    /// Watches the screen lock and display changes for the floating lyrics.
+    private func watchScreen() {
+        // Locked.
+        context.resources.observe(
+            Notification.Name("com.apple.screenIsLocked"), in: DistributedNotificationCenter.default()
+        ) { [weak self] in
+            // Remember.
+            self?.isScreenLocked = true
+            // Hide.
+            self?.updateFloatingWindows()
+        }
+        // Unlocked.
+        context.resources.observe(
+            Notification.Name("com.apple.screenIsUnlocked"), in: DistributedNotificationCenter.default()
+        ) { [weak self] in
+            // Remember.
+            self?.isScreenLocked = false
+            // Show again if wanted.
+            self?.updateFloatingWindows()
+        }
+        // Displays added, removed or mirrored.
+        context.resources.observe(NSApplication.didChangeScreenParametersNotification) { [weak self] in
+            // Check mirroring again.
+            self?.updateFloatingWindows()
+        }
+    }
+
+    /// Whether the main display is mirrored to another (a projector, AirPlay).
+    static func isMainDisplayMirrored() -> Bool {
+        // Core Graphics knows.
+        CGDisplayIsInMirrorSet(CGMainDisplayID()) != 0
     }
 
     /// Forgets what's playing, as when the adapter stops.
@@ -407,6 +567,8 @@ final class NowPlayingFeature: Feature {
             })
         // Post it.
         context.showActivity(activity)
+        // The floating player comes with it.
+        updateFloatingWindows()
         // "Open on current activity" goes to the player (CORE-06).
         context.setActivityTab(Self.tabID)
     }
@@ -419,6 +581,8 @@ final class NowPlayingFeature: Feature {
         context.hideActivity(id: Self.activityID)
         // No activity tab.
         context.setActivityTab(nil)
+        // The floating player goes with it.
+        updateFloatingWindows()
     }
 
     /// Lets go of a paused activity after the chosen time (0 keeps it).
@@ -488,13 +652,25 @@ final class NowPlayingFeature: Feature {
 
     /// Re-posts the activity or re-reads the state when a relevant setting changes.
     private func watchSettings() {
-        // Settings that change how the activity looks.
+        // Settings that change how the activity and the floating player look.
         for key in [NowPlayingSettings.squareArtwork, NowPlayingSettings.tintFromArtwork] {
             // Re-post when shown.
             context.onSettingChange(key) { [weak self] _ in
                 // Refresh.
                 self?.repostIfShown()
+                // And the floating windows.
+                self?.remakeFloatingWindows()
             }
+        }
+        // The floating player on or off.
+        context.onSettingChange(NowPlayingSettings.floatingPlayer) { [weak self] _ in
+            // Show or hide it.
+            self?.updateFloatingWindows()
+        }
+        // The floating lyrics on or off: may need a lookup too.
+        context.onSettingChange(NowPlayingSettings.desktopLyrics) { [weak self] _ in
+            // Look up, forget or show.
+            self?.lyricsSettingChanged()
         }
         // The title policy changes the wing width.
         context.onSettingChange(NowPlayingSettings.trackInfo) { [weak self] _ in
@@ -516,10 +692,12 @@ final class NowPlayingFeature: Feature {
             // Look up, forget or resize.
             self?.lyricsSettingChanged()
         }
-        // The lyrics offset changes what the wing shows.
+        // The lyrics offset changes what the wing and the floating line show.
         context.onSettingChange(NowPlayingSettings.lyricsOffset) { [weak self] _ in
             // Refresh.
             self?.repostIfShown()
+            // The floating line takes the offset when it's made.
+            self?.remakeFloatingWindows()
         }
     }
 

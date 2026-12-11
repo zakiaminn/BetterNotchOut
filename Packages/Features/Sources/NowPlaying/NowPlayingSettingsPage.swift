@@ -159,6 +159,34 @@ extension NowPlayingFeature {
                             SettingChoice(offset, lyricsOffsetLabel(offset))
                         })
                 },
+                // Floating lyrics.
+                SettingsRow(
+                    id: "desktopLyrics", title: String(localized: "Lyrics on the desktop", bundle: .module),
+                    section: lyrics, keywords: ["lyrics", "desktop", "floating", "karaoke", "subtitles"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: NowPlayingSettings.desktopLyrics,
+                        title: String(localized: "Lyrics on the desktop", bundle: .module),
+                        detail: String(
+                            localized:
+                                "A line of lyrics floats above your windows while a song plays. Drag it anywhere. It hides while paused, locked or mirroring, and never shows in screenshots or recordings.",
+                            bundle: .module))
+                },
+                // Floating player.
+                SettingsRow(
+                    id: "floatingPlayer", title: String(localized: "Floating player", bundle: .module),
+                    section: player, keywords: ["floating", "mini", "player", "window", "pip"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: NowPlayingSettings.floatingPlayer,
+                        title: String(localized: "Floating player", bundle: .module),
+                        detail: String(
+                            localized:
+                                "A small player stays above your windows while something plays. Drag it anywhere.",
+                            bundle: .module))
+                },
                 // Browsers.
                 SettingsRow(
                     id: "includeBrowsers", title: String(localized: "Include browsers", bundle: .module),

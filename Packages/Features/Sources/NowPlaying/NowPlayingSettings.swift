@@ -23,7 +23,7 @@ enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
     case pill
 }
 
-/// Now Playing settings (MUS-01…04, MUS-10, MUS-13, MUS-15).
+/// Now Playing settings (MUS-01…06, MUS-10, MUS-13, MUS-15).
 enum NowPlayingSettings {
     /// When the title shows on the closed island.
     static let trackInfo = SettingKey<TrackInfoPolicy>("nowPlaying.trackInfo", default: .onChange)
@@ -51,6 +51,10 @@ enum NowPlayingSettings {
     static let lyricsOffset = SettingKey<Double>("nowPlaying.lyricsOffset", default: 0)
     /// The choices offered for `lyricsOffset`.
     static let lyricsOffsetChoices: [Double] = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1]
+    /// A floating lyrics line on the desktop (MUS-05); looks lyrics up like `lyrics`.
+    static let desktopLyrics = SettingKey<Bool>("nowPlaying.desktopLyrics", default: false)
+    /// A small player floating above other windows (MUS-06).
+    static let floatingPlayer = SettingKey<Bool>("nowPlaying.floatingPlayer", default: false)
     /// The app the play button opens when nothing is playing (MUS-13); empty means Music.
     static let defaultPlayer = SettingKey<String>("nowPlaying.defaultPlayer", default: "")
 }
