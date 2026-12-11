@@ -6,9 +6,19 @@ import KeyboardShortcuts
 extension KeyboardShortcuts.Name {
     /// ⌃⌥N: open or close the island under the pointer (CORE-04, INP-01). Recordable in Settings.
     public static let toggleIsland = Self("toggleIsland", initial: .init(.n, modifiers: [.control, .option]))
+    /// ⌥Space: hide every island at once, or show them again (BEH-06). Recordable in Settings.
+    public static let hideIsland = Self("hideIsland", initial: .init(.space, modifiers: [.option]))
+
+    /// The recordable shortcut that opens the island on one tab (CORE-07); none by default.
+    /// - Parameter tabID: The tab's ID.
+    public static func tab(_ tabID: String) -> Self {
+        // One name per tab, stored under its own defaults key.
+        Self("tab.\(tabID)")
+    }
 }
 
-/// Registers the app-wide shortcuts: the island toggle and the emergency quit (CORE-12).
+/// Registers the app-wide shortcuts: the island toggle, the hide shortcut, one per tab, and the
+/// emergency quit (CORE-04, CORE-07, BEH-06, CORE-12).
 ///
 /// Both use Carbon hotkeys through KeyboardShortcuts: no Accessibility or Input Monitoring
 /// permission, and no CPU cost until the keys are pressed.
@@ -23,6 +33,16 @@ public final class ShortcutCenter {
     private let onToggleIsland: @MainActor () -> Void
     /// What the emergency shortcut does.
     private let onEmergency: @MainActor () -> Void
+    /// What the hide shortcut does.
+    private let onToggleHidden: @MainActor () -> Void
+    /// What a tab's shortcut does.
+    private let onOpenTab: @MainActor (String) -> Void
+    /// The tabs, for per-tab shortcuts.
+    private let tabs: TabRegistry?
+    /// Tabs whose shortcut handler is registered.
+    private var registeredTabIDs: Set<String> = []
+    /// Follows tabs coming and going.
+    private var tabsSubscription: ChangeSubscription?
     /// The loop listening to the emergency hotkey; cancelling it unregisters the hotkey.
     private var emergencyTask: Task<Void, Never>?
     /// Follows the emergency switch in Settings.
@@ -35,10 +55,16 @@ public final class ShortcutCenter {
     ///   - settings: Typed preferences.
     ///   - onToggleIsland: Runs when ⌃⌥N (or the user's own shortcut) is pressed.
     ///   - onEmergency: Runs when ⌃⌥⌘⎋ is pressed and the switch is on.
+    ///   - tabs: The tabs, for per-tab shortcuts; nil for none.
+    ///   - onToggleHidden: Runs when ⌥Space (or the user's own shortcut) is pressed.
+    ///   - onOpenTab: Runs when a tab's shortcut is pressed.
     public init(
         settings: SettingsStore,
         onToggleIsland: @escaping @MainActor () -> Void,
-        onEmergency: @escaping @MainActor () -> Void
+        onEmergency: @escaping @MainActor () -> Void,
+        tabs: TabRegistry? = nil,
+        onToggleHidden: @escaping @MainActor () -> Void = {},
+        onOpenTab: @escaping @MainActor (String) -> Void = { _ in }
     ) {
         // Store the settings.
         self.settings = settings
@@ -46,6 +72,12 @@ public final class ShortcutCenter {
         self.onToggleIsland = onToggleIsland
         // Store the emergency action.
         self.onEmergency = onEmergency
+        // Store the tabs.
+        self.tabs = tabs
+        // Store the hide action.
+        self.onToggleHidden = onToggleHidden
+        // Store the tab action.
+        self.onOpenTab = onOpenTab
     }
 
     /// Registers the shortcuts.
@@ -58,6 +90,18 @@ public final class ShortcutCenter {
         KeyboardShortcuts.onKeyDown(for: .toggleIsland) { [weak self] in
             // Open or close the island.
             self?.onToggleIsland()
+        }
+        // The hide shortcut fires on key-down too.
+        KeyboardShortcuts.onKeyDown(for: .hideIsland) { [weak self] in
+            // Hide or show every island.
+            self?.onToggleHidden()
+        }
+        // One handler per tab.
+        syncTabShortcuts()
+        // And again whenever tabs come or go.
+        tabsSubscription = tabs?.onChange { [weak self] in
+            // Add and remove handlers.
+            self?.syncTabShortcuts()
         }
         // Apply the emergency switch as it is now.
         applyEmergency(enabled: settings[CoreSettings.emergencyShortcutEnabled])
@@ -72,6 +116,19 @@ public final class ShortcutCenter {
     public func stop() {
         // Remove the toggle handler (this also unregisters its hotkey).
         KeyboardShortcuts.removeHandler(for: .toggleIsland)
+        // Remove the hide handler.
+        KeyboardShortcuts.removeHandler(for: .hideIsland)
+        // Remove every tab handler.
+        for tabID in registeredTabIDs {
+            // Unregister it.
+            KeyboardShortcuts.removeHandler(for: .tab(tabID))
+        }
+        // Forget them.
+        registeredTabIDs.removeAll()
+        // Stop following tabs.
+        tabsSubscription?.cancel()
+        // Forget the subscription.
+        tabsSubscription = nil
         // Unregister the emergency hotkey.
         applyEmergency(enabled: false)
         // Stop following the switch.
@@ -80,6 +137,35 @@ public final class ShortcutCenter {
         emergencySubscription = nil
         // Allow start() again.
         isStarted = false
+    }
+
+    /// Registers a handler for each tab that has none, and removes handlers of tabs that went away.
+    /// A handler costs nothing until the user records a shortcut for its tab.
+    private func syncTabShortcuts() {
+        // The tabs that exist now.
+        let current = Set(tabs?.tabs.map(\.id) ?? [])
+        // Tabs that went away.
+        for tabID in registeredTabIDs.subtracting(current) {
+            // Unregister it.
+            KeyboardShortcuts.removeHandler(for: .tab(tabID))
+        }
+        // New tabs.
+        for tabID in current.subtracting(registeredTabIDs) {
+            // Open the island on it when pressed.
+            KeyboardShortcuts.onKeyDown(for: .tab(tabID)) { [weak self] in
+                // Open or close on this tab.
+                self?.onOpenTab(tabID)
+            }
+        }
+        // Remember the set.
+        registeredTabIDs = current
+    }
+
+    /// Shows the hide shortcut next to a menu item.
+    /// - Parameter menuItem: The "Hide Island" item in the menu bar menu.
+    public static func showHideShortcut(on menuItem: NSMenuItem) {
+        // KeyboardShortcuts keeps the menu item in sync with the user's choice.
+        menuItem.setShortcut(for: .hideIsland)
     }
 
     /// Shows the toggle shortcut next to a menu item.
