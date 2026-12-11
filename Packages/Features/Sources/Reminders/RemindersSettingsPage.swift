@@ -75,10 +75,14 @@ struct TodoistTokenRow: View {
             // Field and buttons.
             HStack {
                 // Hidden typing.
-                SecureField(text: $typed) {
-                    // Label.
+                SecureField(text: $typed, prompt: Text("API token", bundle: .module)) {
+                    // The label, for VoiceOver.
                     Text("API token", bundle: .module)
                 }
+                // Bordered, with the hint inside rather than as a form label.
+                .textFieldStyle(.roundedBorder)
+                // The hint says what the field is.
+                .labelsHidden()
                 // Save it.
                 Button {
                     // Store it in the Keychain.

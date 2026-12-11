@@ -41,10 +41,14 @@ struct QuickNotesFolderRow: View {
         // Label on the left, field on the right.
         LabeledContent {
             // Bound straight to the store.
-            TextField(text: settings.binding(QuickNotesSettings.folder)) {
-                // The placeholder.
+            TextField(text: settings.binding(QuickNotesSettings.folder), prompt: Text(NotesScript.defaultFolder)) {
+                // The label, for VoiceOver.
                 Text(NotesScript.defaultFolder)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A fixed width keeps rows aligned.
             .frame(width: 180)
         } label: {

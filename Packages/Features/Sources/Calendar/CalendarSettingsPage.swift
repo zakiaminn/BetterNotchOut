@@ -477,14 +477,24 @@ struct SubscriptionSettingsRow: View {
             // The form.
             HStack {
                 // Name.
-                TextField(String(localized: "Name", bundle: .module), text: $name).frame(width: 120)
+                TextField(
+                    String(localized: "Name", bundle: .module), text: $name, prompt: Text("Name", bundle: .module)
+                )
+                // Narrow.
+                .frame(width: 120)
                 // Link.
-                TextField(String(localized: "webcal:// or https:// link", bundle: .module), text: $link)
+                TextField(
+                    String(localized: "webcal:// or https:// link", bundle: .module), text: $link,
+                    prompt: Text("webcal:// or https:// link", bundle: .module))
                 // Add.
                 Button(String(localized: "Add", bundle: .module)) { add() }
                     // Needs a link.
                     .disabled(link.isEmpty)
             }
+            // Bordered fields with their hints inside, not as form labels.
+            .textFieldStyle(.roundedBorder)
+            // The hints say what each field is.
+            .labelsHidden()
             // The error.
             if let error { Text(error).font(.caption).foregroundStyle(.red) }
             // Where to find links.
@@ -581,18 +591,29 @@ struct CalDAVSettingsRow: View {
                 // Name and server.
                 GridRow {
                     // Name.
-                    TextField(String(localized: "Name", bundle: .module), text: $name)
+                    TextField(
+                        String(localized: "Name", bundle: .module), text: $name, prompt: Text("Name", bundle: .module))
                     // Server.
-                    TextField(String(localized: "https://caldav.example.com", bundle: .module), text: $server)
+                    TextField(
+                        String(localized: "https://caldav.example.com", bundle: .module), text: $server,
+                        prompt: Text("https://caldav.example.com", bundle: .module))
                 }
                 // Username and password.
                 GridRow {
                     // Username.
-                    TextField(String(localized: "Username", bundle: .module), text: $username)
+                    TextField(
+                        String(localized: "Username", bundle: .module), text: $username,
+                        prompt: Text("Username", bundle: .module))
                     // Password, hidden.
-                    SecureField(String(localized: "App password", bundle: .module), text: $password)
+                    SecureField(
+                        String(localized: "App password", bundle: .module), text: $password,
+                        prompt: Text("App password", bundle: .module))
                 }
             }
+            // Bordered fields with their hints inside, not as form labels.
+            .textFieldStyle(.roundedBorder)
+            // The hints say what each field is.
+            .labelsHidden()
             // Add, after checking.
             HStack {
                 // Add.

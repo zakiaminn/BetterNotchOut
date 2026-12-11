@@ -152,10 +152,14 @@ struct QuickActionEditorRow: View {
                     update(changed)
                 }
                 // The label.
-                TextField(text: binding(\.title)) {
-                    // Placeholder.
+                TextField(text: binding(\.title), prompt: Text("Label", bundle: .module)) {
+                    // The label, for VoiceOver.
                     Text("Label", bundle: .module)
                 }
+                // Bordered, with the hint inside rather than as a form label.
+                .textFieldStyle(.roundedBorder)
+                // The hint says what the field is.
+                .labelsHidden()
                 // A steady width.
                 .frame(width: 140)
                 // What it opens.
@@ -181,10 +185,14 @@ struct QuickActionEditorRow: View {
             // The target and its check.
             HStack(spacing: 8) {
                 // The address, app URL, bundle ID or shortcut name.
-                TextField(text: binding(\.target)) {
-                    // A hint for the kind.
+                TextField(text: binding(\.target), prompt: Text(action.kind.targetPlaceholder)) {
+                    // The label, for VoiceOver.
                     Text(action.kind.targetPlaceholder)
                 }
+                // Bordered, with the hint inside rather than as a form label.
+                .textFieldStyle(.roundedBorder)
+                // The hint says what the field is.
+                .labelsHidden()
                 // Apps can be picked instead of typed.
                 if action.kind == .app {
                     // Opens an app picker.
@@ -349,17 +357,25 @@ struct SavedLinkEditorRow: View {
         // In a row.
         HStack(spacing: 8) {
             // The title.
-            TextField(text: binding(\.title)) {
-                // Placeholder.
+            TextField(text: binding(\.title), prompt: Text("Title", bundle: .module)) {
+                // The label, for VoiceOver.
                 Text("Title", bundle: .module)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A steady width.
             .frame(width: 140)
             // The address.
-            TextField(text: binding(\.address)) {
-                // Placeholder.
+            TextField(text: binding(\.address), prompt: Text("example.com", bundle: .module)) {
+                // The label, for VoiceOver.
                 Text("example.com", bundle: .module)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A warning when it isn't a web address.
             if !link.address.isEmpty && link.url == nil {
                 // A small triangle.

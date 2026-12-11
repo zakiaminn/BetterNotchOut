@@ -117,10 +117,14 @@ struct SalesKeyRow: View {
                     // Typing a new key.
                     HStack {
                         // Hidden as it's typed.
-                        SecureField(text: $draft) {
-                            // Placeholder.
+                        SecureField(text: $draft, prompt: Text("API key", bundle: .module)) {
+                            // The label, for VoiceOver.
                             Text("API key", bundle: .module)
                         }
+                        // Bordered, with the hint inside rather than as a form label.
+                        .textFieldStyle(.roundedBorder)
+                        // The hint says what the field is.
+                        .labelsHidden()
                         // A steady width.
                         .frame(width: 220)
                         // Saves it.
@@ -234,10 +238,16 @@ struct SalesGoalRow: View {
         // Field beside the label.
         LabeledContent {
             // A number, saved as typed.
-            TextField(value: settings.binding(SalesSettings.dailyGoal), format: .number) {
-                // Placeholder.
+            TextField(
+                value: settings.binding(SalesSettings.dailyGoal), format: .number, prompt: Text("Goal", bundle: .module)
+            ) {
+                // The label, for VoiceOver.
                 Text("Goal", bundle: .module)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A steady width.
             .frame(width: 100)
             // Numbers line up on the right.

@@ -189,23 +189,37 @@ struct QuickSearchCustomEnginesRow: View {
             // Name and keyword side by side.
             HStack {
                 // The name.
-                TextField(text: $name) {
-                    // Placeholder.
+                TextField(text: $name, prompt: Text("Name", bundle: .module)) {
+                    // The label, for VoiceOver.
                     Text("Name", bundle: .module)
                 }
+                // Bordered, with the hint inside rather than as a form label.
+                .textFieldStyle(.roundedBorder)
+                // The hint says what the field is.
+                .labelsHidden()
                 // The keyword.
-                TextField(text: $keyword) {
-                    // Placeholder.
+                TextField(text: $keyword, prompt: Text("Keyword", bundle: .module)) {
+                    // The label, for VoiceOver.
                     Text("Keyword", bundle: .module)
                 }
+                // Bordered, with the hint inside rather than as a form label.
+                .textFieldStyle(.roundedBorder)
+                // The hint says what the field is.
+                .labelsHidden()
                 // Short.
                 .frame(width: 90)
             }
             // The template, full width.
-            TextField(text: $template) {
-                // Placeholder; the example is passed in, so the key has no "%".
+            TextField(
+                text: $template, prompt: Text("URL with \(SearchEngines.placeholder) for the search", bundle: .module)
+            ) {
+                // The label, for VoiceOver.
                 Text("URL with \(SearchEngines.placeholder) for the search", bundle: .module)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // The example and the button.
             HStack {
                 // The problem, or an example.

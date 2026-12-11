@@ -43,10 +43,15 @@ struct ShortcutsFolderRow: View {
         // Field beside the label.
         LabeledContent {
             // Bound straight to the setting; the tab lists again next time it shows.
-            TextField(text: settings.binding(ShortcutsSettings.folder)) {
-                // Placeholder.
+            TextField(text: settings.binding(ShortcutsSettings.folder), prompt: Text("All shortcuts", bundle: .module))
+            {
+                // The label, for VoiceOver.
                 Text("All shortcuts", bundle: .module)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A fixed width keeps rows aligned.
             .frame(width: 200)
         } label: {
@@ -271,11 +276,15 @@ struct HomeControlEditorRow: View {
                         changed.title = title
                         // Save it.
                         update(changed)
-                    })
+                    }), prompt: Text(control.shortcut.name)
             ) {
-                // Placeholder.
+                // The label, for VoiceOver.
                 Text(control.shortcut.name)
             }
+            // Bordered, with the hint inside rather than as a form label.
+            .textFieldStyle(.roundedBorder)
+            // The hint says what the field is.
+            .labelsHidden()
             // A steady width.
             .frame(width: 160)
             // The shortcut it runs.
