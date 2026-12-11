@@ -9,7 +9,7 @@ The closed notch shows what's happening: music, timers, calls, downloads, AI age
 - **Private**: no telemetry, no accounts, nothing leaves your Mac unless a feature you turn on needs it
 - **Free**: GPL-3.0, no license keys
 
-> **Status:** planning. Nothing to install yet. The plan is in [docs/PRD.md](docs/PRD.md).
+> **Status:** early development. Nothing to install yet.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ open BetterNotchOut.xcodeproj
 
 Pick the **BetterNotchOut** scheme and run. The Xcode project is generated from `project.yml` and isn't committed, so run `xcodegen generate` again after pulling changes that add files or features.
 
-`Scripts/ci.sh` runs the same checks as CI: format lint, every package's tests and a universal Release build. `Scripts/measure-idle.sh` measures the running app's idle CPU, wakeups and memory against the budgets in [the PRD](docs/PRD.md).
+`Scripts/ci.sh` runs the same checks as CI: format lint, every package's tests and a universal Release build. `Scripts/measure-idle.sh` measures the running app's idle CPU, wakeups and memory against its budgets (with the island closed: at most 0.3 % CPU, 1 wakeup a second and 50 MB).
 
 ### Signing
 
