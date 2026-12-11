@@ -1,5 +1,7 @@
 // CoreGraphics draws test images and PDFs.
 import CoreGraphics
+// DiskArbitration names the description keys.
+import DiskArbitration
 // Foundation provides FileManager and URLSession.
 import Foundation
 // ImageIO reads results back.
@@ -697,5 +699,169 @@ struct ShelfModelTests {
         #expect(model.targets(for: items[3]).map(\.name) == ["b", "d"])
         // Acting on a (unselected) acts on a alone.
         #expect(model.targets(for: items[0]).map(\.name) == ["a"])
+    }
+}
+
+/// Download names, totals and the activity's model (FILE-11).
+@Suite("Downloads")
+@MainActor
+struct DownloadsTests {
+    /// Browser temporary extensions are dropped from names.
+    @Test func names() {
+        // Safari.
+        #expect(DownloadMath.displayName(for: URL(fileURLWithPath: "/d/file.zip.download")) == "file.zip")
+        // Chrome.
+        #expect(DownloadMath.displayName(for: URL(fileURLWithPath: "/d/movie.mp4.crdownload")) == "movie.mp4")
+        // Finished files keep theirs.
+        #expect(DownloadMath.displayName(for: URL(fileURLWithPath: "/d/notes.pdf")) == "notes.pdf")
+    }
+
+    /// Several downloads combine by bytes when every total is known, else by average.
+    @Test func overall() {
+        // 10 of 100 and 90 of 100.
+        let known = [
+            DownloadEntry(id: UUID(), name: "a", fraction: 0.1, completedBytes: 10, totalBytes: 100),
+            DownloadEntry(id: UUID(), name: "b", fraction: 0.9, completedBytes: 90, totalBytes: 100),
+        ]
+        // Half.
+        #expect(DownloadMath.overallFraction(known) == 0.5)
+        // One unknown total.
+        let mixed = [known[0], DownloadEntry(id: UUID(), name: "c", fraction: nil, completedBytes: 5, totalBytes: 0)]
+        // The known fraction alone.
+        #expect(DownloadMath.overallFraction(mixed) == 0.1)
+        // Nothing.
+        #expect(DownloadMath.overallFraction([]) == nil)
+    }
+
+    /// Updates are limited to two a second, except the last.
+    @Test func throttle() {
+        // Now.
+        let now = Date()
+        // First update.
+        #expect(DownloadMath.shouldSend(fraction: 0.1, last: nil, now: now))
+        // Too soon.
+        #expect(!DownloadMath.shouldSend(fraction: 0.2, last: now, now: now.addingTimeInterval(0.2)))
+        // Later.
+        #expect(DownloadMath.shouldSend(fraction: 0.2, last: now, now: now.addingTimeInterval(0.6)))
+        // The end always.
+        #expect(DownloadMath.shouldSend(fraction: 1, last: now, now: now))
+    }
+
+    /// The model adds, updates and removes, and names finished files.
+    @Test func model() {
+        // The model.
+        let model = DownloadsModel()
+        // A download.
+        let id = UUID()
+        // Started.
+        model.apply(.started(DownloadEntry(id: id, name: "a.zip", fraction: 0, completedBytes: 0, totalBytes: 10)))
+        // Progressed.
+        model.apply(.progressed(id: id, fraction: 0.5, completedBytes: 5, totalBytes: 10))
+        // Halfway.
+        #expect(model.overall == 0.5)
+        // Finished.
+        #expect(model.apply(.ended(id: id, name: "a.zip", finished: true)) == "a.zip")
+        // Gone.
+        #expect(model.entries.isEmpty)
+        // A cancelled one says nothing.
+        model.apply(.started(DownloadEntry(id: id, name: "b", fraction: nil, completedBytes: 0, totalBytes: 0)))
+        // Ended without finishing.
+        #expect(model.apply(.ended(id: id, name: "b", finished: false)) == nil)
+    }
+}
+
+/// Drive descriptions and installing from disk images (FILE-12). Never touches real drives.
+@Suite("Drives")
+struct DrivesTests {
+    /// A description with the given values.
+    /// - Parameters:
+    ///   - path: The mount point.
+    ///   - builtIn: Built in.
+    ///   - model: The device model.
+    static func description(path: String?, builtIn: Bool, model: String = "USB Stick") -> [String: Any] {
+        // The values.
+        var values: [String: Any] = [
+            kDADiskDescriptionVolumeNameKey as String: "Stick",
+            kDADiskDescriptionDeviceInternalKey as String: builtIn,
+            kDADiskDescriptionMediaEjectableKey as String: true,
+            kDADiskDescriptionDeviceModelKey as String: model,
+            kDADiskDescriptionMediaSizeKey as String: NSNumber(value: 64_000_000_000),
+        ]
+        // The mount point.
+        if let path { values[kDADiskDescriptionVolumePathKey as String] = URL(fileURLWithPath: path) }
+        // Done.
+        return values
+    }
+
+    /// External drives and disk images show; internal, unmounted and system volumes don't.
+    @Test func filter() {
+        // A USB stick.
+        let stick = DriveInfo(bsdName: "disk4s1", description: Self.description(path: "/Volumes/Stick", builtIn: false))
+        // Shown.
+        #expect(stick.isUserDrive)
+        // Its name.
+        #expect(stick.name == "Stick")
+        // Its size.
+        #expect(stick.totalBytes == 64_000_000_000)
+        // A disk image.
+        let image = DriveInfo(
+            bsdName: "disk5s1",
+            description: Self.description(path: "/Volumes/App", builtIn: true, model: "Disk Image"))
+        // Recognized.
+        #expect(image.isDiskImage)
+        // Shown.
+        #expect(image.isUserDrive)
+        // The startup disk.
+        #expect(!DriveInfo(bsdName: "disk3s1", description: Self.description(path: "/", builtIn: true)).isUserDrive)
+        // An internal data volume under /Volumes.
+        #expect(
+            !DriveInfo(bsdName: "disk3s5", description: Self.description(path: "/Volumes/Data", builtIn: true))
+                .isUserDrive)
+        // Not mounted.
+        #expect(!DriveInfo(bsdName: "disk4s2", description: Self.description(path: nil, builtIn: false)).isUserDrive)
+    }
+
+    /// Only top-level apps are offered; installing copies, refuses running apps and trashes old copies.
+    @Test func installer() throws {
+        // A fake image.
+        let volume = try TemporaryFolder()
+        // A fake Applications folder.
+        let applications = try TemporaryFolder()
+        // An app at the top.
+        try FileManager.default.createDirectory(
+            at: volume.url.appending(path: "Tool.app/Contents"), withIntermediateDirectories: true)
+        // Its marker.
+        try volume.write("Tool.app/Contents/marker", "v2")
+        // An app inside a folder (not offered).
+        try FileManager.default.createDirectory(
+            at: volume.url.appending(path: "Extras/Other.app"), withIntermediateDirectories: true)
+        // The usual link to Applications.
+        try FileManager.default.createSymbolicLink(
+            at: volume.url.appending(path: "Applications"), withDestinationURL: applications.url)
+        // Offered.
+        let apps = DiskImageInstaller.installableApps(in: volume.url)
+        // Just Tool.
+        #expect(apps.map(\.lastPathComponent) == ["Tool.app"])
+        // Install.
+        let installed = try DiskImageInstaller.install(apps[0], into: applications.url) { _ in false }
+        // Copied.
+        #expect(try String(contentsOf: installed.appending(path: "Contents/marker"), encoding: .utf8) == "v2")
+        // The image keeps its copy.
+        #expect(FileManager.default.fileExists(atPath: apps[0].path))
+        // A running copy is never replaced.
+        #expect(throws: DiskImageInstaller.InstallError.running) {
+            // Install again while "running".
+            try DiskImageInstaller.install(apps[0], into: applications.url) { _ in true }
+        }
+    }
+
+    /// Free space reads naturally.
+    @Test @MainActor func spaceText() {
+        // A drive.
+        var info = DriveInfo(bsdName: "disk4s1", description: Self.description(path: "/Volumes/Stick", builtIn: false))
+        // Free space.
+        info.freeBytes = 12_000_000_000
+        // Both numbers.
+        #expect(DriveCard.spaceText(info).contains("free of"))
     }
 }
