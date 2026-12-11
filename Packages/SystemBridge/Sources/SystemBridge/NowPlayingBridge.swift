@@ -403,6 +403,9 @@ public actor NowPlayingBridge {
         self.process = process
         // Keep its stdin.
         input = stdin.fileHandleForWriting
+        // Writing after the adapter dies must fail with an error, not send SIGPIPE, whose default
+        // action would end the app.
+        _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         // The stream and its feeder.
         let (stream, continuation) = AsyncStream<NowPlayingMessage>.makeStream(bufferingPolicy: .bufferingNewest(8))
         // The read end of stdout.
