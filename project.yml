@@ -38,6 +38,9 @@ settings:
     # Debug builds only the Mac's own architecture, for speed.
     Debug:
       ONLY_ACTIVE_ARCH: YES
+      # Keep Debug code in the app binary: the hardened runtime's library validation rejects
+      # Xcode's separately signed preview dylib when the app is signed ad hoc.
+      ENABLE_DEBUG_DYLIB: NO
     # Release builds both architectures.
     Release:
       ONLY_ACTIVE_ARCH: NO
