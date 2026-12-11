@@ -1,6 +1,6 @@
 // CoreGraphics provides CGRect and CGSize.
 import CoreGraphics
-// NotchUI provides IslandMetrics.
+// NotchUI provides IslandMetrics and IslandOutline.
 import NotchUI
 
 /// What the island is showing, which decides its size and corners.
@@ -206,6 +206,17 @@ public struct IslandLayout: Equatable, Sendable {
         guard style == .notch else { return body }
         // Flares add width only; they sit on the top edge.
         return CGSize(width: body.width + 2 * topRadius(for: presentation), height: body.height)
+    }
+
+    /// The outline's size and corners together, as the outline animator moves them.
+    /// - Parameter presentation: What the island shows.
+    public func outline(for presentation: IslandPresentation) -> IslandOutline {
+        // The full size, flares included.
+        let size = shapeSize(for: presentation)
+        // Size plus both radii.
+        return IslandOutline(
+            width: size.width, height: size.height, topRadius: topRadius(for: presentation),
+            bottomRadius: bottomRadius(for: presentation))
     }
 
     /// The window frame that exactly contains the island, in screen coordinates.
