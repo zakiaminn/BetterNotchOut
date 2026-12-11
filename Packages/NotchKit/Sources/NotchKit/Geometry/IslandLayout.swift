@@ -55,6 +55,9 @@ public struct IslandLayout: Equatable, Sendable {
     /// The hover view's size while an activity shows its details on hover (CORE-09): the body's
     /// width and the height below the notch row, already scaled. Nil for a plain peek.
     public var expandedPeek: CGSize?
+    /// Height of the top activity's strip under the notch row on the closed island, already
+    /// scaled; 0 without one. Added to the closed height, below the wings.
+    public var activityBelowHeight: CGFloat
 
     /// Creates a layout.
     /// - Parameters:
@@ -68,6 +71,7 @@ public struct IslandLayout: Equatable, Sendable {
     ///   - tabBarRowHeight: Height of an extra tab bar row.
     ///   - statusWingWidth: Width of each status wing.
     ///   - expandedPeek: The activity hover view's size, if one shows on hover.
+    ///   - activityBelowHeight: The activity strip's height under the notch row.
     public init(
         geometry: NotchGeometry,
         metrics: IslandMetrics = .standard,
@@ -78,7 +82,8 @@ public struct IslandLayout: Equatable, Sendable {
         openContentHeight: CGFloat? = nil,
         tabBarRowHeight: CGFloat = 0,
         statusWingWidth: CGFloat = 0,
-        expandedPeek: CGSize? = nil
+        expandedPeek: CGSize? = nil,
+        activityBelowHeight: CGFloat = 0
     ) {
         // Store the geometry.
         self.geometry = geometry
@@ -100,6 +105,8 @@ public struct IslandLayout: Equatable, Sendable {
         self.statusWingWidth = statusWingWidth
         // Store the hover view's size.
         self.expandedPeek = expandedPeek
+        // Store the strip's height.
+        self.activityBelowHeight = max(0, activityBelowHeight)
     }
 
     /// The gap above a floating pill: none where a hardware notch fills the top edge.
@@ -167,7 +174,9 @@ public struct IslandLayout: Equatable, Sendable {
         // The notch's size.
         let notch = geometry.notchRect.size
         // A hardware notch keeps its height (plus the extra); a virtual one scales both ways.
-        let height = (geometry.hasHardwareNotch ? notch.height : notchRowHeight * closedScale) + closedExtraHeight
+        let height =
+            (geometry.hasHardwareNotch ? notch.height : notchRowHeight * closedScale) + closedExtraHeight
+            + activityBelowHeight
         // Width scales in both cases, plus a status wing on each side.
         let width = notch.width * closedScale + 2 * statusWingWidth
         // Combine.

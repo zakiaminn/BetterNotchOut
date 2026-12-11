@@ -202,6 +202,35 @@ struct ClosedIslandContent: View {
     var body: some View {
         // What the activities want shown.
         let arrangement = services.activities.arrangement
+        // The top activity's strip under the notch row, when the layout makes room for it.
+        let below = layout.activityBelowHeight > 0 ? arrangement.primary?.below : nil
+        // Its height this frame: all of it at rest, less while the body is still growing.
+        let belowHeight = below == nil ? 0 : min(layout.activityBelowHeight, bodySize.height)
+        // The wings' row above the strip.
+        VStack(spacing: 0) {
+            // The notch row.
+            row(arrangement: arrangement)
+                // What's left above the strip.
+                .frame(height: max(0, bodySize.height - belowHeight))
+            // The strip.
+            if let below {
+                // The activity's view.
+                below()
+                    // Its height.
+                    .frame(width: bodySize.width, height: belowHeight)
+                    // Never spills while the body grows or shrinks.
+                    .clipped()
+            }
+        }
+        // The body's size.
+        .frame(width: bodySize.width, height: bodySize.height)
+        // Clear the flares.
+        .padding(.horizontal, flare)
+    }
+
+    /// Wing, middle, wing.
+    /// - Parameter arrangement: What the activities want shown.
+    private func row(arrangement: ActivityArrangement) -> some View {
         // Side by side.
         HStack(spacing: 0) {
             // The leading wing.
@@ -217,10 +246,8 @@ struct ClosedIslandContent: View {
                 // The wing's width.
                 .frame(width: layout.statusWingWidth)
         }
-        // The body's size, with the content centered vertically.
-        .frame(width: bodySize.width, height: bodySize.height)
-        // Clear the flares.
-        .padding(.horizontal, flare)
+        // The body's width, with the content centered vertically in the row.
+        .frame(width: bodySize.width)
     }
 
     /// One wing: an activity's view when one is going on, otherwise the side's status item.

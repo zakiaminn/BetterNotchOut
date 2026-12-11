@@ -270,4 +270,40 @@ struct ActivityTests {
         // The closed size doesn't change.
         #expect(expanded.bodySize(for: .closed) == plain.bodySize(for: .closed))
     }
+
+    /// A strip under the notch row makes the closed island taller, and only the top activity's
+    /// strip counts.
+    @Test func stripBelowTheNotch() {
+        // The 14" MacBook Pro notch.
+        let geometry = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 1800, height: 1169),
+            notchRect: CGRect(x: 790, y: 1131, width: 220, height: 38), hasHardwareNotch: true)
+        // A plain layout.
+        let plain = IslandLayout(geometry: geometry)
+        // One with a 22-point strip.
+        let strip = IslandLayout(geometry: geometry, activityBelowHeight: 22)
+        // The notch row plus the strip.
+        #expect(strip.bodySize(for: .closed).height == plain.bodySize(for: .closed).height + 22)
+        // No wider.
+        #expect(strip.bodySize(for: .closed).width == plain.bodySize(for: .closed).width)
+        // A strip without a view is no strip.
+        let empty = LiveActivity(
+            id: "a", priority: .nowPlaying, leading: { Color.red }, trailing: { Color.red },
+            minimal: { Color.red }, belowHeight: 22)
+        // Nothing to make room for.
+        #expect(empty.belowHeight == 0)
+        // The center reports the top activity's strip.
+        let center = ActivityCenter()
+        // One with a strip.
+        center.set(
+            LiveActivity(
+                id: "b", priority: .nowPlaying, leading: { Color.red }, trailing: { Color.red },
+                minimal: { Color.red }, belowHeight: 22, below: { @MainActor in AnyView(Color.white) }))
+        // Its height.
+        #expect(center.layoutKey.belowHeight == 22)
+        // A higher-ranked activity without one takes over.
+        center.set(makeActivity("c", .timerEnding))
+        // No strip.
+        #expect(center.layoutKey.belowHeight == 0)
+    }
 }

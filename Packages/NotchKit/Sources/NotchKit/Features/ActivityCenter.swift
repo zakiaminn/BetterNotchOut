@@ -84,6 +84,11 @@ public struct LiveActivity: Identifiable {
     public let expanded: (@MainActor () -> AnyView)?
     /// Handles sideways swipes over the closed island (next or previous track), if wanted.
     public let onSwipe: (@MainActor (IslandSwipe) -> Void)?
+    /// Height of a strip under the notch row on the closed island (lyrics "below the notch"),
+    /// before scaling; 0 when the activity has no strip.
+    public var belowHeight: CGFloat
+    /// The strip's view, if any.
+    public let below: (@MainActor () -> AnyView)?
 
     /// Creates an activity.
     /// - Parameters:
@@ -98,6 +103,8 @@ public struct LiveActivity: Identifiable {
     ///   - minimal: The one-wing view for a split island.
     ///   - expanded: The hover view, if any.
     ///   - onSwipe: Handles sideways swipes, if wanted.
+    ///   - belowHeight: The strip's height under the notch row, if it has one.
+    ///   - below: The strip's view, if any.
     public init(
         id: String,
         priority: ActivityPriority,
@@ -109,7 +116,9 @@ public struct LiveActivity: Identifiable {
         trailing: @escaping @MainActor () -> some View,
         minimal: @escaping @MainActor () -> some View,
         expanded: (@MainActor () -> AnyView)? = nil,
-        onSwipe: (@MainActor (IslandSwipe) -> Void)? = nil
+        onSwipe: (@MainActor (IslandSwipe) -> Void)? = nil,
+        belowHeight: CGFloat = 0,
+        below: (@MainActor () -> AnyView)? = nil
     ) {
         // Store the key.
         self.id = id
@@ -133,6 +142,10 @@ public struct LiveActivity: Identifiable {
         self.expanded = expanded
         // Store the swipe handler.
         self.onSwipe = onSwipe
+        // A strip needs a height, and a height needs a strip.
+        self.belowHeight = below == nil ? 0 : max(0, belowHeight)
+        // Store the strip.
+        self.below = below
     }
 }
 
@@ -161,6 +174,8 @@ public struct ActivityLayoutKey: Equatable, Sendable {
     public var wingWidth: CGFloat
     /// The hover view's size, if the top activity has one.
     public var expandedSize: CGSize?
+    /// The top activity's strip under the notch row; 0 without one.
+    public var belowHeight: CGFloat = 0
 
     /// No activity.
     public static let none = ActivityLayoutKey(wingWidth: 0, expandedSize: nil)
@@ -229,7 +244,8 @@ public final class ActivityCenter {
         // Wide enough for both activities when split.
         let wing = max(primary.wingWidth, arrangement.secondary?.wingWidth ?? 0)
         // The top activity's hover view decides the hover size.
-        return ActivityLayoutKey(wingWidth: wing, expandedSize: primary.expandedSize)
+        return ActivityLayoutKey(
+            wingWidth: wing, expandedSize: primary.expandedSize, belowHeight: primary.belowHeight)
     }
 
     /// Ranks activities: highest priority first; among equals, the one posted first.
