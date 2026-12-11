@@ -36,6 +36,9 @@ final class FolderWatcher: @unchecked Sendable {
     let paths: [String]
     /// The batching delay in seconds.
     let latency: TimeInterval
+    /// Whether to skip changes this app made (so a tool's output saved into a watched folder
+    /// doesn't come back onto the shelf).
+    let ignoresOwnChanges: Bool
     /// Receives batches on the watcher's queue.
     private let handler: @Sendable ([FileEvent]) -> Void
     /// The queue events arrive on.
@@ -51,12 +54,18 @@ final class FolderWatcher: @unchecked Sendable {
     /// - Parameters:
     ///   - paths: The folders.
     ///   - latency: Seconds to batch changes for.
+    ///   - ignoresOwnChanges: Skip changes this app made (off in tests, which make the changes).
     ///   - handler: Receives each batch.
-    init(paths: [String], latency: TimeInterval = 1, handler: @escaping @Sendable ([FileEvent]) -> Void) {
+    init(
+        paths: [String], latency: TimeInterval = 1, ignoresOwnChanges: Bool = true,
+        handler: @escaping @Sendable ([FileEvent]) -> Void
+    ) {
         // Keep everything.
         self.paths = paths
         // The delay.
         self.latency = latency
+        // The switch.
+        self.ignoresOwnChanges = ignoresOwnChanges
         // The callback.
         self.handler = handler
         // Mark the queue.
@@ -79,10 +88,10 @@ final class FolderWatcher: @unchecked Sendable {
         var context = FSEventStreamContext(
             version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil,
             copyDescription: nil)
-        // File-level events, paths as CF strings, and not our own writes.
-        let flags = UInt32(
-            kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagIgnoreSelf
-        )
+        // File-level events with paths as CF strings.
+        var flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes)
+        // And not our own writes, unless asked.
+        if ignoresOwnChanges { flags |= UInt32(kFSEventStreamCreateFlagIgnoreSelf) }
         // Create.
         guard
             let created = FSEventStreamCreate(

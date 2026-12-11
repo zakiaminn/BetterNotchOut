@@ -44,8 +44,8 @@ actor ShelfStore {
         case outsideShelf
     }
 
-    /// The shelf folder.
-    let root: URL
+    /// The shelf folder (never changes, so readable from anywhere).
+    nonisolated let root: URL
     /// The items, oldest first.
     private(set) var items: [ShelfItem] = []
     /// Whether the index was read.
