@@ -319,6 +319,22 @@ actor ClipboardEngine {
         return pressed ? .pasted : .copied
     }
 
+    /// Puts text on the pasteboard and, when allowed, presses ⌘V (saved snippets).
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - pressPaste: Whether to press ⌘V.
+    /// - Returns: Whether it pasted (false: only copied).
+    func pasteText(_ text: String, pressPaste: Bool) async -> Bool {
+        // Onto the pasteboard as plain text.
+        await watcher?.write([ClipRepresentation(item: 0, type: ClipTypes.plainText, data: Data(text.utf8))])
+        // Only copy when pasting is off or not allowed.
+        guard pressPaste, SyntheticKeys.canPost() else { return false }
+        // Give the island a moment to close so the front app has focus again.
+        try? await Task.sleep(for: .milliseconds(120))
+        // ⌘V.
+        return await SyntheticKeys.shared.pasteCommand()
+    }
+
     /// Copies text the app made (a smart action's result, a rewrite), recording it as a new copy.
     /// - Parameter text: The text.
     func copyText(_ text: String) async {

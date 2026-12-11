@@ -119,10 +119,15 @@ enum LinkPreviewFetcher {
     ///   - html: The page.
     ///   - property: The property name.
     private static func metaContent(in html: String, property: String) -> String? {
-        // property before content.
-        firstMatch(in: html, pattern: "<meta[^>]+property=[\"']\(property)[\"'][^>]+content=[\"']([^\"']*)[\"']")
+        // property before content; the value is double- or single-quoted, so an apostrophe inside
+        // double quotes doesn't end it.
+        firstMatch(
+            in: html,
+            pattern: "<meta[^>]+property=[\"']\(property)[\"'][^>]+content=(?:\"([^\"]*)\"|'([^']*)')")
             // content before property.
-            ?? firstMatch(in: html, pattern: "<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+property=[\"']\(property)[\"']")
+            ?? firstMatch(
+                in: html,
+                pattern: "<meta[^>]+content=(?:\"([^\"]*)\"|'([^']*)')[^>]+property=[\"']\(property)[\"']")
     }
 
     /// The `href` of the first icon `<link>`.
@@ -134,19 +139,25 @@ enum LinkPreviewFetcher {
             ?? firstMatch(in: html, pattern: "<link[^>]+href=[\"']([^\"']+)[\"'][^>]+rel=[\"'][^\"']*icon[^\"']*[\"']")
     }
 
-    /// The first capture group of a case-insensitive pattern.
+    /// The first group that took part in the first match of a case-insensitive pattern.
     /// - Parameters:
     ///   - text: Where to look.
-    ///   - pattern: A regular expression with one group.
+    ///   - pattern: A regular expression with one or more alternative groups.
     private static func firstMatch(in text: String, pattern: String) -> String? {
         // Compile (patterns are constants, so failure would be a bug; return nil rather than crash).
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
         // Search.
-        guard let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
-            match.numberOfRanges > 1, let range = Range(match.range(at: 1), in: text)
-        else { return nil }
-        // The group.
-        return String(text[range])
+        guard let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) else { return nil }
+        // The groups after the whole match.
+        for index in 1..<match.numberOfRanges {
+            // A group that matched.
+            if let range = Range(match.range(at: index), in: text) {
+                // Its text.
+                return String(text[range])
+            }
+        }
+        // No group matched.
+        return nil
     }
 
     /// Decodes the handful of HTML entities common in titles.
