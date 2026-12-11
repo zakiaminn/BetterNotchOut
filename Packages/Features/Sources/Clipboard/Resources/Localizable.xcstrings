@@ -1,7 +1,313 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
 
+    },
+    "%lld" : {
+
+    },
+    "%lld items" : {
+
+    },
+    "%lld items stored." : {
+
+    },
+    "A strip along the bottom" : {
+
+    },
+    "A tab on the island" : {
+
+    },
+    "Abbreviation" : {
+
+    },
+    "Actions" : {
+
+    },
+    "Add" : {
+
+    },
+    "All" : {
+
+    },
+    "Allow…" : {
+
+    },
+    "Call %@" : {
+
+    },
+    "Clean links" : {
+
+    },
+    "Clean on copy" : {
+
+    },
+    "Clear clipboard history?" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Clear History" : {
+
+    },
+    "Clear History…" : {
+
+    },
+    "Clipboard" : {
+
+    },
+    "Close" : {
+
+    },
+    "Colors" : {
+
+    },
+    "Copied" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy as %@" : {
+
+    },
+    "Copy Clean Link" : {
+
+    },
+    "Copy Formatted JSON" : {
+
+    },
+    "Copy Result: %@" : {
+
+    },
+    "Copy twice to open" : {
+
+    },
+    "Couldn't read the %@ history." : {
+
+    },
+    "Couldn't rewrite this text." : {
+
+    },
+    "Delete" : {
+
+    },
+    "Empty the clipboard after" : {
+
+    },
+    "Files" : {
+
+    },
+    "Filter" : {
+
+    },
+    "History" : {
+
+    },
+    "History is paused." : {
+
+    },
+    "Ignore generated content" : {
+
+    },
+    "Ignore password managers" : {
+
+    },
+    "Ignore these apps" : {
+
+    },
+    "Images" : {
+
+    },
+    "Import from %@" : {
+
+    },
+    "Imported %lld items from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Imported %1$lld items from %2$@."
+          }
+        }
+      }
+    },
+    "Input Monitoring" : {
+
+    },
+    "Keep" : {
+
+    },
+    "Keeps what you copy, with search, saved snippets, smart actions and plain-text paste." : {
+
+    },
+    "Lets text expansion notice when you type a snippet's abbreviation. Keys are matched in memory and never stored." : {
+
+    },
+    "Link previews" : {
+
+    },
+    "Links" : {
+
+    },
+    "macOS asks before each read. Choose Always Allow in Privacy & Security → Paste from Other Apps." : {
+
+    },
+    "macOS blocks reading the clipboard. Allow it in Privacy & Security → Paste from Other Apps." : {
+
+    },
+    "Make Friendlier" : {
+
+    },
+    "Make Professional" : {
+
+    },
+    "Make Shorter" : {
+
+    },
+    "Needs macOS 26 with Apple Intelligence turned on." : {
+
+    },
+    "New list" : {
+
+    },
+    "New snippet" : {
+
+    },
+    "No matches." : {
+
+    },
+    "Off" : {
+
+    },
+    "Offer a clean copy" : {
+
+    },
+    "Offers to call numbers, write to addresses, format JSON, work out sums and convert colors." : {
+
+    },
+    "Open history" : {
+
+    },
+    "Open Link" : {
+
+    },
+    "Passwords and other text marked as concealed or temporary are never stored, whatever this says." : {
+
+    },
+    "Paste" : {
+
+    },
+    "Paste as Plain Text" : {
+
+    },
+    "Paste when picking" : {
+
+    },
+    "Pause history" : {
+
+    },
+    "Picking a clip, or pressing 1–9 while the history is open, pastes it into the app you were using. Needs Accessibility; without it, picks are only copied. ⌥-click pastes plain text." : {
+
+    },
+    "Picks are copied. Allow Accessibility to paste them." : {
+
+    },
+    "Pin" : {
+
+    },
+    "Pinned and saved items are always kept." : {
+
+    },
+    "Pinned and saved items stay." : {
+
+    },
+    "Play a sound on copy" : {
+
+    },
+    "Pressing ⌘C twice quickly opens the history." : {
+
+    },
+    "Privacy" : {
+
+    },
+    "Proofread" : {
+
+    },
+    "Proofreads and rewrites copied text on this Mac." : {
+
+    },
+    "Removes tracking parameters such as utm_source from copied links." : {
+
+    },
+    "Rewrite" : {
+
+    },
+    "Rewrite with Apple Intelligence" : {
+
+    },
+    "Rewritten and copied" : {
+
+    },
+    "Save clips here from their menu, or add a snippet with +." : {
+
+    },
+    "Save to" : {
+
+    },
+    "Saved" : {
+
+    },
+    "Saved and snippets" : {
+
+    },
+    "Saved lists and snippets (not history) go to iCloud Drive, so your other Macs see them." : {
+
+    },
+    "Search" : {
+
+    },
+    "Show history as" : {
+
+    },
+    "Shows the page title and icon for copied links. This opens the link's website over HTTPS, without cookies." : {
+
+    },
+    "Skips what apps put on the clipboard by themselves rather than from a copy." : {
+
+    },
+    "Smart actions" : {
+
+    },
+    "Sync through iCloud Drive" : {
+
+    },
+    "Text" : {
+
+    },
+    "Text expansion" : {
+
+    },
+    "Things you copy show up here." : {
+
+    },
+    "Title" : {
+
+    },
+    "Turn on iCloud Drive in System Settings first." : {
+
+    },
+    "Typing a snippet's abbreviation replaces it with the snippet. Needs Input Monitoring to notice the typing and Accessibility to type the snippet." : {
+
+    },
+    "Unpin" : {
+
+    },
+    "Write to %@" : {
+
+    }
   },
   "version" : "1.0"
 }
