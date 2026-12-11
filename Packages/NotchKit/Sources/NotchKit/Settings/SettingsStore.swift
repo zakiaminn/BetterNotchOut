@@ -84,6 +84,18 @@ public final class SettingsStore {
         didChange(key.name)
     }
 
+    /// Writes a value stored under a key name, for diagnostics that don't know the key's type
+    /// (the debug command listener). Typed code uses the subscript instead.
+    /// - Parameters:
+    ///   - value: A property-list value, or nil to remove the stored value.
+    ///   - name: The key's name.
+    public func setStoredValue(_ value: Any?, forKeyNamed name: String) {
+        // Persist or remove it.
+        defaults.set(value, forKey: name)
+        // Notify views and subscribers.
+        didChange(name)
+    }
+
     /// Subscript sugar: `settings[CoreSettings.hoverOpenDelay]`.
     public subscript<Value>(key: SettingKey<Value>) -> Value {
         // Read through `value(_:)`.
