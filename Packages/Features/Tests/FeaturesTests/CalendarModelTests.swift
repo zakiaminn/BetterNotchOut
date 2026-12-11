@@ -423,7 +423,7 @@ struct CalendarModelTests {
     /// Without remote sources there is no network at all; with an .ics source its events merge in.
     @Test func remoteSourcesMergeAndStayOffline() async {
         // Every request is recorded.
-        let requests = RequestLog()
+        let requests = CalendarRequestLog()
         // A feed with one event an hour from now.
         let feed = """
             BEGIN:VCALENDAR
@@ -522,7 +522,7 @@ struct CalendarModelTests {
 }
 
 /// A thread-safe list of requested URLs.
-final class RequestLog: Sendable {
+final class CalendarRequestLog: Sendable {
     /// The URLs, behind a lock.
     private let storage = OSAllocatedUnfairLock<[String]>(initialState: [])
 
