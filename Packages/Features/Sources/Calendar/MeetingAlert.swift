@@ -56,8 +56,8 @@ final class MeetingAlertController {
     private(set) var event: CalendarEvent?
     /// Whether the showing alert is a preview from Settings.
     private var isPreview = false
-    /// What Join and Dismiss do for the showing event.
-    private var onFinish: ((CalendarEvent) -> Void)?
+    /// What Join and Dismiss do for the showing event; the flag says whether it was joined.
+    private var onFinish: ((CalendarEvent, Bool) -> Void)?
 
     /// Creates the controller; nothing shows until `show`.
     /// - Parameters:
@@ -80,8 +80,8 @@ final class MeetingAlertController {
     /// - Parameters:
     ///   - event: The event.
     ///   - isPreview: Whether it's a preview from Settings (marked as such).
-    ///   - onFinish: Runs once when the alert is joined or dismissed.
-    func show(_ event: CalendarEvent, isPreview: Bool = false, onFinish: @escaping (CalendarEvent) -> Void) {
+    ///   - onFinish: Runs once when the alert is joined (true) or dismissed (false); never for previews.
+    func show(_ event: CalendarEvent, isPreview: Bool = false, onFinish: @escaping (CalendarEvent, Bool) -> Void) {
         // Replace any alert already up.
         closePanels()
         // Remember it.
@@ -112,6 +112,8 @@ final class MeetingAlertController {
         event = nil
         // And the callback.
         onFinish = nil
+        // Not a preview any more.
+        isPreview = false
     }
 
     /// One panel per display; the one under the pointer takes the keyboard.
@@ -182,14 +184,16 @@ final class MeetingAlertController {
     private func finish(join: Bool) {
         // The event showing.
         guard let event else { return }
-        // Open the meeting first.
-        if join { CalendarActions.join(event) }
+        // Whether it's a preview (forgotten by hide()).
+        let preview = isPreview
+        // Open the meeting first; a preview's sample link goes nowhere.
+        if join && !preview { CalendarActions.join(event) }
         // The callback, once.
         let callback = onFinish
         // Take it down.
         hide()
         // Tell the owner (previews have nothing to remember).
-        if !isPreview { callback?(event) }
+        if !preview { callback?(event, join) }
     }
 
     /// Closes every panel.
