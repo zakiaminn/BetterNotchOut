@@ -249,11 +249,11 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
                 // The app that came to the front.
                 (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?
                     .bundleIdentifier
-            }
-        ) { [weak self] bundleID in
-            // Tell the engine (it checks for a copy made just before the switch).
-            self?.frontmostAppChanged(to: bundleID)
-        }
+            },
+            handler: { [weak self] bundleID in
+                // Tell the engine (it checks for a copy made just before the switch).
+                self?.frontmostAppChanged(to: bundleID)
+            })
         // The screen locked.
         context.resources.observe(
             Notification.Name("com.apple.screenIsLocked"), in: DistributedNotificationCenter.default()
