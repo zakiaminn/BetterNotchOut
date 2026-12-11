@@ -439,6 +439,22 @@ final class LocalSendConnection: @unchecked Sendable {
     private let queue: DispatchQueue
     /// Bytes read but not used yet.
     private var buffer = Data()
+    /// The upload being received, if any.
+    private var upload: Upload?
+
+    /// An upload in progress.
+    private struct Upload {
+        /// The file.
+        var url: URL
+        /// Its handle.
+        var handle: FileHandle
+        /// The declared length.
+        var length: Int
+        /// The upload's parameters.
+        var query: [String: String]
+        /// Bytes written so far.
+        var written = 0
+    }
     /// Called once when closed.
     var onClose: (@Sendable () -> Void)?
     /// Whether it closed.
@@ -606,7 +622,7 @@ final class LocalSendConnection: @unchecked Sendable {
     /// - Parameters:
     ///   - length: Its length.
     ///   - completion: Gets the bytes.
-    private func readBody(length: Int, completion: @escaping (Data) -> Void) {
+    private func readBody(length: Int, completion: @escaping @Sendable (Data) -> Void) {
         // Already have it.
         if buffer.count >= length {
             // Exactly the body.
@@ -644,58 +660,74 @@ final class LocalSendConnection: @unchecked Sendable {
         guard FileManager.default.createFile(atPath: url.path, contents: nil),
             let handle = try? FileHandle(forWritingTo: url)
         else { return respond(HTTPResponse(status: 500)) }
-        // Bytes written so far.
-        var written = 0
-        // Writes a chunk; returns false on failure.
-        func write(_ data: Data) -> Bool {
-            // Never past the declared length.
-            let chunk = data.prefix(length - written)
-            // Write.
-            guard (try? handle.write(contentsOf: chunk)) != nil else { return false }
-            // Count.
-            written += chunk.count
-            // Fine.
-            return true
-        }
-        // Finishes: closes the file, tells the server, replies.
-        func finish(_ succeeded: Bool) {
-            // Close the file.
-            try? handle.close()
-            // The server.
-            guard let server else { return close() }
-            // Record and reply.
-            Task { [self] in
-                // Record.
-                await server.finishUpload(query: query, url: url, succeeded: succeeded)
-                // Reply.
-                respond(HTTPResponse(status: succeeded ? 200 : 500))
-            }
-        }
-        // Reads the next chunk.
-        func next() {
-            // Done.
-            if written >= length { return finish(true) }
-            // Read.
-            connection.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) { data, _, isComplete, error in
-                // Write what came.
-                if let data, !data.isEmpty, !write(data) { return finish(false) }
-                // Done.
-                if written >= length { return finish(true) }
-                // Closed early.
-                if isComplete || error != nil { return finish(false) }
-                // More.
-                next()
-            }
-        }
+        // The upload's state.
+        upload = Upload(url: url, handle: handle, length: length, query: query)
         // Bytes that came with the head.
         if !buffer.isEmpty {
             // Write them.
-            guard write(buffer) else { return finish(false) }
+            guard writeUpload(buffer) else { return finishUpload(false) }
             // Used.
             buffer = Data()
         }
         // The rest.
-        next()
+        readUpload()
+    }
+
+    /// Reads the next chunk of an upload.
+    private func readUpload() {
+        // The upload.
+        guard let upload else { return }
+        // Done.
+        if upload.written >= upload.length { return finishUpload(true) }
+        // Read.
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) { [self] data, _, isComplete, error in
+            // Write what came.
+            if let data, !data.isEmpty, !writeUpload(data) { return finishUpload(false) }
+            // Done.
+            if let upload = self.upload, upload.written >= upload.length { return finishUpload(true) }
+            // Closed early.
+            if isComplete || error != nil { return finishUpload(false) }
+            // More.
+            readUpload()
+        }
+    }
+
+    /// Writes a chunk of the upload, never past its declared length.
+    /// - Parameter data: The bytes.
+    /// - Returns: Whether the write worked.
+    private func writeUpload(_ data: Data) -> Bool {
+        // The upload.
+        guard var current = upload else { return false }
+        // Only up to the length.
+        let chunk = data.prefix(current.length - current.written)
+        // Write.
+        guard (try? current.handle.write(contentsOf: chunk)) != nil else { return false }
+        // Count.
+        current.written += chunk.count
+        // Store.
+        upload = current
+        // Fine.
+        return true
+    }
+
+    /// Closes the upload's file, tells the server and replies.
+    /// - Parameter succeeded: Whether every byte arrived.
+    private func finishUpload(_ succeeded: Bool) {
+        // The upload.
+        guard let finished = upload else { return }
+        // Done with it.
+        upload = nil
+        // Close the file.
+        try? finished.handle.close()
+        // The server.
+        guard let server else { return close() }
+        // Record and reply.
+        Task { [self] in
+            // Record.
+            await server.finishUpload(query: finished.query, url: finished.url, succeeded: succeeded)
+            // Reply.
+            respond(HTTPResponse(status: succeeded ? 200 : 500))
+        }
     }
 
     /// Sends a response and closes.
