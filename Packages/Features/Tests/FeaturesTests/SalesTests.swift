@@ -377,7 +377,7 @@ struct SalesTests {
         // Stripe.
         settings[SalesSettings.stores] = [SalesStore.stripe.rawValue]
         // The key, in memory only.
-        let secrets = InMemorySecretStore([SalesStore.stripe.keychainAccount: "rk_test_123"])
+        let secrets = MemorySecretStore([SalesStore.stripe.keychainAccount: "rk_test_123"])
         // Where popups go.
         let popups = SalesPopupLog()
         // The activity center, capturing popups.
@@ -460,7 +460,7 @@ struct SalesTests {
         let context = FeatureContext(
             featureID: SalesFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry())
         // No keys at all.
-        let secrets = InMemorySecretStore()
+        let secrets = MemorySecretStore()
         // The feature under test.
         let feature = SalesFeature(
             context: context, fetcher: fixtures.fetcher, secrets: secrets, now: { SalesFixtures.now },

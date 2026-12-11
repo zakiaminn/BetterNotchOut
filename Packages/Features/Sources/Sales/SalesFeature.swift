@@ -72,7 +72,7 @@ final class SalesFeature: Feature {
     /// One provider per store.
     private let providers: [SalesStore: any SalesProvider]
     /// Where the API keys are.
-    private let secrets: any SecretStoring
+    private let secrets: any SecretStore
     /// The current time (fixed in tests).
     private let now: @Sendable () -> Date
     /// The user's calendar, which decides when the day starts.
@@ -96,7 +96,7 @@ final class SalesFeature: Feature {
     /// - Parameter context: The feature's services and resource ledger.
     convenience init(context: FeatureContext) {
         // The ephemeral URL session and the login Keychain.
-        self.init(context: context, fetcher: URLSessionFetcher(), secrets: KeychainSecretStore())
+        self.init(context: context, fetcher: URLSessionFetcher(), secrets: KeychainStore())
     }
 
     /// Stores the context and the services; nothing starts until start().
@@ -108,7 +108,7 @@ final class SalesFeature: Feature {
     ///   - calendar: Decides when the day starts.
     ///   - locale: Writes amounts.
     init(
-        context: FeatureContext, fetcher: any HTTPFetching, secrets: any SecretStoring,
+        context: FeatureContext, fetcher: any HTTPFetching, secrets: any SecretStore,
         now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current, locale: Locale = .current
     ) {
         // Keep the context.

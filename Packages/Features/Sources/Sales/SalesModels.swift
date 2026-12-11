@@ -4,7 +4,7 @@ import Foundation
 import NotchKit
 
 /// The Sales card's settings (HOME-06). API keys are never stored here: they live in the
-/// Keychain (`SecretStoring`), and this list only says which stores have one.
+/// Keychain (`SecretStore`), and this list only says which stores have one.
 enum SalesSettings {
     /// The stores the user saved an API key for, by raw value.
     static let stores = SettingKey<[String]>("sales.stores", default: [])

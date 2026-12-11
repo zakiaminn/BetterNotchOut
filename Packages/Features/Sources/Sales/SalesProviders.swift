@@ -493,7 +493,7 @@ enum SalesFetcher {
     ///   - secrets: Where the keys are.
     ///   - start: The start of the user's day.
     static func fetch(
-        stores: [SalesStore], providers: [SalesStore: any SalesProvider], secrets: any SecretStoring, since start: Date
+        stores: [SalesStore], providers: [SalesStore: any SalesProvider], secrets: any SecretStore, since start: Date
     ) async -> SalesFetchResult {
         // One child task per store.
         await withTaskGroup(of: (SalesStore, Result<[SaleOrder], SalesFailure>).self) { group in

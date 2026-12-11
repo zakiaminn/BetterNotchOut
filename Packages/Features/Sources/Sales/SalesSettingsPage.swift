@@ -24,7 +24,7 @@ extension SalesFeature {
                 keywords: ["api", "key", "token", "store", store.rawValue]
             ) {
                 // Save or remove the key.
-                SalesKeyRow(settings: settings, store: store, secrets: KeychainSecretStore())
+                SalesKeyRow(settings: settings, store: store, secrets: KeychainStore())
             }
         }
         // Then the card's options.
@@ -87,7 +87,7 @@ struct SalesKeyRow: View {
     /// The store.
     let store: SalesStore
     /// Where the key is saved.
-    let secrets: any SecretStoring
+    let secrets: any SecretStore
 
     /// What the user is typing; cleared once saved.
     @State private var draft = ""
