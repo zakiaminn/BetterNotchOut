@@ -128,6 +128,78 @@ actor PasteboardWatcher {
         ownChangeCounts.insert(changeCount)
     }
 
+    /// Puts clips on the pasteboard (pasting from history, restoring after a plain-text paste,
+    /// auto-cleaned links). The write becomes the new baseline, so it's never recorded as a copy.
+    /// - Parameter representations: The bytes, grouped by pasteboard item.
+    /// - Returns: The change count after the write.
+    @discardableResult
+    func write(_ representations: [ClipRepresentation]) async -> Int {
+        // Catch anything copied since the last look before replacing it.
+        await checkNow()
+        // Group by item, in order.
+        let grouped = Dictionary(grouping: representations, by: \.item).sorted { $0.key < $1.key }
+        // One pasteboard item per group.
+        let items = grouped.map { _, group in
+            // A fresh item.
+            let item = NSPasteboardItem()
+            // Each type's bytes.
+            for representation in group {
+                // Set them.
+                item.setData(representation.data, forType: NSPasteboard.PasteboardType(representation.type))
+            }
+            // The item.
+            return item
+        }
+        // Replace the contents.
+        pasteboard.clearContents()
+        // Write the items (an empty list leaves it empty).
+        if !items.isEmpty { pasteboard.writeObjects(items) }
+        // The new count is our own.
+        let count = pasteboard.changeCount
+        // It's the baseline now.
+        lastChangeCount = count
+        // Hand it back.
+        return count
+    }
+
+    /// The pasteboard's current contents in the stored types (to restore after a plain-text paste).
+    func snapshot() -> [ClipRepresentation] {
+        // Each item's stored types.
+        (pasteboard.pasteboardItems ?? []).enumerated().flatMap { index, item in
+            // The types this item has.
+            let itemTypes = Set(item.types.map(\.rawValue))
+            // Each stored type it has.
+            return ClipTypes.stored.filter { itemTypes.contains($0) }.compactMap { type in
+                // Its bytes.
+                item.data(forType: NSPasteboard.PasteboardType(type)).map {
+                    // As a representation.
+                    ClipRepresentation(item: index, type: type, data: $0)
+                }
+            }
+        }
+    }
+
+    /// The change count right now (for auto-clear's "unchanged since" check).
+    var changeCount: Int {
+        // Ask the pasteboard.
+        pasteboard.changeCount
+    }
+
+    /// Empties the pasteboard if nothing was copied since `expectedChangeCount` (CLIP-08).
+    /// - Parameter expectedChangeCount: The count when the timer was armed.
+    /// - Returns: Whether it was emptied.
+    @discardableResult
+    func clear(ifUnchangedSince expectedChangeCount: Int) -> Bool {
+        // Something newer was copied: leave it.
+        guard pasteboard.changeCount == expectedChangeCount else { return false }
+        // Empty it; history keeps the clip.
+        let count = pasteboard.clearContents()
+        // Not a copy.
+        lastChangeCount = count
+        // Done.
+        return true
+    }
+
     /// The polling loop.
     private func run() async {
         // Until stopped.

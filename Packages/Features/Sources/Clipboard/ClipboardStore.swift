@@ -370,6 +370,20 @@ final class ClipboardStore: Sendable {
         }
     }
 
+    /// Stores a fetched link preview (CLIP-06): the title, and the icon as the clip's thumbnail.
+    /// - Parameters:
+    ///   - preview: The preview.
+    ///   - id: The clip.
+    func setLinkPreview(_ preview: LinkPreview, id: Int64) async throws {
+        // One statement.
+        try await writer.write { db in
+            // Title and icon; keep an existing icon if none came back.
+            try db.execute(
+                sql: "UPDATE clip SET linkTitle = ?, thumbnail = COALESCE(?, thumbnail) WHERE id = ?",
+                arguments: [preview.title, preview.icon, id])
+        }
+    }
+
     /// Deletes one clip.
     /// - Parameter id: The clip.
     func delete(id: Int64) async throws {
