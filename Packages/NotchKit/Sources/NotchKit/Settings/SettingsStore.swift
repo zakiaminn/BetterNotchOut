@@ -24,28 +24,6 @@ public struct SettingsMigration: Sendable {
     }
 }
 
-/// A handle for a settings change subscription; call `cancel()` to stop receiving changes.
-@MainActor
-public final class SettingsSubscription {
-    /// Removes the handler from the store; nil once cancelled.
-    private var onCancel: (@MainActor () -> Void)?
-
-    /// Creates a subscription that runs `onCancel` when cancelled.
-    /// - Parameter onCancel: Removes the handler from the store.
-    init(onCancel: @escaping @MainActor () -> Void) {
-        // Keep the removal closure until cancel().
-        self.onCancel = onCancel
-    }
-
-    /// Stops the subscription. Calling it twice is harmless.
-    public func cancel() {
-        // Run the removal once.
-        onCancel?()
-        // Drop it so a second cancel does nothing.
-        onCancel = nil
-    }
-}
-
 /// Typed access to user preferences stored in `UserDefaults`.
 ///
 /// Reads go straight to `UserDefaults` (it caches in memory), so there is no second copy of the
@@ -127,7 +105,7 @@ public final class SettingsStore {
     public func onChange<Value>(
         of key: SettingKey<Value>,
         perform handler: @escaping @MainActor (Value) -> Void
-    ) -> SettingsSubscription {
+    ) -> ChangeSubscription {
         // A unique ID for this subscription.
         let id = UUID()
         // Store a handler that reads the fresh value and passes it on.
@@ -136,7 +114,7 @@ public final class SettingsStore {
             handler(self.value(key))
         }
         // The subscription removes exactly this handler.
-        return SettingsSubscription { [weak self] in
+        return ChangeSubscription { [weak self] in
             // Remove the handler if the store is still alive.
             self?.handlers[key.name]?[id] = nil
         }
