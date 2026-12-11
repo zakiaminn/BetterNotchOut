@@ -109,6 +109,9 @@ public final class FeatureContext {
     private let buttons: HeaderButtonRegistry
     /// Where status items beside the notch are posted.
     private let status: StatusRegistry
+    /// The cards running features offer to the Home tab (HOME-02). Add cards with
+    /// `addHomeCard(_:)`; the Home feature reads the registry to lay them out.
+    public let homeCards: HomeCardRegistry
 
     /// Creates a context.
     /// - Parameters:
@@ -118,13 +121,15 @@ public final class FeatureContext {
     ///   - tabs: The shared tab registry.
     ///   - buttons: The shared header-button registry.
     ///   - status: The shared status registry.
+    ///   - homeCards: The shared Home card registry.
     public init(
         featureID: FeatureID,
         settings: SettingsStore,
         permissions: PermissionsCenter,
         tabs: TabRegistry,
         buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
-        status: StatusRegistry = StatusRegistry()
+        status: StatusRegistry = StatusRegistry(),
+        homeCards: HomeCardRegistry = HomeCardRegistry()
     ) {
         // Remember the owner.
         self.featureID = featureID
@@ -142,6 +147,8 @@ public final class FeatureContext {
         self.buttons = buttons
         // Share the status registry.
         self.status = status
+        // Share the Home card registry.
+        self.homeCards = homeCards
     }
 
     /// Adds a tab to the open island; it's removed automatically when the feature stops.
@@ -186,6 +193,21 @@ public final class FeatureContext {
         return resources.track(.registration) { [status] in
             // Take the item down.
             status.remove(id: item.id)
+        }
+    }
+
+    /// Offers a card to the Home tab (HOME-02); removed automatically when the feature stops.
+    /// The user still decides where it sits, how big it is and whether it shows.
+    /// - Parameter card: The card.
+    /// - Returns: A ledger token, to remove the card early.
+    @discardableResult
+    public func addHomeCard(_ card: HomeCard) -> ResourceLedger.Token {
+        // Offer the card.
+        homeCards.add(card)
+        // Removing it is the release.
+        return resources.track(.registration) { [homeCards] in
+            // Take the card away again.
+            homeCards.remove(id: card.id)
         }
     }
 

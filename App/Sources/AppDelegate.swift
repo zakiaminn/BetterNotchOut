@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let buttons = HeaderButtonRegistry()
     /// Status items beside the notch.
     private let status = StatusRegistry()
+    /// Cards features offer to the Home tab.
+    private let homeCards = HomeCardRegistry()
     /// Connected displays, for Settings.
     private let directory = DisplayDirectory()
     /// Permission states and explanations.
@@ -57,6 +59,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let buttons = buttons
         // The status registry.
         let status = status
+        // The Home card registry.
+        let homeCards = homeCards
         // The permissions center.
         let permissions = permissions
         // The login item.
@@ -66,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Discover features in our own binary.
         let features = FeatureRegistry(
             featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs,
-            buttons: buttons, status: status)
+            buttons: buttons, status: status, homeCards: homeCards)
         // Keep it.
         self.features = features
         // Refresh live states whenever Settings opens.
@@ -86,7 +90,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             toggleHidden: { relay.coordinator?.toggleHidden() })
         // Everything an island reads.
         let services = IslandServices(
-            settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, actions: actions)
+            settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, homeCards: homeCards,
+            actions: actions)
         // Keep them.
         self.services = services
         // Islands for every display.

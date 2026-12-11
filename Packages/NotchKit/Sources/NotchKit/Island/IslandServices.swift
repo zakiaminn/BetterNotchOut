@@ -38,6 +38,8 @@ public final class IslandServices {
     public let buttons: HeaderButtonRegistry
     /// Status items beside the notch.
     public let status: StatusRegistry
+    /// Cards running features offer to the Home tab (HOME-02).
+    public let homeCards: HomeCardRegistry
     /// App-level actions.
     public let actions: IslandActions
 
@@ -48,6 +50,7 @@ public final class IslandServices {
     ///   - tabs: The tab registry.
     ///   - buttons: The header-button registry.
     ///   - status: The status registry.
+    ///   - homeCards: The Home card registry.
     ///   - actions: App-level actions.
     public init(
         settings: SettingsStore,
@@ -55,6 +58,7 @@ public final class IslandServices {
         tabs: TabRegistry,
         buttons: HeaderButtonRegistry,
         status: StatusRegistry,
+        homeCards: HomeCardRegistry = HomeCardRegistry(),
         actions: IslandActions
     ) {
         // Store the settings.
@@ -67,6 +71,8 @@ public final class IslandServices {
         self.buttons = buttons
         // Store the status items.
         self.status = status
+        // Store the Home cards.
+        self.homeCards = homeCards
         // Store the actions.
         self.actions = actions
         // The core's own header buttons.
