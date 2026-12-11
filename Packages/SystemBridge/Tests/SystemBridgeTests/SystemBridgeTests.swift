@@ -88,11 +88,62 @@ struct SystemBridgeTests {
         let main = CGMainDisplayID()
         // Ask, ignoring our own process.
         let owners = await WindowListBridge.shared.fullScreenOwners(
-            displays: [main], ignoringPID: ProcessInfo.processInfo.processIdentifier)
+            displays: [main], knownFullScreen: nil, ignoringPID: ProcessInfo.processInfo.processIdentifier)
         // Whatever is full screen, it isn't this test process.
         #expect(owners[main] != ProcessInfo.processInfo.processIdentifier)
         // The assertion query returns a set (possibly empty).
         _ = await WindowListBridge.shared.processesPreventingDisplaySleep()
+    }
+
+    /// Full-screen windows on notched Macs stop below the housing; SkyLight's answer still finds
+    /// their owner, while the bounds-only fallback needs a window over the whole display.
+    @Test func fullScreenOwnersMatchWindowsToDisplays() {
+        // A 14" MacBook Pro display in window-list coordinates.
+        let bounds = CGRect(x: 0, y: 0, width: 1800, height: 1169)
+        // A full-screen window below the notch (pid 7) behind a small palette (pid 9).
+        let windows: [(pid: pid_t, frame: CGRect)] = [
+            (9, CGRect(x: 100, y: 100, width: 200, height: 200)),
+            (7, CGRect(x: 0, y: 39, width: 1800, height: 1130)),
+        ]
+        // With SkyLight saying display 1 is full screen, the big window's owner is found.
+        #expect(WindowListBridge.owners(windows: windows, displays: [(1, bounds)], knownFullScreen: [1]) == [1: 7])
+        // With SkyLight saying nothing is full screen, nothing is.
+        #expect(WindowListBridge.owners(windows: windows, displays: [(1, bounds)], knownFullScreen: []).isEmpty)
+        // Without SkyLight, a window below the menu bar doesn't count (it could be a zoomed window).
+        #expect(WindowListBridge.owners(windows: windows, displays: [(1, bounds)], knownFullScreen: nil).isEmpty)
+        // But one covering the whole display does.
+        let whole: [(pid: pid_t, frame: CGRect)] = [(5, bounds)]
+        // Found.
+        #expect(WindowListBridge.owners(windows: whole, displays: [(1, bounds)], knownFullScreen: nil) == [1: 5])
+    }
+
+    /// SkyLight's Space list is read per display UUID, and "Main" covers every display.
+    @Test func spacesParseFullScreenDisplays() {
+        // Display 1 full screen (type 4), display 2 on a desktop (type 0).
+        let spaces: [[String: Any]] = [
+            ["Display Identifier": "AAA", "Current Space": ["type": 4]],
+            ["Display Identifier": "BBB", "Current Space": ["type": 0]],
+        ]
+        // Only display 1.
+        #expect(SpacesBridge.fullScreenDisplays(in: spaces, displays: [(1, "AAA"), (2, "BBB")]) == [1])
+        // Shared Spaces: one "Main" entry for every display.
+        let shared: [[String: Any]] = [["Display Identifier": "Main", "Current Space": ["type": 4]]]
+        // Both displays.
+        #expect(SpacesBridge.fullScreenDisplays(in: shared, displays: [(1, "AAA"), (2, "BBB")]) == [1, 2])
+    }
+
+    /// The Spaces bridge answers on a supported Mac and its kill switch turns it off.
+    @Test func spacesBridgeFollowsItsKillSwitch() async {
+        // A bridge reading the empty test suite.
+        let bridge = SpacesBridge(defaultsSuiteName: suiteName)
+        // Available on a supported Mac.
+        #expect(await bridge.availability() == .available)
+        // It answers for the main display.
+        #expect(await bridge.fullScreenDisplays([CGMainDisplayID()]) != nil)
+        // Turn it off.
+        SpacesBridge.killSwitch.setEngaged(true, in: defaults)
+        // A fresh bridge reading that suite answers nil.
+        #expect(await SpacesBridge(defaultsSuiteName: suiteName).fullScreenDisplays([CGMainDisplayID()]) == nil)
     }
 
     /// A framework path that doesn't exist fails gracefully.
