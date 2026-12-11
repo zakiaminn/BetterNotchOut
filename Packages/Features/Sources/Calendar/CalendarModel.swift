@@ -359,6 +359,21 @@ final class CalendarModel {
             isAllDay: parsed.isAllDay, calendarID: calendarID, location: nil, notes: nil)
     }
 
+    /// A blank draft for a new event: the next full hour, the default length, the default calendar.
+    func newDraft() -> EventDraft? {
+        // Somewhere to put it.
+        guard let calendarID = calendarForNewEvents else { return nil }
+        // The next full hour.
+        let start =
+            calendar.nextDate(after: now(), matching: DateComponents(minute: 0), matchingPolicy: .nextTime) ?? now()
+        // The default length.
+        let length = TimeInterval(max(settings[CalendarSettings.defaultDuration], 5) * 60)
+        // The draft.
+        return EventDraft(
+            systemIdentifier: nil, title: "", start: start, end: start.addingTimeInterval(length), isAllDay: false,
+            calendarID: calendarID)
+    }
+
     /// A draft for changing an existing event; nil unless it may be changed here.
     /// - Parameter event: The event.
     func draft(editing event: CalendarEvent) -> EventDraft? {
