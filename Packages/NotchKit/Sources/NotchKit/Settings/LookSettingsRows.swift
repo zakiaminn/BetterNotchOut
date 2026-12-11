@@ -488,6 +488,8 @@ struct TabSettingsBlock: View {
             HStack {
                 // Icon and name.
                 Label(tab.title, systemImage: tab.systemImage)
+                    // Names line up whatever the symbol's width.
+                    .labelStyle(FixedIconLabelStyle())
                     // A little bolder.
                     .fontWeight(.medium)
                 // Push the buttons right.
@@ -600,44 +602,51 @@ public struct HeaderButtonListRow: View {
                     ) {
                         // Icon and name.
                         Label(button.title, systemImage: button.systemImage)
+                            // Names line up whatever the symbol's width.
+                            .labelStyle(FixedIconLabelStyle())
                     }
                     // Push the buttons right.
                     Spacer()
-                    // Order buttons only for shown ones.
-                    if let index {
-                        // Up.
-                        Button {
-                            // Swap with the one before.
-                            var list = chosen
-                            // Swap.
-                            list.swapAt(index, index - 1)
-                            // Save.
-                            settings[key] = list
-                        } label: {
-                            // An arrow.
-                            Image(systemName: "chevron.up")
+                    // Order buttons only for shown ones, in a fixed slot so every switch lines up.
+                    HStack(spacing: 8) {
+                        // Shown ones only.
+                        if let index {
+                            // Up.
+                            Button {
+                                // Swap with the one before.
+                                var list = chosen
+                                // Swap.
+                                list.swapAt(index, index - 1)
+                                // Save.
+                                settings[key] = list
+                            } label: {
+                                // An arrow.
+                                Image(systemName: "chevron.up")
+                            }
+                            // Not for the first.
+                            .disabled(index == 0)
+                            // VoiceOver label.
+                            .accessibilityLabel(Text("Move up", bundle: .module))
+                            // Down.
+                            Button {
+                                // Swap with the one after.
+                                var list = chosen
+                                // Swap.
+                                list.swapAt(index, index + 1)
+                                // Save.
+                                settings[key] = list
+                            } label: {
+                                // An arrow.
+                                Image(systemName: "chevron.down")
+                            }
+                            // Not for the last.
+                            .disabled(index == chosen.count - 1)
+                            // VoiceOver label.
+                            .accessibilityLabel(Text("Move down", bundle: .module))
                         }
-                        // Not for the first.
-                        .disabled(index == 0)
-                        // VoiceOver label.
-                        .accessibilityLabel(Text("Move up", bundle: .module))
-                        // Down.
-                        Button {
-                            // Swap with the one after.
-                            var list = chosen
-                            // Swap.
-                            list.swapAt(index, index + 1)
-                            // Save.
-                            settings[key] = list
-                        } label: {
-                            // An arrow.
-                            Image(systemName: "chevron.down")
-                        }
-                        // Not for the last.
-                        .disabled(index == chosen.count - 1)
-                        // VoiceOver label.
-                        .accessibilityLabel(Text("Move down", bundle: .module))
                     }
+                    // Room for both arrows, empty or not.
+                    .frame(width: 52, alignment: .trailing)
                 }
                 // No bezels.
                 .buttonStyle(.borderless)
@@ -688,6 +697,8 @@ public struct MinimalTabsRow: View {
                 ) {
                     // Icon and name.
                     Label(tab.title, systemImage: tab.systemImage)
+                        // Names line up whatever the symbol's width.
+                        .labelStyle(FixedIconLabelStyle())
                 }
             }
         }
@@ -760,6 +771,23 @@ public struct PanelPresetsRow: View {
                     settings.reset(AppearanceSettings.panelHeight)
                 }
             }
+        }
+    }
+}
+
+/// A label whose icon sits in a fixed-width slot, so names line up whatever the symbol's width.
+struct FixedIconLabelStyle: LabelStyle {
+    /// Icon slot, then the title.
+    /// - Parameter configuration: The label's icon and title.
+    func makeBody(configuration: Configuration) -> some View {
+        // Side by side.
+        HStack(spacing: 8) {
+            // The icon, centered in its slot.
+            configuration.icon
+                // The same width for every symbol.
+                .frame(width: 20)
+            // The name.
+            configuration.title
         }
     }
 }
