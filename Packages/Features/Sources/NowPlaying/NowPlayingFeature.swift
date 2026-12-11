@@ -70,6 +70,10 @@ final class NowPlayingFeature: Feature {
     private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
+    /// Counts Spotify lookups, so an older one's answer is dropped (MUS-08).
+    private var spotifyGeneration = 0
+    /// Counts playlist list loads, so an older one stops.
+    private var spotifyPlaylistLoad = 0
     /// The YouTube Music API client, made when first used (MUS-09).
     private var youTubeMusic: YouTubeMusicClient?
     /// The system audio tap, while the live visualizer runs (MUS-07).
@@ -112,6 +116,26 @@ final class NowPlayingFeature: Feature {
         model.toggleLike = { [weak self] in
             // Through YouTube Music's API.
             self?.toggleYouTubeMusicLike()
+        }
+        // Spotify's heart.
+        model.toggleSpotifySave = { [weak self] in
+            // Through the Web API.
+            self?.toggleSpotifySave()
+        }
+        // Spotify's playlist list.
+        model.loadSpotifyPlaylists = { [weak self] in
+            // Through the Web API.
+            self?.loadSpotifyPlaylists()
+        }
+        // Adding to a Spotify playlist.
+        model.addToSpotifyPlaylist = { [weak self] id in
+            // Through the Web API.
+            self?.addToSpotifyPlaylist(id)
+        }
+        // Signing in or out of Spotify, in Settings or by Spotify.
+        context.resources.observe(SpotifyAccount.didChange) { [weak self] in
+            // Ask about the song again, or forget it.
+            self?.refreshSpotify()
         }
         // One sender drains the queue, until the feature stops.
         context.resources.task { [bridge] in
@@ -345,6 +369,8 @@ final class NowPlayingFeature: Feature {
             fetchLyrics()
             // Ask YouTube Music for its rating, when its API is on.
             refreshYouTubeMusicLike()
+            // Ask Spotify about the song, when signed in.
+            refreshSpotify()
             // Show the new item.
             updateActivity()
             // Pop the title up, unless it's the first state or the user doesn't want it.
@@ -785,6 +811,178 @@ final class NowPlayingFeature: Feature {
             state.wasSilent = silent
             // To the bars.
             Task { @MainActor in SpectrumFeed.shared.publish(silent ? nil : levels) }
+        }
+    }
+
+    // MARK: Spotify
+
+    /// Asks Spotify for the playing song's URI and whether it's saved, or forgets them.
+    private func refreshSpotify() {
+        // A new lookup.
+        spotifyGeneration += 1
+        // This one.
+        let generation = spotifyGeneration
+        // Only for Spotify with a title to match.
+        guard model.isSpotify, let title = model.info?.title, !title.isEmpty else {
+            // Nothing to show.
+            model.clearSpotify()
+            // Done.
+            return
+        }
+        // The account.
+        let account = SpotifyAccount.shared
+        // In the background; the ledger cancels it on stop.
+        context.resources.task { [weak self] in
+            // Signed out: no buttons.
+            guard await account.isConnected() else {
+                // Forget, unless a newer lookup started.
+                if self?.spotifyGeneration == generation { self?.model.clearSpotify() }
+                // Done.
+                return
+            }
+            // The Web API can lag a moment behind the app, so try a few times.
+            var item: SpotifyItem?
+            // Up to four tries, 1.5 s apart.
+            for attempt in 0..<4 {
+                // Wait between tries.
+                if attempt > 0 { try? await Task.sleep(for: .seconds(1.5)) }
+                // Stopped, or the song changed again.
+                guard !Task.isCancelled, self?.spotifyGeneration == generation else { return }
+                // Spotify's song, if it's the one shown.
+                if let found = await account.client.currentItem(), SpotifyClient.isSameSong(found, title: title) {
+                    // Found.
+                    item = found
+                    // Done trying.
+                    break
+                }
+            }
+            // Spotify never caught up: no buttons for this song.
+            guard let item else { return }
+            // Whether it's saved.
+            let saved = await account.client.isSaved(item.uri)
+            // Still the same song.
+            guard let self, spotifyGeneration == generation else { return }
+            // Show the buttons.
+            model.noteSpotify(SpotifyTrackState(uri: item.uri, isSaved: saved))
+        }
+    }
+
+    /// Saves the song to the library or removes it, showing the change at once.
+    private func toggleSpotifySave() {
+        // The song and its state.
+        guard let state = model.spotify, let saved = state.isSaved else { return }
+        // This song's lookup.
+        let generation = spotifyGeneration
+        // The client.
+        let client = SpotifyAccount.shared.client
+        // Shown at once.
+        model.noteSpotify(SpotifyTrackState(uri: state.uri, isSaved: !saved))
+        // Sent in the background.
+        context.resources.task { [weak self] in
+            // Saved or removed.
+            let succeeded = await client.setSaved(!saved, uri: state.uri)
+            // Still the same song.
+            guard let self, spotifyGeneration == generation else { return }
+            // Worked: done.
+            guard !succeeded else { return }
+            // Put it back.
+            model.noteSpotify(SpotifyTrackState(uri: state.uri, isSaved: saved))
+            // Say so.
+            context.showPopup(
+                IslandPopup(
+                    systemImage: "exclamationmark.triangle",
+                    title: String(localized: "Couldn't change your Spotify library", bundle: .module), duration: 3))
+        }
+    }
+
+    /// Reads the playlists the song can go in, then checks each for the song.
+    private func loadSpotifyPlaylists() {
+        // The song.
+        guard let uri = model.spotify?.uri else { return }
+        // A new load; an older one stops.
+        spotifyPlaylistLoad += 1
+        // This one.
+        let load = spotifyPlaylistLoad
+        // The client.
+        let client = SpotifyAccount.shared.client
+        // Loading.
+        model.noteSpotifyPlaylists(nil)
+        // In the background.
+        context.resources.task { [weak self] in
+            // Whether this load still counts.
+            @MainActor func current() -> Bool {
+                // Same load, same song.
+                self?.spotifyPlaylistLoad == load && self?.model.spotify?.uri == uri
+            }
+            // The playlists.
+            let playlists = await client.editablePlaylists()
+            // Still wanted.
+            guard let self, current() else { return }
+            // Shown, unchecked.
+            model.noteSpotifyPlaylists(playlists?.map { SpotifyPlaylistRow(playlist: $0) } ?? [])
+            // Couldn't read them: say so.
+            guard let playlists else {
+                // A popup.
+                context.showPopup(
+                    IslandPopup(
+                        systemImage: "exclamationmark.triangle",
+                        title: String(localized: "Couldn't read your Spotify playlists", bundle: .module),
+                        duration: 3))
+                // Done.
+                return
+            }
+            // One at a time, to go easy on Spotify's limits.
+            for playlist in playlists {
+                // Whether it holds the song.
+                let contains = await client.playlist(playlist, contains: uri)
+                // Still wanted.
+                guard current() else { return }
+                // Its checkmark.
+                model.updateSpotifyPlaylist(playlist.id) {
+                    // The answer.
+                    $0.contains = contains
+                    // Checked.
+                    $0.isChecking = false
+                }
+            }
+        }
+    }
+
+    /// Adds the song to a playlist that doesn't hold it yet.
+    /// - Parameter id: The playlist.
+    private func addToSpotifyPlaylist(_ id: String) {
+        // The song and the playlist, not already holding it or being added to.
+        guard let uri = model.spotify?.uri, let row = model.spotifyPlaylists?.first(where: { $0.id == id }),
+            // Not there yet.
+            row.contains != true, !row.isAdding
+        else { return }
+        // Busy.
+        model.updateSpotifyPlaylist(id) { $0.isAdding = true }
+        // The client.
+        let client = SpotifyAccount.shared.client
+        // In the background.
+        context.resources.task { [weak self] in
+            // Added.
+            let succeeded = await client.add(uri, to: row.playlist)
+            // Still the same song.
+            guard let self, model.spotify?.uri == uri else { return }
+            // Its row.
+            model.updateSpotifyPlaylist(id) {
+                // Not busy.
+                $0.isAdding = false
+                // Holds it now.
+                if succeeded { $0.contains = true }
+            }
+            // The playlist's name.
+            let name = row.playlist.name
+            // Say what happened.
+            context.showPopup(
+                IslandPopup(
+                    systemImage: succeeded ? "checkmark" : "exclamationmark.triangle",
+                    title: succeeded
+                        ? String(localized: "Added to \(name)", bundle: .module)
+                        : String(localized: "Couldn't add to \(name)", bundle: .module),
+                    duration: 2))
         }
     }
 

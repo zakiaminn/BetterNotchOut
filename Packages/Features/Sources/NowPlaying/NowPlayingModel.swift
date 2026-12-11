@@ -54,6 +54,10 @@ final class NowPlayingModel {
     private(set) var speed: Double = 1
     /// The song's thumbs-up state in YouTube Music, when its API is on and answered (MUS-09).
     private(set) var youTubeMusicLike: YouTubeMusicLike?
+    /// The Spotify song's URI and whether it's saved, when signed in and Spotify plays (MUS-08).
+    private(set) var spotify: SpotifyTrackState?
+    /// The playlists the song can go in, with whether each holds it; nil until asked.
+    private(set) var spotifyPlaylists: [SpotifyPlaylistRow]?
     /// Browsers the user let BetterNotchOut change speed in (MUS-11); the feature keeps it current.
     var browserSpeedApps: Set<String> = []
     /// Why Now Playing can't work on this Mac, or nil when it can.
@@ -67,6 +71,12 @@ final class NowPlayingModel {
     @ObservationIgnored var openPlayer: @MainActor () -> Void = {}
     /// Gives the YouTube Music song a thumbs-up, or takes it back; the feature sets it.
     @ObservationIgnored var toggleLike: @MainActor () -> Void = {}
+    /// Saves the Spotify song to the library, or removes it; the feature sets it.
+    @ObservationIgnored var toggleSpotifySave: @MainActor () -> Void = {}
+    /// Reads the user's Spotify playlists for the song; the feature sets it.
+    @ObservationIgnored var loadSpotifyPlaylists: @MainActor () -> Void = {}
+    /// Adds the Spotify song to a playlist, by ID; the feature sets it.
+    @ObservationIgnored var addToSpotifyPlaylist: @MainActor (String) -> Void = { _ in }
     /// Changes the playback speed; the feature sets it.
     @ObservationIgnored var changeSpeed: @MainActor (Double) -> Void = { _ in }
     /// The artwork currently decoded, so unchanged artwork isn't decoded again.
@@ -219,6 +229,8 @@ final class NowPlayingModel {
         isSpokenWord = spokenWordSkips && Self.isSpokenWord(bundleID: app?.bundleID, mediaType: newInfo.mediaType)
         // A new song's rating is asked for again.
         if isNewItem { youTubeMusicLike = nil }
+        // A new song's Spotify details are asked for again.
+        if isNewItem { clearSpotify() }
         // A browser's page keeps its own speed, so a new item there starts at 1×.
         if isPlayingInBrowser {
             // Only a new page or video resets it.
@@ -256,6 +268,52 @@ final class NowPlayingModel {
         speed = 1
         // No rating.
         youTubeMusicLike = nil
+        // No Spotify details.
+        clearSpotify()
+    }
+
+    /// Whether Spotify is playing.
+    var isSpotify: Bool {
+        // By bundle ID.
+        app?.bundleID == Self.spotifyBundleID
+    }
+
+    /// Spotify's bundle ID.
+    static let spotifyBundleID = "com.spotify.client"
+
+    /// Records the Spotify song's details.
+    /// - Parameter state: Its URI and saved state, or nil.
+    func noteSpotify(_ state: SpotifyTrackState?) {
+        // A different song: its playlists are read again.
+        if state?.uri != spotify?.uri { spotifyPlaylists = nil }
+        // Keep it.
+        spotify = state
+    }
+
+    /// Forgets the Spotify details.
+    func clearSpotify() {
+        // No song.
+        spotify = nil
+        // No playlists.
+        spotifyPlaylists = nil
+    }
+
+    /// Records the playlists the song can go in.
+    /// - Parameter rows: The playlists, or nil while unknown.
+    func noteSpotifyPlaylists(_ rows: [SpotifyPlaylistRow]?) {
+        // Keep them.
+        spotifyPlaylists = rows
+    }
+
+    /// Updates one playlist's row.
+    /// - Parameters:
+    ///   - id: The playlist.
+    ///   - change: What to change.
+    func updateSpotifyPlaylist(_ id: String, _ change: (inout SpotifyPlaylistRow) -> Void) {
+        // Its row.
+        guard let index = spotifyPlaylists?.firstIndex(where: { $0.id == id }) else { return }
+        // Changed in place.
+        change(&spotifyPlaylists![index])
     }
 
     /// Whether the YouTube Music desktop app is playing.
@@ -470,4 +528,26 @@ final class NowPlayingModel {
         return RGBAColor(
             red: Double(rgb.redComponent), green: Double(rgb.greenComponent), blue: Double(rgb.blueComponent))
     }
+}
+
+/// The playing Spotify song's details (MUS-08).
+struct SpotifyTrackState: Equatable, Sendable {
+    /// Its URI.
+    let uri: String
+    /// Whether it's saved in the library; nil when Spotify didn't say.
+    var isSaved: Bool?
+}
+
+/// One playlist in the "Add to playlist" list.
+struct SpotifyPlaylistRow: Equatable, Identifiable, Sendable {
+    /// The playlist.
+    let playlist: SpotifyPlaylist
+    /// Whether it holds the song; nil while unknown or too long to check.
+    var contains: Bool?
+    /// Whether it's still being checked.
+    var isChecking = true
+    /// Whether the song is being added.
+    var isAdding = false
+    /// The playlist ID.
+    var id: String { playlist.id }
 }
