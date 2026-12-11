@@ -220,6 +220,24 @@ struct IslandBehaviorTests {
         #expect(fixture.island.state == .closed)
     }
 
+    /// Feature requests open on a tab and never close the island (FILE-01, CLIP-01).
+    @Test func showTabNeverCloses() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Show "b".
+        fixture.island.showTab("b")
+        // Open there.
+        #expect(fixture.island.state == .open && fixture.island.selectedTabID == "b")
+        // Again: stays open.
+        fixture.island.showTab("b")
+        // Still open on "b".
+        #expect(fixture.island.state == .open && fixture.island.selectedTabID == "b")
+        // Another tab switches.
+        fixture.island.showTab("c")
+        // Switched.
+        #expect(fixture.island.selectedTabID == "c")
+    }
+
     /// The tab-on-open hook picks the tab when opening (CORE-06).
     @Test func tabOnOpenPicksTheTab() throws {
         // A fresh closed island.
