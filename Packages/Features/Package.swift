@@ -84,9 +84,12 @@ let package = Package(
             name: "Features",
             dependencies: [.product(name: "NotchKit", package: "NotchKit")]
                 + featureNames.map { .target(name: $0) }),
-        // Lifecycle tests run against every discovered feature.
+        // Lifecycle tests run against every discovered feature; features' own tests import them.
         .testTarget(
             name: "FeaturesTests",
-            dependencies: ["Features", .product(name: "NotchKit", package: "NotchKit")]),
+            dependencies: [
+                "Features", .product(name: "NotchKit", package: "NotchKit"),
+                .product(name: "SystemBridge", package: "SystemBridge"),
+            ] + featureNames.map { .target(name: $0) }),
     ]
 )
