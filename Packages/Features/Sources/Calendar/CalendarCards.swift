@@ -201,10 +201,14 @@ struct UpNextCard: View {
                             ? String(localized: "Nothing coming up.", bundle: .module)
                             : String(localized: "Allow Calendar access in the Calendar tab.", bundle: .module)
                     )
-                    // Body.
-                    .font(theme.font(.body))
+                    // Caption, so the hint fits a wide card.
+                    .font(theme.font(.caption))
                     // Faint.
                     .foregroundStyle(theme.subtle)
+                    // Wraps onto a second line rather than cutting off.
+                    .lineLimit(2)
+                    // Grows downward instead of truncating.
+                    .fixedSize(horizontal: false, vertical: true)
                 } else {
                     // Each event.
                     ForEach(events) { event in
