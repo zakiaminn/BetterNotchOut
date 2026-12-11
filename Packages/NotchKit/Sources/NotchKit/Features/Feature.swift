@@ -58,6 +58,12 @@ public protocol Feature: AnyObject {
     /// Whether a fresh install has it on.
     static var isEnabledByDefault: Bool { get }
 
+    /// The feature's own Settings page, listed whether or not the feature is on; nil for none.
+    /// Use `FeatureSettingsContext.pageID(for:)` as its ID and `FeatureSettingsPages.order` as its
+    /// order, and start it with `context.enabledRow()`.
+    /// - Parameter context: What the page reads and changes.
+    static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage?
+
     /// Creates the feature. Keep this cheap: real work belongs in `start()`.
     /// - Parameter context: The feature's ledger and the shared services.
     init(context: FeatureContext)
@@ -81,6 +87,12 @@ extension Feature {
     public static var summary: String {
         // Empty string.
         ""
+    }
+
+    /// No Settings page by default; the Features page still lists the switch.
+    public static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
+        // None.
+        nil
     }
 
     /// Features are off until the user turns them on, unless they say otherwise.
