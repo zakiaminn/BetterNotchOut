@@ -1,3 +1,5 @@
+// CoreGraphics provides CGMainDisplayID.
+import CoreGraphics
 // Foundation provides UserDefaults and UUID.
 import Foundation
 // Swift Testing provides @Test, @Suite and #expect.
@@ -60,6 +62,37 @@ struct SystemBridgeTests {
         #expect(await bridge.availability() == .killed)
         // And answers nil instead of calling the private function.
         #expect(await bridge.mainConnectionID() == nil)
+    }
+
+    /// The capture bridge finds its symbol and answers; its kill switch turns it off.
+    @Test func screenCaptureBridgeFollowsItsKillSwitch() async {
+        // A bridge reading the empty test suite.
+        let bridge = ScreenCaptureBridge(defaultsSuiteName: suiteName)
+        // Available on a supported Mac.
+        #expect(await bridge.availability() == .available)
+        // It answers true or false (nothing may be recording during tests, so either is fine).
+        #expect(await bridge.isCaptureActive() != nil)
+        // Turn it off.
+        ScreenCaptureBridge.killSwitch.setEngaged(true, in: defaults)
+        // A fresh bridge reading that suite.
+        let killed = ScreenCaptureBridge(defaultsSuiteName: suiteName)
+        // Reports why it's off.
+        #expect(await killed.availability() == .killed)
+        // And answers nil.
+        #expect(await killed.isCaptureActive() == nil)
+    }
+
+    /// The window-list queries answer without crashing and never count our own windows.
+    @Test func windowListIgnoresOwnProcess() async {
+        // The main display.
+        let main = CGMainDisplayID()
+        // Ask, ignoring our own process.
+        let owners = await WindowListBridge.shared.fullScreenOwners(
+            displays: [main], ignoringPID: ProcessInfo.processInfo.processIdentifier)
+        // Whatever is full screen, it isn't this test process.
+        #expect(owners[main] != ProcessInfo.processInfo.processIdentifier)
+        // The assertion query returns a set (possibly empty).
+        _ = await WindowListBridge.shared.processesPreventingDisplaySleep()
     }
 
     /// A framework path that doesn't exist fails gracefully.
