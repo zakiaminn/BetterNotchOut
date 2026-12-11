@@ -176,10 +176,55 @@ struct ActivityTests {
         #expect(fixture.scheduler.pendingDelays.isEmpty)
         // Clicks go to the hover view's buttons, not to the island.
         #expect(!fixture.island.handleClick(count: 1))
-        // The view opens the island for clicks outside its buttons.
-        fixture.island.send(.click)
+        // With double-click to open on, one click on the view doesn't open it.
+        fixture.settings[BehaviorSettings.doubleClickToOpen] = true
+        // A single click.
+        fixture.island.openFromHoverView(clickCount: 1)
+        // Still peeking.
+        #expect(fixture.island.state == .peek)
+        // The view opens the island for a double-click outside its buttons.
+        fixture.island.openFromHoverView(clickCount: 2)
         // Open.
         #expect(fixture.island.state == .open)
+    }
+
+    /// A held peek whose activity goes away counts down like any peek, or closes with
+    /// hover-to-open off.
+    @Test func heldPeekReleasedWhenActivityLeaves() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Hovering shows an activity's details.
+        var held = true
+        // Asked on every check.
+        fixture.island.holdsPeek = { held }
+        // The pointer arrives.
+        fixture.island.pointerMoved(inside: true)
+        // Held: no countdown.
+        #expect(fixture.scheduler.pendingDelays.isEmpty)
+        // The activity goes away.
+        held = false
+        // The layout change that follows.
+        fixture.island.releasePeekIfNoLongerHeld()
+        // Now it counts down to opening.
+        #expect(fixture.scheduler.pendingDelays.count == 1)
+        // A second island with hover-to-open off.
+        let quiet = try IslandFixture()
+        // Off.
+        quiet.settings[CoreSettings.openOnHover] = false
+        // Held at first.
+        var quietHeld = true
+        // Asked on every check.
+        quiet.island.holdsPeek = { quietHeld }
+        // The pointer arrives.
+        quiet.island.pointerMoved(inside: true)
+        // Peeking.
+        #expect(quiet.island.state == .peek)
+        // The activity goes away.
+        quietHeld = false
+        // The layout change that follows.
+        quiet.island.releasePeekIfNoLongerHeld()
+        // Back to resting.
+        #expect(quiet.island.state == .closed)
     }
 
     /// Hovering still shows an activity's details when hover-to-open is off.

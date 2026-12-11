@@ -1,3 +1,5 @@
+// AppKit provides NSApp, for the click count.
+import AppKit
 // NotchUI provides the island shape, background, theme and motion system.
 import NotchUI
 // SwiftUI provides the view types.
@@ -59,13 +61,19 @@ struct IslandRootView: View {
             if let activityPeek, presentation == .peek || IslandPose.isPresent(pose.peek) {
                 // Laid out at full hover size and revealed by the clip as the shape grows; clicks
                 // outside its buttons open the island.
-                ActivityPeekView(layout: layout, content: activityPeek, onOpen: { island.send(.click) })
-                    // Fades with the pose.
-                    .opacity(IslandPose.opacity(pose.peek))
-                    // Same growth as the panel.
-                    .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
-                    // Takes clicks only while peeking, not while fading out.
-                    .allowsHitTesting(presentation == .peek)
+                ActivityPeekView(
+                    layout: layout, content: activityPeek,
+                    onOpen: { clicks in
+                        // Under the island's own click rules.
+                        island.openFromHoverView(clickCount: clicks)
+                    }
+                )
+                // Fades with the pose.
+                .opacity(IslandPose.opacity(pose.peek))
+                // Same growth as the panel.
+                .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
+                // Takes clicks only while peeking, not while fading out.
+                .allowsHitTesting(presentation == .peek)
             }
             // The open panel, while open or still fading.
             if presentation == .open || IslandPose.isPresent(pose.open) {
@@ -142,8 +150,8 @@ struct ActivityPeekView: View {
     let layout: IslandLayout
     /// Builds the activity's hover view.
     let content: @MainActor () -> AnyView
-    /// Opens the island; called for clicks that miss the view's own buttons.
-    let onOpen: @MainActor () -> Void
+    /// Opens the island; called with the click count for clicks that miss the view's own buttons.
+    let onOpen: @MainActor (Int) -> Void
 
     /// The notch row left clear, then the view.
     var body: some View {
@@ -167,7 +175,10 @@ struct ActivityPeekView: View {
         // Clicks anywhere in it count, not just on drawn pixels.
         .contentShape(Rectangle())
         // Clicks the view's buttons don't take open the island.
-        .onTapGesture { onOpen() }
+        .onTapGesture {
+            // Pass the click count, so double-click to open still applies.
+            onOpen(NSApp.currentEvent?.clickCount ?? 1)
+        }
         // Clear the flares.
         .padding(.horizontal, flare)
     }

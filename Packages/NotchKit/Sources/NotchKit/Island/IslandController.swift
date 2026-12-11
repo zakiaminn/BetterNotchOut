@@ -269,6 +269,20 @@ public final class IslandController {
         return true
     }
 
+    /// A click on an activity's hover view outside its buttons: opens the island under the same
+    /// rules as a click on the island itself (double-click to open, notifications-only mode).
+    /// - Parameter clickCount: 1 for a single click, 2 for the second click of a double-click.
+    public func openFromHoverView(clickCount: Int) {
+        // Only while the hover view is up.
+        guard state == .peek else { return }
+        // Notifications-only mode never opens on a click (LOOK-11).
+        guard !opensOnlyOnRequest else { return }
+        // With double-click opening on, a single click does nothing.
+        if settings[BehaviorSettings.doubleClickToOpen] && clickCount < 2 { return }
+        // Open.
+        send(.click)
+    }
+
     /// Handles a two-finger swipe over the island (BEH-07).
     /// - Parameters:
     ///   - swipe: The direction.
@@ -454,11 +468,31 @@ public final class IslandController {
             pose.jump(to: IslandPose(layout: newLayout, presentation: presentation))
             // Shrink to fit.
             onFrameDidSettle?(frame)
+            // A held peek may have lost its activity.
+            releasePeekIfNoLongerHeld()
             // Done.
             return
         }
         // Animate like any other change.
         commit(state: state, popup: popup, layout: newLayout, motion: .content)
+        // A held peek may have lost its activity.
+        releasePeekIfNoLongerHeld()
+    }
+
+    /// Treats a held peek whose activity went away (or stopped showing details) like any other
+    /// peek: the hover countdown starts, or, with hover-to-open off, the island closes. Without
+    /// this it would sit in peek until the pointer left.
+    public func releasePeekIfNoLongerHeld() {
+        // Only a peek with no countdown that nothing holds any more.
+        guard state == .peek, hoverWork == nil, !peekIsHeld else { return }
+        // Hovering opens: count down as if the pointer had just arrived.
+        if settings[CoreSettings.openOnHover] && !opensOnlyOnRequest {
+            // Start the countdown.
+            startHoverDelay()
+        } else {
+            // Hovering doesn't open: back to resting.
+            transition(to: .closed, because: .pointerExited)
+        }
     }
 
     /// Stops monitors and timers; call before dropping the controller.
