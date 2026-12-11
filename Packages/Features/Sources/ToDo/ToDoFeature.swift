@@ -133,7 +133,7 @@ final class ToDoFeature: Feature {
                 self?.clearingTimerFired()
             }
         }
-        // Leeway lets macOS batch the wakeup (PRD rule 2).
+        // Leeway lets macOS batch the wakeup (timers get at least 10%).
         timer.tolerance = ToDoClearingSchedule.leeway(for: interval)
         // Schedule it in common modes, so it also fires while a menu is open.
         RunLoop.main.add(timer, forMode: .common)

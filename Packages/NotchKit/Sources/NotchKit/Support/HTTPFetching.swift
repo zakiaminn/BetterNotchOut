@@ -25,7 +25,7 @@ public enum HTTPError: Error, Equatable, LocalizedError {
 }
 
 /// Sends web requests. Features take one so tests can answer with recorded fixtures and never
-/// touch the network (PRD §11: nothing leaves the Mac unless the user turned the feature on).
+/// touch the network (nothing leaves the Mac unless the user turned the feature on).
 public protocol HTTPFetching: Sendable {
     /// Sends a request and returns the body and response.
     /// - Parameter request: The request.

@@ -5,7 +5,7 @@ import EventKit
 // Foundation provides URL.
 import Foundation
 
-/// Permissions for the user's own data: calendars, reminders and contacts (PRD §10).
+/// Permissions for the user's own data: calendars, reminders and contacts.
 extension Permission {
     /// Privacy & Security → Calendars (full access): the Calendar tab, alerts and Up Next.
     public static let calendars = Permission("calendars")

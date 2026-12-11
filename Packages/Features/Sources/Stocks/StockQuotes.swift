@@ -69,7 +69,7 @@ enum StockError: Error, Equatable, LocalizedError {
     }
 }
 
-/// Fetches quotes. Providers are swappable because quote services change their terms (PRD R9);
+/// Fetches quotes. Providers are swappable because quote services change their terms;
 /// every one goes through `HTTPFetching`, so tests answer with recorded fixtures.
 protocol StockQuoteProviding: Sendable {
     /// The latest quote for a ticker.
@@ -77,7 +77,7 @@ protocol StockQuoteProviding: Sendable {
     func quote(for symbol: String) async throws -> StockQuote
 }
 
-/// Which provider the user picked (PRD §16 Q1).
+/// Which provider the user picked.
 enum StockProviderChoice: String, CaseIterable, Sendable, SettingValue {
     /// Yahoo Finance's public chart endpoint; no key.
     case yahoo

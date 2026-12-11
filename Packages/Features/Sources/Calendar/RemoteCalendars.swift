@@ -74,7 +74,7 @@ struct RemoteCalendarResult: Sendable {
 }
 
 /// Fetches .ics subscriptions and CalDAV accounts (CAL-03). Network happens only here, only for
-/// sources the user added, while the Calendar feature is on (PRD §11).
+/// sources the user added, while the Calendar feature is on; nothing else leaves the Mac.
 struct RemoteCalendars: Sendable {
     /// Sends the requests.
     let http: any HTTPFetching

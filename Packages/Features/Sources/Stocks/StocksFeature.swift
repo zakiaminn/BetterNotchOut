@@ -12,8 +12,8 @@ import SwiftUI
 /// quiet while the market is closed. Company logos only when the user opts in. Off by default.
 ///
 /// Quotes come from Yahoo Finance's keyless chart endpoint, or from Finnhub with the user's own
-/// key (PRD §16 Q1). They refresh every two minutes, and only while the card is on screen or the
-/// ticker is showing (PRD rule 4); otherwise nothing is sent.
+/// key. They refresh every two minutes, and only while the card is on screen or the
+/// ticker is showing; otherwise nothing is sent.
 @MainActor
 final class StocksFeature: Feature {
     /// Stable key; also names its on/off setting `feature.stocks.enabled`.
@@ -193,7 +193,7 @@ final class StocksFeature: Feature {
     }
 
     /// Whether quotes should refresh: there are tickers, and the card is on screen or the ticker is
-    /// showing (PRD rule 4).
+    /// showing.
     private var wantsRefresh: Bool {
         // Both conditions.
         !symbols.isEmpty && (visibleCards > 0 || context.isShowingActivity(id: Self.tickerID))

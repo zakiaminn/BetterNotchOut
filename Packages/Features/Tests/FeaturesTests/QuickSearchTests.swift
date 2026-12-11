@@ -66,7 +66,7 @@ struct QuickSearchTests {
         #expect(Set(engines.map(\.keyword)).count == engines.count)
         // Unique IDs.
         #expect(Set(engines.map(\.id)).count == engines.count)
-        // The keywords from the PRD.
+        // The built-in keywords.
         #expect(engines.map(\.keyword) == ["g", "d", "b", "w", "yt", "gh", "so", "m", "a"])
         // Every template has "%s" and makes an https URL.
         for engine in engines {

@@ -210,7 +210,7 @@ enum ToDoClearingSchedule {
     /// so a late timer is never seen.
     static let maximumLeeway: TimeInterval = 600
 
-    /// How late macOS may fire a timer set `interval` seconds ahead: 10% (PRD rule 2), at least a
+    /// How late macOS may fire a timer set `interval` seconds ahead: 10%, at least a
     /// second and at most `maximumLeeway`.
     /// - Parameter interval: Seconds until the timer is due.
     static func leeway(for interval: TimeInterval) -> TimeInterval {

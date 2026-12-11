@@ -187,7 +187,7 @@ final class WorldClockFeature: Feature {
                 self?.tick()
             }
         }
-        // PRD rule 2: at least 10% leeway.
+        // At least 10% leeway, so macOS can batch the wakeup.
         timer.tolerance = delay * 0.1
         // Schedule it in common modes, so it also fires while menus track.
         RunLoop.main.add(timer, forMode: .common)

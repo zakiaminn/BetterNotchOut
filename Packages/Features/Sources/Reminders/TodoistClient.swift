@@ -102,7 +102,7 @@ enum TodoistError: Error, Equatable, LocalizedError {
 }
 
 /// Todoist's official API (v1, https://developer.todoist.com/api/v1/), with the user's personal
-/// API token. Only used when the user picked Todoist and saved a token (PRD §11).
+/// API token. Only used when the user picked Todoist and saved a token.
 struct TodoistClient: Sendable {
     /// The API's host.
     static let host = "api.todoist.com"

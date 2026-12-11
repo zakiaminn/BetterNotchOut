@@ -5,8 +5,8 @@ import SwiftUI
 // Translation provides on-device translation (macOS 15 and later).
 import Translation
 
-/// The translate tab: the translator on macOS 15 and later, an explanation before that (HOME-10,
-/// PRD §7: features that need newer systems say so instead of breaking).
+/// The translate tab: the translator on macOS 15 and later, an explanation before that (HOME-10:
+/// features that need newer systems say so instead of breaking).
 struct TranslateTabView: View {
     /// The shared state.
     let model: TranslateModel

@@ -21,7 +21,7 @@ enum StocksSettings {
     static let logos = SettingKey<Bool>("stocks.logos", default: false)
     /// Logo domains the user typed, by ticker, as JSON.
     static let logoDomains = SettingKey<String>("stocks.logoDomains", default: "")
-    /// Seconds between refreshes while the card shows or the ticker runs (PRD rule 4).
+    /// Seconds between refreshes while the card shows or the ticker runs.
     static let refreshInterval: TimeInterval = 120
     /// Seconds each ticker stays beside the notch before the next one.
     static let tickerInterval: TimeInterval = 8

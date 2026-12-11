@@ -13,7 +13,7 @@ enum WeatherSettings {
 
 /// When the Weather card may go to the network. Pure, so every rule is tested.
 enum WeatherRefreshPolicy {
-    /// Data younger than this is fresh enough (PRD §6: weather every 30 minutes at most).
+    /// Data younger than this is fresh enough (weather is fetched every 30 minutes at most).
     static let maximumAge: TimeInterval = 30 * 60
     /// The shortest wait between tries, so a failing server isn't asked on every glance.
     static let retryInterval: TimeInterval = 60

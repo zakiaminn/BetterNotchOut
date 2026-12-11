@@ -56,7 +56,7 @@ extension WeatherFeature {
 }
 
 /// The saved city and a search that replaces it. Searching sends the typed name to Open-Meteo, so
-/// it's only offered while the feature is on (PRD §11).
+/// it's only offered while the feature is on.
 struct WeatherPlacePicker: View {
     /// The settings page's context, for the settings and the feature's switch.
     let context: FeatureSettingsContext

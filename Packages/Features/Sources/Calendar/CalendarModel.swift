@@ -295,7 +295,7 @@ final class CalendarModel {
     }
 
     /// The next moment anything shown changes: a countdown or alert starting, an event starting or
-    /// ending. The feature sets one timer for it instead of polling (PRD rule 1).
+    /// ending. The feature sets one timer for it instead of polling.
     func nextChange() -> Date? {
         // The moment.
         let current = now()

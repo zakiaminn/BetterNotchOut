@@ -1,7 +1,7 @@
 // Foundation provides URL, Dispatch sources and the POSIX file calls.
 import Foundation
 
-/// Follows changes to one note with kernel file events, never by polling (PRD rule 1).
+/// Follows changes to one note with kernel file events, never by polling.
 ///
 /// Two sources: one on the note itself, for edits written in place, and one on its folder, for
 /// editors (and this card) that save by writing a new file and swapping it in, which replaces the

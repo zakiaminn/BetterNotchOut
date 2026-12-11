@@ -7,7 +7,7 @@ import NotchKit
 
 /// Company logos for the Stocks card, only when the user opts in (CAL-12). Each logo comes from
 /// the company's own website (its touch icon or favicon), from a domain the user typed or a small
-/// built-in list; the request sends nothing but the page address (PRD §11).
+/// built-in list; the request sends nothing but the page address.
 enum StockLogos {
     /// The pixel size logos are kept at: twice the largest size the card draws them.
     static let pixelSize = 64

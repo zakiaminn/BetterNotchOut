@@ -14,7 +14,7 @@ enum SalesSettings {
     static let announceOrders = SettingKey<Bool>("sales.announceOrders", default: true)
 }
 
-/// A store the Sales card can read (PRD §16 Q2).
+/// A store the Sales card can read.
 enum SalesStore: String, CaseIterable, Sendable {
     /// Stripe, through balance transactions.
     case stripe

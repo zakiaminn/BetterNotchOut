@@ -74,7 +74,7 @@ struct WeatherReport: Equatable, Sendable {
 }
 
 /// Talks to Open-Meteo, which needs no key (CAL-11). Sends the typed city name when searching and
-/// the place's coordinates when fetching, nothing else (PRD §11).
+/// the place's coordinates when fetching, nothing else.
 struct OpenMeteoClient: Sendable {
     /// The geocoding search endpoint.
     static let geocodingEndpoint = "https://geocoding-api.open-meteo.com/v1/search"

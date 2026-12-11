@@ -40,10 +40,10 @@ final class SalesModel {
 /// Today's sales against a daily goal on a Home card, with a popup for each new order (HOME-06).
 /// Off by default.
 ///
-/// Reads Stripe, Lemon Squeezy and Gumroad (PRD §16 Q2) with the user's own API keys, which live
+/// Reads Stripe, Lemon Squeezy and Gumroad with the user's own API keys, which live
 /// only in the Keychain. Nothing is fetched at idle: the card refreshes when it comes on screen
 /// (if its numbers are older than the refresh interval) and every 5 minutes while it stays there,
-/// and stops when it goes (PRD §6 rule 4).
+/// and stops when it goes.
 @MainActor
 final class SalesFeature: Feature {
     /// Stable key; also names its on/off setting `feature.sales.enabled`.
