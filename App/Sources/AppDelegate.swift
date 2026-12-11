@@ -157,7 +157,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CoreSettingsPages.register(
             in: catalog,
             services: CoreSettingsServices(
-                settings: settings, features: features, permissions: permissions, loginItem: loginItem))
+                settings: settings, features: features, permissions: permissions, loginItem: loginItem,
+                island: services, displays: directory))
         // Read permissions, then start the enabled features.
         Task {
             // Current permission states first, so features don't start then stop.
