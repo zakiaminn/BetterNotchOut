@@ -33,8 +33,8 @@ extension PermissionDescriptor {
             ?? systemSettings,
         suggestsRestartAfterGrant: false,
         check: {
-            // Only full access lets us read events.
-            EKEventStore.authorizationStatus(for: .event) == .fullAccess ? .granted : .denied
+            // Only full access lets us read events; not asked yet stays unknown.
+            eventKitState(EKEventStore.authorizationStatus(for: .event))
         },
         request: {
             // macOS's own prompt; a throwaway store is enough to ask.
@@ -53,8 +53,8 @@ extension PermissionDescriptor {
             ?? systemSettings,
         suggestsRestartAfterGrant: false,
         check: {
-            // Only full access lets us read reminders.
-            EKEventStore.authorizationStatus(for: .reminder) == .fullAccess ? .granted : .denied
+            // Only full access lets us read reminders; not asked yet stays unknown.
+            eventKitState(EKEventStore.authorizationStatus(for: .reminder))
         },
         request: {
             // macOS's own prompt.
@@ -73,12 +73,43 @@ extension PermissionDescriptor {
             ?? systemSettings,
         suggestsRestartAfterGrant: false,
         check: {
-            // Authorized (or limited, on systems that offer it) is enough to search.
-            CNContactStore.authorizationStatus(for: .contacts) == .authorized ? .granted : .denied
+            // Authorized is enough to search; not asked yet stays unknown.
+            contactsState(CNContactStore.authorizationStatus(for: .contacts))
         },
         request: {
             // macOS's own prompt.
             _ = try? await CNContactStore().requestAccess(for: .contacts)
         }
     )
+
+    /// Reads an EventKit status: full access is granted, never asked is unknown (so the app can show
+    /// macOS's prompt), and anything else (refused, restricted, add-only) is denied.
+    /// - Parameter status: The status EventKit reports.
+    /// - Returns: The matching state.
+    static func eventKitState(_ status: EKAuthorizationStatus) -> PermissionState {
+        // One case per answer.
+        switch status {
+        // Reading needs full access.
+        case .fullAccess: .granted
+        // Never asked: the prompt can still be shown.
+        case .notDetermined: .unknown
+        // Refused, restricted or add-only: only System Settings can change it.
+        default: .denied
+        }
+    }
+
+    /// Reads a Contacts status: authorized is granted, never asked is unknown, anything else is denied.
+    /// - Parameter status: The status Contacts reports.
+    /// - Returns: The matching state.
+    static func contactsState(_ status: CNAuthorizationStatus) -> PermissionState {
+        // One case per answer.
+        switch status {
+        // Searching needs access.
+        case .authorized: .granted
+        // Never asked: the prompt can still be shown.
+        case .notDetermined: .unknown
+        // Refused or restricted: only System Settings can change it.
+        default: .denied
+        }
+    }
 }

@@ -1,3 +1,7 @@
+// Contacts provides its authorization statuses.
+import Contacts
+// EventKit provides its authorization statuses.
+import EventKit
 // Foundation provides URLRequest.
 import Foundation
 // Swift Testing provides @Test, @Suite and #expect.
@@ -32,5 +36,23 @@ struct SupportTests {
             try await fetcher.successfulData(
                 for: URLRequest(url: URL(string: "https://example.invalid/missing") ?? URL(fileURLWithPath: "/")))
         }
+    }
+
+    /// Never asked reads as unknown, so features offer macOS's prompt instead of System Settings.
+    @Test func personalDataStates() {
+        // Calendars and reminders: only full access is granted.
+        #expect(PermissionDescriptor.eventKitState(.fullAccess) == .granted)
+        // Not asked yet.
+        #expect(PermissionDescriptor.eventKitState(.notDetermined) == .unknown)
+        // Refused.
+        #expect(PermissionDescriptor.eventKitState(.denied) == .denied)
+        // Add-only access can't read events.
+        #expect(PermissionDescriptor.eventKitState(.writeOnly) == .denied)
+        // Contacts: authorized is granted.
+        #expect(PermissionDescriptor.contactsState(.authorized) == .granted)
+        // Not asked yet.
+        #expect(PermissionDescriptor.contactsState(.notDetermined) == .unknown)
+        // Refused.
+        #expect(PermissionDescriptor.contactsState(.denied) == .denied)
     }
 }
