@@ -11,6 +11,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItem: LoginItemController
     /// Opens or closes the island under the pointer.
     private let onToggleIsland: @MainActor () -> Void
+    /// Hides every island, or shows them again.
+    private let onToggleHidden: @MainActor () -> Void
+    /// Whether the user hid the islands.
+    private let isHidden: @MainActor () -> Bool
+    /// The "Hide Island" / "Show Island" item, whose title follows the state.
+    private var hideMenuItem: NSMenuItem?
     /// Opens Settings.
     private let onOpenSettings: @MainActor () -> Void
     /// The status item, present after install().
@@ -22,16 +28,24 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     /// - Parameters:
     ///   - loginItem: Open at login.
     ///   - onToggleIsland: Opens or closes the island.
+    ///   - onToggleHidden: Hides or shows every island.
+    ///   - isHidden: Whether the islands are hidden.
     ///   - onOpenSettings: Opens Settings.
     init(
         loginItem: LoginItemController,
         onToggleIsland: @escaping @MainActor () -> Void,
+        onToggleHidden: @escaping @MainActor () -> Void,
+        isHidden: @escaping @MainActor () -> Bool,
         onOpenSettings: @escaping @MainActor () -> Void
     ) {
         // Store the login item.
         self.loginItem = loginItem
         // Store the toggle action.
         self.onToggleIsland = onToggleIsland
+        // Store the hide action.
+        self.onToggleHidden = onToggleHidden
+        // Store the hidden check.
+        self.isHidden = isHidden
         // Store the Settings action.
         self.onOpenSettings = onOpenSettings
         // NSObject's initializer.
@@ -69,6 +83,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             to: menu, title: String(localized: "Open or Close Island"), action: #selector(toggleIsland))
         // Show the user's shortcut (⌃⌥N by default) beside it.
         ShortcutCenter.showToggleShortcut(on: toggle)
+        // Hide or show every island; the title follows the state.
+        let hide = addItem(to: menu, title: String(localized: "Hide Island"), action: #selector(toggleHidden))
+        // Show the user's shortcut (⌥Space by default) beside it.
+        ShortcutCenter.showHideShortcut(on: hide)
+        // Keep it to retitle.
+        hideMenuItem = hide
         // Settings, with the standard ⌘, shortcut.
         addItem(to: menu, title: String(localized: "Settings…"), action: #selector(openSettings), key: ",")
         // A divider.
@@ -111,12 +131,20 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         loginItem.refresh()
         // Checked when on (or waiting for approval).
         loginMenuItem?.state = loginItem.isEnabled || loginItem.needsApproval ? .on : .off
+        // Offer the opposite of the current state.
+        hideMenuItem?.title = isHidden() ? String(localized: "Show Island") : String(localized: "Hide Island")
     }
 
     /// Menu action: open or close the island.
     @objc private func toggleIsland() {
         // Forward.
         onToggleIsland()
+    }
+
+    /// Menu action: hide or show every island.
+    @objc private func toggleHidden() {
+        // Forward.
+        onToggleHidden()
     }
 
     /// Menu action: open Settings.
