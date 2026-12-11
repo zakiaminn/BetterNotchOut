@@ -262,6 +262,13 @@ public final class FeatureContext {
         tabs.setActivityTab(tabID)
     }
 
+    /// Clears the current-activity mark if it's still on this tab; another feature's mark stays.
+    /// - Parameter tabID: The tab whose activity ended.
+    public func clearActivityTab(_ tabID: String) {
+        // Forward to the registry.
+        tabs.clearActivityTab(tabID)
+    }
+
     /// Runs `handler` whenever a setting changes, until the feature stops.
     /// - Parameters:
     ///   - key: The setting to watch.

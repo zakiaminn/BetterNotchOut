@@ -82,10 +82,20 @@ final class NowPlayingFeature: Feature {
     func start() async throws {
         // Fresh state for each start.
         hasSeenState = false
-        // Commands go to the adapter.
-        model.send = { [bridge] command in
-            // Hop to the bridge's actor.
-            Task { await bridge.send(command) }
+        // One queue for commands, so quick presses reach the adapter in the order they were made.
+        let (commands, queue) = AsyncStream<NowPlayingCommand>.makeStream()
+        // Commands go into the queue.
+        model.send = { command in
+            // In order.
+            queue.yield(command)
+        }
+        // One sender drains the queue, until the feature stops.
+        context.resources.task { [bridge] in
+            // Each command in turn.
+            for await command in commands {
+                // Hop to the bridge's actor and wait, so the next goes after.
+                await bridge.send(command)
+            }
         }
         // The play button with nothing loaded opens the default player.
         model.openPlayer = { [weak self] in
@@ -149,8 +159,8 @@ final class NowPlayingFeature: Feature {
         await bridge.stop()
         // Nothing is playing as far as the island knows.
         model.clear()
-        // No activity tab any more.
-        context.setActivityTab(nil)
+        // No activity tab any more, unless another feature's.
+        context.clearActivityTab(Self.tabID)
         // Note the stop.
         context.logger.info("now playing stopped")
     }
@@ -579,8 +589,8 @@ final class NowPlayingFeature: Feature {
         cancelHideTimer()
         // Off the island.
         context.hideActivity(id: Self.activityID)
-        // No activity tab.
-        context.setActivityTab(nil)
+        // No activity tab, unless another feature's.
+        context.clearActivityTab(Self.tabID)
         // The floating player goes with it.
         updateFloatingWindows()
     }
@@ -610,6 +620,15 @@ final class NowPlayingFeature: Feature {
         if let hideToken { context.resources.release(hideToken) }
         // Forget it.
         hideToken = nil
+    }
+
+    /// Asks the adapter for the state again after a filter setting changed. The answer counts as a
+    /// first state, so an item that comes back into view doesn't pop its title up.
+    private func refilter() {
+        // Treat the answer like the first one.
+        hasSeenState = false
+        // Ask again.
+        model.send(.refresh)
     }
 
     /// Shows the new title in a popup (MUS-01 "show track info").
@@ -680,12 +699,12 @@ final class NowPlayingFeature: Feature {
         // Which apps count: ask the adapter for the state again and filter it anew.
         context.onSettingChange(NowPlayingSettings.includeBrowsers) { [weak self] _ in
             // Ask again.
-            self?.model.send(.refresh)
+            self?.refilter()
         }
         // The user's ignore list.
         context.onSettingChange(NowPlayingSettings.ignoredApps) { [weak self] _ in
             // Ask again.
-            self?.model.send(.refresh)
+            self?.refilter()
         }
         // Lyrics on or off, or moved.
         context.onSettingChange(NowPlayingSettings.lyrics) { [weak self] _ in
