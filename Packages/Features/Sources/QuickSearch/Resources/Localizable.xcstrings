@@ -1,0 +1,118 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A keyword is one word, without spaces or a leading “!”." : {
+
+    },
+    "A search field that opens Google, YouTube, GitHub or your own engines by keyword." : {
+
+    },
+    "Add Engine" : {
+
+    },
+    "Amazon" : {
+
+    },
+    "Apple Maps" : {
+
+    },
+    "Bing" : {
+
+    },
+    "Default engine" : {
+
+    },
+    "DuckDuckGo" : {
+
+    },
+    "Engines" : {
+
+    },
+    "GitHub" : {
+
+    },
+    "Give the engine a keyword." : {
+
+    },
+    "Give the engine a name." : {
+
+    },
+    "Google" : {
+
+    },
+    "Keyword" : {
+
+    },
+    "Keywords" : {
+
+    },
+    "Name" : {
+
+    },
+    "Put %@ in the URL where the search goes." : {
+
+    },
+    "Quick Search" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Return searches %@ for “%@”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Return searches %1$@ for “%2$@”."
+          }
+        }
+      }
+    },
+    "Return searches %@. Type a keyword first for another engine." : {
+
+    },
+    "Search" : {
+
+    },
+    "Search %@" : {
+
+    },
+    "Search, or start with a keyword like yt" : {
+
+    },
+    "Stack Overflow" : {
+
+    },
+    "That keyword already searches %@." : {
+
+    },
+    "The URL should start with https:// or an app's scheme." : {
+
+    },
+    "Type a keyword and a space before your search, like “yt cats”." : {
+
+    },
+    "Type what to search %@ for." : {
+
+    },
+    "URL with %@ for the search" : {
+
+    },
+    "Used when you don't type a keyword. DuckDuckGo doesn't keep a profile of your searches." : {
+
+    },
+    "Wikipedia" : {
+
+    },
+    "You haven't added any engines." : {
+
+    },
+    "Your engines" : {
+
+    },
+    "YouTube" : {
+
+    }
+  },
+  "version" : "1.0"
+}

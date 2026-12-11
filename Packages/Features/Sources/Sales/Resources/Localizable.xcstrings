@@ -1,0 +1,140 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%lld new sales: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld new sales: %2$@"
+          }
+        }
+      }
+    },
+    "%lld orders" : {
+
+    },
+    "+%lld in other currencies" : {
+
+    },
+    "A key has no spaces in it." : {
+
+    },
+    "A restricted key that can read balance transactions is enough (Developers → API keys)." : {
+
+    },
+    "Add a store's API key in Settings → Sales." : {
+
+    },
+    "Announce new orders" : {
+
+    },
+    "API key" : {
+
+    },
+    "Card" : {
+
+    },
+    "Checking today's sales…" : {
+
+    },
+    "Create an API key in Lemon Squeezy's Settings → API." : {
+
+    },
+    "Create an application in Gumroad's Settings → Advanced and generate an access token." : {
+
+    },
+    "Daily goal" : {
+
+    },
+    "Goal" : {
+
+    },
+    "goal %@" : {
+
+    },
+    "Goal progress" : {
+
+    },
+    "Gumroad" : {
+
+    },
+    "In your store's currency. Set 0 for no goal." : {
+
+    },
+    "Lemon Squeezy" : {
+
+    },
+    "New sale: %@" : {
+
+    },
+    "No API key saved. Add one in Settings → Sales." : {
+
+    },
+    "Refresh" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Sales" : {
+
+    },
+    "Sales are checked when the Sales card comes on screen and every 5 minutes while it stays there, never in the background. Each key is kept in your Keychain and sent only to its own store." : {
+
+    },
+    "Save" : {
+
+    },
+    "Saved in your Keychain" : {
+
+    },
+    "Stores" : {
+
+    },
+    "Stripe" : {
+
+    },
+    "That's a publishable key. Use a secret or restricted key (sk_ or rk_)." : {
+
+    },
+    "The API key was refused. Check it in Settings → Sales." : {
+
+    },
+    "The store asked to slow down. Trying again later." : {
+
+    },
+    "This store isn't supported." : {
+
+    },
+    "Today's sales from Stripe, Lemon Squeezy or Gumroad on a Home card, with a ring toward your goal." : {
+
+    },
+    "Type or paste a key first." : {
+
+    },
+    "Updated %@" : {
+
+    },
+    "When a refresh finds orders it hasn't seen, a short popup shows the amount over the island." : {
+
+    },
+    "When sales are checked" : {
+
+    },
+    "You're offline." : {
+
+    }
+  },
+  "version" : "1.0"
+}

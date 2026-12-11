@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "BetterNotchOut isn't allowed to control Notes. Turn it on in System Settings → Privacy & Security → Automation." : {
+
+    },
+    "Clear" : {
+
+    },
+    "In your default Notes account; made if it doesn't exist. The first save asks you to let BetterNotchOut control Notes." : {
+
+    },
+    "Jot a thought on the notch and save it to Apple Notes." : {
+
+    },
+    "Jot something down…" : {
+
+    },
+    "Notes couldn't save the note: %@" : {
+
+    },
+    "Notes folder" : {
+
+    },
+    "Quick Notes" : {
+
+    },
+    "Save to Notes" : {
+
+    },
+    "Saved to Notes" : {
+
+    },
+    "Saves to the %@ folder" : {
+
+    },
+    "Saving…" : {
+
+    }
+  },
+  "version" : "1.0"
+}

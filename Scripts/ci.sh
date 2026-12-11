@@ -44,8 +44,8 @@ swift format lint --strict --recursive App Packages
 for package in "${PACKAGES[@]}"; do
     # Heading per package.
     step "swift test $package"
-    # Run the package's Swift Testing suites.
-    swift test --package-path "Packages/$package"
+    # Run the package's Swift Testing suites; a fresh manifest so new feature folders are never missed.
+    swift test --package-path "Packages/$package" --manifest-cache none
 done
 
 # Generate the Xcode project.
