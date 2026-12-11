@@ -1,0 +1,159 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ s earlier" : {
+
+    },
+    "%@ s later" : {
+
+    },
+    "%lld percent" : {
+
+    },
+    "Always, beside the artwork" : {
+
+    },
+    "Apps" : {
+
+    },
+    "Back 15 Seconds" : {
+
+    },
+    "Call and meeting apps are always left out." : {
+
+    },
+    "Color from artwork" : {
+
+    },
+    "Forward 15 Seconds" : {
+
+    },
+    "Hide after pausing" : {
+
+    },
+    "Ignore these apps" : {
+
+    },
+    "In the player" : {
+
+    },
+    "In the player and beside the notch" : {
+
+    },
+    "Include browsers" : {
+
+    },
+    "Lyrics" : {
+
+    },
+    "Lyrics come from LRCLIB, which is sent the song's title, artist, album and length. Podcasts and browser playback are never looked up." : {
+
+    },
+    "Lyrics timing" : {
+
+    },
+    "Move every line earlier or later when they're out of step." : {
+
+    },
+    "Music" : {
+
+    },
+    "Never" : {
+
+    },
+    "Next" : {
+
+    },
+    "Nothing is playing" : {
+
+    },
+    "Now Playing" : {
+
+    },
+    "Now Playing can't run: %@ is missing." : {
+
+    },
+    "Now Playing is switched off for this Mac." : {
+
+    },
+    "Now Playing isn't available on this version of macOS." : {
+
+    },
+    "Now playing: %@" : {
+
+    },
+    "Off" : {
+
+    },
+    "On the island" : {
+
+    },
+    "On time" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Play" : {
+
+    },
+    "Play opens" : {
+
+    },
+    "Player" : {
+
+    },
+    "Podcasts and audiobooks get back and forward buttons instead of previous and next." : {
+
+    },
+    "Position" : {
+
+    },
+    "Previous" : {
+
+    },
+    "Repeat" : {
+
+    },
+    "Show the song title" : {
+
+    },
+    "Show video and music playing in a browser tab." : {
+
+    },
+    "Shows what's playing beside the notch, with controls on hover and a full player tab." : {
+
+    },
+    "Shuffle" : {
+
+    },
+    "Skip 15 seconds in podcasts" : {
+
+    },
+    "Square artwork" : {
+
+    },
+    "Swipe left or right with two fingers over the closed island." : {
+
+    },
+    "Swipe to change song" : {
+
+    },
+    "Synced lyrics" : {
+
+    },
+    "The app the play button starts when nothing is playing." : {
+
+    },
+    "The bars and the progress bar take their color from the cover." : {
+
+    },
+    "The Now Playing reader keeps stopping." : {
+
+    },
+    "When the song changes" : {
+
+    }
+  },
+  "version" : "1.0"
+}
