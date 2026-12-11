@@ -5,54 +5,74 @@ import SwiftUI
 
 /// The island's body: black, a custom fill, or glass, inside the island's outline (LOOK-03, LOOK-04).
 ///
-/// Draws nothing that animates by itself, so a resting island costs nothing to keep on screen.
+/// The resting pill stays plain black unless the user asked it to match the panel; the panel and
+/// popups use the custom look. `expansion` moves between the two, one frame at a time, so the
+/// switch follows the island's own motion. Draws nothing that animates by itself, so a resting
+/// island costs nothing to keep on screen.
 public struct IslandBackground: View {
     /// The appearance settings.
     let theme: IslandTheme
     /// The outline to fill.
     let shape: IslandShape
-    /// True for the open panel and popups; false for the resting or peeking pill.
-    let isExpanded: Bool
+    /// 0 for the resting or peeking pill, 1 for the open panel and popups; in between while moving.
+    let expansion: Double
 
     /// Creates the background.
     /// - Parameters:
     ///   - theme: The appearance settings.
     ///   - shape: The outline to fill.
-    ///   - isExpanded: Whether the island is showing the panel or a popup.
-    public init(theme: IslandTheme, shape: IslandShape, isExpanded: Bool) {
+    ///   - expansion: 0 for the resting pill, 1 for the panel and popups.
+    public init(theme: IslandTheme, shape: IslandShape, expansion: Double) {
         // Store the theme.
         self.theme = theme
         // Store the outline.
         self.shape = shape
-        // Store the presentation flag.
-        self.isExpanded = isExpanded
+        // Store the expansion.
+        self.expansion = expansion
     }
 
-    /// Whether the custom fill and material apply right now, or the island stays plain black.
-    var usesCustomLook: Bool {
-        // The panel always does; the pill only when the user asked it to match.
-        isExpanded || theme.pillMatchesPanel
+    /// How much of the custom look shows, from 0 (plain black) to 1 (the full custom look).
+    var customStrength: Double {
+        // A pill that matches the panel always wears the custom look.
+        if theme.pillMatchesPanel { return 1 }
+        // Otherwise it follows the expansion; springs may overshoot, so clamp.
+        return min(1, max(0, expansion))
+    }
+
+    /// Whether the custom fill is plain solid black, which only differs from the pill in opacity.
+    var customIsBlack: Bool {
+        // Solid material with the black fill style.
+        theme.material == .solid && theme.fill.style == .black
     }
 
     /// The fill, material and optional edge.
     public var body: some View {
+        // The custom look's share.
+        let strength = customStrength
         // Layer the pieces.
         ZStack {
-            // Plain black whenever the custom look is off, so the pill reads as the hardware notch.
-            if !usesCustomLook || (theme.material == .solid && theme.fill.style == .black) {
-                // Opaque black, faded by the fill's opacity only when the custom look applies.
-                shape.fill(IslandPalette.background.opacity(usesCustomLook ? theme.fill.opacity : 1))
-            } else if theme.material == .glass {
-                // Glass with the fill tinting it.
-                GlassBody(theme: theme, shape: shape)
+            // A black custom fill only changes its opacity, so it blends rather than crossfades.
+            if customIsBlack {
+                // Opaque black for the pill, the fill's opacity for the panel.
+                shape.fill(IslandPalette.background.opacity(1 + (theme.fill.opacity - 1) * strength))
             } else {
-                // A solid custom fill.
-                FillLayer(fill: theme.fill, opacity: theme.fill.opacity)
-                    // Cut to the outline.
-                    .clipShape(shape)
+                // The pill's plain black, fading out as the custom look comes in.
+                if strength < 1 {
+                    // Opaque black.
+                    shape.fill(IslandPalette.background)
+                        // Fades with the expansion.
+                        .opacity(1 - strength)
+                }
+                // The custom look, fading in.
+                if strength > 0 {
+                    // Glass or a solid custom fill.
+                    customFill
+                        // Fades with the expansion.
+                        .opacity(strength)
+                }
             }
-            // The highlighted edge (LOOK-03).
-            if theme.highlightsEdge && usesCustomLook {
+            // The highlighted edge (LOOK-03), part of the custom look.
+            if theme.highlightsEdge && strength > 0 {
                 // A thin light line just inside the outline.
                 shape.stroke(Color.white.opacity(0.28), lineWidth: 1.5)
                     // Clipping keeps only the inner half of the stroke.
@@ -61,33 +81,50 @@ public struct IslandBackground: View {
                     .mask(
                         LinearGradient(
                             stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)],
-                            startPoint: .top, endPoint: .bottom))
+                            startPoint: .top, endPoint: .bottom)
+                    )
+                    // Fades with the expansion.
+                    .opacity(strength)
             }
         }
-        // Fading the bottom edge applies to everything above (LOOK-04).
-        .mask(BottomFadeMask(enabled: theme.fill.fadesBottomEdge && usesCustomLook))
+        // Fading the bottom edge applies to everything above (LOOK-04), as strongly as the custom look shows.
+        .mask(BottomFadeMask(strength: theme.fill.fadesBottomEdge ? strength : 0))
+    }
+
+    /// The custom look that isn't plain black: glass, a color or a gradient.
+    @ViewBuilder private var customFill: some View {
+        // Glass carries its own tint.
+        if theme.material == .glass {
+            // Glass with the fill tinting it.
+            GlassBody(theme: theme, shape: shape)
+        } else {
+            // A solid custom fill.
+            FillLayer(fill: theme.fill, opacity: theme.fill.opacity)
+                // Cut to the outline.
+                .clipShape(shape)
+        }
     }
 }
 
 /// A gradient mask that fades the bottom of the island out, or a plain opaque mask.
 struct BottomFadeMask: View {
-    /// Whether to fade.
-    let enabled: Bool
+    /// How strongly to fade: 0 keeps everything opaque, 1 fades the bottom edge to a quarter.
+    let strength: Double
 
-    /// Opaque at the top, fading to clear at the bottom when enabled.
+    /// Opaque at the top, fading toward the bottom by the strength.
     var body: some View {
-        // Fade only when asked.
-        if enabled {
-            // Solid for the top half, then fading out.
+        // No fade at all: a plain opaque mask is cheapest.
+        if strength <= 0 {
+            // Fully opaque.
+            Rectangle()
+        } else {
+            // Solid for the top 60 %, then fading out.
             LinearGradient(
                 stops: [
                     .init(color: .black, location: 0), .init(color: .black, location: 0.6),
-                    .init(color: .black.opacity(0.25), location: 1),
+                    .init(color: .black.opacity(1 - 0.75 * min(1, strength)), location: 1),
                 ],
                 startPoint: .top, endPoint: .bottom)
-        } else {
-            // Fully opaque.
-            Rectangle()
         }
     }
 }

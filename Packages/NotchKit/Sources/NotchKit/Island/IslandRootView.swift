@@ -6,9 +6,10 @@ import SwiftUI
 /// The island: a shape hanging from the top edge (or floating just below it), sized for the
 /// current presentation, with the closed wings, the open panel or a popup inside it.
 ///
-/// Nothing in here animates on its own. Every change arrives inside the motion system's
-/// `withAnimation`, so a closed island renders once and then sits idle; the only timer is the
-/// pill clock's once-a-minute tick on displays without a notch.
+/// Nothing in here animates on its own and nothing uses SwiftUI animations: the island's pose
+/// (outline, content fades, visibility) comes from the island's frame animator, one value per
+/// display refresh while it moves. A closed island renders once and then sits idle; the only
+/// timer is the pill clock's once-a-minute tick on displays without a notch.
 struct IslandRootView: View {
     /// The island's state.
     let island: IslandController
@@ -21,50 +22,80 @@ struct IslandRootView: View {
         let presentation = island.presentation
         // Sizes and corners for this display.
         let layout = island.layout
-        // The outline's size for this presentation.
-        let size = layout.shapeSize(for: presentation)
-        // The outline for this presentation.
-        let shape = layout.shape(for: presentation)
         // The look from the Appearance settings.
         let theme = services.theme
+        // This frame's pose.
+        let pose = island.pose.current
+        // This frame's outline.
+        let outline = pose.outline
+        // Its shape.
+        let shape = IslandShape(
+            topCornerRadius: outline.topRadius, bottomCornerRadius: outline.bottomRadius,
+            flaresTop: layout.style == .notch)
         // Stack the fill and the content, anchored to the top edge.
         ZStack(alignment: .top) {
             // Black, glass or a custom fill.
-            IslandBackground(theme: theme, shape: shape, isExpanded: presentation == .open || presentation == .popup)
-            // An activity's hover view (CORE-09, MUS-02).
-            if presentation == .peek, layout.expandedPeek != nil,
-                let expanded = services.activities.arrangement.primary?.expanded
-            {
-                // Laid out at the hover size and revealed as the shape grows; clicks outside its
-                // buttons open the island.
-                ActivityPeekView(layout: layout, content: expanded, onOpen: { island.send(.click) })
-                    // Same transition as the panel.
-                    .transition(services.motion.contentTransition)
-            } else if presentation == .closed || presentation == .peek {
-                // The resting island's wings and clock, laid out at the current size.
-                ClosedIslandContent(layout: layout, presentation: presentation, services: services)
+            IslandBackground(theme: theme, shape: shape, expansion: pose.expansion)
+            // An activity's own hover view (CORE-09, MUS-02), when hovering shows one instead of
+            // the grown wings.
+            let activityPeek = layout.expandedPeek != nil ? services.activities.arrangement.primary?.expanded : nil
+            // The wings fade with the resting weight alone when the activity's view takes the peek.
+            let wingsWeight = activityPeek == nil ? pose.wings : IslandPose.opacity(pose.closed)
+            // Whether the wings are what's resting or peeking now.
+            let wingsAreLive = presentation == .closed || (presentation == .peek && activityPeek == nil)
+            // The resting island's wings and clock, while resting or still fading.
+            if wingsAreLive || IslandPose.isPresent(wingsWeight) {
+                // Laid out at this frame's size.
+                ClosedIslandContent(
+                    layout: layout, bodySize: pose.bodySize(style: layout.style),
+                    flare: pose.flareWidth(style: layout.style), services: services
+                )
+                // Fades in and out with the pose.
+                .opacity(wingsWeight)
+                // Takes clicks only while resting or peeking, not while fading out.
+                .allowsHitTesting(wingsAreLive)
             }
-            // The open panel.
-            if presentation == .open {
+            // The activity's hover view, while peeking or still fading.
+            if let activityPeek, presentation == .peek || IslandPose.isPresent(pose.peek) {
+                // Laid out at full hover size and revealed by the clip as the shape grows; clicks
+                // outside its buttons open the island.
+                ActivityPeekView(layout: layout, content: activityPeek, onOpen: { island.send(.click) })
+                    // Fades with the pose.
+                    .opacity(IslandPose.opacity(pose.peek))
+                    // Same growth as the panel.
+                    .scaleEffect(services.motion.contentScale(at: pose.peek), anchor: .top)
+                    // Takes clicks only while peeking, not while fading out.
+                    .allowsHitTesting(presentation == .peek)
+            }
+            // The open panel, while open or still fading.
+            if presentation == .open || IslandPose.isPresent(pose.open) {
                 // Laid out at full open size and revealed by the clip as the shape grows.
                 OpenPanelView(island: island, services: services, layout: layout)
-                    // Fades (and, without Reduce Motion, scales) in and out.
-                    .transition(services.motion.contentTransition)
+                    // Fades with the pose.
+                    .opacity(IslandPose.opacity(pose.open))
+                    // And, without Reduce Motion, grows slightly from the top edge.
+                    .scaleEffect(services.motion.contentScale(at: pose.open), anchor: .top)
+                    // Takes clicks only while open, not while fading out.
+                    .allowsHitTesting(presentation == .open)
             }
-            // A popup's icon and text.
-            if presentation == .popup, let popup = island.popup {
+            // A popup's icon and text, while up or still fading.
+            if presentation == .popup || IslandPose.isPresent(pose.popup), let popup = island.shownPopup {
                 // Laid out at full popup size, with the covered activity's line when wanted.
                 PopupContentView(popup: popup, layout: layout, coveredActivity: coveredActivityColor(theme: theme))
-                    // Same transition as the panel.
-                    .transition(services.motion.contentTransition)
+                    // Fades with the pose.
+                    .opacity(IslandPose.opacity(pose.popup))
+                    // Same growth as the panel.
+                    .scaleEffect(services.motion.contentScale(at: pose.popup), anchor: .top)
+                    // Takes clicks only while up, not while fading out.
+                    .allowsHitTesting(presentation == .popup)
             }
         }
-        // The animated size.
-        .frame(width: size.width, height: size.height, alignment: .top)
+        // This frame's size.
+        .frame(width: outline.width, height: outline.height, alignment: .top)
         // Content never spills outside the outline.
         .clipShape(shape)
         // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
-        .opacity(opacity(for: presentation))
+        .opacity(opacity(for: pose))
         // Island views and feature tabs read the theme from the environment.
         .environment(\.islandTheme, theme)
         // Fill the panel and pin the island to its top-center.
@@ -75,20 +106,17 @@ struct IslandRootView: View {
         .accessibilityLabel(Text("BetterNotchOut island", bundle: .module))
     }
 
-    /// How opaque the island is for a presentation.
-    /// - Parameter presentation: What's showing.
-    private func opacity(for presentation: IslandPresentation) -> Double {
+    /// How opaque the island is at a pose.
+    /// - Parameter pose: This frame's pose.
+    private func opacity(for pose: IslandPose) -> Double {
         // Shorthand.
         let settings = services.settings
-        // Off screen.
-        if presentation == .hidden { return 0 }
-        // Invisible until hover (BEH-01): status items and activities keep it visible.
-        if presentation == .closed && settings[BehaviorSettings.invisibleUntilHover] && !services.hasClosedContent {
-            // Not zero: fully clear pixels would let the pointer fall through to the menu bar.
-            return 0.01
-        }
-        // Fully visible.
-        return 1
+        // Invisible until hover (BEH-01): status items and live activities keep it visible.
+        let fadesWhenClosed = settings[BehaviorSettings.invisibleUntilHover] && !services.hasClosedContent
+        // The resting pill dims to 1 %: not zero, or the pointer would fall through to the menu bar.
+        let dimming = fadesWhenClosed ? 0.99 * IslandPose.opacity(pose.closed) : 0
+        // Off screen when hidden, dimmed while resting invisibly, otherwise fully visible.
+        return IslandPose.opacity(pose.visibility) * (1 - dimming)
     }
 }
 
@@ -150,8 +178,10 @@ struct ActivityPeekView: View {
 struct ClosedIslandContent: View {
     /// Sizes for this display.
     let layout: IslandLayout
-    /// Closed or peek.
-    let presentation: IslandPresentation
+    /// The island body's size this frame (inside the flares).
+    let bodySize: CGSize
+    /// Each top flare's width this frame.
+    let flare: CGFloat
     /// The shared services.
     let services: IslandServices
     /// The theme.
@@ -159,10 +189,6 @@ struct ClosedIslandContent: View {
 
     /// Wing, middle, wing.
     var body: some View {
-        // The body's size (inside the flares).
-        let body = layout.bodySize(for: presentation)
-        // The flares on each side of a notch-hugging island.
-        let flare = layout.style == .notch ? layout.topRadius(for: presentation) : 0
         // What the activities want shown.
         let arrangement = services.activities.arrangement
         // Side by side.
@@ -181,7 +207,7 @@ struct ClosedIslandContent: View {
                 .frame(width: layout.statusWingWidth)
         }
         // The body's size, with the content centered vertically.
-        .frame(width: body.width, height: body.height)
+        .frame(width: bodySize.width, height: bodySize.height)
         // Clear the flares.
         .padding(.horizontal, flare)
     }
