@@ -2,7 +2,7 @@
 import AppKit
 // Observation provides the @Observable macro.
 import Observation
-// SwiftUI provides Animation, AnyTransition and withAnimation.
+// SwiftUI provides Animation, CGFloat and withAnimation.
 import SwiftUI
 
 /// The kinds of movement the island makes. Each gets its own spring.
@@ -254,15 +254,16 @@ public final class MotionSystem {
         NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
     }
 
-    /// How island content enters and leaves: a fade, plus a small scale unless motion is reduced.
-    public var contentTransition: AnyTransition {
-        // Reduced motion keeps only the crossfade.
-        if reduceMotion {
-            // Opacity only.
-            return .opacity
-        }
-        // Otherwise fade while growing slightly from the top edge.
-        return .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
+    /// How big island content draws as it fades in or out: 96 % when hidden, growing to full size
+    /// from the top edge as it appears. Reduce Motion keeps it full size, so only the fade remains.
+    /// - Parameter presence: How far the content has appeared, from 0 (gone) to 1 (fully shown).
+    public func contentScale(at presence: Double) -> CGFloat {
+        // Reduced motion: no scaling at all.
+        if reduceMotion { return 1 }
+        // Springs may overshoot a little; keep the scale between 96 % and 100 %.
+        let clamped = min(1, max(0, presence))
+        // From 96 % at nothing to 100 % at fully shown.
+        return 0.96 + 0.04 * CGFloat(clamped)
     }
 
     /// Runs a state change inside the right animation.
@@ -274,29 +275,6 @@ public final class MotionSystem {
         withAnimation(animation(for: kind)) {
             // Apply the changes so SwiftUI animates them.
             changes()
-        }
-    }
-
-    /// Runs a state change inside the right animation and calls `completion` once it settles.
-    /// - Parameters:
-    ///   - kind: Which movement this is.
-    ///   - changes: The state mutations to animate.
-    ///   - completion: Called on the main actor when the animation is logically complete.
-    public func perform(
-        _ kind: MotionKind,
-        _ changes: () -> Void,
-        completion: @escaping @MainActor () -> Void
-    ) {
-        // SwiftUI's completion-aware withAnimation (macOS 14+).
-        withAnimation(animation(for: kind), completionCriteria: .logicallyComplete) {
-            // Apply the changes so SwiftUI animates them.
-            changes()
-        } completion: {
-            // Completion runs on the main thread; report it back on the main actor.
-            MainActor.assumeIsolated {
-                // Tell the caller the motion has settled.
-                completion()
-            }
         }
     }
 }
