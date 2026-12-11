@@ -201,16 +201,19 @@ struct ObsidianTests {
         #expect(throws: ObsidianError.notConfigured) { try ObsidianPaths.noteURL(vaultPath: vault.path, notePath: "") }
         // Climbing out.
         #expect(throws: ObsidianError.outsideVault) {
+            // Up and out to the file beside the vault.
             try ObsidianPaths.noteURL(vaultPath: vault.path, notePath: "../secret.md")
         }
         // Through a link.
         #expect(throws: ObsidianError.outsideVault) {
+            // The link resolves to the file outside.
             try ObsidianPaths.noteURL(vaultPath: vault.path, notePath: "link.md")
         }
         // The vault itself.
         #expect(throws: ObsidianError.outsideVault) { try ObsidianPaths.noteURL(vaultPath: vault.path, notePath: ".") }
         // Not Markdown.
         #expect(throws: ObsidianError.notMarkdown) {
+            // An image.
             try ObsidianPaths.noteURL(vaultPath: vault.path, notePath: "picture.png")
         }
         // The name without ".md".
@@ -267,6 +270,7 @@ struct ObsidianTests {
         #expect(try Data(contentsOf: url) == written)
         // A missing note.
         await #expect(throws: ObsidianError.missing) {
+            // Never written.
             try await store.read(vault.appendingPathComponent("gone.md"))
         }
         // A folder isn't a note.

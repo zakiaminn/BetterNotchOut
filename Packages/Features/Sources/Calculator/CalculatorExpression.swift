@@ -773,6 +773,7 @@ struct CalculatorEvaluator {
     }
 }
 
+/// A digit test the tokenizer can trust.
 extension Character {
     /// Whether this is one of 0–9 (not other scripts' digits, which Double can't read).
     fileprivate var isASCIIDigit: Bool {

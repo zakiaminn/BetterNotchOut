@@ -157,6 +157,7 @@ struct ObsidianNotePickerRow: View {
         guard let list else { return String(localized: "Looking for notes…", bundle: .module) }
         // Nothing found.
         guard !list.paths.isEmpty else {
+            // Say so.
             return String(localized: "This folder has no Markdown notes.", bundle: .module)
         }
         // Cut short.
