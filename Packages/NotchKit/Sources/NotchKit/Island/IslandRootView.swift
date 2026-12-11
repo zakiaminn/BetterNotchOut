@@ -35,8 +35,9 @@ struct IslandRootView: View {
             if presentation == .peek, layout.expandedPeek != nil,
                 let expanded = services.activities.arrangement.primary?.expanded
             {
-                // Laid out at the hover size and revealed as the shape grows.
-                ActivityPeekView(layout: layout, content: expanded)
+                // Laid out at the hover size and revealed as the shape grows; clicks outside its
+                // buttons open the island.
+                ActivityPeekView(layout: layout, content: expanded, onOpen: { island.send(.click) })
                     // Same transition as the panel.
                     .transition(services.motion.contentTransition)
             } else if presentation == .closed || presentation == .peek {
@@ -113,6 +114,8 @@ struct ActivityPeekView: View {
     let layout: IslandLayout
     /// Builds the activity's hover view.
     let content: @MainActor () -> AnyView
+    /// Opens the island; called for clicks that miss the view's own buttons.
+    let onOpen: @MainActor () -> Void
 
     /// The notch row left clear, then the view.
     var body: some View {
@@ -133,6 +136,10 @@ struct ActivityPeekView: View {
         }
         // Always the full hover body size.
         .frame(width: body.width, height: body.height, alignment: .top)
+        // Clicks anywhere in it count, not just on drawn pixels.
+        .contentShape(Rectangle())
+        // Clicks the view's buttons don't take open the island.
+        .onTapGesture { onOpen() }
         // Clear the flares.
         .padding(.horizontal, flare)
     }

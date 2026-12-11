@@ -174,8 +174,10 @@ struct ActivityTests {
         #expect(fixture.island.state == .peek)
         // No countdown to opening.
         #expect(fixture.scheduler.pendingDelays.isEmpty)
-        // A click opens it.
-        _ = fixture.island.handleClick(count: 1)
+        // Clicks go to the hover view's buttons, not to the island.
+        #expect(!fixture.island.handleClick(count: 1))
+        // The view opens the island for clicks outside its buttons.
+        fixture.island.send(.click)
         // Open.
         #expect(fixture.island.state == .open)
     }

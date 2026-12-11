@@ -249,6 +249,8 @@ public final class IslandController {
     public func handleClick(count clickCount: Int) -> Bool {
         // Inside the open panel, clicks belong to its buttons.
         guard state != .open else { return false }
+        // An activity's hover view has its own buttons; the view opens the island on other clicks.
+        if state == .peek && peekIsHeld { return false }
         // Notifications-only mode never opens on a click (LOOK-11).
         guard !opensOnlyOnRequest else { return false }
         // With double-click opening on, a single click does nothing (but is still ours).
