@@ -37,7 +37,7 @@ enum BrowserSpeed {
         "org.chromium.Chromium": .chromium,
     ]
 
-    /// The speeds offered (PRD: 1× to 2×).
+    /// The speeds offered, 1× to 2×.
     static let speeds: [Double] = [1, 1.25, 1.5, 1.75, 2]
 
     /// The supported browsers installed on this Mac, in a stable order.

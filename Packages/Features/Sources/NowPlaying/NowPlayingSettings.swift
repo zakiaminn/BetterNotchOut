@@ -90,7 +90,7 @@ enum NowPlayingSettings {
     /// Tint the bars and the player's accents from the artwork (MUS-03).
     static let tintFromArtwork = SettingKey<Bool>("nowPlaying.tintFromArtwork", default: true)
     /// Where synced lyrics show; off by default because turning them on sends the song's title,
-    /// artist, album and length to LRCLIB (MUS-04, PRD §11).
+    /// artist, album and length to LRCLIB (MUS-04).
     static let lyrics = SettingKey<LyricsPosition>("nowPlaying.lyrics", default: .off)
     /// Seconds to shift lyrics by: positive shows each line earlier.
     static let lyricsOffset = SettingKey<Double>("nowPlaying.lyricsOffset", default: 0)

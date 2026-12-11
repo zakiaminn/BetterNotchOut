@@ -7,10 +7,10 @@ import Observation
 // SwiftUI provides AnyView.
 import SwiftUI
 
-/// How important a live activity is; the closed island shows the highest first (PRD §8.3).
+/// How important a live activity is; the closed island shows the highest first.
 ///
-/// The constants follow the PRD's order. HUD popups (rank 5 there) use the popup slot instead of
-/// an activity, so they have no constant here. Features may pick values in between.
+/// HUD popups (volume, brightness) use the popup slot instead of an activity, so they have no
+/// constant here. Features may pick values in between.
 public struct ActivityPriority: RawRepresentable, Comparable, Hashable, Sendable {
     /// Higher wins.
     public let rawValue: Int

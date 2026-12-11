@@ -3,8 +3,8 @@ import Foundation
 // Security provides the Keychain.
 import Security
 
-/// Where features keep secrets: tokens, API keys, passwords (PRD §7: "Secrets go in the Keychain
-/// only"). One generic-password item per account name, under the app's service.
+/// Where features keep secrets: tokens, API keys, passwords. Secrets go in the Keychain, never in
+/// UserDefaults. One generic-password item per account name, under the app's service.
 public protocol SecretStore: Sendable {
     /// The secret saved under a name, if any.
     /// - Parameter account: The name, such as "nowPlaying.youTubeMusic".

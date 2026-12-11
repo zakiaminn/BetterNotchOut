@@ -112,13 +112,13 @@ struct LyricsQuery: Hashable, Sendable {
 enum LyricsProvider: Hashable, Sendable {
     /// LRCLIB, an open lyrics database.
     case lrclib
-    /// NetEase Cloud Music, which also has translations; optional and off by default (PRD R9).
+    /// NetEase Cloud Music, which also has translations; optional and off by default, since it's an unofficial API that may change.
     case netEase
 }
 
 /// Fetches synced lyrics from LRCLIB, and from NetEase when the user turns it on (MUS-04). Sends
 /// the title, artist, album and length, and nothing else; only runs while the user has lyrics
-/// turned on (PRD §11).
+/// turned on.
 actor LyricsClient {
     /// A cached answer's key: the song and where it was looked up.
     struct CacheKey: Hashable {

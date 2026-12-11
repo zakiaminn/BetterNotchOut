@@ -9,7 +9,7 @@ import SwiftUI
 ///
 /// The bars are Core Animation layers with repeating animations, so the window server draws every
 /// frame and the app itself stays idle while they move. They stop (flat bars) when paused, under
-/// Reduce Motion and in Low Power Mode (PRD §6 rule 5).
+/// Reduce Motion and in Low Power Mode.
 struct EqualizerBars: NSViewRepresentable {
     /// Whether the bars move.
     let isAnimating: Bool

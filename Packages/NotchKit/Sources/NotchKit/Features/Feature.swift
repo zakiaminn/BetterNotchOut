@@ -35,7 +35,7 @@ public struct FeatureID: Hashable, Sendable, Comparable, CustomStringConvertible
     }
 }
 
-/// A user-facing capability that can be turned on and off (PRD §8.3).
+/// A user-facing capability that can be turned on and off.
 ///
 /// To add a feature, write a class conforming to `Feature` anywhere in the Features package. It
 /// is found at launch by `FeatureDiscovery`; no list to edit. It is constructed only when enabled
