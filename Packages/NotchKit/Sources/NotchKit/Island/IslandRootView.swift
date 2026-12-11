@@ -196,7 +196,8 @@ struct StatusWingView: View {
     }
 }
 
-/// A popup: an icon on the left wing and its text in a strip below the notch row.
+/// A popup. Beside a hardware notch: an icon on the left wing and its text in a strip below the
+/// notch row. Without one there's no camera to avoid, so icon and text share one centered row.
 struct PopupContentView: View {
     /// What to show.
     let popup: IslandPopup
@@ -205,14 +206,46 @@ struct PopupContentView: View {
     /// The theme.
     @Environment(\.islandTheme) private var theme
 
-    /// Icon row plus text strip.
+    /// The layout that suits the display.
     var body: some View {
         // The popup body's size.
         let body = layout.bodySize(for: .popup)
+        // Pick by whether a camera housing sits in the middle.
+        if layout.geometry.hasHardwareNotch {
+            // Icon beside the notch, text below.
+            notchedBody(size: body)
+        } else {
+            // One centered row.
+            HStack(spacing: 8) {
+                // The icon.
+                Image(systemName: popup.systemImage)
+                    // Header size.
+                    .font(theme.font(.header))
+                // The text.
+                Text(popup.title)
+                    // Body size.
+                    .font(theme.font(.body))
+                    // One line.
+                    .lineLimit(1)
+            }
+            // Inner padding so long text doesn't touch the rounded ends.
+            .padding(.horizontal, 20)
+            // Always the full popup body size, centered.
+            .frame(width: body.width, height: body.height)
+            // White on the island.
+            .foregroundStyle(theme.primary)
+            // Read as one announcement.
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Icon row beside the notch plus a text strip below it.
+    /// - Parameter body: The popup body's size.
+    private func notchedBody(size body: CGSize) -> some View {
         // The flares on each side of a notch-hugging island.
         let flare = layout.style == .notch ? layout.topRadius(for: .popup) : 0
         // Row above strip.
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             // The row beside the notch.
             HStack {
                 // The icon on the left wing.
