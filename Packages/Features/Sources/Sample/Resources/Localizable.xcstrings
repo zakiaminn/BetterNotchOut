@@ -1,7 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Adds a demo tab that counts app switches." : {
 
+    },
+    "App switches since enabled: %lld" : {
+
+    },
+    "Hello from a feature" : {
+
+    },
+    "Sample" : {
+
+    }
   },
   "version" : "1.0"
 }

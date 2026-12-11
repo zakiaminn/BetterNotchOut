@@ -1,7 +1,186 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "About" : {
 
+    },
+    "Accessibility" : {
+
+    },
+    "Allowed" : {
+
+    },
+    "Ask macOS" : {
+
+    },
+    "BetterNotchOut asks for other permissions only when you turn on a feature that needs one, and says why." : {
+
+    },
+    "BetterNotchOut island" : {
+
+    },
+    "BetterNotchOut Settings" : {
+
+    },
+    "Checking…" : {
+
+    },
+    "Choose a page" : {
+
+    },
+    "Close after inactivity" : {
+
+    },
+    "Close delay" : {
+
+    },
+    "Close when clicking elsewhere" : {
+
+    },
+    "Close when the pointer leaves" : {
+
+    },
+    "Closing" : {
+
+    },
+    "Couldn't start: %@" : {
+
+    },
+    "Emergency quit" : {
+
+    },
+    "Emergency quit shortcut" : {
+
+    },
+    "Esc always closes the open island." : {
+
+    },
+    "Features" : {
+
+    },
+    "Force Quit" : {
+
+    },
+    "Force quit BetterNotchOut" : {
+
+    },
+    "Free and open source under GPL-3.0" : {
+
+    },
+    "General" : {
+
+    },
+    "Hover delay" : {
+
+    },
+    "Island" : {
+
+    },
+    "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
+
+    },
+    "License" : {
+
+    },
+    "macOS needs your approval in System Settings → General → Login Items." : {
+
+    },
+    "Never" : {
+
+    },
+    "No features yet" : {
+
+    },
+    "No tabs yet" : {
+
+    },
+    "No telemetry. Nothing leaves your Mac unless you turn on a feature that needs the network." : {
+
+    },
+    "Not allowed" : {
+
+    },
+    "Open at login" : {
+
+    },
+    "Open Login Items" : {
+
+    },
+    "Open or close the island" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Open when hovering" : {
+
+    },
+    "Opening" : {
+
+    },
+    "Other permissions" : {
+
+    },
+    "Permissions" : {
+
+    },
+    "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way." : {
+
+    },
+    "Privacy" : {
+
+    },
+    "Recovery" : {
+
+    },
+    "Restart" : {
+
+    },
+    "Restart App" : {
+
+    },
+    "Restart BetterNotchOut" : {
+
+    },
+    "Search" : {
+
+    },
+    "Search settings" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Source code" : {
+
+    },
+    "Source code on GitHub" : {
+
+    },
+    "This build doesn't include any features yet." : {
+
+    },
+    "Turn it on or off in General → Recovery." : {
+
+    },
+    "Turn on features in Settings and their tabs show up here." : {
+
+    },
+    "Version" : {
+
+    },
+    "Waiting for permission: %@" : {
+
+    },
+    "You can always click the island or press the shortcut to open it." : {
+
+    }
   },
   "version" : "1.0"
 }
