@@ -194,20 +194,35 @@ public final class MotionSystem {
         }
     }
 
-    /// The animation to use for a kind of motion, with speed and Reduce Motion applied.
+    /// The curve for a kind of motion, with the style, speed and Reduce Motion applied.
+    ///
+    /// The island's outline follows this curve frame by frame; `animation(for:)` is the same
+    /// curve as a SwiftUI animation, for everything else.
     /// - Parameter kind: Which movement.
-    public func animation(for kind: MotionKind) -> Animation {
+    public func curve(for kind: MotionKind) -> MotionCurve {
         // Never divide by zero or run backwards.
         let speed = max(speedMultiplier, 0.1)
         // Reduced motion: a short ease with no overshoot replaces every spring.
         if reduceMotion {
             // 0.12 s is long enough to follow, short enough not to feel like movement.
-            return .easeInOut(duration: 0.12 / speed)
+            return .ease(duration: 0.12 / speed)
         }
         // Look up the nominal spring, adjusted for the style preset.
         let spec = Self.spring(for: kind, style: style)
         // A faster speed shortens the response; damping stays the same.
-        return .spring(response: spec.response / speed, dampingFraction: spec.dampingFraction)
+        return .spring(SpringSpec(response: spec.response / speed, dampingFraction: spec.dampingFraction))
+    }
+
+    /// The animation to use for a kind of motion, with speed and Reduce Motion applied.
+    /// - Parameter kind: Which movement.
+    public func animation(for kind: MotionKind) -> Animation {
+        // The same curve the outline follows.
+        switch curve(for: kind) {
+        // Reduce Motion's short ease.
+        case .ease(let duration): .easeInOut(duration: duration)
+        // A spring, already sped up.
+        case .spring(let spec): .spring(response: spec.response, dampingFraction: spec.dampingFraction)
+        }
     }
 
     /// The spring for a kind of motion in a style, before speed and Reduce Motion are applied.
@@ -248,6 +263,18 @@ public final class MotionSystem {
         }
         // Otherwise fade while growing slightly from the top edge.
         return .opacity.combined(with: .scale(scale: 0.96, anchor: .top))
+    }
+
+    /// Runs a state change inside the right animation.
+    /// - Parameters:
+    ///   - kind: Which movement this is.
+    ///   - changes: The state mutations to animate.
+    public func perform(_ kind: MotionKind, _ changes: () -> Void) {
+        // SwiftUI animates whatever the changes touch.
+        withAnimation(animation(for: kind)) {
+            // Apply the changes so SwiftUI animates them.
+            changes()
+        }
     }
 
     /// Runs a state change inside the right animation and calls `completion` once it settles.
