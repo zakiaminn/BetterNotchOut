@@ -71,6 +71,12 @@ enum NowPlayingSettings {
     static let ignoredApps = SettingKey<[String]>("nowPlaying.ignoredApps", default: [])
     /// What moves the bars (MUS-07).
     static let visualizer = SettingKey<VisualizerStyle>("nowPlaying.visualizer", default: .rhythm)
+    /// Whether the YouTube Music desktop app's API server plugin is used for seeking and
+    /// thumbs-up (MUS-09).
+    static let youTubeMusicAPI = SettingKey<Bool>("nowPlaying.youTubeMusicAPI", default: false)
+    /// The plugin's port.
+    static let youTubeMusicPort = SettingKey<Int>(
+        "nowPlaying.youTubeMusicPort", default: YouTubeMusicClient.defaultPort)
     /// Whether play, next and previous keys drive the app shown on the island (MUS-12).
     static let mediaKeys = SettingKey<Bool>("nowPlaying.mediaKeys", default: false)
     /// Browsers the speed control may change (MUS-11); each needs JavaScript from Apple Events.

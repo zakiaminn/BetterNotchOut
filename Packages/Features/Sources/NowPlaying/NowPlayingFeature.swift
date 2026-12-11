@@ -70,6 +70,8 @@ final class NowPlayingFeature: Feature {
     private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
+    /// The YouTube Music API client, made when first used (MUS-09).
+    private var youTubeMusic: YouTubeMusicClient?
     /// The system audio tap, while the live visualizer runs (MUS-07).
     private var audioTap: SystemAudioTap?
     /// Its ledger entry, which stops it.
@@ -95,9 +97,21 @@ final class NowPlayingFeature: Feature {
         // One queue for commands, so quick presses reach the adapter in the order they were made.
         let (commands, queue) = AsyncStream<NowPlayingCommand>.makeStream()
         // Commands go into the queue.
-        model.send = { command in
+        model.send = { [weak self] command in
+            // YouTube Music seeks through its own API when the user turned it on.
+            if case .seek(let position) = command, let self, usesYouTubeMusicAPI {
+                // Seek there.
+                youTubeMusicSeek(to: position)
+                // Done.
+                return
+            }
             // In order.
             queue.yield(command)
+        }
+        // The thumbs-up button.
+        model.toggleLike = { [weak self] in
+            // Through YouTube Music's API.
+            self?.toggleYouTubeMusicLike()
         }
         // One sender drains the queue, until the feature stops.
         context.resources.task { [bridge] in
@@ -329,6 +343,8 @@ final class NowPlayingFeature: Feature {
         case .newItem:
             // Look its lyrics up, when wanted.
             fetchLyrics()
+            // Ask YouTube Music for its rating, when its API is on.
+            refreshYouTubeMusicLike()
             // Show the new item.
             updateActivity()
             // Pop the title up, unless it's the first state or the user doesn't want it.
@@ -772,6 +788,82 @@ final class NowPlayingFeature: Feature {
         }
     }
 
+    // MARK: YouTube Music
+
+    /// Whether the playing app is YouTube Music and the user turned its API on.
+    private var usesYouTubeMusicAPI: Bool {
+        // Both.
+        context.settings[NowPlayingSettings.youTubeMusicAPI] && model.isYouTubeMusic
+    }
+
+    /// The client for the configured port.
+    private var youTubeMusicClient: YouTubeMusicClient {
+        // Made once per port.
+        if let youTubeMusic { return youTubeMusic }
+        // The port, kept to a valid range.
+        let port = min(max(context.settings[NowPlayingSettings.youTubeMusicPort], 1), 65_535)
+        // A new client.
+        let client = YouTubeMusicClient(port: port)
+        // Keep it.
+        youTubeMusic = client
+        // Hand it over.
+        return client
+    }
+
+    /// Asks YouTube Music for the song's rating, or forgets it when the API isn't used.
+    private func refreshYouTubeMusicLike() {
+        // Not in use: no button.
+        guard usesYouTubeMusicAPI else {
+            // Forget it.
+            model.noteYouTubeMusicLike(nil)
+            // Done.
+            return
+        }
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background; the ledger cancels it on stop.
+        context.resources.task { [weak self] in
+            // The rating (the first time, YouTube Music asks the user to allow BetterNotchOut).
+            let like = await client.likeState()
+            // Still the same app.
+            guard let self, usesYouTubeMusicAPI else { return }
+            // Show it.
+            model.noteYouTubeMusicLike(like)
+        }
+    }
+
+    /// Gives the song a thumbs-up or takes it back, then reads the rating again.
+    private func toggleYouTubeMusicLike() {
+        // Only when in use.
+        guard usesYouTubeMusicAPI else { return }
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background.
+        context.resources.task { [weak self] in
+            // Toggle it.
+            await client.like()
+            // Read it back.
+            let like = await client.likeState()
+            // Show it.
+            self?.model.noteYouTubeMusicLike(like)
+        }
+    }
+
+    /// Seeks through YouTube Music's API.
+    /// - Parameter position: Seconds.
+    private func youTubeMusicSeek(to position: TimeInterval) {
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background.
+        context.resources.task { [weak self] in
+            // Seek; if the API is unreachable, fall back to MediaRemote.
+            if await !client.seek(to: position) {
+                // The usual way.
+                await self?.bridge.send(.seek(position))
+            }
+        }
+    }
+
     // MARK: Media keys
 
     /// Starts the media key tap when the setting is on and Accessibility allows it, or stops it.
@@ -941,6 +1033,18 @@ final class NowPlayingFeature: Feature {
         context.onSettingChange(NowPlayingSettings.visualizer) { [weak self] _ in
             // Start or stop the tap.
             self?.updateVisualizer()
+        }
+        // YouTube Music's API on or off.
+        context.onSettingChange(NowPlayingSettings.youTubeMusicAPI) { [weak self] _ in
+            // Ask for the rating, or forget it.
+            self?.refreshYouTubeMusicLike()
+        }
+        // A different port: a new client.
+        context.onSettingChange(NowPlayingSettings.youTubeMusicPort) { [weak self] _ in
+            // Made again on next use.
+            self?.youTubeMusic = nil
+            // Ask again.
+            self?.refreshYouTubeMusicLike()
         }
         // Media keys on or off.
         context.onSettingChange(NowPlayingSettings.mediaKeys) { [weak self] _ in

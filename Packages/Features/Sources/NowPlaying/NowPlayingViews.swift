@@ -612,6 +612,14 @@ struct NowPlayingTabView: View {
                     TransportControls(model: model, size: 19 * theme.layoutScale)
                     // Push to the middle.
                     Spacer(minLength: 0)
+                    // Thumbs-up in YouTube Music, when its API answered (MUS-09).
+                    if let like = model.youTubeMusicLike {
+                        // Filled when liked.
+                        TransportButton(
+                            systemImage: like == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
+                            label: String(localized: "Like", bundle: .module), size: 12, isActive: like == .like
+                        ) { model.toggleLike() }
+                    }
                     // Playback speed, where it can change (MUS-11).
                     if model.canChangeSpeed {
                         // Steps through 1× to 2×.

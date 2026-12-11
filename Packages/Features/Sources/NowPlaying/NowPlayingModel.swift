@@ -52,6 +52,8 @@ final class NowPlayingModel {
     /// The playback speed as far as we know: the app's own while it plays, or the one last set in a
     /// browser (browsers report 1× whatever the page does).
     private(set) var speed: Double = 1
+    /// The song's thumbs-up state in YouTube Music, when its API is on and answered (MUS-09).
+    private(set) var youTubeMusicLike: YouTubeMusicLike?
     /// Browsers the user let BetterNotchOut change speed in (MUS-11); the feature keeps it current.
     var browserSpeedApps: Set<String> = []
     /// Why Now Playing can't work on this Mac, or nil when it can.
@@ -63,6 +65,8 @@ final class NowPlayingModel {
     @ObservationIgnored var send: @MainActor (NowPlayingCommand) -> Void = { _ in }
     /// Opens the default player when nothing is playing; the feature sets it.
     @ObservationIgnored var openPlayer: @MainActor () -> Void = {}
+    /// Gives the YouTube Music song a thumbs-up, or takes it back; the feature sets it.
+    @ObservationIgnored var toggleLike: @MainActor () -> Void = {}
     /// Changes the playback speed; the feature sets it.
     @ObservationIgnored var changeSpeed: @MainActor (Double) -> Void = { _ in }
     /// The artwork currently decoded, so unchanged artwork isn't decoded again.
@@ -213,6 +217,8 @@ final class NowPlayingModel {
         resolveApp(processID: state.processID, bundleID: state.parentBundleID ?? state.bundleID)
         // Podcasts and audiobooks, by app or media type.
         isSpokenWord = spokenWordSkips && Self.isSpokenWord(bundleID: app?.bundleID, mediaType: newInfo.mediaType)
+        // A new song's rating is asked for again.
+        if isNewItem { youTubeMusicLike = nil }
         // A browser's page keeps its own speed, so a new item there starts at 1×.
         if isPlayingInBrowser {
             // Only a new page or video resets it.
@@ -248,6 +254,21 @@ final class NowPlayingModel {
         lyrics = []
         // Normal speed.
         speed = 1
+        // No rating.
+        youTubeMusicLike = nil
+    }
+
+    /// Whether the YouTube Music desktop app is playing.
+    var isYouTubeMusic: Bool {
+        // By bundle ID.
+        app?.bundleID == YouTubeMusicClient.bundleID
+    }
+
+    /// Records the song's rating from YouTube Music.
+    /// - Parameter like: The rating, or nil when unknown.
+    func noteYouTubeMusicLike(_ like: YouTubeMusicLike?) {
+        // Keep it.
+        youTubeMusicLike = like
     }
 
     /// Whether the item plays in a web browser.

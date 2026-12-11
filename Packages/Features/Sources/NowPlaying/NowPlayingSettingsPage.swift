@@ -273,6 +273,20 @@ extension NowPlayingFeature {
                         title: String(localized: "Include browsers", bundle: .module),
                         detail: String(localized: "Show video and music playing in a browser tab.", bundle: .module))
                 },
+                // YouTube Music's API.
+                SettingsRow(
+                    id: "youTubeMusicAPI", title: String(localized: "YouTube Music app", bundle: .module),
+                    section: sources, keywords: ["youtube music", "like", "thumbs up", "seek", "api"]
+                ) {
+                    // Toggle with explanation.
+                    SettingToggleRow(
+                        settings: settings, key: NowPlayingSettings.youTubeMusicAPI,
+                        title: String(localized: "Use the YouTube Music app's API server", bundle: .module),
+                        detail: String(
+                            localized:
+                                "Adds a thumbs-up button and exact seeking for the YouTube Music desktop app. Turn on its API Server plugin first; the app asks once to allow BetterNotchOut.",
+                            bundle: .module))
+                },
                 // Speed in browsers.
                 SettingsRow(
                     id: "browserSpeed", title: String(localized: "Playback speed in browsers", bundle: .module),
