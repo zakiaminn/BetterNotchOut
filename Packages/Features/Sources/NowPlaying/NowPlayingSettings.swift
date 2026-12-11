@@ -21,6 +21,39 @@ enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
     case player
     /// Also beside the artwork on the closed island.
     case pill
+    /// Also in a strip under the notch on the closed island.
+    case belowNotch
+}
+
+/// Where lyrics are looked up (MUS-04).
+enum LyricsSource: String, CaseIterable, Sendable, SettingValue {
+    /// LRCLIB only.
+    case lrclib
+    /// LRCLIB, then NetEase for songs LRCLIB doesn't have.
+    case lrclibThenNetEase
+    /// NetEase first (it has translations), then LRCLIB.
+    case netEaseThenLrclib
+
+    /// The providers to ask, in order.
+    var providers: [LyricsProvider] {
+        // By choice.
+        switch self {
+        // One.
+        case .lrclib: [.lrclib]
+        // LRCLIB first.
+        case .lrclibThenNetEase: [.lrclib, .netEase]
+        // NetEase first.
+        case .netEaseThenLrclib: [.netEase, .lrclib]
+        }
+    }
+}
+
+/// What moves the bars beside the notch (MUS-07).
+enum VisualizerStyle: String, CaseIterable, Sendable, SettingValue {
+    /// Their own gentle rhythm, which needs no permission.
+    case rhythm
+    /// The Mac's audio, through a system audio tap (needs System Audio Recording).
+    case live
 }
 
 /// Now Playing settings (MUS-01…06, MUS-10, MUS-13, MUS-15).
@@ -36,6 +69,18 @@ enum NowPlayingSettings {
     static let includeBrowsers = SettingKey<Bool>("nowPlaying.includeBrowsers", default: true)
     /// Bundle IDs whose playback is ignored, on top of call apps (MUS-15).
     static let ignoredApps = SettingKey<[String]>("nowPlaying.ignoredApps", default: [])
+    /// What moves the bars (MUS-07).
+    static let visualizer = SettingKey<VisualizerStyle>("nowPlaying.visualizer", default: .rhythm)
+    /// Whether the YouTube Music desktop app's API server plugin is used for seeking and
+    /// thumbs-up (MUS-09).
+    static let youTubeMusicAPI = SettingKey<Bool>("nowPlaying.youTubeMusicAPI", default: false)
+    /// The plugin's port.
+    static let youTubeMusicPort = SettingKey<Int>(
+        "nowPlaying.youTubeMusicPort", default: YouTubeMusicClient.defaultPort)
+    /// Whether play, next and previous keys drive the app shown on the island (MUS-12).
+    static let mediaKeys = SettingKey<Bool>("nowPlaying.mediaKeys", default: false)
+    /// Browsers the speed control may change (MUS-11); each needs JavaScript from Apple Events.
+    static let browserSpeedApps = SettingKey<[String]>("nowPlaying.browserSpeedApps", default: [])
     /// Sideways swipes over the closed island change track (BEH-07).
     static let swipeChangesTrack = SettingKey<Bool>("nowPlaying.swipeChangesTrack", default: true)
     /// Podcasts and audiobooks get 15-second skips instead of previous and next (MUS-10).
@@ -45,7 +90,7 @@ enum NowPlayingSettings {
     /// Tint the bars and the player's accents from the artwork (MUS-03).
     static let tintFromArtwork = SettingKey<Bool>("nowPlaying.tintFromArtwork", default: true)
     /// Where synced lyrics show; off by default because turning them on sends the song's title,
-    /// artist, album and length to LRCLIB (MUS-04, PRD §11).
+    /// artist, album and length to LRCLIB (MUS-04).
     static let lyrics = SettingKey<LyricsPosition>("nowPlaying.lyrics", default: .off)
     /// Seconds to shift lyrics by: positive shows each line earlier.
     static let lyricsOffset = SettingKey<Double>("nowPlaying.lyricsOffset", default: 0)
@@ -53,6 +98,10 @@ enum NowPlayingSettings {
     static let lyricsOffsetChoices: [Double] = [-1, -0.5, -0.25, 0, 0.25, 0.5, 1]
     /// A floating lyrics line on the desktop (MUS-05); looks lyrics up like `lyrics`.
     static let desktopLyrics = SettingKey<Bool>("nowPlaying.desktopLyrics", default: false)
+    /// Where lyrics are looked up.
+    static let lyricsSource = SettingKey<LyricsSource>("nowPlaying.lyricsSource", default: .lrclib)
+    /// Whether translations show under the lyrics on the desktop, where the provider has them.
+    static let lyricsTranslations = SettingKey<Bool>("nowPlaying.lyricsTranslations", default: false)
     /// A small player floating above other windows (MUS-06).
     static let floatingPlayer = SettingKey<Bool>("nowPlaying.floatingPlayer", default: false)
     /// The app the play button opens when nothing is playing (MUS-13); empty means Music.

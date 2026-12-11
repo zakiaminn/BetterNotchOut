@@ -10,6 +10,15 @@
     "%lld percent" : {
 
     },
+    "A line of lyrics floats above your windows while a song plays. Drag it anywhere. It hides while paused, locked or mirroring, and never shows in screenshots or recordings." : {
+
+    },
+    "A small player stays above your windows while something plays. Drag it anywhere." : {
+
+    },
+    "Adds a thumbs-up button and exact seeking for the YouTube Music desktop app. Turn on its API Server plugin first; the app asks once to allow BetterNotchOut." : {
+
+    },
     "Always, beside the artwork" : {
 
     },
@@ -19,16 +28,28 @@
     "Back 15 Seconds" : {
 
     },
+    "Bars" : {
+
+    },
     "Call and meeting apps are always left out." : {
 
     },
     "Color from artwork" : {
 
     },
+    "Floating player" : {
+
+    },
     "Forward 15 Seconds" : {
 
     },
+    "Gentle rhythm" : {
+
+    },
     "Hide after pausing" : {
+
+    },
+    "Hide the floating player" : {
 
     },
     "Ignore these apps" : {
@@ -37,10 +58,28 @@
     "In the player" : {
 
     },
+    "In the player and below the notch" : {
+
+    },
     "In the player and beside the notch" : {
 
     },
     "Include browsers" : {
+
+    },
+    "Like" : {
+
+    },
+    "Live audio" : {
+
+    },
+    "Live audio follows what the Mac plays. macOS asks once for System Audio Recording; nothing is recorded or kept, and the bars stop listening when playback pauses or Low Power Mode is on." : {
+
+    },
+    "LRCLIB" : {
+
+    },
+    "LRCLIB, then NetEase" : {
 
     },
     "Lyrics" : {
@@ -49,7 +88,19 @@
     "Lyrics come from LRCLIB, which is sent the song's title, artist, album and length. Podcasts and browser playback are never looked up." : {
 
     },
+    "Lyrics on the desktop" : {
+
+    },
+    "Lyrics source" : {
+
+    },
     "Lyrics timing" : {
+
+    },
+    "Media keys" : {
+
+    },
+    "Media keys control the island's player" : {
 
     },
     "Move every line earlier or later when they're out of step." : {
@@ -58,10 +109,19 @@
     "Music" : {
 
     },
+    "NetEase Cloud Music has more Asian songs and translations. When it's chosen, it's sent the same song details as LRCLIB." : {
+
+    },
+    "NetEase, then LRCLIB" : {
+
+    },
     "Never" : {
 
     },
     "Next" : {
+
+    },
+    "No supported browser is installed." : {
 
     },
     "Nothing is playing" : {
@@ -100,6 +160,15 @@
     "Play opens" : {
 
     },
+    "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → Permissions); without it the keys work as usual." : {
+
+    },
+    "Playback speed" : {
+
+    },
+    "Playback speed in browsers" : {
+
+    },
     "Player" : {
 
     },
@@ -116,6 +185,9 @@
 
     },
     "Show the song title" : {
+
+    },
+    "Show translations" : {
 
     },
     "Show video and music playing in a browser tab." : {
@@ -151,7 +223,25 @@
     "The Now Playing reader keeps stopping." : {
 
     },
+    "The speed button changes video in these browsers by running a line of JavaScript in their tabs. Each needs \"Allow JavaScript from Apple Events\" turned on (Safari: Develop menu; Chrome-based browsers: View → Developer), and macOS asks once to let BetterNotchOut control it." : {
+
+    },
+    "Translations" : {
+
+    },
+    "Turn on Allow JavaScript from Apple Events in %@" : {
+
+    },
+    "Under the lyrics on the desktop, for songs whose lyrics came from NetEase with a translation." : {
+
+    },
+    "Use the YouTube Music app's API server" : {
+
+    },
     "When the song changes" : {
+
+    },
+    "YouTube Music app" : {
 
     }
   },

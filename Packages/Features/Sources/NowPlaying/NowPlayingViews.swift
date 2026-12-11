@@ -92,6 +92,8 @@ struct LyricLineText: View {
     let color: Color
     /// The fallback's color.
     let fallbackColor: Color
+    /// The translation's font, to show it under the line; nil leaves translations out.
+    var translationFont: Font?
 
     /// The line, redrawn as each one starts.
     var body: some View {
@@ -100,24 +102,82 @@ struct LyricLineText: View {
         // Each redraw shows the line at that moment.
         TimelineView(.explicit([now] + model.lyricDates(from: now, offset: offset))) { context in
             // The line showing.
-            let line = model.lyricIndex(at: context.date, offset: offset).map { model.lyrics[$0].text }
+            let index = model.lyricIndex(at: context.date, offset: offset)
+            // Its words.
+            let line = index.map { model.lyrics[$0].text }
+            // Its translation, when wanted and there is one.
+            let translation = translationFont == nil ? nil : index.flatMap { model.lyrics[$0].translation }
             // A gap between lines shows a note; no line shows the fallback.
             let text = line.map { $0.isEmpty ? "♪" : $0 } ?? fallback
-            // One line, cut off at the end.
-            Text(text)
-                // The given font.
-                .font(font)
-                // Lyrics in their color, the fallback in its own.
-                .foregroundStyle(line == nil ? fallbackColor : color)
-                // One line.
-                .lineLimit(1)
-                // Cut at the end.
-                .truncationMode(.tail)
-                // Cross-fade from line to line.
-                .contentTransition(.opacity)
-                // Over a short fade.
-                .animation(.easeOut(duration: 0.2), value: text)
+            // The line, with its translation under it.
+            VStack(spacing: 2) {
+                // The words.
+                lineText(text, isLyric: line != nil)
+                // The translation.
+                if let translation, let translationFont, !translation.isEmpty {
+                    // Smaller and dimmer.
+                    Text(translation)
+                        // The given font.
+                        .font(translationFont)
+                        // Dimmer than the line.
+                        .foregroundStyle(color.opacity(0.75))
+                        // One line.
+                        .lineLimit(1)
+                        // Cut at the end.
+                        .truncationMode(.tail)
+                }
+            }
+            // Cross-fade the translation too.
+            .animation(.easeOut(duration: 0.2), value: translation)
         }
+    }
+
+    /// One line of words, cut off at the end.
+    /// - Parameters:
+    ///   - text: The words.
+    ///   - isLyric: A lyric (its color) rather than the fallback (dimmer).
+    private func lineText(_ text: String, isLyric: Bool) -> some View {
+        // One line, cut off at the end.
+        Text(text)
+            // The given font.
+            .font(font)
+            // Lyrics in their color, the fallback in its own.
+            .foregroundStyle(isLyric ? color : fallbackColor)
+            // One line.
+            .lineLimit(1)
+            // Cut at the end.
+            .truncationMode(.tail)
+            // Cross-fade from line to line.
+            .contentTransition(.opacity)
+            // Over a short fade.
+            .animation(.easeOut(duration: 0.2), value: text)
+    }
+}
+
+/// The current lyric in a strip under the notch on the closed island (MUS-04 "below notch").
+struct NowPlayingLyricStrip: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Seconds to show lines early.
+    let offset: TimeInterval
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// One centered line.
+    var body: some View {
+        // Redrawn as each line starts; the title stands in before the first line.
+        LyricLineText(
+            model: model, offset: offset, fallback: model.displayTitle, font: theme.font(.pill),
+            color: theme.primary, fallbackColor: theme.secondary
+        )
+        // Clear of the rounded corners.
+        .padding(.horizontal, 14)
+        // Centered, a little above the bottom edge.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Off the bottom edge.
+        .padding(.bottom, 3)
+        // Read as one line.
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -219,6 +279,56 @@ struct NowPlayingMinimal: View {
 }
 
 /// A round transport button: previous, play/pause, next, skips, shuffle, repeat.
+/// The playback speed, stepping 1×, 1.25×, 1.5×, 1.75×, 2× and back on each click (MUS-11).
+struct SpeedButton: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// "1.5×", as a button.
+    var body: some View {
+        // The next speed after the current one.
+        Button {
+            // Step on.
+            model.changeSpeed(Self.next(after: model.speed))
+        } label: {
+            // The current speed.
+            Text(Self.label(model.speed))
+                // Small digits that don't jiggle.
+                .font(theme.font(.caption).monospacedDigit().weight(.semibold))
+                // A generous hit area.
+                .frame(minWidth: 34, minHeight: 26)
+                // The whole area is clickable.
+                .contentShape(Rectangle())
+        }
+        // No bezel.
+        .buttonStyle(.plain)
+        // Accent when not at normal speed.
+        .foregroundStyle(abs(model.speed - 1) > 0.01 ? theme.accent : theme.primary)
+        // What VoiceOver reads.
+        .accessibilityLabel(Text("Playback speed", bundle: .module))
+        // And the current value.
+        .accessibilityValue(Text(Self.label(model.speed)))
+        // The tooltip.
+        .help(Text("Playback speed", bundle: .module))
+    }
+
+    /// The speed after `speed` in the cycle, back to 1× after 2×.
+    /// - Parameter speed: The current speed.
+    static func next(after speed: Double) -> Double {
+        // The first offered speed above this one, or 1× again.
+        BrowserSpeed.speeds.first { $0 > speed + 0.01 } ?? 1
+    }
+
+    /// "1×", "1.25×", "1.5×".
+    /// - Parameter speed: The speed.
+    static func label(_ speed: Double) -> String {
+        // Up to two decimals, no trailing zeros.
+        speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+}
+
 struct TransportButton: View {
     /// The SF Symbol.
     let systemImage: String
@@ -502,6 +612,19 @@ struct NowPlayingTabView: View {
                     TransportControls(model: model, size: 19 * theme.layoutScale)
                     // Push to the middle.
                     Spacer(minLength: 0)
+                    // Thumbs-up in YouTube Music, when its API answered (MUS-09).
+                    if let like = model.youTubeMusicLike {
+                        // Filled when liked.
+                        TransportButton(
+                            systemImage: like == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
+                            label: String(localized: "Like", bundle: .module), size: 12, isActive: like == .like
+                        ) { model.toggleLike() }
+                    }
+                    // Playback speed, where it can change (MUS-11).
+                    if model.canChangeSpeed {
+                        // Steps through 1× to 2×.
+                        SpeedButton(model: model)
+                    }
                     // Repeat, when the app reports it.
                     if let repeatMode = model.info?.repeatMode, repeatMode > 0 {
                         // Repeat one or all.
