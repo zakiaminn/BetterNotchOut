@@ -9,8 +9,11 @@ import SwiftUI
 /// view's bounds *are* the island: entering them is hovering the island, and clicks anywhere else
 /// on screen never reach us. A tracking area costs nothing while the pointer is elsewhere.
 final class IslandHostingView: NSHostingView<IslandRootView> {
-    /// Called with true when the pointer enters, false when it leaves.
-    var onPointerChange: ((Bool) -> Void)?
+    /// Called when the tracking area reports the pointer entering or leaving.
+    ///
+    /// Only a cue to re-check: AppKit also sends enter/exit pairs when the window is resized under a
+    /// pointer that never moved, so the receiver decides from geometry where the pointer really is.
+    var onPointerActivity: (() -> Void)?
     /// Called on mouse-down; return true to consume the click (opening the island).
     var onMouseDown: (() -> Bool)?
     /// The current tracking area.
@@ -56,8 +59,8 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
         super.mouseEntered(with: event)
         // Only our own area reports hover to the island.
         if event.trackingArea === pointerTrackingArea {
-            // Report it.
-            onPointerChange?(true)
+            // Ask the owner to re-check.
+            onPointerActivity?()
         }
     }
 
@@ -67,8 +70,8 @@ final class IslandHostingView: NSHostingView<IslandRootView> {
         super.mouseExited(with: event)
         // Only our own area reports hover to the island.
         if event.trackingArea === pointerTrackingArea {
-            // Report it.
-            onPointerChange?(false)
+            // Ask the owner to re-check.
+            onPointerActivity?()
         }
     }
 

@@ -46,10 +46,10 @@ final class NotchPanelController {
             rootView: IslandRootView(island: island, tabs: tabs, motion: motion, actions: actions))
         // Put the host in the window.
         panel.contentView = hostingView
-        // Pointer changes go straight to the island.
-        hostingView.onPointerChange = { [weak island] inside in
-            // Report the new position.
-            island?.pointerMoved(inside: inside)
+        // Enter/exit events trigger a geometry check rather than being trusted as they are.
+        hostingView.onPointerActivity = { [weak self] in
+            // Tell the island where the pointer really is.
+            self?.syncPointer()
         }
         // A click on the closed or peeking island opens it.
         hostingView.onMouseDown = { [weak island] in
@@ -127,6 +127,18 @@ final class NotchPanelController {
         // Apply it.
         setFrame(frame)
         // After a resize AppKit may not send enter/exit, so tell the island where the pointer is.
+        syncPointer()
+    }
+
+    /// Tells the island whether the pointer is over its current shape.
+    ///
+    /// Resizing the window under a still pointer makes AppKit send a spurious exit and enter. Taken
+    /// at face value, that pair would clear the "wait for the pointer to leave" rule after Esc and
+    /// reopen the island at once; checking the frame turns it into a no-op.
+    private func syncPointer() {
+        // The frame of what the island is showing (or animating to).
+        let frame = island.layout.windowFrame(for: island.presentation)
+        // Inside means within that frame, in screen coordinates.
         island.pointerMoved(inside: frame.contains(NSEvent.mouseLocation))
     }
 
