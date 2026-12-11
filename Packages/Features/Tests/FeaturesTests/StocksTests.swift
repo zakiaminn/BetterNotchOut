@@ -156,8 +156,10 @@ struct StocksTests {
             // Known or unknown ticker.
             return request.url?.query == "symbol=AAPL" ? .text(Self.finnhubJSON) : .text(Self.finnhubUnknownJSON)
         }
-        // The provider with a test key.
-        let provider = FinnhubProvider(fetcher: fetcher, apiKey: "test-key")
+        // A made-up key, the one the fetcher above accepts.
+        let fakeKey = "test-key"
+        // The provider with it.
+        let provider = FinnhubProvider(fetcher: fetcher, apiKey: fakeKey)
         // Ask.
         let quote = try await provider.quote(for: "AAPL")
         // The price.
