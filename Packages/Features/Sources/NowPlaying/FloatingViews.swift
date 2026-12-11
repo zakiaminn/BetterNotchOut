@@ -107,13 +107,19 @@ struct FloatingPlayerView: View {
 
 /// One floating line of lyrics on the desktop (MUS-05), like subtitles.
 struct DesktopLyricsView: View {
-    /// The window's size.
-    static let size = CGSize(width: 760, height: 60)
+    /// The window's size: taller with a translation line.
+    /// - Parameter showsTranslations: Whether translations show.
+    static func size(showsTranslations: Bool) -> CGSize {
+        // Room for one or two lines.
+        CGSize(width: 760, height: showsTranslations ? 90 : 60)
+    }
 
     /// The shared state.
     let model: NowPlayingModel
     /// Seconds to show lines early.
     let offset: TimeInterval
+    /// Whether translations show under the lines.
+    var showsTranslations = false
 
     /// The current line on a soft dark capsule.
     var body: some View {
@@ -121,7 +127,8 @@ struct DesktopLyricsView: View {
         LyricLineText(
             model: model, offset: offset, fallback: model.displayTitle,
             font: .system(size: 24, weight: .semibold, design: .rounded), color: .white,
-            fallbackColor: .white.opacity(0.6)
+            fallbackColor: .white.opacity(0.6),
+            translationFont: showsTranslations ? .system(size: 17, weight: .medium, design: .rounded) : nil
         )
         // Long lines shrink before they're cut.
         .minimumScaleFactor(0.6)
@@ -133,10 +140,13 @@ struct DesktopLyricsView: View {
         .fixedSize(horizontal: false, vertical: true)
         // A soft backing.
         .padding(.vertical, 8)
-        // The capsule.
-        .background(.black.opacity(0.4), in: Capsule())
+        // A rounded backing that also fits two lines.
+        .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         // Centered in the window.
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(
+            width: Self.size(showsTranslations: showsTranslations).width,
+            height: Self.size(showsTranslations: showsTranslations).height
+        )
         // One element for VoiceOver.
         .accessibilityElement(children: .combine)
     }

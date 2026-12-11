@@ -82,6 +82,14 @@ public final class TabRegistry {
         if activityTabID != id { activityTabID = id }
     }
 
+    /// Clears the current-activity mark only if it's still this tab, so one feature ending its
+    /// activity doesn't take the mark from another that set it since.
+    /// - Parameter id: The tab whose activity ended.
+    public func clearActivityTab(_ id: String) {
+        // Someone else's mark stays.
+        if activityTabID == id { activityTabID = nil }
+    }
+
     /// Calls `handler` after tabs are added or removed.
     /// - Parameter handler: Runs on the main actor.
     /// - Returns: A subscription; keep it and call `cancel()`.

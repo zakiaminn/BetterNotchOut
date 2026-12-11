@@ -172,6 +172,19 @@ struct LyricsTests {
         #expect(model.lyrics.isEmpty)
     }
 
+    /// Browsers missing from the list are still browsers: helpers by prefix, others by opening
+    /// web links.
+    @Test func browsersBeyondTheList() {
+        // A known one.
+        #expect(NowPlayingModel.isBrowser("com.brave.Browser"))
+        // A helper of a known one.
+        #expect(NowPlayingModel.isBrowser("com.google.Chrome.helper"))
+        // Music isn't.
+        #expect(!NowPlayingModel.isBrowser("com.apple.Music"))
+        // Safari opens web links on every Mac, so the handler lookup works here.
+        #expect(NowPlayingModel.webLinkHandlers.contains("com.apple.Safari"))
+    }
+
     /// The line at a moment and the redraw schedule follow the position, the offset and pausing.
     @Test func timing() throws {
         // A fresh model.

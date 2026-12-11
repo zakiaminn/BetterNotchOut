@@ -45,6 +45,8 @@ final class NowPlayingFeature: Feature {
     static let activityID = "nowPlaying"
     /// The hover view's size: the whole body's width and the height below the notch row.
     static let miniPlayerSize = CGSize(width: 400, height: 62)
+    /// Height of the lyric strip under the notch, before scaling.
+    static let lyricStripHeight: CGFloat = 22
 
     /// The services the registry gave us.
     private let context: FeatureContext
@@ -68,6 +70,16 @@ final class NowPlayingFeature: Feature {
     private var isScreenLocked = false
     /// The pending "let go after pausing" timer.
     private var hideToken: ResourceLedger.Token?
+    /// The YouTube Music API client, made when first used (MUS-09).
+    private var youTubeMusic: YouTubeMusicClient?
+    /// The system audio tap, while the live visualizer runs (MUS-07).
+    private var audioTap: SystemAudioTap?
+    /// Its ledger entry, which stops it.
+    private var audioTapToken: ResourceLedger.Token?
+    /// The media key tap, while the setting is on (MUS-12).
+    private var mediaKeyTap: MediaKeyTap?
+    /// Its ledger entry, which stops it.
+    private var mediaKeyToken: ResourceLedger.Token?
     /// Whether a state has arrived since starting, so the first item doesn't pop up.
     private var hasSeenState = false
 
@@ -82,16 +94,45 @@ final class NowPlayingFeature: Feature {
     func start() async throws {
         // Fresh state for each start.
         hasSeenState = false
-        // Commands go to the adapter.
-        model.send = { [bridge] command in
-            // Hop to the bridge's actor.
-            Task { await bridge.send(command) }
+        // One queue for commands, so quick presses reach the adapter in the order they were made.
+        let (commands, queue) = AsyncStream<NowPlayingCommand>.makeStream()
+        // Commands go into the queue.
+        model.send = { [weak self] command in
+            // YouTube Music seeks through its own API when the user turned it on.
+            if case .seek(let position) = command, let self, usesYouTubeMusicAPI {
+                // Seek there.
+                youTubeMusicSeek(to: position)
+                // Done.
+                return
+            }
+            // In order.
+            queue.yield(command)
+        }
+        // The thumbs-up button.
+        model.toggleLike = { [weak self] in
+            // Through YouTube Music's API.
+            self?.toggleYouTubeMusicLike()
+        }
+        // One sender drains the queue, until the feature stops.
+        context.resources.task { [bridge] in
+            // Each command in turn.
+            for await command in commands {
+                // Hop to the bridge's actor and wait, so the next goes after.
+                await bridge.send(command)
+            }
         }
         // The play button with nothing loaded opens the default player.
         model.openPlayer = { [weak self] in
             // Open it.
             self?.openDefaultPlayer()
         }
+        // The speed button.
+        model.changeSpeed = { [weak self] rate in
+            // Through MediaRemote or the browser.
+            self?.changeSpeed(rate)
+        }
+        // The browsers the user opted in.
+        model.browserSpeedApps = Set(context.settings[NowPlayingSettings.browserSpeedApps])
         // The player tab, removed automatically on stop.
         context.addTab(
             IslandTab(
@@ -109,6 +150,19 @@ final class NowPlayingFeature: Feature {
         watchSettings()
         // Lock and display changes hide or show the floating lyrics.
         watchScreen()
+        // Media keys, when wanted.
+        updateMediaKeys()
+        // Low Power Mode parks the live bars.
+        context.resources.observe(.NSProcessInfoPowerStateDidChange) { [weak self] in
+            // Start or stop to match.
+            self?.updateVisualizer()
+        }
+        // Accessibility granted or taken away: try the media keys again.
+        context.resources.own(
+            context.permissions.onChange { [weak self] in
+                // Start or stop to match.
+                self?.updateMediaKeys()
+            })
         // Where the adapter library is.
         let adapterURL = NowPlayingBridge.adapterURL()
         // Whether it can run.
@@ -135,6 +189,14 @@ final class NowPlayingFeature: Feature {
         hideToken = nil
         // And the lookup's.
         lyricsToken = nil
+        // The audio tap was stopped with the rest.
+        audioTap = nil
+        // And its token.
+        audioTapToken = nil
+        // The media key tap was stopped with the rest.
+        mediaKeyTap = nil
+        // And its token.
+        mediaKeyToken = nil
         // The floating windows were closed with the rest.
         floatingPlayer = nil
         // And its token.
@@ -149,8 +211,8 @@ final class NowPlayingFeature: Feature {
         await bridge.stop()
         // Nothing is playing as far as the island knows.
         model.clear()
-        // No activity tab any more.
-        context.setActivityTab(nil)
+        // No activity tab any more, unless another feature's.
+        context.clearActivityTab(Self.tabID)
         // Note the stop.
         context.logger.info("now playing stopped")
     }
@@ -281,6 +343,8 @@ final class NowPlayingFeature: Feature {
         case .newItem:
             // Look its lyrics up, when wanted.
             fetchLyrics()
+            // Ask YouTube Music for its rating, when its API is on.
+            refreshYouTubeMusicLike()
             // Show the new item.
             updateActivity()
             // Pop the title up, unless it's the first state or the user doesn't want it.
@@ -294,6 +358,8 @@ final class NowPlayingFeature: Feature {
         }
         // The floating windows follow playback.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
     }
 
     // MARK: Lyrics
@@ -305,6 +371,8 @@ final class NowPlayingFeature: Feature {
         cancelLyricsLookup()
         // Off: nothing leaves the Mac.
         guard wantsLyrics, let query = model.lyricsQuery else { return }
+        // Where to look, in order.
+        let providers = context.settings[NowPlayingSettings.lyricsSource].providers
         // A task owned by the ledger.
         lyricsToken = context.resources.task { [weak self, lyricsClient] in
             // Let quick skips settle.
@@ -312,7 +380,7 @@ final class NowPlayingFeature: Feature {
             // Skipped again, or stopped.
             guard !Task.isCancelled else { return }
             // Ask (cached songs answer at once).
-            let lines = await lyricsClient.lyrics(for: query)
+            let lines = await lyricsClient.lyrics(for: query, from: providers)
             // Stopped meanwhile.
             guard !Task.isCancelled else { return }
             // Use them.
@@ -336,6 +404,8 @@ final class NowPlayingFeature: Feature {
         }
         // Store them if the song is still playing.
         model.setLyrics(lines, for: query)
+        // The strip under the notch appears once there are lines.
+        repostIfShown()
         // The floating lyrics show once there are lines.
         updateFloatingWindows()
     }
@@ -435,10 +505,14 @@ final class NowPlayingFeature: Feature {
         // Already made.
         if let desktopLyrics { return desktopLyrics }
         // The view.
-        let view = DesktopLyricsView(model: model, offset: context.settings[NowPlayingSettings.lyricsOffset])
+        // Whether translations show under the lines.
+        let translations = context.settings[NowPlayingSettings.lyricsTranslations]
+        let view = DesktopLyricsView(
+            model: model, offset: context.settings[NowPlayingSettings.lyricsOffset], showsTranslations: translations)
         // The window, low in the middle until moved.
         let panel = FloatingPanel(
-            id: "nowPlaying.lyrics", size: DesktopLyricsView.size, placement: .bottomCenter,
+            id: "nowPlaying.lyrics", size: DesktopLyricsView.size(showsTranslations: translations),
+            placement: .bottomCenter,
             settings: context.settings, alwaysHiddenFromCaptures: true, content: AnyView(view))
         // Closed on stop.
         desktopLyricsToken = context.resources.own(panel)
@@ -548,6 +622,15 @@ final class NowPlayingFeature: Feature {
         let square = settings[NowPlayingSettings.squareArtwork]
         // The model, captured by the views.
         let model = model
+        // A strip under the notch, only for songs that have lyrics.
+        let showsStrip = settings[NowPlayingSettings.lyrics] == .belowNotch && !model.lyrics.isEmpty
+        // The strip's view, when shown.
+        var strip: (@MainActor () -> AnyView)?
+        // Build it only when wanted.
+        if showsStrip {
+            // The current line, centered.
+            strip = { AnyView(NowPlayingLyricStrip(model: model, offset: lyricsOffset)) }
+        }
         // The activity.
         let activity = LiveActivity(
             id: Self.activityID, priority: .nowPlaying, tabID: Self.tabID,
@@ -564,11 +647,15 @@ final class NowPlayingFeature: Feature {
             onSwipe: { [weak self] swipe in
                 // Change track.
                 self?.handleSwipe(swipe)
-            })
+            },
+            belowHeight: showsStrip ? Self.lyricStripHeight : 0,
+            below: strip)
         // Post it.
         context.showActivity(activity)
         // The floating player comes with it.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
         // "Open on current activity" goes to the player (CORE-06).
         context.setActivityTab(Self.tabID)
     }
@@ -579,10 +666,12 @@ final class NowPlayingFeature: Feature {
         cancelHideTimer()
         // Off the island.
         context.hideActivity(id: Self.activityID)
-        // No activity tab.
-        context.setActivityTab(nil)
+        // No activity tab, unless another feature's.
+        context.clearActivityTab(Self.tabID)
         // The floating player goes with it.
         updateFloatingWindows()
+        // So does the live visualizer.
+        updateVisualizer()
     }
 
     /// Lets go of a paused activity after the chosen time (0 keeps it).
@@ -610,6 +699,264 @@ final class NowPlayingFeature: Feature {
         if let hideToken { context.resources.release(hideToken) }
         // Forget it.
         hideToken = nil
+    }
+
+    /// Asks the adapter for the state again after a filter setting changed. The answer counts as a
+    /// first state, so an item that comes back into view doesn't pop its title up.
+    private func refilter() {
+        // Treat the answer like the first one.
+        hasSeenState = false
+        // Ask again.
+        model.send(.refresh)
+    }
+
+    // MARK: Visualizer
+
+    /// Runs the system audio tap only while the live bars are wanted and showing: live chosen,
+    /// something playing on the island and Low Power Mode off (MUS-07). Otherwise the bars park
+    /// or bounce on their own.
+    private func updateVisualizer() {
+        // Every condition.
+        let wanted =
+            context.settings[NowPlayingSettings.visualizer] == .live && model.isPlaying
+            && context.isShowingActivity(id: Self.activityID) && !ProcessInfo.processInfo.isLowPowerModeEnabled
+        // Not wanted: stop it.
+        guard wanted else {
+            // Releasing the token stops the tap and the feed.
+            if let audioTapToken { context.resources.release(audioTapToken) }
+            // Done.
+            return
+        }
+        // Already running.
+        if audioTap != nil { return }
+        // Heights go to the bars.
+        let tap = SystemAudioTap(onBlock: Self.spectrumHandler())
+        // Start it; macOS asks for System Audio Recording the first time.
+        do {
+            // Start.
+            try tap.start()
+        } catch {
+            // The bars keep their rhythm.
+            context.logger.info("live visualizer unavailable: \(String(describing: error), privacy: .public)")
+            // Done.
+            return
+        }
+        // Keep it.
+        audioTap = tap
+        // Stopped with the feature or when it's no longer wanted.
+        audioTapToken = context.resources.track(.observer) { [weak self] in
+            // Stop listening.
+            tap.stop()
+            // The bars go back to their rhythm.
+            SpectrumFeed.shared.publish(nil)
+            // Forget it.
+            self?.audioTap = nil
+            // And the token.
+            self?.audioTapToken = nil
+        }
+    }
+
+    /// Analyzes each block on the tap's queue and publishes heights about 30 times a second.
+    /// Long silence while playing (System Audio Recording denied) hands the bars back to their
+    /// rhythm until sound returns.
+    private static func spectrumHandler() -> @Sendable ([Float], Double) -> Void {
+        // State confined to the tap's queue.
+        let state = SpectrumState()
+        // Called per block.
+        return { samples, sampleRate in
+            // The analyzer, made for the tap's rate.
+            if state.analyzer?.sampleRate != sampleRate {
+                // Four bars.
+                state.analyzer = SpectrumAnalyzer(frameCount: samples.count, bandCount: 4, sampleRate: sampleRate)
+            }
+            // The heights.
+            guard let levels = state.analyzer?.analyze(samples) else { return }
+            // Now.
+            let now = Date()
+            // Sound resets the silence clock.
+            if levels.contains(where: { $0 > 0.02 }) { state.lastSound = now }
+            // Silent for three seconds: hand back to the rhythm.
+            let silent = now.timeIntervalSince(state.lastSound) > 3
+            // About 30 updates a second.
+            guard now.timeIntervalSince(state.lastPublish) >= 1.0 / 30 || silent != state.wasSilent else { return }
+            // Note the time.
+            state.lastPublish = now
+            // And the silence.
+            state.wasSilent = silent
+            // To the bars.
+            Task { @MainActor in SpectrumFeed.shared.publish(silent ? nil : levels) }
+        }
+    }
+
+    // MARK: YouTube Music
+
+    /// Whether the playing app is YouTube Music and the user turned its API on.
+    private var usesYouTubeMusicAPI: Bool {
+        // Both.
+        context.settings[NowPlayingSettings.youTubeMusicAPI] && model.isYouTubeMusic
+    }
+
+    /// The client for the configured port.
+    private var youTubeMusicClient: YouTubeMusicClient {
+        // Made once per port.
+        if let youTubeMusic { return youTubeMusic }
+        // The port, kept to a valid range.
+        let port = min(max(context.settings[NowPlayingSettings.youTubeMusicPort], 1), 65_535)
+        // A new client.
+        let client = YouTubeMusicClient(port: port)
+        // Keep it.
+        youTubeMusic = client
+        // Hand it over.
+        return client
+    }
+
+    /// Asks YouTube Music for the song's rating, or forgets it when the API isn't used.
+    private func refreshYouTubeMusicLike() {
+        // Not in use: no button.
+        guard usesYouTubeMusicAPI else {
+            // Forget it.
+            model.noteYouTubeMusicLike(nil)
+            // Done.
+            return
+        }
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background; the ledger cancels it on stop.
+        context.resources.task { [weak self] in
+            // The rating (the first time, YouTube Music asks the user to allow BetterNotchOut).
+            let like = await client.likeState()
+            // Still the same app.
+            guard let self, usesYouTubeMusicAPI else { return }
+            // Show it.
+            model.noteYouTubeMusicLike(like)
+        }
+    }
+
+    /// Gives the song a thumbs-up or takes it back, then reads the rating again.
+    private func toggleYouTubeMusicLike() {
+        // Only when in use.
+        guard usesYouTubeMusicAPI else { return }
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background.
+        context.resources.task { [weak self] in
+            // Toggle it.
+            await client.like()
+            // Read it back.
+            let like = await client.likeState()
+            // Show it.
+            self?.model.noteYouTubeMusicLike(like)
+        }
+    }
+
+    /// Seeks through YouTube Music's API.
+    /// - Parameter position: Seconds.
+    private func youTubeMusicSeek(to position: TimeInterval) {
+        // The client.
+        let client = youTubeMusicClient
+        // Ask in the background.
+        context.resources.task { [weak self] in
+            // Seek; if the API is unreachable, fall back to MediaRemote.
+            if await !client.seek(to: position) {
+                // The usual way.
+                await self?.bridge.send(.seek(position))
+            }
+        }
+    }
+
+    // MARK: Media keys
+
+    /// Starts the media key tap when the setting is on and Accessibility allows it, or stops it.
+    private func updateMediaKeys() {
+        // Off: stop it.
+        guard context.settings[NowPlayingSettings.mediaKeys] else {
+            // Releasing the token stops the tap.
+            if let mediaKeyToken { context.resources.release(mediaKeyToken) }
+            // Done.
+            return
+        }
+        // Already running.
+        if mediaKeyTap?.isRunning == true { return }
+        // The tap, handing presses to this feature.
+        let tap = MediaKeyTap { [weak self] press in
+            // Swallowed only when handled.
+            self?.handleMediaKey(press) ?? false
+        }
+        // Without Accessibility the system refuses; the keys keep working as before.
+        guard tap.start() else {
+            // Note it; the permissions watcher tries again once it's granted.
+            context.logger.info("media keys need accessibility")
+            // Done.
+            return
+        }
+        // Keep it.
+        mediaKeyTap = tap
+        // Stopped with the feature, or when the setting goes off.
+        mediaKeyToken = context.resources.track(.eventTap) { [weak self] in
+            // Stop it.
+            tap.stop()
+            // Forget it.
+            self?.mediaKeyTap = nil
+            // And the token.
+            self?.mediaKeyToken = nil
+        }
+    }
+
+    /// Handles a media key press: drives the app on the island, or leaves the key to the system
+    /// when nothing is playing.
+    /// - Parameter press: The press.
+    /// - Returns: True to keep it from the system.
+    private func handleMediaKey(_ press: MediaKey.Press) -> Bool {
+        // Nothing to drive: the system (or the user's player) takes it.
+        guard model.hasItem else { return false }
+        // Act on the first press only; releases and repeats are swallowed with it.
+        if press.isDown && !press.isRepeat {
+            // Pick the command.
+            switch press.key {
+            // Play or pause.
+            case .playPause: model.send(.togglePlayPause)
+            // Forward: 15 seconds for spoken word.
+            case .next: model.send(model.isSpokenWord ? .skipForward : .nextTrack)
+            // Back: 15 seconds for spoken word.
+            case .previous: model.send(model.isSpokenWord ? .skipBackward : .previousTrack)
+            }
+        }
+        // Handled.
+        return true
+    }
+
+    /// Changes the playback speed (MUS-11): MediaRemote for apps, JavaScript for opted-in browsers.
+    /// - Parameter rate: The new speed.
+    private func changeSpeed(_ rate: Double) {
+        // Apps take MediaRemote's command and report the new speed back.
+        guard model.isPlayingInBrowser, let bundleID = model.app?.bundleID else {
+            // Send it.
+            model.send(.rate(rate))
+            // Done.
+            return
+        }
+        // The browser's name for the popup.
+        let name = model.app?.name ?? bundleID
+        // Browsers run a line of JavaScript in their tabs.
+        BrowserSpeed.apply(bundleID: bundleID, rate: rate) { [weak self] succeeded in
+            // Gone since.
+            guard let self else { return }
+            // Worked: remember the speed, which the browser won't report.
+            if succeeded {
+                // Show it.
+                model.noteBrowserSpeed(rate)
+            } else {
+                // Say what to turn on.
+                context.showPopup(
+                    IslandPopup(
+                        systemImage: "exclamationmark.triangle",
+                        title: String(
+                            localized: "Turn on Allow JavaScript from Apple Events in \(name)", bundle: .module),
+                        duration: 4))
+                // Note it.
+                context.logger.info("browser speed change refused")
+            }
+        }
     }
 
     /// Shows the new title in a popup (MUS-01 "show track info").
@@ -680,17 +1027,58 @@ final class NowPlayingFeature: Feature {
         // Which apps count: ask the adapter for the state again and filter it anew.
         context.onSettingChange(NowPlayingSettings.includeBrowsers) { [weak self] _ in
             // Ask again.
-            self?.model.send(.refresh)
+            self?.refilter()
+        }
+        // Rhythm or live bars.
+        context.onSettingChange(NowPlayingSettings.visualizer) { [weak self] _ in
+            // Start or stop the tap.
+            self?.updateVisualizer()
+        }
+        // YouTube Music's API on or off.
+        context.onSettingChange(NowPlayingSettings.youTubeMusicAPI) { [weak self] _ in
+            // Ask for the rating, or forget it.
+            self?.refreshYouTubeMusicLike()
+        }
+        // A different port: a new client.
+        context.onSettingChange(NowPlayingSettings.youTubeMusicPort) { [weak self] _ in
+            // Made again on next use.
+            self?.youTubeMusic = nil
+            // Ask again.
+            self?.refreshYouTubeMusicLike()
+        }
+        // Media keys on or off.
+        context.onSettingChange(NowPlayingSettings.mediaKeys) { [weak self] _ in
+            // Start or stop the tap.
+            self?.updateMediaKeys()
+        }
+        // Browsers the speed control may change.
+        context.onSettingChange(NowPlayingSettings.browserSpeedApps) { [weak self] apps in
+            // Keep the model current.
+            self?.model.browserSpeedApps = Set(apps)
         }
         // The user's ignore list.
         context.onSettingChange(NowPlayingSettings.ignoredApps) { [weak self] _ in
             // Ask again.
-            self?.model.send(.refresh)
+            self?.refilter()
         }
         // Lyrics on or off, or moved.
         context.onSettingChange(NowPlayingSettings.lyrics) { [weak self] _ in
             // Look up, forget or resize.
             self?.lyricsSettingChanged()
+        }
+        // A different provider: look the song up again.
+        context.onSettingChange(NowPlayingSettings.lyricsSource) { [weak self] _ in
+            // Forget the old lines.
+            self?.model.clearLyrics()
+            // Ask again.
+            self?.fetchLyrics()
+            // The strip goes until they arrive.
+            self?.repostIfShown()
+        }
+        // Translations on or off change the floating line's size.
+        context.onSettingChange(NowPlayingSettings.lyricsTranslations) { [weak self] _ in
+            // Remade at the new size.
+            self?.remakeFloatingWindows()
         }
         // The lyrics offset changes what the wing and the floating line show.
         context.onSettingChange(NowPlayingSettings.lyricsOffset) { [weak self] _ in
@@ -708,4 +1096,16 @@ final class NowPlayingFeature: Feature {
         // Again, with the new settings.
         postActivity()
     }
+}
+
+/// The live visualizer's state, touched only on the audio tap's queue.
+private final class SpectrumState: @unchecked Sendable {
+    /// The analyzer for the current sample rate.
+    var analyzer: SpectrumAnalyzer?
+    /// When sound was last heard.
+    var lastSound = Date()
+    /// When heights were last published.
+    var lastPublish = Date.distantPast
+    /// Whether the last publish was for silence.
+    var wasSilent = false
 }

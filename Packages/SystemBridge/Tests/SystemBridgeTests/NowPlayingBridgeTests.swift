@@ -124,6 +124,10 @@ struct NowPlayingBridgeTests {
         #expect(NowPlayingCommand.seek(-3).line == "seek 0.0")
         // Never infinite.
         #expect(NowPlayingCommand.seek(.infinity).line == "seek 0.0")
+        // Speed carries its rate.
+        #expect(NowPlayingCommand.rate(1.5).line == "rate 1.5")
+        // A broken rate falls back to normal speed.
+        #expect(NowPlayingCommand.rate(.nan).line == "rate 1.0")
     }
 
     /// The bridge reports why it can't run.

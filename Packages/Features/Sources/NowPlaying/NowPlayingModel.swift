@@ -49,6 +49,13 @@ final class NowPlayingModel {
     private(set) var isSpokenWord = false
     /// Synced lyrics for the item, sorted by time; empty when there are none or they're off.
     private(set) var lyrics: [LyricLine] = []
+    /// The playback speed as far as we know: the app's own while it plays, or the one last set in a
+    /// browser (browsers report 1× whatever the page does).
+    private(set) var speed: Double = 1
+    /// The song's thumbs-up state in YouTube Music, when its API is on and answered (MUS-09).
+    private(set) var youTubeMusicLike: YouTubeMusicLike?
+    /// Browsers the user let BetterNotchOut change speed in (MUS-11); the feature keeps it current.
+    var browserSpeedApps: Set<String> = []
     /// Why Now Playing can't work on this Mac, or nil when it can.
     var unavailableReason: String?
     /// When the info was last applied; the views compute the position from it.
@@ -58,6 +65,10 @@ final class NowPlayingModel {
     @ObservationIgnored var send: @MainActor (NowPlayingCommand) -> Void = { _ in }
     /// Opens the default player when nothing is playing; the feature sets it.
     @ObservationIgnored var openPlayer: @MainActor () -> Void = {}
+    /// Gives the YouTube Music song a thumbs-up, or takes it back; the feature sets it.
+    @ObservationIgnored var toggleLike: @MainActor () -> Void = {}
+    /// Changes the playback speed; the feature sets it.
+    @ObservationIgnored var changeSpeed: @MainActor (Double) -> Void = { _ in }
     /// The artwork currently decoded, so unchanged artwork isn't decoded again.
     @ObservationIgnored private var artworkID: String?
     /// The process the app info was resolved for.
@@ -95,8 +106,8 @@ final class NowPlayingModel {
         guard !info.title.isEmpty, !info.artist.isEmpty else { return nil }
         // Not spoken word, whatever the skip setting says.
         guard !Self.isSpokenWord(bundleID: app?.bundleID, mediaType: info.mediaType) else { return nil }
-        // Not a browser.
-        if let bundleID = app?.bundleID, MediaApps.browsers.contains(bundleID) { return nil }
+        // Not a browser, known or not.
+        if let bundleID = app?.bundleID, Self.isBrowser(bundleID) { return nil }
         // The song.
         return LyricsQuery(
             title: info.title, artist: info.artist, album: info.album,
@@ -206,6 +217,19 @@ final class NowPlayingModel {
         resolveApp(processID: state.processID, bundleID: state.parentBundleID ?? state.bundleID)
         // Podcasts and audiobooks, by app or media type.
         isSpokenWord = spokenWordSkips && Self.isSpokenWord(bundleID: app?.bundleID, mediaType: newInfo.mediaType)
+        // A new song's rating is asked for again.
+        if isNewItem { youTubeMusicLike = nil }
+        // A browser's page keeps its own speed, so a new item there starts at 1×.
+        if isPlayingInBrowser {
+            // Only a new page or video resets it.
+            if isNewItem { speed = 1 }
+        } else if let rate = newInfo.playbackRate, rate > 0 {
+            // Native apps report their speed while playing.
+            speed = rate
+        } else if isNewItem {
+            // Unknown for a new item that isn't playing.
+            speed = 1
+        }
         // Report the most important change.
         if isNewItem { return .newItem }
         // Then playback.
@@ -228,6 +252,49 @@ final class NowPlayingModel {
         isSpokenWord = false
         // No lyrics.
         lyrics = []
+        // Normal speed.
+        speed = 1
+        // No rating.
+        youTubeMusicLike = nil
+    }
+
+    /// Whether the YouTube Music desktop app is playing.
+    var isYouTubeMusic: Bool {
+        // By bundle ID.
+        app?.bundleID == YouTubeMusicClient.bundleID
+    }
+
+    /// Records the song's rating from YouTube Music.
+    /// - Parameter like: The rating, or nil when unknown.
+    func noteYouTubeMusicLike(_ like: YouTubeMusicLike?) {
+        // Keep it.
+        youTubeMusicLike = like
+    }
+
+    /// Whether the item plays in a web browser.
+    var isPlayingInBrowser: Bool {
+        // By the app's bundle ID.
+        app?.bundleID.map(Self.isBrowser) ?? false
+    }
+
+    /// Whether the speed control applies: any app but a browser, and browsers the user opted in.
+    var canChangeSpeed: Bool {
+        // Only with an item.
+        guard hasItem else { return false }
+        // Browsers need the user's go-ahead, and a way to run JavaScript.
+        if isPlayingInBrowser {
+            // Opted in and supported.
+            return app?.bundleID.map { browserSpeedApps.contains($0) && BrowserSpeed.supported[$0] != nil } ?? false
+        }
+        // Native apps take MediaRemote's speed command.
+        return true
+    }
+
+    /// Records a speed set in a browser, which won't report it back.
+    /// - Parameter rate: The speed the page now plays at.
+    func noteBrowserSpeed(_ rate: Double) {
+        // Remember it.
+        speed = rate
     }
 
     /// Whether an app's playback should be left out (MUS-15 and the user's choices).
@@ -241,10 +308,33 @@ final class NowPlayingModel {
         // Calls never take over.
         if ids.contains(where: MediaApps.calls.contains) { return true }
         // Browsers only when wanted.
-        if !includeBrowsers && ids.contains(where: MediaApps.browsers.contains) { return true }
+        if !includeBrowsers && ids.contains(where: isBrowser) { return true }
         // The user's list.
         return ids.contains(where: ignoredApps.contains)
     }
+
+    /// Whether an app is a web browser: one we know, a helper of one ("com.google.Chrome.helper"),
+    /// or any app that opens web links. The last catches browsers missing from the list, so their
+    /// playback (browsing history) is never sent for lyrics.
+    /// - Parameter bundleID: The app's bundle ID.
+    static func isBrowser(_ bundleID: String) -> Bool {
+        // Known browsers.
+        if MediaApps.browsers.contains(bundleID) { return true }
+        // Their helper processes.
+        if MediaApps.browsers.contains(where: { bundleID.hasPrefix($0 + ".") }) { return true }
+        // Anything that opens https links.
+        return webLinkHandlers.contains(bundleID)
+    }
+
+    /// Bundle IDs of the apps that can open https links, looked up once per launch.
+    static let webLinkHandlers: Set<String> = {
+        // Any https address will do.
+        guard let url = URL(string: "https://example.com") else { return [] }
+        // The apps Launch Services offers for it.
+        let apps = NSWorkspace.shared.urlsForApplications(toOpen: url)
+        // Their bundle IDs.
+        return Set(apps.compactMap { Bundle(url: $0)?.bundleIdentifier })
+    }()
 
     /// Whether an item is a podcast or audiobook.
     /// - Parameters:
