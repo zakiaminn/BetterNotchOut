@@ -1,0 +1,27 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "BetterNotchOut" : {
+
+    },
+    "Force Quit BetterNotchOut" : {
+
+    },
+    "Open at Login" : {
+
+    },
+    "Open or Close Island" : {
+
+    },
+    "Quit BetterNotchOut" : {
+
+    },
+    "Restart BetterNotchOut" : {
+
+    },
+    "Settings…" : {
+
+    }
+  },
+  "version" : "1.0"
+}
