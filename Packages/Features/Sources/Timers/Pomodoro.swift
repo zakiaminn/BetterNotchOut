@@ -269,7 +269,8 @@ struct PomodoroStats: Equatable, Sendable {
     ///   - calendar: The calendar for day boundaries.
     func streak(asOf today: Date, calendar: Calendar = .current) -> Int {
         // Start today, or yesterday when today is still empty.
-        var cursor = day(today, calendar: calendar).sessions > 0
+        var cursor =
+            day(today, calendar: calendar).sessions > 0
             ? today : (calendar.date(byAdding: .day, value: -1, to: today) ?? today)
         // Days counted so far.
         var count = 0
