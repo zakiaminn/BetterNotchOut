@@ -59,6 +59,8 @@ final class CalendarModel {
     var dismissedIDs: Set<String> = []
     /// Events whose full-screen alert already showed (CAL-05).
     var alertedIDs: Set<String> = []
+    /// The last failed change, shown under the editor until the next one.
+    var lastError: String?
 
     /// macOS's events in the window, before filtering.
     @ObservationIgnored private var systemEvents: [CalendarEvent] = []
@@ -317,5 +319,139 @@ final class CalendarModel {
         let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: current))
         // Whichever is sooner.
         return [next, midnight].compactMap { $0 }.min()
+    }
+
+    // MARK: Changes (CAL-02)
+
+    /// macOS calendars that take new events, for the editor's picker.
+    var writableCalendars: [CalendarInfo] {
+        // Only system calendars that allow changes; remote ones are read-only.
+        systemCalendars.filter { $0.source == .system && $0.allowsNewEvents }
+    }
+
+    /// The calendar new events go to: the chosen default if still writable, else macOS's default.
+    var calendarForNewEvents: String? {
+        // The user's choice.
+        let chosen = settings[CalendarSettings.defaultCalendar]
+        // Still there and writable.
+        if writableCalendars.contains(where: { $0.id == chosen }) { return chosen }
+        // macOS's default, if writable, else the first writable one.
+        return writableCalendars.first { $0.id == defaultCalendarID }?.id ?? writableCalendars.first?.id
+    }
+
+    /// Reads a typed line into a new event (title, date, time and length).
+    /// - Parameter text: What the user typed.
+    func parse(_ text: String) -> ParsedEvent? {
+        // The default length.
+        let length = TimeInterval(max(settings[CalendarSettings.defaultDuration], 5) * 60)
+        // Parse against the model's clock and calendar.
+        return NaturalLanguageEvent.parse(text, now: now(), defaultDuration: length, calendar: calendar)
+    }
+
+    /// A draft for a new event from a parsed line.
+    /// - Parameter parsed: The parsed line.
+    func draft(from parsed: ParsedEvent) -> EventDraft? {
+        // Somewhere to put it.
+        guard let calendarID = calendarForNewEvents else { return nil }
+        // The draft.
+        return EventDraft(
+            systemIdentifier: nil, title: parsed.title, start: parsed.start, end: parsed.end,
+            isAllDay: parsed.isAllDay, calendarID: calendarID, location: nil, notes: nil)
+    }
+
+    /// A draft for changing an existing event; nil unless it may be changed here.
+    /// - Parameter event: The event.
+    func draft(editing event: CalendarEvent) -> EventDraft? {
+        // Only one-off events in writable system calendars.
+        guard event.isEditable, let identifier = event.systemIdentifier else { return nil }
+        // The draft.
+        return EventDraft(
+            systemIdentifier: identifier, title: event.title, start: event.start, end: event.end,
+            isAllDay: event.isAllDay, calendarID: event.calendarID, location: event.location, notes: event.notes)
+    }
+
+    /// Saves a draft and re-reads the calendars.
+    /// - Parameter draft: The event.
+    /// - Returns: Whether it saved.
+    @discardableResult
+    func save(_ draft: EventDraft) async -> Bool {
+        // A title is required.
+        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Nothing to save without one.
+        guard !title.isEmpty else {
+            // Explain.
+            lastError = String(localized: "Give the event a title.", bundle: .module)
+            // Not saved.
+            return false
+        }
+        // The end can't come before the start.
+        guard draft.end >= draft.start else {
+            // Explain.
+            lastError = String(localized: "The event ends before it starts.", bundle: .module)
+            // Not saved.
+            return false
+        }
+        // The trimmed draft.
+        var cleaned = draft
+        // Trimmed title.
+        cleaned.title = title
+        // Save it.
+        do {
+            // Through the store.
+            _ = try await store.save(cleaned)
+            // No error any more.
+            lastError = nil
+        } catch {
+            // Explain.
+            lastError = error.localizedDescription
+            // Not saved.
+            return false
+        }
+        // Show the change.
+        await refreshSystem()
+        // Saved.
+        return true
+    }
+
+    /// Deletes a one-off event and re-reads the calendars.
+    /// - Parameter event: The event.
+    /// - Returns: Whether it was deleted.
+    @discardableResult
+    func delete(_ event: CalendarEvent) async -> Bool {
+        // Only events that may be changed here.
+        guard event.isEditable, let identifier = event.systemIdentifier else { return false }
+        // Delete it.
+        do {
+            // Through the store.
+            try await store.deleteEvent(systemIdentifier: identifier)
+            // No error any more.
+            lastError = nil
+        } catch {
+            // Explain.
+            lastError = error.localizedDescription
+            // Not deleted.
+            return false
+        }
+        // Show the change.
+        await refreshSystem()
+        // Deleted.
+        return true
+    }
+
+    /// Marks a due reminder done and re-reads the list.
+    /// - Parameter reminder: The reminder.
+    func complete(_ reminder: DueReminder) async {
+        // Hide it at once so the click feels instant.
+        reminders.removeAll { $0.id == reminder.id }
+        // Mark it done.
+        do {
+            // Through the store.
+            try await store.completeReminder(id: reminder.id)
+        } catch {
+            // Explain.
+            lastError = error.localizedDescription
+        }
+        // Re-read.
+        await refreshSystem()
     }
 }

@@ -469,6 +469,56 @@ struct CalendarModelTests {
         // The link never reached the settings.
         #expect(!settings[CalendarSettings.subscriptions].contains("calendar.example.com"))
     }
+
+    /// Typed lines become drafts in the right calendar; saving, deleting and completing go
+    /// through the store (the fake: nothing real is touched), and bad drafts are refused.
+    @Test func changesGoThroughTheStore() async {
+        // A read-only calendar first, then a writable one.
+        let readOnly = CalendarInfo(
+            id: "holidays", title: "Holidays", accountTitle: "Other", colorHex: nil, source: .system,
+            allowsNewEvents: false)
+        // An editable event and a due reminder.
+        let store = FakeCalendarStore(
+            calendars: [readOnly, info("work")], events: [event("Review", in: 30)],
+            reminders: [
+                DueReminder(id: "r1", title: "Pay rent", due: now, hasTime: false, listTitle: "Home", colorHex: nil)
+            ])
+        // The settings.
+        let settings = makeSettings()
+        // The model.
+        let model = makeModel(store, settings: settings)
+        // Refresh.
+        await model.refreshAll()
+        // Only the writable calendar is offered.
+        #expect(model.writableCalendars.map(\.id) == ["work"])
+        // A typed line.
+        let parsed = model.parse("Lunch with Sam tomorrow at 1pm")
+        // Its draft goes to the writable calendar.
+        let draft = parsed.flatMap { model.draft(from: $0) }
+        // Read correctly.
+        #expect(draft?.title == "Lunch with Sam" && draft?.calendarID == "work")
+        // Save it.
+        if let draft { #expect(await model.save(draft)) }
+        // The store got it.
+        #expect(await store.saved.map(\.title) == ["Lunch with Sam"])
+        // A draft with no title is refused before reaching the store.
+        let untitled = EventDraft(
+            systemIdentifier: nil, title: "  ", start: now, end: now, isAllDay: false, calendarID: "work")
+        // Refused.
+        #expect(await model.save(untitled) == false && model.lastError != nil)
+        // An event can be edited and deleted.
+        let review = model.events.first { $0.title == "Review" }
+        // Its draft keeps its identifier.
+        #expect(review.flatMap { model.draft(editing: $0) }?.systemIdentifier == "Review")
+        // Delete it.
+        if let review { #expect(await model.delete(review)) }
+        // The store deleted it, and it's gone from the model.
+        #expect(await store.deleted == ["Review"] && !model.events.contains { $0.title == "Review" })
+        // Complete the reminder.
+        if let reminder = model.reminders.first { await model.complete(reminder) }
+        // The store completed it, and it's gone.
+        #expect(await store.completed == ["r1"] && model.reminders.isEmpty)
+    }
 }
 
 /// A thread-safe list of requested URLs.
