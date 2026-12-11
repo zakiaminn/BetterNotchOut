@@ -146,6 +146,15 @@ final class NowPlayingFeature: Feature {
                     showsLyrics: settings[NowPlayingSettings.lyrics] != .off,
                     lyricsOffset: settings[NowPlayingSettings.lyricsOffset])
             })
+        // The Home card, one of Home's defaults (HOME-02).
+        context.addHomeCard(
+            HomeCard(
+                id: "nowPlaying.card", title: String(localized: "Now Playing", bundle: .module),
+                systemImage: "music.note", order: 10, defaultSpan: .wide
+            ) { [model, settings = context.settings] span in
+                // Artwork, title and controls.
+                NowPlayingCard(model: model, span: span, squareArtwork: settings[NowPlayingSettings.squareArtwork])
+            })
         // Settings that change the closed island re-post the activity.
         watchSettings()
         // Lock and display changes hide or show the floating lyrics.
