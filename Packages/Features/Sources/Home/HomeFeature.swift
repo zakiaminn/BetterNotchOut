@@ -45,7 +45,7 @@ final class HomeFeature: Feature {
         // The tab, first in the bar; removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: "home", title: String(localized: "Home", bundle: .module), systemImage: "square.grid.2x2",
+                id: "home", title: String(localized: "Home", bundle: .module), systemImage: "rectangle.3.group",
                 order: 0, preferredHeight: 210
             ) {
                 // The grid reads the registry and the saved layout.

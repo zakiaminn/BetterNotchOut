@@ -454,8 +454,8 @@ struct HomeEmptyView: View {
     var body: some View {
         // Centered column.
         VStack(spacing: 6) {
-            // A grid symbol.
-            Image(systemName: "square.grid.2x2")
+            // The Home symbol.
+            Image(systemName: "rectangle.3.group")
                 // Large and dim.
                 .font(.system(size: 22, weight: .light))
                 // Dimmed.

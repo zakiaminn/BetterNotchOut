@@ -18,7 +18,7 @@ extension HomeFeature {
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
             title: displayName,
-            systemImage: "square.grid.2x2",
+            systemImage: "rectangle.3.group",
             order: FeatureSettingsPages.order,
             rows: [
                 // The switch.
