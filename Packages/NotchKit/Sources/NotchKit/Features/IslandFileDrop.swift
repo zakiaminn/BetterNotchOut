@@ -31,6 +31,12 @@ extension ActivityCenter {
         openTabHandler?(tabID)
     }
 
+    /// Asks the displays to close the island under the pointer (after pasting from it).
+    public func requestCloseIsland() {
+        // Forward.
+        closeIslandHandler?()
+    }
+
     /// Installs the file drop target, replacing any other.
     /// - Parameter target: The target.
     public func setFileDropTarget(_ target: IslandFileDropTarget) {

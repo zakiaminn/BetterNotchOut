@@ -154,6 +154,11 @@ public final class DisplayCoordinator {
             // The island under the pointer, without closing it if it's already there.
             self?.islandUnderPointer()?.showTab(tabID)
         }
+        // And to close it again (after a paste).
+        services.activities.closeIslandHandler = { [weak self] in
+            // The island under the pointer.
+            self?.islandUnderPointer()?.send(.close)
+        }
         // The visibility monitor reports through one callback.
         visibility.onChange = { [weak self] in
             // Show or hide islands.
@@ -190,6 +195,8 @@ public final class DisplayCoordinator {
         services.activities.popupHandler = nil
         // Nor their tab requests.
         services.activities.openTabHandler = nil
+        // Nor their close requests.
+        services.activities.closeIslandHandler = nil
         // Stop the visibility rules.
         visibility.stop()
         // Remove the notch blackout.

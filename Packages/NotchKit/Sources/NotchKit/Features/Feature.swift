@@ -263,6 +263,12 @@ public final class FeatureContext {
         activities.requestOpenTab(tabID)
     }
 
+    /// Closes the island under the pointer, e.g. after pasting from it so the result shows.
+    public func closeIsland() {
+        // Hand it to the displays.
+        activities.requestCloseIsland()
+    }
+
     /// Makes files dragged onto the island land in this feature (FILE-01); removed automatically
     /// when the feature stops.
     /// - Parameter target: The tab to open while dragging and what to do with dropped files.
