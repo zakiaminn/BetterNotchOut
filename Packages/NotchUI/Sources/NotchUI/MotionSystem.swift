@@ -19,6 +19,57 @@ public enum MotionKind: String, CaseIterable, Sendable {
     case content
 }
 
+/// Animation style presets (LOOK-09): our own tunings of every spring at once.
+public enum MotionStyle: String, CaseIterable, Sendable {
+    /// The default: a little life when opening, no bounce when closing.
+    case balanced
+    /// Quicker and firmer.
+    case snappy
+    /// More overshoot.
+    case bouncy
+    /// Slower and fully damped.
+    case gentle
+
+    /// Multiplies every spring's response (lower is quicker).
+    var responseFactor: Double {
+        // One factor per style.
+        switch self {
+        // Unchanged.
+        case .balanced: 1
+        // About a quarter quicker.
+        case .snappy: 0.75
+        // Slightly slower, so the bounce reads.
+        case .bouncy: 1.1
+        // About a third slower.
+        case .gentle: 1.35
+        }
+    }
+
+    /// Adjusts a spring's damping for this style.
+    /// - Parameter damping: The nominal damping fraction.
+    func damping(_ damping: Double) -> Double {
+        // One rule per style.
+        switch self {
+        // Unchanged.
+        case .balanced: damping
+        // Firmer, capped at critically damped.
+        case .snappy: min(1, damping + 0.06)
+        // Bouncier, but never wobbly.
+        case .bouncy: max(0.55, damping - 0.18)
+        // No overshoot at all.
+        case .gentle: 1
+        }
+    }
+}
+
+/// Trackpad feedback the island can play (LOOK-09).
+public enum HapticEvent: Sendable {
+    /// The island opened or closed.
+    case transition
+    /// The selected tab changed, or a step was crossed.
+    case step
+}
+
 /// A spring described the way SwiftUI's `.spring(response:dampingFraction:)` takes it.
 public struct SpringSpec: Equatable, Sendable {
     /// Seconds for one oscillation; lower is snappier.
@@ -40,7 +91,7 @@ public struct SpringSpec: Equatable, Sendable {
 
 /// The one motion system every island transition goes through.
 ///
-/// Centralizing it means Reduce Motion (system or, from M1, the app's own switch), Low Power Mode
+/// Centralizing it means Reduce Motion (the system's and the app's own switch), the style preset
 /// and the speed multiplier apply everywhere at once. It holds no timers: the only thing it
 /// listens to is the system's accessibility-options notification.
 @MainActor
@@ -48,10 +99,16 @@ public struct SpringSpec: Equatable, Sendable {
 public final class MotionSystem {
     /// Whether macOS's "Reduce motion" accessibility setting is on.
     public private(set) var systemReduceMotion: Bool
-    /// The app's own Reduce Motion switch (wired to a setting in M1).
+    /// The app's own Reduce Motion switch (LOOK-09).
     public var appReduceMotion = false
-    /// Multiplies every animation's speed; 2 is twice as fast (wired to a setting in M1).
+    /// Multiplies every animation's speed; 2 is twice as fast (LOOK-09).
     public var speedMultiplier: Double = 1
+    /// The animation style preset (LOOK-09).
+    public var style: MotionStyle = .balanced
+    /// Whether the island plays trackpad haptics (LOOK-09); always silent under Reduce Motion.
+    public var hapticsEnabled = false
+    /// The allowed speed multipliers' range.
+    public static let speedRange: ClosedRange<Double> = 0.5...2
 
     /// True when either the system or the app asks for reduced motion.
     public var reduceMotion: Bool {
@@ -147,10 +204,39 @@ public final class MotionSystem {
             // 0.12 s is long enough to follow, short enough not to feel like movement.
             return .easeInOut(duration: 0.12 / speed)
         }
-        // Look up the nominal spring.
-        let spec = Self.spring(for: kind)
+        // Look up the nominal spring, adjusted for the style preset.
+        let spec = Self.spring(for: kind, style: style)
         // A faster speed shortens the response; damping stays the same.
         return .spring(response: spec.response / speed, dampingFraction: spec.dampingFraction)
+    }
+
+    /// The spring for a kind of motion in a style, before speed and Reduce Motion are applied.
+    /// - Parameters:
+    ///   - kind: Which movement.
+    ///   - style: The style preset.
+    public nonisolated static func spring(for kind: MotionKind, style: MotionStyle) -> SpringSpec {
+        // Start from the nominal spring.
+        let base = spring(for: kind)
+        // Scale its response and adjust its damping.
+        return SpringSpec(
+            response: base.response * style.responseFactor, dampingFraction: style.damping(base.dampingFraction))
+    }
+
+    /// Whether a haptic would play right now: switched on and motion not reduced.
+    public var playsHaptics: Bool {
+        // Reduce Motion turns haptics off too (LOOK-09).
+        hapticsEnabled && !reduceMotion
+    }
+
+    /// Plays trackpad feedback if haptics are on. Only felt while a finger is on a Force Touch trackpad.
+    /// - Parameter event: What happened.
+    public func playHaptic(_ event: HapticEvent) {
+        // Respect the switch and Reduce Motion.
+        guard playsHaptics else { return }
+        // A gentle tap for transitions, a crisper one for steps.
+        let pattern: NSHapticFeedbackManager.FeedbackPattern = event == .transition ? .levelChange : .alignment
+        // Play it now rather than at the next screen refresh.
+        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
     }
 
     /// How island content enters and leaves: a fade, plus a small scale unless motion is reduced.

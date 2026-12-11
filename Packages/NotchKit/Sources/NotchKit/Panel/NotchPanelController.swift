@@ -1,20 +1,7 @@
-// AppKit provides NSEvent and window ordering.
+// AppKit provides NSEvent, NSMenu and window ordering.
 import AppKit
 // NotchUI provides the motion system.
 import NotchUI
-
-/// Actions the island's views can trigger in the rest of the app.
-public struct IslandActions {
-    /// Opens the Settings window.
-    public var openSettings: @MainActor () -> Void
-
-    /// Creates the action set.
-    /// - Parameter openSettings: Opens the Settings window.
-    public init(openSettings: @escaping @MainActor () -> Void) {
-        // Store the action.
-        self.openSettings = openSettings
-    }
-}
 
 /// Owns one display's panel and keeps its frame matched to the island.
 ///
@@ -25,6 +12,8 @@ public struct IslandActions {
 final class NotchPanelController {
     /// The island this panel shows.
     let island: IslandController
+    /// The shared services (for the right-click menu).
+    private let services: IslandServices
     /// The window.
     private let panel: NotchPanel
     /// The SwiftUI host and event bridge.
@@ -33,17 +22,16 @@ final class NotchPanelController {
     /// Creates the panel for an island.
     /// - Parameters:
     ///   - island: The island controller.
-    ///   - tabs: The shared tab registry.
-    ///   - motion: The shared motion system.
-    ///   - actions: App-level actions for the island's buttons.
-    init(island: IslandController, tabs: TabRegistry, motion: MotionSystem, actions: IslandActions) {
+    ///   - services: The shared services.
+    init(island: IslandController, services: IslandServices) {
         // Keep the island.
         self.island = island
+        // Keep the services.
+        self.services = services
         // Create the window.
         panel = NotchPanel()
         // Create the SwiftUI host.
-        hostingView = IslandHostingView(
-            rootView: IslandRootView(island: island, tabs: tabs, motion: motion, actions: actions))
+        hostingView = IslandHostingView(rootView: IslandRootView(island: island, services: services))
         // Put the host in the window.
         panel.contentView = hostingView
         // Enter/exit events trigger a geometry check rather than being trusted as they are.
@@ -51,35 +39,65 @@ final class NotchPanelController {
             // Tell the island where the pointer really is.
             self?.syncPointer()
         }
-        // A click on the closed or peeking island opens it.
-        hostingView.onMouseDown = { [weak island] in
+        // A click on the closed or peeking island opens it (or needs a second click).
+        hostingView.onMouseDown = { [weak island] clickCount in
             // Without an island there's nothing to open.
             guard let island else { return false }
-            // Inside the open panel, clicks belong to its buttons.
-            guard island.state != .open else { return false }
-            // Open it.
-            island.send(.click)
-            // Consumed.
+            // The island decides.
+            return island.handleClick(count: clickCount)
+        }
+        // A right-click on the closed island shows its menu (LOOK-11).
+        hostingView.onRightMouseDown = { [weak self] event in
+            // Without self there's no menu.
+            guard let self else { return false }
+            // Inside the open panel, SwiftUI's own context menus win.
+            guard self.island.state != .open else { return false }
+            // Show the menu.
+            self.showContextMenu(for: event)
+            // Handled.
             return true
         }
+        // Two-finger swipes (BEH-07).
+        hostingView.onSwipe = { [weak island] swipe, inHeader in
+            // The island decides.
+            island?.handleSwipe(swipe, inHeader: inHeader) ?? false
+        }
+        // Where the notch row ends, for swipes that must start in it.
+        hostingView.headerHeight = { [weak island] in
+            // The notch row's height.
+            island?.layout.notchRowHeight ?? 0
+        }
         // Grow the window before each transition.
-        island.onPresentationWillChange = { [weak self] from, to in
-            // Fit both presentations.
-            self?.presentationWillChange(from: from, to: to)
+        island.onFrameWillChange = { [weak self] frame, willBeVisible in
+            // Fit both frames.
+            self?.frameWillChange(frame, willBeVisible: willBeVisible)
         }
         // Shrink it when the transition settles.
-        island.onPresentationDidSettle = { [weak self] presentation in
-            // Fit the final presentation.
-            self?.presentationDidSettle(presentation)
+        island.onFrameDidSettle = { [weak self] frame in
+            // Fit the final frame.
+            self?.frameDidSettle(frame)
         }
     }
 
-    /// Re-applies the frame after the display's geometry changed.
-    func layoutDidChange() {
-        // A hidden island has no frame to update.
-        guard island.presentation != .hidden else { return }
-        // Fit the current presentation on the new geometry.
-        setFrame(island.layout.windowFrame(for: island.presentation))
+    /// Applies the window options that come from settings.
+    /// - Parameters:
+    ///   - capturePrivacy: Whether captures may include the island (BEH-05).
+    ///   - hideInMissionControl: Fade out in Mission Control and App Exposé (BEH-03).
+    func applyWindowOptions(capturePrivacy: CapturePrivacy, hideInMissionControl: Bool) {
+        // Left out of screenshots, recordings and screen sharing unless the user wants it captured.
+        let sharing: NSWindow.SharingType = capturePrivacy == .visible ? .readOnly : .none
+        // Only write real changes.
+        if panel.sharingType != sharing { panel.sharingType = sharing }
+        // Transient windows are hidden by Exposé; stationary ones stay put through it.
+        let behavior = NotchPanel.collectionBehavior(hiddenInExpose: hideInMissionControl)
+        // Only write real changes.
+        if panel.collectionBehavior != behavior { panel.collectionBehavior = behavior }
+    }
+
+    /// The window's sharing type, for tests and diagnostics.
+    var sharingType: NSWindow.SharingType {
+        // Read it from the window.
+        panel.sharingType
     }
 
     /// Hides and releases the window; call when the display goes away.
@@ -94,37 +112,29 @@ final class NotchPanelController {
 
     /// Grows the window to fit both the old and the new island, then shows it.
     /// - Parameters:
-    ///   - from: What's on screen now.
-    ///   - to: What's coming.
-    private func presentationWillChange(from: IslandPresentation, to: IslandPresentation) {
-        // Nothing to show.
-        guard to != .hidden || from != .hidden else { return }
-        // The layout for this display.
-        let layout = island.layout
-        // Big enough for both, so neither is clipped mid-animation.
-        let frame = layout.windowFrame(for: from).union(layout.windowFrame(for: to))
+    ///   - frame: The union of the old and new island frames.
+    ///   - willBeVisible: Whether anything will be on screen afterwards.
+    private func frameWillChange(_ frame: CGRect, willBeVisible: Bool) {
         // Never shrink here; shrinking waits for the settle.
         setFrame(frame.union(panel.isVisible ? panel.frame : frame))
         // Make sure the window is on screen when something will be visible.
-        if to != .hidden {
+        if willBeVisible {
             // Show without activating the app.
             panel.orderFrontRegardless()
         }
     }
 
     /// Shrinks the window to the settled island and resyncs the pointer state.
-    /// - Parameter presentation: What's on screen now.
-    private func presentationDidSettle(_ presentation: IslandPresentation) {
+    /// - Parameter frame: The island's frame, or nil when it's hidden.
+    private func frameDidSettle(_ frame: CGRect?) {
         // A hidden island's window leaves the screen.
-        guard presentation != .hidden else {
+        guard let frame else {
             // Remove it from the window list.
             panel.orderOut(nil)
             // Done.
             return
         }
         // Exactly the island's frame.
-        let frame = island.layout.windowFrame(for: presentation)
-        // Apply it.
         setFrame(frame)
         // After a resize AppKit may not send enter/exit, so tell the island where the pointer is.
         syncPointer()
@@ -136,8 +146,8 @@ final class NotchPanelController {
     /// at face value, that pair would clear the "wait for the pointer to leave" rule after Esc and
     /// reopen the island at once; checking the frame turns it into a no-op.
     private func syncPointer() {
-        // The frame of what the island is showing (or animating to).
-        let frame = island.layout.windowFrame(for: island.presentation)
+        // A hidden island has no frame to be inside.
+        guard let frame = island.currentFrame else { return }
         // Inside means within that frame, in screen coordinates.
         island.pointerMoved(inside: frame.contains(NSEvent.mouseLocation))
     }
@@ -149,5 +159,69 @@ final class NotchPanelController {
         guard panel.frame != frame else { return }
         // Apply immediately; the island animates its own shape.
         panel.setFrame(frame, display: true, animate: false)
+    }
+
+    /// Shows the closed island's menu: open, Settings, hide (LOOK-11).
+    /// - Parameter event: The right-click.
+    private func showContextMenu(for event: NSEvent) {
+        // An empty menu.
+        let menu = NSMenu()
+        // Notifications-only mode never opens from here either.
+        if !services.settings[AppearanceSettings.notificationsOnly] {
+            // Open the island.
+            menu.addItem(
+                ClosureMenuItem(title: String(localized: "Open Island", bundle: .module)) { [weak island] in
+                    // Same as the shortcut.
+                    island?.send(.open)
+                })
+        }
+        // Settings, on the Appearance page.
+        menu.addItem(
+            ClosureMenuItem(title: String(localized: "Settings…", bundle: .module)) { [services] in
+                // Open the window.
+                services.actions.openSettings(CorePageID.appearance)
+            })
+        // A divider.
+        menu.addItem(.separator())
+        // Hide every island until the shortcut or the menu bar shows them again.
+        menu.addItem(
+            ClosureMenuItem(title: String(localized: "Hide Island", bundle: .module)) { [services] in
+                // Hide.
+                services.actions.toggleHidden()
+            })
+        // Pop it up at the pointer.
+        NSMenu.popUpContextMenu(menu, with: event, for: hostingView)
+    }
+}
+
+/// A menu item that runs a closure, so menus don't need a target object and selector each.
+final class ClosureMenuItem: NSMenuItem {
+    /// What choosing the item does.
+    private let handler: @MainActor () -> Void
+
+    /// Creates the item.
+    /// - Parameters:
+    ///   - title: The item's text.
+    ///   - handler: What choosing it does.
+    init(title: String, handler: @escaping @MainActor () -> Void) {
+        // Keep the closure.
+        self.handler = handler
+        // A plain item with no key equivalent.
+        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        // Send the action to the item itself.
+        target = self
+    }
+
+    /// Not used: items are always created in code.
+    @available(*, unavailable)
+    required init(coder: NSCoder) {
+        // Refuse nib/storyboard creation.
+        fatalError("init(coder:) is not supported")
+    }
+
+    /// Runs the closure; menu actions arrive on the main thread.
+    @MainActor @objc private func run() {
+        // Run it.
+        handler()
     }
 }

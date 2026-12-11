@@ -16,6 +16,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let motion = MotionSystem()
     /// Tabs that features add to the open island.
     private let tabs = TabRegistry()
+    /// Header buttons that the core and features add.
+    private let buttons = HeaderButtonRegistry()
+    /// Status items beside the notch.
+    private let status = StatusRegistry()
+    /// Connected displays, for Settings.
+    private let directory = DisplayDirectory()
     /// Permission states and explanations.
     private let permissions = PermissionsCenter()
     /// Open at login.
@@ -26,12 +32,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let features: FeatureRegistry
     /// The Settings window, created on demand.
     private let settingsWindow: SettingsWindowController
+    /// The services every island shares.
+    private let services: IslandServices
     /// One island per display.
     private let displays: DisplayCoordinator
-    /// ⌃⌥N and the emergency shortcut.
+    /// Tabs moved to the menu bar.
+    private let menuBarTabs: MenuBarTabsController
+    /// ⌃⌥N, ⌥Space, per-tab shortcuts and the emergency shortcut.
     private let shortcuts: ShortcutCenter
     /// The menu bar item.
     private let menuBar: MenuBarController
+    #if DEBUG
+        /// Terminal commands for on-device checks (debug builds only).
+        private let debugCommands: DebugCommands
+    #endif
 
     /// Builds the object graph; nothing starts until the app finishes launching.
     override init() {
@@ -39,6 +53,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = settings
         // The tab registry.
         let tabs = tabs
+        // The header-button registry.
+        let buttons = buttons
+        // The status registry.
+        let status = status
         // The permissions center.
         let permissions = permissions
         // The login item.
@@ -47,7 +65,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let catalog = catalog
         // Discover features in our own binary.
         let features = FeatureRegistry(
-            featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs)
+            featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs,
+            buttons: buttons, status: status)
         // Keep it.
         self.features = features
         // Refresh live states whenever Settings opens.
@@ -59,22 +78,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Keep it.
         self.settingsWindow = settingsWindow
-        // The island's gear button opens Settings.
-        let actions = IslandActions(openSettings: { settingsWindow.show() })
+        // The coordinator is made after the actions that call it, so they reach it through this.
+        let relay = CoordinatorRelay()
+        // The island's buttons and menus open Settings and hide the islands.
+        let actions = IslandActions(
+            openSettings: { settingsWindow.show(pageID: $0) },
+            toggleHidden: { relay.coordinator?.toggleHidden() })
+        // Everything an island reads.
+        let services = IslandServices(
+            settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, actions: actions)
+        // Keep them.
+        self.services = services
         // Islands for every display.
-        let displays = DisplayCoordinator(settings: settings, motion: motion, tabs: tabs, actions: actions)
+        let displays = DisplayCoordinator(services: services, directory: directory)
+        // Let the actions reach it.
+        relay.coordinator = displays
         // Keep it.
         self.displays = displays
-        // Shortcuts toggle the island under the pointer, or force-quit in an emergency.
+        // Tabs moved to the menu bar.
+        menuBarTabs = MenuBarTabsController(services: services)
+        // Shortcuts toggle or hide the islands, open tabs, or force-quit in an emergency.
         shortcuts = ShortcutCenter(
             settings: settings,
             onToggleIsland: { displays.toggleIslandUnderPointer() },
-            onEmergency: { AppLifecycle.forceQuit() })
+            onEmergency: { AppLifecycle.forceQuit() },
+            tabs: tabs,
+            onToggleHidden: { displays.toggleHidden() },
+            onOpenTab: { displays.openTab($0) })
         // The menu bar item reaches the same actions.
         menuBar = MenuBarController(
             loginItem: loginItem,
             onToggleIsland: { displays.toggleIslandUnderPointer() },
+            onToggleHidden: { displays.toggleHidden() },
+            isHidden: { displays.isUserHidden },
             onOpenSettings: { settingsWindow.show() })
+        #if DEBUG
+            // Terminal commands for on-device checks.
+            debugCommands = DebugCommands(displays: displays, services: services)
+        #endif
         // NSObject's initializer.
         super.init()
     }
@@ -100,6 +141,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Log.signposter.endInterval("launch", launch)
         // Global shortcuts.
         shortcuts.start()
+        // Tabs the user moved to the menu bar.
+        menuBarTabs.start()
+        #if DEBUG
+            // Listen for Terminal commands.
+            debugCommands.start()
+        #endif
         // The menu bar item.
         menuBar.install()
         // Accessibility and friends.
@@ -110,7 +157,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CoreSettingsPages.register(
             in: catalog,
             services: CoreSettingsServices(
-                settings: settings, features: features, permissions: permissions, loginItem: loginItem))
+                settings: settings, features: features, permissions: permissions, loginItem: loginItem,
+                island: services, displays: directory))
         // Read permissions, then start the enabled features.
         Task {
             // Current permission states first, so features don't start then stop.
@@ -130,6 +178,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await features.stopAll()
             // Close the islands.
             displays.stop()
+            // Remove menu-bar tabs.
+            menuBarTabs.stop()
             // Unregister hotkeys.
             shortcuts.stop()
             // Stop observing permissions.
@@ -150,4 +200,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // We handled it.
         return false
     }
+}
+
+/// Lets closures made before the display coordinator reach it once it exists.
+@MainActor
+final class CoordinatorRelay {
+    /// The coordinator, set right after it's made.
+    weak var coordinator: DisplayCoordinator?
 }

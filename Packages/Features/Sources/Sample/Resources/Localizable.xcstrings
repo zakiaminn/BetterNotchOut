@@ -1,13 +1,19 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Adds a demo tab that counts app switches." : {
+    "Adds a demo tab, button and status badge that count app switches." : {
 
     },
     "App switches since enabled: %lld" : {
 
     },
+    "App switches: %lld" : {
+
+    },
     "Hello from a feature" : {
+
+    },
+    "Reset Sample Count" : {
 
     },
     "Sample" : {

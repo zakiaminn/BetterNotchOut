@@ -3,8 +3,8 @@ import SwiftUI
 
 /// Size and corner constants for each island state.
 ///
-/// These are BetterNotchOut's own proportions. M1 exposes the user-facing ones (pill scale,
-/// panel width and height) as settings; M0 uses the defaults below.
+/// These are BetterNotchOut's own proportions. The user-facing ones (pill scale, panel width and
+/// height) are settings, applied on top of these by the island's layout.
 public struct IslandMetrics: Equatable, Sendable {
     /// Flare radius at the top corners while the island is closed.
     public var closedTopRadius: CGFloat
@@ -26,6 +26,10 @@ public struct IslandMetrics: Equatable, Sendable {
     public var popupStripHeight: CGFloat
     /// Width used for the virtual notch on displays without a camera housing.
     public var virtualNotchWidth: CGFloat
+    /// Gap between the screen's top edge and a floating pill (LOOK-01).
+    public var pillTopMargin: CGFloat
+    /// Width added on each side of the closed island when status items show beside it (CORE-10).
+    public var statusWingWidth: CGFloat
 
     /// Creates a metrics set; every parameter has the app's default.
     public init(
@@ -38,7 +42,9 @@ public struct IslandMetrics: Equatable, Sendable {
         openContentHeight: CGFloat = 176,
         popupExtraWidth: CGFloat = 200,
         popupStripHeight: CGFloat = 34,
-        virtualNotchWidth: CGFloat = 196
+        virtualNotchWidth: CGFloat = 196,
+        pillTopMargin: CGFloat = 4,
+        statusWingWidth: CGFloat = 30
     ) {
         // Closed-state flare radius.
         self.closedTopRadius = closedTopRadius
@@ -60,9 +66,13 @@ public struct IslandMetrics: Equatable, Sendable {
         self.popupStripHeight = popupStripHeight
         // Virtual notch width.
         self.virtualNotchWidth = virtualNotchWidth
+        // Floating pill margin.
+        self.pillTopMargin = pillTopMargin
+        // Status wing width.
+        self.statusWingWidth = statusWingWidth
     }
 
-    /// The defaults used everywhere until M1 adds the size settings.
+    /// The app's default proportions.
     public static let standard = IslandMetrics()
 }
 
@@ -79,6 +89,12 @@ public enum IslandPalette {
     public static let secondary = Color.white.opacity(0.62)
     /// Hairlines and the selected-tab capsule.
     public static let subtle = Color.white.opacity(0.12)
+    /// A level that needs attention (LOOK-07): our own red.
+    public static let levelLow = Color(.sRGB, red: 1, green: 0.33, blue: 0.3)
+    /// A level worth watching: our own amber.
+    public static let levelMedium = Color(.sRGB, red: 1, green: 0.74, blue: 0.2)
+    /// A healthy level: our own green.
+    public static let levelHigh = Color(.sRGB, red: 0.3, green: 0.85, blue: 0.45)
 }
 
 /// Type styles used inside the island.

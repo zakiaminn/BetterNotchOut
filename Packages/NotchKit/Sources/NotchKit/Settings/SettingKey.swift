@@ -79,6 +79,21 @@ extension String: SettingValue {
     }
 }
 
+/// String lists (app bundle IDs, tab IDs, display IDs) are stored as property-list arrays.
+extension Array: SettingValue where Element == String {
+    /// Reads a list of strings, ignoring keys that hold another type.
+    public static func read(from defaults: UserDefaults, key: String) -> [String]? {
+        // `as? [String]` rejects arrays holding anything but strings.
+        defaults.object(forKey: key) as? [String]
+    }
+
+    /// Writes the list.
+    public func write(to defaults: UserDefaults, key: String) {
+        // Store as a property-list array of strings.
+        defaults.set(self, forKey: key)
+    }
+}
+
 /// String-backed enums store their raw value, so renaming a Swift case never breaks old settings.
 extension SettingValue where Self: RawRepresentable, RawValue == String {
     /// Reads the raw string and converts it, treating unknown raw values as missing.

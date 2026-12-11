@@ -81,41 +81,56 @@ final class ManualScheduler: IslandScheduler {
 final class FakeInputMonitor: IslandInputMonitoring {
     /// Whether start() was called without a matching stop().
     private(set) var isRunning = false
-    /// The Esc callback while running.
-    private var onEscape: (@MainActor () -> Void)?
-    /// The click-outside callback while running.
-    private var onClickOutside: (@MainActor () -> Void)?
+    /// The handlers while running.
+    private(set) var handlers: IslandInputHandlers?
 
-    /// Records the callbacks.
-    func start(onEscape: @escaping @MainActor () -> Void, onClickOutside: @escaping @MainActor () -> Void) {
+    /// Records the handlers.
+    /// - Parameter handlers: What to call for each input.
+    func start(_ handlers: IslandInputHandlers) {
         // Running now.
         isRunning = true
-        // Keep the Esc callback.
-        self.onEscape = onEscape
-        // Keep the click callback.
-        self.onClickOutside = onClickOutside
+        // Keep the handlers.
+        self.handlers = handlers
     }
 
-    /// Drops the callbacks.
+    /// Drops the handlers.
     func stop() {
         // Not running.
         isRunning = false
-        // Forget the Esc callback.
-        onEscape = nil
-        // Forget the click callback.
-        onClickOutside = nil
+        // Forget the handlers.
+        handlers = nil
+    }
+
+    /// Whether the tab keys (⌘1–9, arrows) are registered.
+    var tabKeysActive: Bool {
+        // Both come together.
+        handlers?.onTabNumber != nil && handlers?.onArrow != nil
     }
 
     /// Simulates pressing Esc.
     func pressEscape() {
         // Only delivered while running, like the real hotkey.
-        onEscape?()
+        handlers?.onEscape()
     }
 
     /// Simulates clicking in another app.
     func clickOutside() {
         // Only delivered while running, like the real monitor.
-        onClickOutside?()
+        handlers?.onClickOutside()
+    }
+
+    /// Simulates ⌘ and a number key.
+    /// - Parameter number: 1…9.
+    func pressTabNumber(_ number: Int) {
+        // Only delivered while registered.
+        handlers?.onTabNumber?(number)
+    }
+
+    /// Simulates ← (-1) or → (+1).
+    /// - Parameter offset: The direction.
+    func pressArrow(_ offset: Int) {
+        // Only delivered while registered.
+        handlers?.onArrow?(offset)
     }
 }
 
@@ -143,8 +158,8 @@ struct IslandFixture {
         island = IslandController(
             displayID: 1, layout: IslandLayout(geometry: geometry), settings: settings,
             motion: MotionSystem(readSystemReduceMotion: { false }), scheduler: scheduler, input: input)
-        // Put it on screen.
-        island.send(.show)
+        // Nothing hides it, so it comes on screen closed.
+        island.setHideReasons([])
     }
 }
 

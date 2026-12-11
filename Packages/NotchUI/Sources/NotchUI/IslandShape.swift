@@ -1,26 +1,35 @@
 // SwiftUI provides Shape, Path and Animatable.
 import SwiftUI
 
-/// The island's outline: a body hanging from the top edge of the screen, with rounded bottom
-/// corners and small outward flares where it meets the top edge.
+/// The island's outline, in one of two styles (LOOK-01):
 ///
-/// The flares let the island blend into the screen edge instead of looking like a box glued on.
+/// - **Notch** (`flaresTop`): a body hanging from the top edge of the screen, with rounded bottom
+///   corners and small outward flares where it meets the top edge. The flares let the island blend
+///   into the screen edge instead of looking like a box glued on.
+/// - **Pill** (`flaresTop == false`): a free-floating rounded shape; the top corners curve inward
+///   like the bottom ones.
+///
 /// Both radii are animatable, so the outline morphs smoothly as the island opens and closes.
 public struct IslandShape: Shape {
-    /// Radius of the outward flare at each top corner.
+    /// Radius of the outward flare (notch style) or inward rounding (pill style) at each top corner.
     public var topCornerRadius: CGFloat
     /// Radius of each rounded bottom corner.
     public var bottomCornerRadius: CGFloat
+    /// True for the notch style's outward flares, false for the pill's rounded top corners.
+    public var flaresTop: Bool
 
     /// Creates an island outline.
     /// - Parameters:
-    ///   - topCornerRadius: Radius of the outward flares at the top corners.
+    ///   - topCornerRadius: Radius of the top corners (outward flares or inward rounding).
     ///   - bottomCornerRadius: Radius of the rounded bottom corners.
-    public init(topCornerRadius: CGFloat, bottomCornerRadius: CGFloat) {
-        // Store the flare radius.
+    ///   - flaresTop: True for the notch style, false for the floating pill.
+    public init(topCornerRadius: CGFloat, bottomCornerRadius: CGFloat, flaresTop: Bool = true) {
+        // Store the top radius.
         self.topCornerRadius = topCornerRadius
         // Store the bottom radius.
         self.bottomCornerRadius = bottomCornerRadius
+        // Store the style.
+        self.flaresTop = flaresTop
     }
 
     /// Lets SwiftUI interpolate both radii during an animation.
@@ -39,6 +48,8 @@ public struct IslandShape: Shape {
     /// Builds the outline inside `rect` (SwiftUI coordinates: origin top-left, y grows down).
     /// - Parameter rect: The frame the shape fills; its full width includes both flares.
     public func path(in rect: CGRect) -> Path {
+        // The pill style is a rounded rectangle with its own top and bottom radii.
+        guard flaresTop else { return pillPath(in: rect) }
         // Clamp the flare so it never exceeds a quarter of the width or half the height.
         let flare = max(0, min(topCornerRadius, rect.width / 4, rect.height / 2))
         // The body is the part between the two flares.
@@ -81,5 +92,23 @@ public struct IslandShape: Shape {
         path.closeSubpath()
         // Hand the finished outline to SwiftUI.
         return path
+    }
+
+    /// Builds the floating pill outline: inward-rounded top and bottom corners.
+    /// - Parameter rect: The frame the shape fills.
+    private func pillPath(in rect: CGRect) -> Path {
+        // The largest radius that fits: half the shorter side.
+        let limit = min(rect.width, rect.height) / 2
+        // Clamp the top radius.
+        let top = max(0, min(topCornerRadius, limit))
+        // Clamp the bottom radius.
+        let bottom = max(0, min(bottomCornerRadius, limit))
+        // SwiftUI's uneven rounded rectangle draws exactly this.
+        return UnevenRoundedRectangle(
+            topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom,
+            topTrailingRadius: top, style: .continuous
+        )
+        // Fill the frame.
+        .path(in: rect)
     }
 }

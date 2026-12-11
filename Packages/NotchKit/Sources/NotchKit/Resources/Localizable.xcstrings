@@ -1,16 +1,88 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "\"Hidden everywhere\" also takes the island off your own screen while something is capturing it." : {
+
+    },
+    "%@×" : {
+
+    },
+    "%lld pt" : {
+
+    },
+    "%lld°" : {
+
+    },
+    "12-hour" : {
+
+    },
+    "24-hour" : {
+
+    },
+    "A light tap when the island opens or changes tab." : {
+
+    },
+    "A smaller island with only the tabs and buttons you pick. Other settings are kept." : {
+
+    },
     "About" : {
 
     },
     "Accessibility" : {
 
     },
+    "Activities and notifications still appear." : {
+
+    },
+    "Add" : {
+
+    },
+    "Add App…" : {
+
+    },
+    "Add to Favorites" : {
+
+    },
+    "All Tools" : {
+
+    },
     "Allowed" : {
 
     },
+    "Also in App Exposé." : {
+
+    },
+    "Always hide" : {
+
+    },
+    "Animation speed" : {
+
+    },
+    "Animation style" : {
+
+    },
+    "Appearance" : {
+
+    },
     "Ask macOS" : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Avoids opening it by accident." : {
+
+    },
+    "Balanced" : {
+
+    },
+    "Behavior" : {
+
+    },
+    "Below the notch" : {
+
+    },
+    "Beside the notch" : {
 
     },
     "BetterNotchOut asks for other permissions only when you turn on a feature that needs one, and says why." : {
@@ -22,10 +94,31 @@
     "BetterNotchOut Settings" : {
 
     },
+    "Black" : {
+
+    },
+    "Blacks out the menu bar strip on displays with a notch, so the notch blends in." : {
+
+    },
+    "Bouncy" : {
+
+    },
+    "Buttons" : {
+
+    },
+    "Buttons in the minimal layout" : {
+
+    },
     "Checking…" : {
 
     },
     "Choose a page" : {
+
+    },
+    "Choose hugging the notch or a floating pill for each display in Behavior → Displays." : {
+
+    },
+    "Clock" : {
 
     },
     "Close after inactivity" : {
@@ -40,10 +133,49 @@
     "Close when the pointer leaves" : {
 
     },
+    "Closed island uses the fill too" : {
+
+    },
     "Closing" : {
 
     },
+    "Color" : {
+
+    },
+    "Color-coded levels" : {
+
+    },
+    "Compact" : {
+
+    },
+    "Corner radius" : {
+
+    },
     "Couldn't start: %@" : {
+
+    },
+    "Cross-fades instead of springs. Also on when Reduce Motion is on in System Settings." : {
+
+    },
+    "Date" : {
+
+    },
+    "Default" : {
+
+    },
+    "Displays" : {
+
+    },
+    "Dock at the bottom" : {
+
+    },
+    "Double-click to open" : {
+
+    },
+    "Dynamic" : {
+
+    },
+    "Dynamic fits each tab, up to the maximum." : {
 
     },
     "Emergency quit" : {
@@ -55,7 +187,37 @@
     "Esc always closes the open island." : {
 
     },
+    "Extra height" : {
+
+    },
+    "Extra large" : {
+
+    },
+    "Fade the bottom edge" : {
+
+    },
+    "Favorite (in the tab bar)" : {
+
+    },
     "Features" : {
+
+    },
+    "Fill" : {
+
+    },
+    "Fill opacity" : {
+
+    },
+    "Fixed" : {
+
+    },
+    "Fixed height" : {
+
+    },
+    "Floating pill" : {
+
+    },
+    "Font" : {
 
     },
     "Force Quit" : {
@@ -70,10 +232,103 @@
     "General" : {
 
     },
+    "Gentle" : {
+
+    },
+    "Gestures" : {
+
+    },
+    "Give each tab its own shortcut in Tabs." : {
+
+    },
+    "Glass" : {
+
+    },
+    "Glass uses Liquid Glass on macOS 26 and a blur on older systems." : {
+
+    },
+    "Gradient angle" : {
+
+    },
+    "Has a notch" : {
+
+    },
+    "Header buttons" : {
+
+    },
+    "Height" : {
+
+    },
+    "Hidden everywhere" : {
+
+    },
+    "Hidden from captures" : {
+
+    },
+    "Hide in Mission Control" : {
+
+    },
+    "Hide in these apps" : {
+
+    },
+    "Hide Island" : {
+
+    },
+    "Hide or show the island" : {
+
+    },
+    "Hide the notch" : {
+
+    },
+    "Hide when menus reach it" : {
+
+    },
+    "Hide while mirroring" : {
+
+    },
+    "Hide while video plays" : {
+
+    },
+    "Highlighted edge" : {
+
+    },
     "Hover delay" : {
 
     },
-    "Island" : {
+    "Hug the notch" : {
+
+    },
+    "Icons, accents and levels stay white." : {
+
+    },
+    "In full screen" : {
+
+    },
+    "In screenshots and recordings" : {
+
+    },
+    "In the menu bar" : {
+
+    },
+    "Invisible until hovered" : {
+
+    },
+    "Island size" : {
+
+    },
+    "Jumps to Now Playing or a running timer when one is active." : {
+
+    },
+    "Keep showing" : {
+
+    },
+    "Keyboard" : {
+
+    },
+    "Large" : {
+
+    },
+    "Last used tab" : {
 
     },
     "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
@@ -82,13 +337,64 @@
     "License" : {
 
     },
+    "Linear gradient" : {
+
+    },
+    "Low levels turn red, middle ones amber, good ones green." : {
+
+    },
     "macOS needs your approval in System Settings → General → Login Items." : {
+
+    },
+    "Material" : {
+
+    },
+    "Maximum height" : {
+
+    },
+    "Minimal layout" : {
+
+    },
+    "Minimal size" : {
+
+    },
+    "Monochrome" : {
+
+    },
+    "Monospaced" : {
+
+    },
+    "Month and day" : {
+
+    },
+    "Motion" : {
+
+    },
+    "Move Back to Island" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move to All Tools" : {
+
+    },
+    "Move to Menu Bar" : {
+
+    },
+    "Move up" : {
 
     },
     "Never" : {
 
     },
+    "No apps yet." : {
+
+    },
     "No features yet" : {
+
+    },
+    "No notch" : {
 
     },
     "No tabs yet" : {
@@ -97,16 +403,43 @@
     "No telemetry. Nothing leaves your Mac unless you turn on a feature that needs the network." : {
 
     },
+    "None" : {
+
+    },
     "Not allowed" : {
+
+    },
+    "Notch and screen corners" : {
+
+    },
+    "Notifications only" : {
+
+    },
+    "Notifications only on the display with the pointer" : {
+
+    },
+    "On displays without a notch." : {
 
     },
     "Open at login" : {
 
     },
+    "Open Island" : {
+
+    },
     "Open Login Items" : {
 
     },
+    "Open on" : {
+
+    },
+    "Open on the current activity" : {
+
+    },
     "Open or close the island" : {
+
+    },
+    "Open panel" : {
 
     },
     "Open Settings" : {
@@ -124,7 +457,19 @@
     "Other permissions" : {
 
     },
+    "Otherwise the closed island stays black, like the notch." : {
+
+    },
     "Permissions" : {
+
+    },
+    "Pin" : {
+
+    },
+    "Position" : {
+
+    },
+    "Presets" : {
 
     },
     "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way." : {
@@ -133,7 +478,25 @@
     "Privacy" : {
 
     },
+    "Radial gradient" : {
+
+    },
     "Recovery" : {
+
+    },
+    "Reduce motion" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Reset to black" : {
+
+    },
+    "Resize panel" : {
 
     },
     "Restart" : {
@@ -145,16 +508,70 @@
     "Restart BetterNotchOut" : {
 
     },
+    "Round the screen corners" : {
+
+    },
+    "Rounded" : {
+
+    },
+    "Screen sharing" : {
+
+    },
     "Search" : {
 
     },
     "Search settings" : {
 
     },
+    "Second color" : {
+
+    },
+    "Serif" : {
+
+    },
     "Settings" : {
 
     },
+    "Settings…" : {
+
+    },
+    "Shape" : {
+
+    },
+    "Shape and size" : {
+
+    },
+    "Shape per display" : {
+
+    },
+    "Shortcut" : {
+
+    },
     "Shortcuts" : {
+
+    },
+    "Show names on hover" : {
+
+    },
+    "Show tab names" : {
+
+    },
+    "Show the island on" : {
+
+    },
+    "Show the time on the pill" : {
+
+    },
+    "Size" : {
+
+    },
+    "Small" : {
+
+    },
+    "Snappy" : {
+
+    },
+    "Solid" : {
 
     },
     "Source code" : {
@@ -163,7 +580,49 @@
     "Source code on GitHub" : {
 
     },
+    "Standard" : {
+
+    },
+    "Steps aside when the front app's menus are long enough to reach the island. Needs Accessibility." : {
+
+    },
+    "Swipe down on the island to open it, up to close it, sideways in the top row to change tabs." : {
+
+    },
+    "System" : {
+
+    },
+    "Tab bar" : {
+
+    },
+    "Tab shortcuts" : {
+
+    },
+    "Tabs" : {
+
+    },
+    "Tabs in the minimal layout" : {
+
+    },
+    "Text" : {
+
+    },
+    "Text size" : {
+
+    },
+    "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
+
+    },
     "This build doesn't include any features yet." : {
+
+    },
+    "Time format" : {
+
+    },
+    "Trackpad haptics" : {
+
+    },
+    "Translucency" : {
 
     },
     "Turn it on or off in General → Recovery." : {
@@ -172,10 +631,43 @@
     "Turn on features in Settings and their tabs show up here." : {
 
     },
+    "Turn on features to add their tabs." : {
+
+    },
+    "Two-finger swipes" : {
+
+    },
+    "Use Panel Size" : {
+
+    },
     "Version" : {
 
     },
+    "Visibility" : {
+
+    },
+    "Visible" : {
+
+    },
     "Waiting for permission: %@" : {
+
+    },
+    "Weekday" : {
+
+    },
+    "Weekday and day" : {
+
+    },
+    "Weekday, month and day" : {
+
+    },
+    "When you open the island with a click or the shortcut, ⌘1–⌘9 and the arrow keys switch tabs. Drag the panel's bottom-right corner to give a tab its own size. Right-click a tab to move it to All Tools or the menu bar." : {
+
+    },
+    "Width" : {
+
+    },
+    "With none chosen, every favorite shows." : {
 
     },
     "You can always click the island or press the shortcut to open it." : {

@@ -9,8 +9,12 @@ import SwiftUI
 public enum CorePageID {
     /// General: login item and recovery.
     public static let general = "general"
-    /// Island: opening and closing behavior.
+    /// Behavior: opening, closing, hiding, privacy, gestures and displays.
     public static let island = "island"
+    /// Appearance: shape, size, materials, fill, clock, panel, type, motion (LOOK-*).
+    public static let appearance = "appearance"
+    /// Tabs: favorites, placement, sizes, shortcuts and header buttons (CORE-06…08).
+    public static let tabs = "tabs"
     /// Shortcuts: the recordable shortcuts.
     public static let shortcuts = "shortcuts"
     /// Features: one switch per feature.
@@ -32,6 +36,10 @@ public struct CoreSettingsServices {
     public let permissions: PermissionsCenter
     /// Open at login.
     public let loginItem: LoginItemController
+    /// The island's tabs, buttons and look.
+    public let island: IslandServices
+    /// Connected displays.
+    public let displays: DisplayDirectory
 
     /// Bundles the services.
     /// - Parameters:
@@ -39,11 +47,15 @@ public struct CoreSettingsServices {
     ///   - features: Feature switches.
     ///   - permissions: Permission states.
     ///   - loginItem: Open at login.
+    ///   - island: The island's tabs, buttons and look.
+    ///   - displays: Connected displays.
     public init(
         settings: SettingsStore,
         features: FeatureRegistry,
         permissions: PermissionsCenter,
-        loginItem: LoginItemController
+        loginItem: LoginItemController,
+        island: IslandServices,
+        displays: DisplayDirectory
     ) {
         // Store the settings.
         self.settings = settings
@@ -53,6 +65,10 @@ public struct CoreSettingsServices {
         self.permissions = permissions
         // Store the login item.
         self.loginItem = loginItem
+        // Store the island services.
+        self.island = island
+        // Store the displays.
+        self.displays = displays
     }
 }
 
@@ -66,8 +82,12 @@ public enum CoreSettingsPages {
     public static func register(in catalog: SettingsCatalog, services: CoreSettingsServices) {
         // General.
         catalog.register(general(services))
+        // Appearance.
+        catalog.register(appearance(services))
         // Island behavior.
         catalog.register(island(services))
+        // Tabs and header buttons.
+        catalog.register(tabs(services))
         // Shortcuts.
         catalog.register(shortcuts())
         // Feature switches.
@@ -160,7 +180,7 @@ public enum CoreSettingsPages {
         // Build the page.
         return SettingsPage(
             id: CorePageID.island,
-            title: String(localized: "Island", bundle: .module),
+            title: String(localized: "Behavior", bundle: .module),
             systemImage: "rectangle.topthird.inset.filled",
             order: 10,
             rows: [
@@ -233,7 +253,7 @@ public enum CoreSettingsPages {
                         title: String(localized: "Close when clicking elsewhere", bundle: .module),
                         detail: String(localized: "Esc always closes the open island.", bundle: .module))
                 },
-            ])
+            ] + behaviorRows(services))
     }
 
     /// Shortcuts: the recordable ones (INP-01; more arrive with later features).
@@ -243,7 +263,7 @@ public enum CoreSettingsPages {
             id: CorePageID.shortcuts,
             title: String(localized: "Shortcuts", bundle: .module),
             systemImage: "keyboard",
-            order: 20,
+            order: 30,
             rows: [
                 // Toggle shortcut recorder.
                 SettingsRow(
@@ -255,6 +275,27 @@ public enum CoreSettingsPages {
                         // KeyboardShortcuts stores the user's choice itself.
                         KeyboardShortcuts.Recorder(for: .toggleIsland)
                     }
+                },
+                // Hide shortcut recorder (BEH-06).
+                SettingsRow(
+                    id: "hideIsland", title: String(localized: "Hide or show the island", bundle: .module),
+                    keywords: ["hotkey", "keyboard", "option space", "⌥Space", "hide"]
+                ) {
+                    // Label plus recorder.
+                    LabeledContent(String(localized: "Hide or show the island", bundle: .module)) {
+                        // KeyboardShortcuts stores the user's choice itself.
+                        KeyboardShortcuts.Recorder(for: .hideIsland)
+                    }
+                },
+                // Where per-tab shortcuts live.
+                SettingsRow(
+                    id: "tabShortcutsInfo", title: String(localized: "Tab shortcuts", bundle: .module),
+                    keywords: ["tab", "hotkey", "open on"]
+                ) {
+                    // Explanation.
+                    Text("Give each tab its own shortcut in Tabs.", bundle: .module)
+                        // Dimmed.
+                        .foregroundStyle(.secondary)
                 },
                 // The fixed emergency shortcut, for reference.
                 SettingsRow(
@@ -307,7 +348,7 @@ public enum CoreSettingsPages {
             id: CorePageID.features,
             title: String(localized: "Features", bundle: .module),
             systemImage: "puzzlepiece.extension",
-            order: 30,
+            order: 40,
             rows: rows)
     }
 
@@ -344,7 +385,7 @@ public enum CoreSettingsPages {
             id: CorePageID.permissions,
             title: String(localized: "Permissions", bundle: .module),
             systemImage: "lock.shield",
-            order: 40,
+            order: 50,
             rows: rows)
     }
 

@@ -18,8 +18,11 @@ final class NotchPanel: NSPanel {
         isFloatingPanel = true
         // Status-bar level sits above the menu bar (PRD §8.3).
         level = .statusBar
-        // Every Space, fixed during Mission Control, allowed over full-screen apps, skipped by ⌘`.
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        // Every Space, faded out by Mission Control, allowed over full-screen apps, skipped by ⌘`.
+        collectionBehavior = Self.collectionBehavior(hiddenInExpose: true)
+        // Hit-test the whole window even where it's transparent, so an invisible resting island
+        // (BEH-01) still notices the pointer. The window is always sized to the island anyway.
+        ignoresMouseEvents = false
         // The window itself draws nothing; only the island shape is visible.
         isOpaque = false
         // Clear background behind the shape.
@@ -36,6 +39,18 @@ final class NotchPanel: NSPanel {
         animationBehavior = .none
         // Keep it out of the Window menu.
         isExcludedFromWindowsMenu = true
+    }
+
+    /// The Spaces behavior for the island's window.
+    ///
+    /// Transient windows are hidden by Exposé (Mission Control and App Exposé, BEH-03); stationary
+    /// ones stay put through it, as M0 did.
+    /// - Parameter hiddenInExpose: Fade out in Mission Control and App Exposé.
+    static func collectionBehavior(hiddenInExpose: Bool) -> NSWindow.CollectionBehavior {
+        // Every Space, over full-screen apps, skipped by ⌘`.
+        let base: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        // Add the Exposé behavior.
+        return base.union(hiddenInExpose ? .transient : .stationary)
     }
 
     /// Never becomes key, so typing always stays with the front app.

@@ -83,14 +83,19 @@ public struct NotchGeometry: Equatable, Sendable {
     /// - Parameters:
     ///   - screen: The screen to measure.
     ///   - metrics: Supplies the virtual notch width.
+    ///   - ignoreHardwareNotch: Treat a notched display as notch-less (a debug setting for testing
+    ///     the floating pill without an external display).
     @MainActor
-    public static func resolve(for screen: NSScreen, metrics: IslandMetrics) -> NotchGeometry {
+    public static func resolve(
+        for screen: NSScreen, metrics: IslandMetrics, ignoreHardwareNotch: Bool = false
+    ) -> NotchGeometry {
         // The menu bar height is the strip between the visible frame and the top of the screen.
         let menuBarHeight = screen.frame.maxY - screen.visibleFrame.maxY
         // Hand the raw values to the pure resolver.
         return resolve(
             screenFrame: screen.frame,
-            safeAreaTop: screen.safeAreaInsets.top,
+            // A zero inset makes the resolver fall back to a virtual notch.
+            safeAreaTop: ignoreHardwareNotch ? 0 : screen.safeAreaInsets.top,
             auxiliaryLeftWidth: screen.auxiliaryTopLeftArea?.width,
             auxiliaryRightWidth: screen.auxiliaryTopRightArea?.width,
             menuBarHeight: menuBarHeight,

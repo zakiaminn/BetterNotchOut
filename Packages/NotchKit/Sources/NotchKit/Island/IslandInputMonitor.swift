@@ -1,55 +1,108 @@
 // AppKit provides NSEvent's global monitors.
 import AppKit
-// KeyboardShortcuts provides a temporary Esc hotkey that needs no permission.
+// KeyboardShortcuts provides temporary hotkeys that need no permission.
 import KeyboardShortcuts
 
-/// Watches for Esc and for clicks outside the island, only while it's open.
+/// What the open island wants to hear about while it's open.
+@MainActor
+public struct IslandInputHandlers {
+    /// Esc was pressed.
+    public var onEscape: @MainActor () -> Void
+    /// The user clicked in another app.
+    public var onClickOutside: @MainActor () -> Void
+    /// ⌘1…⌘9 was pressed (1-based); nil when tab keys aren't wanted (CORE-07).
+    public var onTabNumber: (@MainActor (Int) -> Void)?
+    /// ← (-1) or → (+1) was pressed; nil when tab keys aren't wanted (CORE-07).
+    public var onArrow: (@MainActor (Int) -> Void)?
+
+    /// Bundles the handlers.
+    /// - Parameters:
+    ///   - onEscape: Esc was pressed.
+    ///   - onClickOutside: The user clicked elsewhere.
+    ///   - onTabNumber: ⌘1…⌘9, or nil to leave those keys to the front app.
+    ///   - onArrow: ← or →, or nil to leave those keys to the front app.
+    public init(
+        onEscape: @escaping @MainActor () -> Void,
+        onClickOutside: @escaping @MainActor () -> Void,
+        onTabNumber: (@MainActor (Int) -> Void)? = nil,
+        onArrow: (@MainActor (Int) -> Void)? = nil
+    ) {
+        // Store Esc.
+        self.onEscape = onEscape
+        // Store click outside.
+        self.onClickOutside = onClickOutside
+        // Store the tab numbers.
+        self.onTabNumber = onTabNumber
+        // Store the arrows.
+        self.onArrow = onArrow
+    }
+}
+
+/// Watches for Esc, clicks outside the island and tab keys, only while it's open.
 ///
 /// Injected into `IslandController` so tests can drive it without real input.
 @MainActor
 public protocol IslandInputMonitoring: AnyObject {
     /// Starts watching. Called when the island opens.
-    /// - Parameters:
-    ///   - onEscape: Called when Esc is pressed.
-    ///   - onClickOutside: Called when the user clicks in another app.
-    func start(onEscape: @escaping @MainActor () -> Void, onClickOutside: @escaping @MainActor () -> Void)
+    /// - Parameter handlers: What to call for each input.
+    func start(_ handlers: IslandInputHandlers)
     /// Stops watching. Called when the island closes.
     func stop()
 }
 
 /// The real monitor.
 ///
-/// - Esc: registered as a system hotkey only while open. It needs no Accessibility or Input
-///   Monitoring permission and doesn't make our panel key, so a hover-opened island never steals
-///   typing from the front app. While open, Esc goes to the island.
+/// - Esc, ⌘1…⌘9 and ←/→: registered as system hotkeys only while open. They need no
+///   Accessibility or Input Monitoring permission and don't make our panel key, so a hover-opened
+///   island never steals typing from the front app. Tab keys are only registered when the island
+///   was opened on purpose (click, shortcut, swipe), never by hovering past it.
 /// - Clicks outside: an `NSEvent` global monitor for mouse-down. Global mouse monitors need no
 ///   permission and only see events going to *other* apps, which is exactly "outside".
 ///
 /// Nothing is installed while the island is closed, so this costs nothing at idle.
 @MainActor
 public final class SystemIslandInputMonitor: IslandInputMonitoring {
-    /// The task listening to the Esc hotkey; cancelling it unregisters the hotkey.
-    private var escapeTask: Task<Void, Never>?
+    /// The tasks listening to hotkeys; cancelling one unregisters its hotkey.
+    private var hotkeyTasks: [Task<Void, Never>] = []
     /// The global mouse monitor token.
     private var clickMonitor: Any?
+
+    /// The number keys for ⌘1…⌘9, in order.
+    private static let numberKeys: [KeyboardShortcuts.Key] = [
+        .one, .two, .three, .four, .five, .six, .seven, .eight, .nine,
+    ]
 
     /// Creates an idle monitor.
     public init() {}
 
-    /// Registers the Esc hotkey and the outside-click monitor.
-    public func start(onEscape: @escaping @MainActor () -> Void, onClickOutside: @escaping @MainActor () -> Void) {
+    /// Registers the hotkeys and the outside-click monitor.
+    public func start(_ handlers: IslandInputHandlers) {
         // Never install twice.
         stop()
-        // Esc with no modifiers.
-        let escape = KeyboardShortcuts.Shortcut(.escape)
-        // Listen to its events; the hotkey is registered while this loop runs.
-        escapeTask = Task { @MainActor in
-            // Each key-down closes the island.
-            for await event in KeyboardShortcuts.events(for: escape) where event == .keyDown {
-                // Report Esc.
-                onEscape()
+        // Esc with no modifiers closes.
+        listen(to: KeyboardShortcuts.Shortcut(.escape), handlers.onEscape)
+        // ⌘1…⌘9 pick tabs, when wanted.
+        if let onTabNumber = handlers.onTabNumber {
+            // One hotkey per digit.
+            for (index, key) in Self.numberKeys.enumerated() {
+                // 1-based tab number.
+                let number = index + 1
+                // ⌘ plus the digit.
+                listen(to: KeyboardShortcuts.Shortcut(key, modifiers: [.command])) {
+                    // Report the number.
+                    onTabNumber(number)
+                }
             }
         }
+        // ← and → step through tabs, when wanted.
+        if let onArrow = handlers.onArrow {
+            // Left steps back.
+            listen(to: KeyboardShortcuts.Shortcut(.leftArrow)) { onArrow(-1) }
+            // Right steps forward.
+            listen(to: KeyboardShortcuts.Shortcut(.rightArrow)) { onArrow(1) }
+        }
+        // The click-outside handler, captured for the monitor.
+        let onClickOutside = handlers.onClickOutside
         // Watch mouse-downs that go to other apps.
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) {
             _ in
@@ -61,12 +114,15 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         }
     }
 
-    /// Unregisters the hotkey and removes the mouse monitor.
+    /// Unregisters the hotkeys and removes the mouse monitor.
     public func stop() {
-        // Ending the loop unregisters the Esc hotkey.
-        escapeTask?.cancel()
-        // Forget the task.
-        escapeTask = nil
+        // Ending each loop unregisters its hotkey.
+        for task in hotkeyTasks {
+            // Cancel the listener.
+            task.cancel()
+        }
+        // Forget them.
+        hotkeyTasks.removeAll()
         // Remove the mouse monitor if installed.
         if let clickMonitor {
             // Hand the token back to AppKit.
@@ -74,5 +130,22 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         }
         // Forget the token.
         clickMonitor = nil
+    }
+
+    /// Registers one hotkey for as long as its listening task runs.
+    /// - Parameters:
+    ///   - shortcut: The key combination.
+    ///   - action: What a key-down does.
+    private func listen(to shortcut: KeyboardShortcuts.Shortcut, _ action: @escaping @MainActor () -> Void) {
+        // The hotkey is registered while this loop runs.
+        let task = Task { @MainActor in
+            // Each key-down runs the action.
+            for await event in KeyboardShortcuts.events(for: shortcut) where event == .keyDown {
+                // Run it.
+                action()
+            }
+        }
+        // Keep the task so stop() can end it.
+        hotkeyTasks.append(task)
     }
 }

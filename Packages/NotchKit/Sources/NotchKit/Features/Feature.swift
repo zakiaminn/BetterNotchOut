@@ -105,6 +105,10 @@ public final class FeatureContext {
     public let logger: Logger
     /// Where tabs are registered.
     private let tabs: TabRegistry
+    /// Where header buttons are registered.
+    private let buttons: HeaderButtonRegistry
+    /// Where status items beside the notch are posted.
+    private let status: StatusRegistry
 
     /// Creates a context.
     /// - Parameters:
@@ -112,7 +116,16 @@ public final class FeatureContext {
     ///   - settings: The shared settings store.
     ///   - permissions: The shared permissions center.
     ///   - tabs: The shared tab registry.
-    public init(featureID: FeatureID, settings: SettingsStore, permissions: PermissionsCenter, tabs: TabRegistry) {
+    ///   - buttons: The shared header-button registry.
+    ///   - status: The shared status registry.
+    public init(
+        featureID: FeatureID,
+        settings: SettingsStore,
+        permissions: PermissionsCenter,
+        tabs: TabRegistry,
+        buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
+        status: StatusRegistry = StatusRegistry()
+    ) {
         // Remember the owner.
         self.featureID = featureID
         // Every context gets a fresh, empty ledger.
@@ -125,6 +138,10 @@ public final class FeatureContext {
         self.logger = Log.feature(featureID.rawValue)
         // Share the tab registry.
         self.tabs = tabs
+        // Share the header-button registry.
+        self.buttons = buttons
+        // Share the status registry.
+        self.status = status
     }
 
     /// Adds a tab to the open island; it's removed automatically when the feature stops.
@@ -139,6 +156,51 @@ public final class FeatureContext {
             // Take the tab away again.
             tabs.remove(id: tab.id)
         }
+    }
+
+    /// Adds a header button to the open island (CORE-08); removed automatically when the feature stops.
+    /// The user still chooses whether it shows, in Settings → Tabs.
+    /// - Parameter button: The button.
+    /// - Returns: A ledger token, to remove the button early.
+    @discardableResult
+    public func addHeaderButton(_ button: IslandHeaderButton) -> ResourceLedger.Token {
+        // Offer the button.
+        buttons.add(button)
+        // Removing it is the release.
+        return resources.track(.registration) { [buttons] in
+            // Take the button away again.
+            buttons.remove(id: button.id)
+        }
+    }
+
+    /// Posts a status item beside the notch (CORE-10); removed automatically when the feature stops.
+    ///
+    /// Call `updateStatus(_:)` to change it and release the token to take it down early.
+    /// - Parameter item: The item.
+    /// - Returns: A ledger token, to remove the item early.
+    @discardableResult
+    public func showStatus(_ item: IslandStatusItem) -> ResourceLedger.Token {
+        // Post the item.
+        status.set(item)
+        // Removing it is the release.
+        return resources.track(.registration) { [status] in
+            // Take the item down.
+            status.remove(id: item.id)
+        }
+    }
+
+    /// Changes a status item already posted with `showStatus(_:)`.
+    /// - Parameter item: The new version, with the same ID.
+    public func updateStatus(_ item: IslandStatusItem) {
+        // Replace it in place.
+        status.set(item)
+    }
+
+    /// Marks one of this feature's tabs as the current activity, or clears it (CORE-06).
+    /// - Parameter tabID: The tab, or nil when the activity ended.
+    public func setActivityTab(_ tabID: String?) {
+        // Forward to the registry.
+        tabs.setActivityTab(tabID)
     }
 
     /// Runs `handler` whenever a setting changes, until the feature stops.
