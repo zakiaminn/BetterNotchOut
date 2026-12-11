@@ -104,6 +104,13 @@ final class NowPlayingFeature: Feature {
             // Open it.
             self?.openDefaultPlayer()
         }
+        // The speed button.
+        model.changeSpeed = { [weak self] rate in
+            // Through MediaRemote or the browser.
+            self?.changeSpeed(rate)
+        }
+        // The browsers the user opted in.
+        model.browserSpeedApps = Set(context.settings[NowPlayingSettings.browserSpeedApps])
         // The player tab, removed automatically on stop.
         context.addTab(
             IslandTab(
@@ -646,6 +653,40 @@ final class NowPlayingFeature: Feature {
         model.send(.refresh)
     }
 
+    /// Changes the playback speed (MUS-11): MediaRemote for apps, JavaScript for opted-in browsers.
+    /// - Parameter rate: The new speed.
+    private func changeSpeed(_ rate: Double) {
+        // Apps take MediaRemote's command and report the new speed back.
+        guard model.isPlayingInBrowser, let bundleID = model.app?.bundleID else {
+            // Send it.
+            model.send(.rate(rate))
+            // Done.
+            return
+        }
+        // The browser's name for the popup.
+        let name = model.app?.name ?? bundleID
+        // Browsers run a line of JavaScript in their tabs.
+        BrowserSpeed.apply(bundleID: bundleID, rate: rate) { [weak self] succeeded in
+            // Gone since.
+            guard let self else { return }
+            // Worked: remember the speed, which the browser won't report.
+            if succeeded {
+                // Show it.
+                model.noteBrowserSpeed(rate)
+            } else {
+                // Say what to turn on.
+                context.showPopup(
+                    IslandPopup(
+                        systemImage: "exclamationmark.triangle",
+                        title: String(
+                            localized: "Turn on Allow JavaScript from Apple Events in \(name)", bundle: .module),
+                        duration: 4))
+                // Note it.
+                context.logger.info("browser speed change refused")
+            }
+        }
+    }
+
     /// Shows the new title in a popup (MUS-01 "show track info").
     private func popUpTitle() {
         // The artist, when there is one.
@@ -715,6 +756,11 @@ final class NowPlayingFeature: Feature {
         context.onSettingChange(NowPlayingSettings.includeBrowsers) { [weak self] _ in
             // Ask again.
             self?.refilter()
+        }
+        // Browsers the speed control may change.
+        context.onSettingChange(NowPlayingSettings.browserSpeedApps) { [weak self] apps in
+            // Keep the model current.
+            self?.model.browserSpeedApps = Set(apps)
         }
         // The user's ignore list.
         context.onSettingChange(NowPlayingSettings.ignoredApps) { [weak self] _ in

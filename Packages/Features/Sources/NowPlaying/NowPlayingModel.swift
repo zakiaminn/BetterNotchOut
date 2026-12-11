@@ -49,6 +49,11 @@ final class NowPlayingModel {
     private(set) var isSpokenWord = false
     /// Synced lyrics for the item, sorted by time; empty when there are none or they're off.
     private(set) var lyrics: [LyricLine] = []
+    /// The playback speed as far as we know: the app's own while it plays, or the one last set in a
+    /// browser (browsers report 1× whatever the page does).
+    private(set) var speed: Double = 1
+    /// Browsers the user let BetterNotchOut change speed in (MUS-11); the feature keeps it current.
+    var browserSpeedApps: Set<String> = []
     /// Why Now Playing can't work on this Mac, or nil when it can.
     var unavailableReason: String?
     /// When the info was last applied; the views compute the position from it.
@@ -58,6 +63,8 @@ final class NowPlayingModel {
     @ObservationIgnored var send: @MainActor (NowPlayingCommand) -> Void = { _ in }
     /// Opens the default player when nothing is playing; the feature sets it.
     @ObservationIgnored var openPlayer: @MainActor () -> Void = {}
+    /// Changes the playback speed; the feature sets it.
+    @ObservationIgnored var changeSpeed: @MainActor (Double) -> Void = { _ in }
     /// The artwork currently decoded, so unchanged artwork isn't decoded again.
     @ObservationIgnored private var artworkID: String?
     /// The process the app info was resolved for.
@@ -206,6 +213,17 @@ final class NowPlayingModel {
         resolveApp(processID: state.processID, bundleID: state.parentBundleID ?? state.bundleID)
         // Podcasts and audiobooks, by app or media type.
         isSpokenWord = spokenWordSkips && Self.isSpokenWord(bundleID: app?.bundleID, mediaType: newInfo.mediaType)
+        // A browser's page keeps its own speed, so a new item there starts at 1×.
+        if isPlayingInBrowser {
+            // Only a new page or video resets it.
+            if isNewItem { speed = 1 }
+        } else if let rate = newInfo.playbackRate, rate > 0 {
+            // Native apps report their speed while playing.
+            speed = rate
+        } else if isNewItem {
+            // Unknown for a new item that isn't playing.
+            speed = 1
+        }
         // Report the most important change.
         if isNewItem { return .newItem }
         // Then playback.
@@ -228,6 +246,34 @@ final class NowPlayingModel {
         isSpokenWord = false
         // No lyrics.
         lyrics = []
+        // Normal speed.
+        speed = 1
+    }
+
+    /// Whether the item plays in a web browser.
+    var isPlayingInBrowser: Bool {
+        // By the app's bundle ID.
+        app?.bundleID.map(Self.isBrowser) ?? false
+    }
+
+    /// Whether the speed control applies: any app but a browser, and browsers the user opted in.
+    var canChangeSpeed: Bool {
+        // Only with an item.
+        guard hasItem else { return false }
+        // Browsers need the user's go-ahead, and a way to run JavaScript.
+        if isPlayingInBrowser {
+            // Opted in and supported.
+            return app?.bundleID.map { browserSpeedApps.contains($0) && BrowserSpeed.supported[$0] != nil } ?? false
+        }
+        // Native apps take MediaRemote's speed command.
+        return true
+    }
+
+    /// Records a speed set in a browser, which won't report it back.
+    /// - Parameter rate: The speed the page now plays at.
+    func noteBrowserSpeed(_ rate: Double) {
+        // Remember it.
+        speed = rate
     }
 
     /// Whether an app's playback should be left out (MUS-15 and the user's choices).

@@ -201,6 +201,14 @@ extension NowPlayingFeature {
                         title: String(localized: "Include browsers", bundle: .module),
                         detail: String(localized: "Show video and music playing in a browser tab.", bundle: .module))
                 },
+                // Speed in browsers.
+                SettingsRow(
+                    id: "browserSpeed", title: String(localized: "Playback speed in browsers", bundle: .module),
+                    section: sources, keywords: ["speed", "rate", "faster", "browser", "javascript", "video"]
+                ) {
+                    // A toggle per browser.
+                    BrowserSpeedRow(settings: settings)
+                },
                 // Ignored apps.
                 SettingsRow(
                     id: "ignoredApps", title: String(localized: "Ignore these apps", bundle: .module),
@@ -251,5 +259,74 @@ extension NowPlayingFeature {
         }
         // Done.
         return choices
+    }
+}
+
+/// A toggle for each browser installed that can change video speed through Apple Events (MUS-11).
+struct BrowserSpeedRow: View {
+    /// Where the list is stored.
+    let settings: SettingsStore
+    /// The browsers installed, looked up once.
+    @State private var browsers = BrowserSpeed.installedBrowsers()
+
+    /// The explanation, then the toggles.
+    var body: some View {
+        // Stacked.
+        VStack(alignment: .leading, spacing: 6) {
+            // What it does and what it needs.
+            Text(
+                "The speed button changes video in these browsers by running a line of JavaScript in their tabs. Each needs \"Allow JavaScript from Apple Events\" turned on (Safari: Develop menu; Chrome-based browsers: View → Developer), and macOS asks once to let BetterNotchOut control it.",
+                bundle: .module
+            )
+            // Small print.
+            .font(.callout)
+            // Dimmed.
+            .foregroundStyle(.secondary)
+            // Wraps.
+            .fixedSize(horizontal: false, vertical: true)
+            // One toggle per browser.
+            ForEach(browsers, id: \.self) { bundleID in
+                // On when listed.
+                Toggle(isOn: binding(for: bundleID)) {
+                    // The browser's name.
+                    Text(Self.name(of: bundleID))
+                }
+            }
+            // None installed.
+            if browsers.isEmpty {
+                // Say so.
+                Text("No supported browser is installed.", bundle: .module)
+                    // Dimmed.
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Whether a browser is in the list, as a binding.
+    /// - Parameter bundleID: The browser.
+    private func binding(for bundleID: String) -> Binding<Bool> {
+        // Read and write the stored list.
+        Binding(
+            get: {
+                // Listed.
+                settings[NowPlayingSettings.browserSpeedApps].contains(bundleID)
+            },
+            set: { isOn in
+                // The current list without it.
+                var apps = settings[NowPlayingSettings.browserSpeedApps].filter { $0 != bundleID }
+                // Added back when on.
+                if isOn { apps.append(bundleID) }
+                // Store it.
+                settings[NowPlayingSettings.browserSpeedApps] = apps
+            })
+    }
+
+    /// A browser's name from its bundle.
+    /// - Parameter bundleID: The browser.
+    static func name(of bundleID: String) -> String {
+        // Its location.
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
+        // Finder's name, without ".app".
+        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
     }
 }

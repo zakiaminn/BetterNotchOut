@@ -246,6 +246,56 @@ struct NowPlayingMinimal: View {
 }
 
 /// A round transport button: previous, play/pause, next, skips, shuffle, repeat.
+/// The playback speed, stepping 1×, 1.25×, 1.5×, 1.75×, 2× and back on each click (MUS-11).
+struct SpeedButton: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// "1.5×", as a button.
+    var body: some View {
+        // The next speed after the current one.
+        Button {
+            // Step on.
+            model.changeSpeed(Self.next(after: model.speed))
+        } label: {
+            // The current speed.
+            Text(Self.label(model.speed))
+                // Small digits that don't jiggle.
+                .font(theme.font(.caption).monospacedDigit().weight(.semibold))
+                // A generous hit area.
+                .frame(minWidth: 34, minHeight: 26)
+                // The whole area is clickable.
+                .contentShape(Rectangle())
+        }
+        // No bezel.
+        .buttonStyle(.plain)
+        // Accent when not at normal speed.
+        .foregroundStyle(abs(model.speed - 1) > 0.01 ? theme.accent : theme.primary)
+        // What VoiceOver reads.
+        .accessibilityLabel(Text("Playback speed", bundle: .module))
+        // And the current value.
+        .accessibilityValue(Text(Self.label(model.speed)))
+        // The tooltip.
+        .help(Text("Playback speed", bundle: .module))
+    }
+
+    /// The speed after `speed` in the cycle, back to 1× after 2×.
+    /// - Parameter speed: The current speed.
+    static func next(after speed: Double) -> Double {
+        // The first offered speed above this one, or 1× again.
+        BrowserSpeed.speeds.first { $0 > speed + 0.01 } ?? 1
+    }
+
+    /// "1×", "1.25×", "1.5×".
+    /// - Parameter speed: The speed.
+    static func label(_ speed: Double) -> String {
+        // Up to two decimals, no trailing zeros.
+        speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+}
+
 struct TransportButton: View {
     /// The SF Symbol.
     let systemImage: String
@@ -529,6 +579,11 @@ struct NowPlayingTabView: View {
                     TransportControls(model: model, size: 19 * theme.layoutScale)
                     // Push to the middle.
                     Spacer(minLength: 0)
+                    // Playback speed, where it can change (MUS-11).
+                    if model.canChangeSpeed {
+                        // Steps through 1× to 2×.
+                        SpeedButton(model: model)
+                    }
                     // Repeat, when the app reports it.
                     if let repeatMode = model.info?.repeatMode, repeatMode > 0 {
                         // Repeat one or all.
