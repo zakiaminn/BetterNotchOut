@@ -121,22 +121,23 @@ struct DesktopLyricsView: View {
         LyricLineText(
             model: model, offset: offset, fallback: model.displayTitle,
             font: .system(size: 24, weight: .semibold, design: .rounded), color: .white,
-            fallbackColor: .white.opacity(0.6))
-            // Long lines shrink before they're cut.
-            .minimumScaleFactor(0.6)
-            // Readable over any wallpaper.
-            .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
-            // Room around the words.
-            .padding(.horizontal, 24)
-            // Only as wide as the words.
-            .fixedSize(horizontal: false, vertical: true)
-            // A soft backing.
-            .padding(.vertical, 8)
-            // The capsule.
-            .background(.black.opacity(0.4), in: Capsule())
-            // Centered in the window.
-            .frame(width: Self.size.width, height: Self.size.height)
-            // One element for VoiceOver.
-            .accessibilityElement(children: .combine)
+            fallbackColor: .white.opacity(0.6)
+        )
+        // Long lines shrink before they're cut.
+        .minimumScaleFactor(0.6)
+        // Readable over any wallpaper.
+        .shadow(color: .black.opacity(0.6), radius: 3, y: 1)
+        // Room around the words.
+        .padding(.horizontal, 24)
+        // Its natural height, so the capsule hugs the words.
+        .fixedSize(horizontal: false, vertical: true)
+        // A soft backing.
+        .padding(.vertical, 8)
+        // The capsule.
+        .background(.black.opacity(0.4), in: Capsule())
+        // Centered in the window.
+        .frame(width: Self.size.width, height: Self.size.height)
+        // One element for VoiceOver.
+        .accessibilityElement(children: .combine)
     }
 }
