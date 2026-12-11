@@ -6,9 +6,9 @@ import SwiftUI
 /// The island: a shape hanging from the top edge (or floating just below it), sized for the
 /// current presentation, with the closed wings, the open panel or a popup inside it.
 ///
-/// Nothing in here animates on its own. The outline's size and corners come from the island's
-/// outline animator, one value per display refresh while it moves; everything else arrives inside
-/// the motion system's `withAnimation`. A closed island renders once and then sits idle; the only
+/// Nothing in here animates on its own and nothing uses SwiftUI animations: the island's pose
+/// (outline, content fades, visibility) comes from the island's frame animator, one value per
+/// display refresh while it moves. A closed island renders once and then sits idle; the only
 /// timer is the pill clock's once-a-minute tick on displays without a notch.
 struct IslandRootView: View {
     /// The island's state.
@@ -24,18 +24,53 @@ struct IslandRootView: View {
         let layout = island.layout
         // The look from the Appearance settings.
         let theme = services.theme
-        // Whether the background uses its expanded look.
-        let isExpanded = presentation == .open || presentation == .popup
-        // The fill and the content inside the moving outline.
-        OutlinedIsland(animator: island.outline, flaresTop: layout.style == .notch) { shape in
+        // This frame's pose.
+        let pose = island.pose.current
+        // This frame's outline.
+        let outline = pose.outline
+        // Its shape.
+        let shape = IslandShape(
+            topCornerRadius: outline.topRadius, bottomCornerRadius: outline.bottomRadius,
+            flaresTop: layout.style == .notch)
+        // Stack the fill and the content, anchored to the top edge.
+        ZStack(alignment: .top) {
             // Black, glass or a custom fill.
-            IslandBackground(theme: theme, shape: shape, isExpanded: isExpanded)
-        } content: {
-            // The content, anchored to the top edge.
-            content(presentation: presentation, layout: layout)
+            IslandBackground(theme: theme, shape: shape, expansion: pose.expansion)
+            // The resting island's wings and clock, while resting or still fading.
+            if presentation == .closed || presentation == .peek || IslandPose.isPresent(pose.wings) {
+                // Laid out at this frame's size.
+                ClosedIslandContent(
+                    layout: layout, bodySize: pose.bodySize(style: layout.style),
+                    flare: pose.flareWidth(style: layout.style), services: services
+                )
+                // Fades in and out with the pose.
+                .opacity(pose.wings)
+            }
+            // The open panel, while open or still fading.
+            if presentation == .open || IslandPose.isPresent(pose.open) {
+                // Laid out at full open size and revealed by the clip as the shape grows.
+                OpenPanelView(island: island, services: services, layout: layout)
+                    // Fades with the pose.
+                    .opacity(IslandPose.opacity(pose.open))
+                    // And, without Reduce Motion, grows slightly from the top edge.
+                    .scaleEffect(services.motion.contentScale(at: pose.open), anchor: .top)
+            }
+            // A popup's icon and text, while up or still fading.
+            if presentation == .popup || IslandPose.isPresent(pose.popup), let popup = island.shownPopup {
+                // Laid out at full popup size.
+                PopupContentView(popup: popup, layout: layout)
+                    // Fades with the pose.
+                    .opacity(IslandPose.opacity(pose.popup))
+                    // Same growth as the panel.
+                    .scaleEffect(services.motion.contentScale(at: pose.popup), anchor: .top)
+            }
         }
+        // This frame's size.
+        .frame(width: outline.width, height: outline.height, alignment: .top)
+        // Content never spills outside the outline.
+        .clipShape(shape)
         // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
-        .opacity(opacity(for: presentation))
+        .opacity(opacity(for: pose))
         // Island views and feature tabs read the theme from the environment.
         .environment(\.islandTheme, theme)
         // Fill the panel and pin the island to its top-center.
@@ -46,104 +81,17 @@ struct IslandRootView: View {
         .accessibilityLabel(Text("BetterNotchOut island", bundle: .module))
     }
 
-    /// What sits inside the outline for a presentation.
-    /// - Parameters:
-    ///   - presentation: What's showing.
-    ///   - layout: Sizes for this display.
-    private func content(presentation: IslandPresentation, layout: IslandLayout) -> some View {
-        // Stacked, anchored to the top edge.
-        ZStack(alignment: .top) {
-            // The resting island's wings and clock.
-            if presentation == .closed || presentation == .peek {
-                // Laid out at the current size.
-                ClosedIslandContent(layout: layout, presentation: presentation, services: services)
-            }
-            // The open panel.
-            if presentation == .open {
-                // Laid out at full open size and revealed by the clip as the shape grows.
-                OpenPanelView(island: island, services: services, layout: layout)
-                    // Fades (and, without Reduce Motion, scales) in and out.
-                    .transition(services.motion.contentTransition)
-            }
-            // A popup's icon and text.
-            if presentation == .popup, let popup = island.popup {
-                // Laid out at full popup size.
-                PopupContentView(popup: popup, layout: layout)
-                    // Same transition as the panel.
-                    .transition(services.motion.contentTransition)
-            }
-        }
-    }
-
-    /// How opaque the island is for a presentation.
-    /// - Parameter presentation: What's showing.
-    private func opacity(for presentation: IslandPresentation) -> Double {
+    /// How opaque the island is at a pose.
+    /// - Parameter pose: This frame's pose.
+    private func opacity(for pose: IslandPose) -> Double {
         // Shorthand.
         let settings = services.settings
-        // Off screen.
-        if presentation == .hidden { return 0 }
         // Invisible until hover (BEH-01): status items count as activities and keep it visible.
-        if presentation == .closed && settings[BehaviorSettings.invisibleUntilHover] && !services.status.hasItems {
-            // Not zero: fully clear pixels would let the pointer fall through to the menu bar.
-            return 0.01
-        }
-        // Fully visible.
-        return 1
-    }
-}
-
-/// A background and content sized and clipped to the outline animator's current outline.
-///
-/// Only this view reads the animator, so while the outline moves SwiftUI re-evaluates just this
-/// body and the background; the content was built by the parent and stays as it is.
-struct OutlinedIsland<Background: View, Content: View>: View {
-    /// Moves the outline frame by frame.
-    let animator: OutlineAnimator
-    /// Whether the top corners flare outward (notch style) rather than round inward (pill).
-    let flaresTop: Bool
-    /// Draws the fill for an outline.
-    let background: (IslandShape) -> Background
-    /// What sits inside.
-    let content: Content
-
-    /// Creates the view.
-    /// - Parameters:
-    ///   - animator: Moves the outline.
-    ///   - flaresTop: Whether the top corners flare outward.
-    ///   - background: Draws the fill for an outline.
-    ///   - content: What sits inside.
-    init(
-        animator: OutlineAnimator, flaresTop: Bool, @ViewBuilder background: @escaping (IslandShape) -> Background,
-        @ViewBuilder content: () -> Content
-    ) {
-        // Keep the animator.
-        self.animator = animator
-        // Keep the corner style.
-        self.flaresTop = flaresTop
-        // Keep the fill.
-        self.background = background
-        // Build the content once.
-        self.content = content()
-    }
-
-    /// The fill and content at the current outline's size, clipped to it.
-    var body: some View {
-        // This frame's outline.
-        let outline = animator.current
-        // Its shape.
-        let shape = IslandShape(
-            topCornerRadius: outline.topRadius, bottomCornerRadius: outline.bottomRadius, flaresTop: flaresTop)
-        // Fill under content, anchored to the top edge.
-        ZStack(alignment: .top) {
-            // The fill.
-            background(shape)
-            // The content.
-            content
-        }
-        // This frame's size.
-        .frame(width: outline.width, height: outline.height, alignment: .top)
-        // Content never spills outside the outline.
-        .clipShape(shape)
+        let fadesWhenClosed = settings[BehaviorSettings.invisibleUntilHover] && !services.status.hasItems
+        // The resting pill dims to 1 %: not zero, or the pointer would fall through to the menu bar.
+        let dimming = fadesWhenClosed ? 0.99 * IslandPose.opacity(pose.closed) : 0
+        // Off screen when hidden, dimmed while resting invisibly, otherwise fully visible.
+        return IslandPose.opacity(pose.visibility) * (1 - dimming)
     }
 }
 
@@ -152,8 +100,10 @@ struct OutlinedIsland<Background: View, Content: View>: View {
 struct ClosedIslandContent: View {
     /// Sizes for this display.
     let layout: IslandLayout
-    /// Closed or peek.
-    let presentation: IslandPresentation
+    /// The island body's size this frame (inside the flares).
+    let bodySize: CGSize
+    /// Each top flare's width this frame.
+    let flare: CGFloat
     /// The shared services.
     let services: IslandServices
     /// The theme.
@@ -161,10 +111,6 @@ struct ClosedIslandContent: View {
 
     /// Wing, middle, wing.
     var body: some View {
-        // The body's size (inside the flares).
-        let body = layout.bodySize(for: presentation)
-        // The flares on each side of a notch-hugging island.
-        let flare = layout.style == .notch ? layout.topRadius(for: presentation) : 0
         // Side by side.
         HStack(spacing: 0) {
             // The leading status item.
@@ -181,7 +127,7 @@ struct ClosedIslandContent: View {
                 .frame(width: layout.statusWingWidth)
         }
         // The body's size, with the content centered vertically.
-        .frame(width: body.width, height: body.height)
+        .frame(width: bodySize.width, height: bodySize.height)
         // Clear the flares.
         .padding(.horizontal, flare)
     }
