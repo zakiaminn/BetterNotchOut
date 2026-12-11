@@ -110,6 +110,8 @@ targets:
         INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3."
         # Why the app asks to control browsers (the speed button, MUS-11).
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut changes the speed of video playing in this browser when you use the speed button."
+        # Keys with no INFOPLIST_KEY_ setting (System Audio Recording's reason), merged in.
+        INFOPLIST_FILE: App/Info.plist
         # Hardened runtime, as for any distributed Mac app.
         ENABLE_HARDENED_RUNTIME: YES
         # The hardened runtime's exceptions: Apple Events only.
