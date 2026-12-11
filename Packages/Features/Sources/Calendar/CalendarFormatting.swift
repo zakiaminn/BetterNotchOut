@@ -106,4 +106,47 @@ enum CalendarFormatting {
         // The weekday, day and month.
         return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
+
+    /// The line under an Up Next event. Today it's the time and a countdown ("10:00 · in 25 min"); on a later
+    /// day it's the day and the time ("Monday · 10:00"), so an event days away doesn't read as a long count of
+    /// hours or as today.
+    /// - Parameters:
+    ///   - event: The event.
+    ///   - now: The moment.
+    ///   - calendar: The calendar for "today".
+    static func upNextLine(for event: CalendarEvent, now: Date, calendar: Calendar) -> String {
+        // Running now, or starting later today.
+        if event.isRunning(at: now) || calendar.isDate(event.start, inSameDayAs: now) {
+            // All day needs no countdown.
+            if event.isAllDay { return startTime(of: event) }
+            // The time and how long until it starts or ends.
+            return "\(startTime(of: event)) · \(countdown(to: event, now: now))"
+        }
+        // A later day: which day, then the time.
+        return "\(dayName(event.start, calendar: calendar, now: now)) · \(startTime(of: event))"
+    }
+
+    /// A short day name: "Tomorrow", the weekday within the coming week, or the month and day further out.
+    /// - Parameters:
+    ///   - day: The day.
+    ///   - calendar: The calendar for "today" and the time zone.
+    ///   - now: The moment.
+    static func dayName(_ day: Date, calendar: Calendar, now: Date) -> String {
+        // Today.
+        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "Today", bundle: .module) }
+        // Tomorrow.
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(day, inSameDayAs: tomorrow)
+        {
+            // Tomorrow.
+            return String(localized: "Tomorrow", bundle: .module)
+        }
+        // Whole days between the two.
+        let days =
+            calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: day)).day
+            ?? 0
+        // Formats in the calendar's own time zone.
+        let style = Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone)
+        // Within the coming week the weekday is enough; further out, the month and day.
+        return days < 7 ? day.formatted(style.weekday(.wide)) : day.formatted(style.month(.abbreviated).day())
+    }
 }

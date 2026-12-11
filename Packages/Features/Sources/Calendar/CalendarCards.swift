@@ -245,16 +245,14 @@ struct UpNextCard: View {
                     .foregroundStyle(theme.primary)
                     // One line.
                     .lineLimit(1)
-                // "10:00 · in 5 min".
-                Text(
-                    "\(CalendarFormatting.startTime(of: event)) · \(CalendarFormatting.countdown(to: event, now: now))"
-                )
-                // Small.
-                .font(theme.font(.caption))
-                // Secondary.
-                .foregroundStyle(theme.secondary)
-                // One line.
-                .lineLimit(1)
+                // "10:00 · in 5 min" today, "Monday · 10:00" on a later day.
+                Text(CalendarFormatting.upNextLine(for: event, now: now, calendar: model.calendar))
+                    // Small.
+                    .font(theme.font(.caption))
+                    // Secondary.
+                    .foregroundStyle(theme.secondary)
+                    // One line.
+                    .lineLimit(1)
             }
             // Push Join right.
             Spacer(minLength: 4)

@@ -214,6 +214,36 @@ struct CalendarModelTests {
             isDeclined: declined, meetingLink: meeting)
     }
 
+    /// Up Next counts down today, and names the day for later events instead of counting hours.
+    @Test func upNextLineNamesLaterDays() {
+        // In 25 minutes: the time and a countdown.
+        let soon = CalendarFormatting.upNextLine(for: event("Standup", in: 25), now: now, calendar: calendar)
+        // Counts down.
+        #expect(soon.hasSuffix("· in 25 mins"))
+        // Tomorrow at 9:00.
+        let tomorrow = CalendarFormatting.upNextLine(for: event("Review", in: 23 * 60), now: now, calendar: calendar)
+        // Named, not counted.
+        #expect(tomorrow.hasPrefix("Tomorrow · "))
+        // Sunday at 1:00, 63 hours away.
+        let later = event("Lecture", in: 63 * 60)
+        // The line for it.
+        let line = CalendarFormatting.upNextLine(for: later, now: now, calendar: calendar)
+        // The weekday in Berlin.
+        let weekday = later.start.formatted(
+            Date.FormatStyle(calendar: calendar, timeZone: calendar.timeZone).weekday(.wide))
+        // Starts with the weekday and has no countdown.
+        #expect(line.hasPrefix("\(weekday) · ") && !line.contains(" in "))
+        // Ten days out: the month and day instead of a weekday.
+        let far = CalendarFormatting.dayName(now.addingTimeInterval(10 * 86_400), calendar: calendar, now: now)
+        // Not a weekday name.
+        #expect(far != weekday && !far.isEmpty)
+        // Running: how long is left.
+        let running = CalendarFormatting.upNextLine(
+            for: event("Call", in: -5, length: 30), now: now, calendar: calendar)
+        // Counts the rest.
+        #expect(running.hasSuffix("25 mins left"))
+    }
+
     /// Without access, nothing is read and the model says so.
     @Test func withoutAccessShowsNothing() async {
         // A store that refuses.
