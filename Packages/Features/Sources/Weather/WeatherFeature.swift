@@ -189,8 +189,8 @@ final class WeatherFeature: Feature {
         case .failure(let error):
             // Keep any older report; flag the failure.
             model.failed = true
-            // Logged without the place.
-            context.logger.error("weather request failed: \(error.localizedDescription, privacy: .public)")
+            // Logged privately: a network error's text can carry the URL, and with it the coordinates.
+            context.logger.error("weather request failed: \(error.localizedDescription, privacy: .private)")
         }
     }
 
