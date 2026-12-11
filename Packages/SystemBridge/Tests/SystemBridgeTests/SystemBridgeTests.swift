@@ -160,3 +160,26 @@ struct SystemBridgeTests {
         #expect(PrivateFramework(path: "/System/Library/PrivateFrameworks/DoesNotExist.framework/DoesNotExist") == nil)
     }
 }
+
+/// Key strokes from the shared tap (CLIP-10). The tap itself needs Input Monitoring, so only the
+/// stroke logic is tested here.
+@Suite("Key strokes")
+struct KeyStrokeTests {
+    /// Modifiers and special keys are recognized.
+    @Test func classifies() {
+        // A plain "a".
+        let plain = KeyStroke(characters: "a", keyCode: 0, flags: 0)
+        // Typing, not a shortcut.
+        #expect(!plain.hasCommandModifiers && !plain.movesCaret && !plain.isDeleteBackward)
+        // ⌘A.
+        let command = KeyStroke(characters: "a", keyCode: 0, flags: CGEventFlags.maskCommand.rawValue)
+        // A shortcut.
+        #expect(command.hasCommandModifiers)
+        // ⌥A types a character, so it's not a shortcut.
+        #expect(!KeyStroke(characters: "å", keyCode: 0, flags: CGEventFlags.maskAlternate.rawValue).hasCommandModifiers)
+        // Left arrow moves the caret.
+        #expect(KeyStroke(characters: "", keyCode: 123, flags: 0).movesCaret)
+        // Delete.
+        #expect(KeyStroke(characters: "\u{7f}", keyCode: 51, flags: 0).isDeleteBackward)
+    }
+}

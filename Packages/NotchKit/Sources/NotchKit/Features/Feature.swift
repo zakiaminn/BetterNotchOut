@@ -255,6 +255,35 @@ public final class FeatureContext {
         activities.post(popup)
     }
 
+    /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,
+    /// a file dragged onto the island). Unlike the tab's shortcut it never closes the island.
+    /// - Parameter tabID: The tab.
+    public func openTab(_ tabID: String) {
+        // Hand it to the displays.
+        activities.requestOpenTab(tabID)
+    }
+
+    /// Closes the island under the pointer, e.g. after pasting from it so the result shows.
+    public func closeIsland() {
+        // Hand it to the displays.
+        activities.requestCloseIsland()
+    }
+
+    /// Makes files dragged onto the island land in this feature (FILE-01); removed automatically
+    /// when the feature stops.
+    /// - Parameter target: The tab to open while dragging and what to do with dropped files.
+    /// - Returns: A ledger token, to remove the target early.
+    @discardableResult
+    public func setFileDropTarget(_ target: IslandFileDropTarget) -> ResourceLedger.Token {
+        // Install it.
+        activities.setFileDropTarget(target)
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in
+            // Only if it's still ours.
+            activities.removeFileDropTarget(tabID: target.tabID)
+        }
+    }
+
     /// Marks one of this feature's tabs as the current activity, or clears it (CORE-06).
     /// - Parameter tabID: The tab, or nil when the activity ended.
     public func setActivityTab(_ tabID: String?) {

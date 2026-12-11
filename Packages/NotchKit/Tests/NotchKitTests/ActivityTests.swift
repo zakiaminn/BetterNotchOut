@@ -162,6 +162,40 @@ struct ActivityTests {
         #expect(!context.isShowingActivity(id: "test.two"))
     }
 
+    /// Tab requests reach the displays, and a file drop target goes away when its feature stops.
+    @Test func tabRequestsAndFileDrops() throws {
+        // Shared services.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // The center under test.
+        let center = ActivityCenter()
+        // Requests seen by the "displays".
+        var opened: [String] = []
+        // Listen like the coordinator does.
+        center.openTabHandler = { opened.append($0) }
+        // A context like the registry builds.
+        let context = FeatureContext(
+            featureID: "test", settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry(),
+            activities: center)
+        // Ask for a tab.
+        context.openTab("shelf")
+        // Forwarded.
+        #expect(opened == ["shelf"])
+        // Files dropped so far.
+        var dropped: [URL] = []
+        // Take files.
+        context.setFileDropTarget(IslandFileDropTarget(tabID: "shelf") { dropped += $0 })
+        // Installed.
+        #expect(center.fileDropTarget?.tabID == "shelf")
+        // Deliver one.
+        center.fileDropTarget?.accept([URL(fileURLWithPath: "/tmp/a")])
+        // Received.
+        #expect(dropped.count == 1)
+        // Stopping removes it.
+        context.resources.releaseAll()
+        // Gone.
+        #expect(center.fileDropTarget == nil)
+    }
+
     /// A held peek doesn't open after the hover delay; a click still opens.
     @Test func heldPeekWaitsForClick() throws {
         // A fresh closed island.
