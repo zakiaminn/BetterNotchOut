@@ -206,12 +206,14 @@ actor SystemShortcutsRunner: ShortcutsRunning {
                 // Done.
                 return status
             }
-            // The stream ended without a status; treat it as a failure.
+            // No status: the wait was cancelled, which ends the stream early; treat it as a failure.
             return -1
         } onCancel: {
             // Hop onto the actor to stop it.
             Task { [weak self] in await self?.terminate(id) }
         }
+        // A cancelled wait ends at once, so the handler's hop may arrive after the process is forgotten: stop it here.
+        if Task.isCancelled { terminate(id) }
         // It finished; the watchdog can stand down.
         watchdog.cancel()
         // Forget the process.
