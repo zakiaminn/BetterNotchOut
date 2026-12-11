@@ -1,0 +1,536 @@
+// AppKit provides NSColor.
+import AppKit
+// NotchUI provides the island's theme.
+import NotchUI
+// SwiftUI provides the view types.
+import SwiftUI
+// SystemBridge provides the commands.
+import SystemBridge
+
+/// The artwork, or the app's icon, or a note symbol, clipped to a rounded square.
+struct ArtworkView: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// The side length in points.
+    let size: CGFloat
+    /// Square corners instead of rounded ones (MUS-03).
+    var square = false
+
+    /// The picture.
+    var body: some View {
+        // The best picture available.
+        Group {
+            // Artwork first.
+            if let artwork = model.artwork {
+                // Fill the square.
+                Image(nsImage: artwork).resizable().aspectRatio(contentMode: .fill)
+            } else if let icon = model.app?.icon {
+                // Then the app's icon, which has its own shape.
+                Image(nsImage: icon).resizable().aspectRatio(contentMode: .fit)
+            } else {
+                // Then a note on a faint tile.
+                Image(systemName: "music.note")
+                    // A size that suits the tile.
+                    .font(.system(size: size * 0.45, weight: .semibold))
+                    // Dimmed.
+                    .foregroundStyle(.white.opacity(0.7))
+                    // Centered on the tile.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // The tile.
+                    .background(.white.opacity(0.12))
+            }
+        }
+        // The square.
+        .frame(width: size, height: size)
+        // Rounded unless square was asked for.
+        .clipShape(RoundedRectangle(cornerRadius: square ? 2 : size * 0.22, style: .continuous))
+        // Decorative: the title says what's playing.
+        .accessibilityHidden(true)
+    }
+}
+
+/// The bars in the artwork's color (or white in monochrome).
+struct NowPlayingBars: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Whether to tint from the artwork.
+    let tinted: Bool
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The bars.
+    var body: some View {
+        // Animated while playing.
+        EqualizerBars(isAnimating: model.isPlaying, color: color)
+            // Decorative.
+            .accessibilityHidden(true)
+    }
+
+    /// The bars' color.
+    private var color: NSColor {
+        // White in monochrome, without tinting, or without artwork.
+        guard tinted, !theme.monochrome, let accent = model.accent else { return .white }
+        // The artwork's color.
+        return NSColor(
+            srgbRed: CGFloat(accent.red), green: CGFloat(accent.green), blue: CGFloat(accent.blue), alpha: 1)
+    }
+}
+
+/// The left wing of the closed island: artwork, and the title when the user wants it always.
+struct NowPlayingLeadingWing: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Whether the title shows beside the artwork.
+    let showsTitle: Bool
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// Artwork, then the title.
+    var body: some View {
+        // Side by side.
+        HStack(spacing: 6) {
+            // The artwork, small.
+            ArtworkView(model: model, size: 20 * theme.layoutScale)
+            // The title, when wanted.
+            if showsTitle {
+                // One line, cut off at the end.
+                Text(model.displayTitle)
+                    // Pill text.
+                    .font(theme.font(.pill))
+                    // White.
+                    .foregroundStyle(theme.primary)
+                    // One line.
+                    .lineLimit(1)
+                    // Fade out rather than leaving a hard edge.
+                    .truncationMode(.tail)
+                // Push everything left.
+                Spacer(minLength: 0)
+            }
+        }
+        // A little air from the rounded edge.
+        .padding(.leading, showsTitle ? 10 : 0)
+        // Fill the wing.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // One element for VoiceOver.
+        .accessibilityElement(children: .ignore)
+        // What's playing.
+        .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .module))
+    }
+}
+
+/// The right wing of the closed island: the bars.
+struct NowPlayingTrailingWing: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Whether to tint from the artwork.
+    let tinted: Bool
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The bars, small and centered.
+    var body: some View {
+        // The bars.
+        NowPlayingBars(model: model, tinted: tinted)
+            // Small.
+            .frame(width: 16 * theme.layoutScale, height: 13 * theme.layoutScale)
+            // Centered in the wing.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// One wing when another activity shares the island: the artwork alone.
+struct NowPlayingMinimal: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The artwork, centered.
+    var body: some View {
+        // Small artwork.
+        ArtworkView(model: model, size: 18 * theme.layoutScale)
+            // Centered.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // One element for VoiceOver.
+            .accessibilityElement(children: .ignore)
+            // What's playing.
+            .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .module))
+    }
+}
+
+/// A round transport button: previous, play/pause, next, skips, shuffle, repeat.
+struct TransportButton: View {
+    /// The SF Symbol.
+    let systemImage: String
+    /// What VoiceOver reads and the tooltip shows.
+    let label: String
+    /// The symbol's size.
+    var size: CGFloat = 15
+    /// Whether it's switched on (shuffle, repeat).
+    var isActive = false
+    /// What it does.
+    let action: () -> Void
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The button.
+    var body: some View {
+        // A plain button.
+        Button(action: action) {
+            // The symbol.
+            Image(systemName: systemImage)
+                // Its size.
+                .font(.system(size: size, weight: .semibold))
+                // A generous hit area.
+                .frame(width: size + 14, height: size + 14)
+                // The whole square is clickable.
+                .contentShape(Rectangle())
+        }
+        // No bezel.
+        .buttonStyle(.plain)
+        // Accent when on, white otherwise.
+        .foregroundStyle(isActive ? theme.accent : theme.primary)
+        // Tooltip.
+        .help(label)
+        // VoiceOver.
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// Previous, play/pause and next, or 15-second skips for podcasts (MUS-10).
+struct TransportControls: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// The play/pause symbol's size; the others are smaller.
+    var size: CGFloat = 18
+
+    /// The three buttons.
+    var body: some View {
+        // Side by side.
+        HStack(spacing: 4) {
+            // Back.
+            if model.isSpokenWord {
+                // 15 seconds back.
+                TransportButton(
+                    systemImage: "gobackward.15", label: String(localized: "Back 15 Seconds", bundle: .module),
+                    size: size * 0.8
+                ) { model.send(.skipBackward) }
+            } else {
+                // Previous track.
+                TransportButton(
+                    systemImage: "backward.fill", label: String(localized: "Previous", bundle: .module),
+                    size: size * 0.8
+                ) { model.send(.previousTrack) }
+            }
+            // Play or pause; opens the default player when nothing is loaded.
+            TransportButton(
+                systemImage: model.isPlaying ? "pause.fill" : "play.fill",
+                label: model.isPlaying
+                    ? String(localized: "Pause", bundle: .module) : String(localized: "Play", bundle: .module),
+                size: size
+            ) {
+                // Something loaded: toggle it.
+                if model.hasItem { model.send(.togglePlayPause) } else { model.openPlayer() }
+            }
+            // Forward.
+            if model.isSpokenWord {
+                // 15 seconds forward.
+                TransportButton(
+                    systemImage: "goforward.15", label: String(localized: "Forward 15 Seconds", bundle: .module),
+                    size: size * 0.8
+                ) { model.send(.skipForward) }
+            } else {
+                // Next track.
+                TransportButton(
+                    systemImage: "forward.fill", label: String(localized: "Next", bundle: .module), size: size * 0.8
+                ) { model.send(.nextTrack) }
+            }
+        }
+    }
+}
+
+/// The hover view: a mini player below the notch (MUS-02).
+struct NowPlayingMiniPlayer: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Square artwork.
+    let squareArtwork: Bool
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// Artwork, titles, buttons.
+    var body: some View {
+        // One row.
+        HStack(spacing: 12) {
+            // The artwork.
+            ArtworkView(model: model, size: 44 * theme.layoutScale, square: squareArtwork)
+            // Title over subtitle.
+            VStack(alignment: .leading, spacing: 2) {
+                // The title.
+                Text(model.displayTitle)
+                    // Body, semibold.
+                    .font(theme.font(.body).weight(.semibold))
+                    // White.
+                    .foregroundStyle(theme.primary)
+                    // One line.
+                    .lineLimit(1)
+                // Artist and album.
+                Text(model.displaySubtitle)
+                    // Caption.
+                    .font(theme.font(.caption))
+                    // Dimmed.
+                    .foregroundStyle(theme.secondary)
+                    // One line.
+                    .lineLimit(1)
+            }
+            // Room between the text and the buttons.
+            Spacer(minLength: 8)
+            // The controls.
+            TransportControls(model: model, size: 17 * theme.layoutScale)
+        }
+        // Inner padding.
+        .padding(.horizontal, 16)
+        // A little space above the rounded bottom.
+        .padding(.bottom, 6)
+    }
+}
+
+/// A thin progress bar the user can drag to seek (MUS-03).
+struct ProgressScrubber: View {
+    /// The position, 0…1.
+    let fraction: Double
+    /// The bar's color.
+    let tint: Color
+    /// Whether dragging seeks.
+    let isEnabled: Bool
+    /// Called with the chosen fraction when the drag ends.
+    let onSeek: (Double) -> Void
+    /// The fraction under the finger while dragging.
+    @State private var dragFraction: Double?
+
+    /// Track and fill.
+    var body: some View {
+        // Needs its width to map drags.
+        GeometryReader { proxy in
+            // The fraction to draw.
+            let shown = min(max(dragFraction ?? fraction, 0), 1)
+            // Track under fill.
+            ZStack(alignment: .leading) {
+                // The track.
+                Capsule().fill(.white.opacity(0.18))
+                // The fill.
+                Capsule().fill(tint).frame(width: proxy.size.width * shown)
+            }
+            // Taller while dragging, so it's easy to see.
+            .frame(height: dragFraction == nil ? 4 : 6)
+            // Centered vertically in the hit area.
+            .frame(maxHeight: .infinity)
+            // The whole area takes drags.
+            .contentShape(Rectangle())
+            // Drag to seek.
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        // Only when seeking is possible.
+                        guard isEnabled, proxy.size.width > 0 else { return }
+                        // Follow the finger.
+                        dragFraction = value.location.x / proxy.size.width
+                    }
+                    .onEnded { value in
+                        // Only when seeking is possible.
+                        guard isEnabled, proxy.size.width > 0 else { return }
+                        // Seek where the finger lifted.
+                        onSeek(min(max(value.location.x / proxy.size.width, 0), 1))
+                        // Back to following playback.
+                        dragFraction = nil
+                    })
+        }
+        // A comfortable hit area.
+        .frame(height: 14)
+        // VoiceOver adjusts it like a slider.
+        .accessibilityElement()
+        // Its name.
+        .accessibilityLabel(Text("Position", bundle: .module))
+        // Its value.
+        .accessibilityValue(Text("\(Int(fraction * 100)) percent", bundle: .module))
+    }
+}
+
+/// The Now Playing tab: the full player (MUS-03).
+struct NowPlayingTabView: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Square artwork.
+    let squareArtwork: Bool
+    /// Whether to tint from the artwork.
+    let tinted: Bool
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// Artwork beside titles, progress and controls; or a message when nothing plays.
+    var body: some View {
+        // Nothing can work: say why.
+        if let reason = model.unavailableReason {
+            // A centered message.
+            message(systemImage: "exclamationmark.triangle", text: reason)
+        } else if model.hasItem {
+            // The player.
+            player
+        } else {
+            // Nothing loaded: offer to start the default player.
+            VStack(spacing: 10) {
+                // Explain.
+                message(
+                    systemImage: "music.note", text: String(localized: "Nothing is playing", bundle: .module))
+                // A play button opens the default player.
+                TransportControls(model: model, size: 18 * theme.layoutScale)
+            }
+        }
+    }
+
+    /// The full player.
+    private var player: some View {
+        // Artwork on the left, everything else on the right.
+        HStack(alignment: .center, spacing: 16) {
+            // Big artwork.
+            ArtworkView(model: model, size: 92 * theme.layoutScale, square: squareArtwork)
+            // Titles, progress, controls.
+            VStack(alignment: .leading, spacing: 6) {
+                // Title.
+                Text(model.displayTitle)
+                    // Header weight.
+                    .font(theme.font(.body).weight(.semibold))
+                    // White.
+                    .foregroundStyle(theme.primary)
+                    // One line.
+                    .lineLimit(1)
+                // Artist and album.
+                Text(model.displaySubtitle)
+                    // Caption.
+                    .font(theme.font(.caption))
+                    // Dimmed.
+                    .foregroundStyle(theme.secondary)
+                    // One line.
+                    .lineLimit(1)
+                // Progress, updated once a second while playing.
+                progress
+                // The controls, centered under the progress bar.
+                HStack(spacing: 6) {
+                    // Shuffle, when the app reports it.
+                    if let shuffle = model.info?.shuffleMode, shuffle > 0 {
+                        // Shuffle.
+                        TransportButton(
+                            systemImage: "shuffle", label: String(localized: "Shuffle", bundle: .module), size: 12,
+                            isActive: shuffle >= 2
+                        ) { model.send(.advanceShuffle) }
+                    }
+                    // Push to the middle.
+                    Spacer(minLength: 0)
+                    // Previous, play/pause, next.
+                    TransportControls(model: model, size: 19 * theme.layoutScale)
+                    // Push to the middle.
+                    Spacer(minLength: 0)
+                    // Repeat, when the app reports it.
+                    if let repeatMode = model.info?.repeatMode, repeatMode > 0 {
+                        // Repeat one or all.
+                        TransportButton(
+                            systemImage: repeatMode == 2 ? "repeat.1" : "repeat",
+                            label: String(localized: "Repeat", bundle: .module), size: 12, isActive: repeatMode >= 2
+                        ) { model.send(.advanceRepeat) }
+                    }
+                }
+            }
+        }
+        // Inner padding.
+        .padding(.horizontal, 20)
+        // A little vertical air.
+        .padding(.vertical, 10)
+        // Fill the tab.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The progress bar with elapsed and remaining time.
+    private var progress: some View {
+        // Ticks once a second, only while playing and while the tab is on screen.
+        TimelineView(.animation(minimumInterval: 1, paused: !model.isPlaying)) { context in
+            // The length, when known.
+            let duration = model.info?.duration ?? 0
+            // The position now.
+            let position = model.position(at: model.isPlaying ? context.date : model.updatedAt) ?? 0
+            // Bar above the two times.
+            VStack(spacing: 2) {
+                // The bar.
+                ProgressScrubber(
+                    fraction: duration > 0 ? position / duration : 0, tint: tint, isEnabled: duration > 0
+                ) { fraction in
+                    // Seek to the chosen point.
+                    model.send(.seek(fraction * duration))
+                }
+                // Elapsed and remaining.
+                HStack {
+                    // Elapsed.
+                    Text(Self.format(position))
+                    // Space between.
+                    Spacer()
+                    // Remaining, when the length is known.
+                    Text(duration > 0 ? "-" + Self.format(max(duration - position, 0)) : "")
+                }
+                // Small digits that don't jiggle.
+                .font(theme.font(.caption).monospacedDigit())
+                // Dimmed.
+                .foregroundStyle(theme.secondary)
+            }
+        }
+    }
+
+    /// The accent for the progress bar.
+    private var tint: Color {
+        // White in monochrome or without tinting.
+        guard tinted, !theme.monochrome, let accent = model.accent else { return theme.primary }
+        // The artwork's color.
+        return accent.color
+    }
+
+    /// A symbol over a line of text, centered.
+    /// - Parameters:
+    ///   - systemImage: The symbol.
+    ///   - text: The text.
+    private func message(systemImage: String, text: String) -> some View {
+        // Stacked.
+        VStack(spacing: 6) {
+            // The symbol.
+            Image(systemName: systemImage)
+                // Header size.
+                .font(theme.font(.header))
+            // The text.
+            Text(text)
+                // Caption.
+                .font(theme.font(.caption))
+                // Centered lines.
+                .multilineTextAlignment(.center)
+        }
+        // Dimmed.
+        .foregroundStyle(theme.secondary)
+        // Fill the tab.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Inner padding.
+        .padding(.horizontal, 20)
+    }
+
+    /// Formats seconds as m:ss, or h:mm:ss past an hour.
+    /// - Parameter seconds: The time.
+    static func format(_ seconds: TimeInterval) -> String {
+        // Whole seconds, never negative.
+        let total = Int(max(seconds, 0).rounded(.down))
+        // Hours.
+        let hours = total / 3600
+        // Minutes within the hour.
+        let minutes = (total % 3600) / 60
+        // Seconds within the minute.
+        let secs = total % 60
+        // Long items show hours.
+        if hours > 0 { return String(format: "%d:%02d:%02d", hours, minutes, secs) }
+        // Otherwise m:ss.
+        return String(format: "%d:%02d", minutes, secs)
+    }
+}
