@@ -121,6 +121,33 @@ struct LyricLineText: View {
     }
 }
 
+/// The current lyric in a strip under the notch on the closed island (MUS-04 "below notch").
+struct NowPlayingLyricStrip: View {
+    /// The shared state.
+    let model: NowPlayingModel
+    /// Seconds to show lines early.
+    let offset: TimeInterval
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// One centered line.
+    var body: some View {
+        // Redrawn as each line starts; the title stands in before the first line.
+        LyricLineText(
+            model: model, offset: offset, fallback: model.displayTitle, font: theme.font(.pill),
+            color: theme.primary, fallbackColor: theme.secondary
+        )
+        // Clear of the rounded corners.
+        .padding(.horizontal, 14)
+        // Centered, a little above the bottom edge.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Off the bottom edge.
+        .padding(.bottom, 3)
+        // Read as one line.
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The left wing of the closed island: artwork, then the title or the current lyric when the user
 /// wants text beside it.
 struct NowPlayingLeadingWing: View {

@@ -141,6 +141,9 @@ extension NowPlayingFeature {
                             // Also on the island.
                             SettingChoice(
                                 .pill, String(localized: "In the player and beside the notch", bundle: .module)),
+                            // Under the notch on the island.
+                            SettingChoice(
+                                .belowNotch, String(localized: "In the player and below the notch", bundle: .module)),
                         ])
                 },
                 // Timing offset.

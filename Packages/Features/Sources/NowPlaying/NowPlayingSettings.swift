@@ -21,6 +21,8 @@ enum LyricsPosition: String, CaseIterable, Sendable, SettingValue {
     case player
     /// Also beside the artwork on the closed island.
     case pill
+    /// Also in a strip under the notch on the closed island.
+    case belowNotch
 }
 
 /// Now Playing settings (MUS-01…06, MUS-10, MUS-13, MUS-15).

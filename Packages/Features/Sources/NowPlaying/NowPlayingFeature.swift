@@ -45,6 +45,8 @@ final class NowPlayingFeature: Feature {
     static let activityID = "nowPlaying"
     /// The hover view's size: the whole body's width and the height below the notch row.
     static let miniPlayerSize = CGSize(width: 400, height: 62)
+    /// Height of the lyric strip under the notch, before scaling.
+    static let lyricStripHeight: CGFloat = 22
 
     /// The services the registry gave us.
     private let context: FeatureContext
@@ -346,6 +348,8 @@ final class NowPlayingFeature: Feature {
         }
         // Store them if the song is still playing.
         model.setLyrics(lines, for: query)
+        // The strip under the notch appears once there are lines.
+        repostIfShown()
         // The floating lyrics show once there are lines.
         updateFloatingWindows()
     }
@@ -558,6 +562,15 @@ final class NowPlayingFeature: Feature {
         let square = settings[NowPlayingSettings.squareArtwork]
         // The model, captured by the views.
         let model = model
+        // A strip under the notch, only for songs that have lyrics.
+        let showsStrip = settings[NowPlayingSettings.lyrics] == .belowNotch && !model.lyrics.isEmpty
+        // The strip's view, when shown.
+        var strip: (@MainActor () -> AnyView)?
+        // Build it only when wanted.
+        if showsStrip {
+            // The current line, centered.
+            strip = { AnyView(NowPlayingLyricStrip(model: model, offset: lyricsOffset)) }
+        }
         // The activity.
         let activity = LiveActivity(
             id: Self.activityID, priority: .nowPlaying, tabID: Self.tabID,
@@ -574,7 +587,9 @@ final class NowPlayingFeature: Feature {
             onSwipe: { [weak self] swipe in
                 // Change track.
                 self?.handleSwipe(swipe)
-            })
+            },
+            belowHeight: showsStrip ? Self.lyricStripHeight : 0,
+            below: strip)
         // Post it.
         context.showActivity(activity)
         // The floating player comes with it.
