@@ -49,8 +49,12 @@ public struct IslandLayout: Equatable, Sendable {
     public var openContentHeight: CGFloat
     /// Height of a tab bar row added under the notch row or along the bottom (CORE-07).
     public var tabBarRowHeight: CGFloat
-    /// Width added on each side of the closed island for status items (CORE-10); 0 when none.
+    /// Width added on each side of the closed island for status items (CORE-10) and live
+    /// activities (CORE-09); 0 when none.
     public var statusWingWidth: CGFloat
+    /// The hover view's size while an activity shows its details on hover (CORE-09): the body's
+    /// width and the height below the notch row, already scaled. Nil for a plain peek.
+    public var expandedPeek: CGSize?
 
     /// Creates a layout.
     /// - Parameters:
@@ -63,6 +67,7 @@ public struct IslandLayout: Equatable, Sendable {
     ///   - openContentHeight: The panel's content height; nil uses the metrics' default.
     ///   - tabBarRowHeight: Height of an extra tab bar row.
     ///   - statusWingWidth: Width of each status wing.
+    ///   - expandedPeek: The activity hover view's size, if one shows on hover.
     public init(
         geometry: NotchGeometry,
         metrics: IslandMetrics = .standard,
@@ -72,7 +77,8 @@ public struct IslandLayout: Equatable, Sendable {
         openWidth: CGFloat? = nil,
         openContentHeight: CGFloat? = nil,
         tabBarRowHeight: CGFloat = 0,
-        statusWingWidth: CGFloat = 0
+        statusWingWidth: CGFloat = 0,
+        expandedPeek: CGSize? = nil
     ) {
         // Store the geometry.
         self.geometry = geometry
@@ -92,6 +98,8 @@ public struct IslandLayout: Equatable, Sendable {
         self.tabBarRowHeight = tabBarRowHeight
         // Store the wing width.
         self.statusWingWidth = statusWingWidth
+        // Store the hover view's size.
+        self.expandedPeek = expandedPeek
     }
 
     /// The gap above a floating pill: none where a hardware notch fills the top edge.
@@ -125,8 +133,16 @@ public struct IslandLayout: Equatable, Sendable {
             size = closed
         case .peek:
             // The resting size plus the hover growth.
-            size = CGSize(
+            let grown = CGSize(
                 width: closed.width + metrics.peekGrowth.width, height: closed.height + metrics.peekGrowth.height)
+            // An activity's hover view makes it as wide as the view and tall enough to hold it.
+            if let expanded = expandedPeek {
+                // The wider of the two, and the notch row plus the view.
+                size = CGSize(width: max(grown.width, expanded.width), height: notchRowHeight + expanded.height)
+            } else {
+                // A plain peek.
+                size = grown
+            }
         case .popup:
             // Wings beside the notch and a strip below it.
             size = CGSize(
@@ -183,8 +199,13 @@ public struct IslandLayout: Equatable, Sendable {
         case .open: return metrics.openBottomRadius
         // Popups sit between closed and open.
         case .popup: return (metrics.closedBottomRadius + metrics.openBottomRadius) / 2
-        // Closed, peek and hidden match the hardware notch.
-        case .hidden, .closed, .peek: return metrics.closedBottomRadius
+        // An activity's hover view rounds like a popup; a plain peek like the notch.
+        case .peek:
+            // Pick by whether the hover view shows.
+            return expandedPeek == nil
+                ? metrics.closedBottomRadius : (metrics.closedBottomRadius + metrics.openBottomRadius) / 2
+        // Closed and hidden match the hardware notch.
+        case .hidden, .closed: return metrics.closedBottomRadius
         }
     }
 

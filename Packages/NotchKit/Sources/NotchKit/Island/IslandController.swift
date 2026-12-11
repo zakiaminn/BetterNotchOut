@@ -86,6 +86,9 @@ public final class IslandController {
     @ObservationIgnored public var onTabSelected: ((String) -> Void)?
     /// Called for horizontal swipes over the closed island (changing tracks, from M2 on).
     @ObservationIgnored public var onClosedSwipe: ((IslandSwipe) -> Void)?
+    /// Whether a peek shows an activity's hover view and stays a peek instead of opening after the
+    /// hover delay (CORE-09, MUS-02); a click still opens. Nil means never.
+    @ObservationIgnored public var holdsPeek: (() -> Bool)?
 
     /// Typed preferences (hover delay, exit delay, idle timeout…).
     @ObservationIgnored private let settings: SettingsStore
@@ -193,8 +196,10 @@ public final class IslandController {
             cancelExitAndIdle()
             // After an intentional close, wait for the pointer to leave before peeking again.
             if hoverSuppressedUntilExit { return }
-            // With hover-to-open off, or in notifications-only mode, a closed island ignores hovering.
-            if state == .closed && (!settings[CoreSettings.openOnHover] || opensOnlyOnRequest) { return }
+            // In notifications-only mode a closed island ignores hovering.
+            if state == .closed && opensOnlyOnRequest { return }
+            // With hover-to-open off it does too, unless hovering shows an activity's details.
+            if state == .closed && !settings[CoreSettings.openOnHover] && !peekIsHeld { return }
         case .pointerExited:
             // Remember the pointer left.
             isPointerInside = false
@@ -655,8 +660,16 @@ public final class IslandController {
 
     // MARK: Timers and monitors
 
+    /// Whether the current peek is an activity's hover view that doesn't open on its own.
+    private var peekIsHeld: Bool {
+        // Ask the owner; no hook means never.
+        holdsPeek?() ?? false
+    }
+
     /// Starts the countdown from peek to open.
     private func startHoverDelay() {
+        // An activity's hover view stays until the pointer leaves or the user clicks.
+        guard !peekIsHeld else { return }
         // The configured delay, clamped to the allowed range.
         let delay = min(
             max(settings[CoreSettings.hoverOpenDelay], CoreSettings.hoverOpenDelayRange.lowerBound),
