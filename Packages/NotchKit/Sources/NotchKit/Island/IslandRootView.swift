@@ -94,6 +94,8 @@ struct IslandRootView: View {
         .frame(width: outline.width, height: outline.height, alignment: .top)
         // Content never spills outside the outline.
         .clipShape(shape)
+        // Files dragged over the island open the feature that takes them (FILE-01).
+        .onDrop(of: [.fileURL], delegate: IslandFileDropDelegate(island: island, activities: services.activities))
         // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
         .opacity(opacity(for: pose))
         // Island views and feature tabs read the theme from the environment.

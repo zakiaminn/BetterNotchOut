@@ -180,6 +180,10 @@ public final class ActivityCenter {
 
     /// Delivers popups to the displays; set by the app, nil in tests.
     @ObservationIgnored public var popupHandler: (@MainActor (IslandPopup) -> Void)?
+    /// Opens the island under the pointer on a tab; set by the app, nil in tests.
+    @ObservationIgnored public var openTabHandler: (@MainActor (String) -> Void)?
+    /// Where files dragged onto the island go (FILE-01), or nil when no feature takes them.
+    public internal(set) var fileDropTarget: IslandFileDropTarget?
 
     /// Creates an empty center.
     public init() {}

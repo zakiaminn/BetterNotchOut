@@ -149,6 +149,11 @@ public final class DisplayCoordinator {
             // The display with the pointer, or every display.
             self?.showPopup(popup)
         }
+        // Features ask for their tab (copy twice to open, files dragged onto the island).
+        services.activities.openTabHandler = { [weak self] tabID in
+            // The island under the pointer, without closing it if it's already there.
+            self?.islandUnderPointer()?.showTab(tabID)
+        }
         // The visibility monitor reports through one callback.
         visibility.onChange = { [weak self] in
             // Show or hide islands.
@@ -183,6 +188,8 @@ public final class DisplayCoordinator {
         activityWatcher?.cancel()
         // Features' popups have nowhere to go now.
         services.activities.popupHandler = nil
+        // Nor their tab requests.
+        services.activities.openTabHandler = nil
         // Stop the visibility rules.
         visibility.stop()
         // Remove the notch blackout.

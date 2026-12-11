@@ -359,6 +359,21 @@ public final class IslandController {
         send(.toggle)
     }
 
+    /// Opens the island on a tab and leaves it open if it's already there (feature requests, a
+    /// file dragged onto the island).
+    /// - Parameter id: The tab's ID.
+    public func showTab(_ id: String) {
+        // Already open: switch tabs if needed, never close.
+        if state == .open {
+            // Switch only when it's another tab.
+            if selectedTabID != id { selectTab(id) }
+            // Done.
+            return
+        }
+        // Otherwise the same as opening from a shortcut.
+        openTab(id)
+    }
+
     /// Steps to the previous or next tab (arrows, swipes).
     /// - Parameter offset: -1 or +1.
     public func stepTab(_ offset: Int) {
