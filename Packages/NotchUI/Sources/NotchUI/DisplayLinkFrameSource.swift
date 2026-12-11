@@ -8,7 +8,7 @@ import QuartzCore
 ///
 /// The link exists only between `start()` and `stop()`, so a resting island has no timer at all.
 @MainActor
-public final class DisplayLinkFrameSource: OutlineFrameSource {
+public final class DisplayLinkFrameSource: FrameSource {
     /// The view whose display paces the frames.
     private weak var view: NSView?
     /// The running link, if any.

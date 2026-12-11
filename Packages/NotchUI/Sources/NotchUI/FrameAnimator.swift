@@ -3,96 +3,11 @@ import Observation
 // SwiftUI provides Spring, UnitCurve and VectorArithmetic.
 import SwiftUI
 
-/// The island's outline in points: its size and its corner radii.
-///
-/// It's a vector, so one spring moves all four numbers together.
-public struct IslandOutline: VectorArithmetic, Sendable {
-    /// Full width, flares included.
-    public var width: CGFloat
-    /// Height from the top edge.
-    public var height: CGFloat
-    /// Radius of the top corners: the flares, or a pill's rounding.
-    public var topRadius: CGFloat
-    /// Radius of the bottom corners.
-    public var bottomRadius: CGFloat
-
-    /// Creates an outline.
-    /// - Parameters:
-    ///   - width: Full width, flares included.
-    ///   - height: Height from the top edge.
-    ///   - topRadius: Radius of the top corners.
-    ///   - bottomRadius: Radius of the bottom corners.
-    public init(width: CGFloat, height: CGFloat, topRadius: CGFloat, bottomRadius: CGFloat) {
-        // Store the width.
-        self.width = width
-        // Store the height.
-        self.height = height
-        // Store the top radius.
-        self.topRadius = topRadius
-        // Store the bottom radius.
-        self.bottomRadius = bottomRadius
-    }
-
-    /// The width and height together.
-    public var size: CGSize {
-        // Just the first two numbers.
-        CGSize(width: width, height: height)
-    }
-
-    /// The largest of the four numbers, ignoring sign; used to tell when a movement has settled.
-    var largestMagnitude: CGFloat {
-        // Compare the absolute values.
-        Swift.max(abs(width), abs(height), abs(topRadius), abs(bottomRadius))
-    }
-
-    /// All four numbers at zero.
-    public static var zero: IslandOutline {
-        // A zero-sized, square outline.
-        IslandOutline(width: 0, height: 0, topRadius: 0, bottomRadius: 0)
-    }
-
-    /// Adds two outlines number by number.
-    /// - Parameters:
-    ///   - lhs: The first outline.
-    ///   - rhs: The second outline.
-    public static func + (lhs: IslandOutline, rhs: IslandOutline) -> IslandOutline {
-        // Component-wise sum.
-        IslandOutline(
-            width: lhs.width + rhs.width, height: lhs.height + rhs.height, topRadius: lhs.topRadius + rhs.topRadius,
-            bottomRadius: lhs.bottomRadius + rhs.bottomRadius)
-    }
-
-    /// Subtracts one outline from another number by number.
-    /// - Parameters:
-    ///   - lhs: The outline to subtract from.
-    ///   - rhs: The outline to subtract.
-    public static func - (lhs: IslandOutline, rhs: IslandOutline) -> IslandOutline {
-        // Component-wise difference.
-        IslandOutline(
-            width: lhs.width - rhs.width, height: lhs.height - rhs.height, topRadius: lhs.topRadius - rhs.topRadius,
-            bottomRadius: lhs.bottomRadius - rhs.bottomRadius)
-    }
-
-    /// Multiplies every number by a factor.
-    /// - Parameter rhs: The factor.
-    public mutating func scale(by rhs: Double) {
-        // The factor as a CGFloat.
-        let factor = CGFloat(rhs)
-        // Scale the width.
-        width *= factor
-        // Scale the height.
-        height *= factor
-        // Scale the top radius.
-        topRadius *= factor
-        // Scale the bottom radius.
-        bottomRadius *= factor
-    }
-
-    /// The sum of the squares of the four numbers.
-    public var magnitudeSquared: Double {
-        // Dot product with itself.
-        Double(width * width + height * height + topRadius * topRadius + bottomRadius * bottomRadius)
-    }
+/// A value a `FrameAnimator` can move: a vector that can also say how far it is from zero.
+public protocol FrameAnimatable: VectorArithmetic, Sendable {
+    /// The largest component ignoring sign, in points; unitless components are scaled so that a
+    /// change of 1 reads as 100 points. Decides when a movement has landed.
+    var largestMagnitude: Double { get }
 }
 
 /// How a movement eases toward its target, with speed and Reduce Motion already applied.
@@ -105,7 +20,7 @@ public enum MotionCurve: Equatable, Sendable {
 
 /// Something that calls back once per screen refresh while a movement runs.
 @MainActor
-public protocol OutlineFrameSource: AnyObject {
+public protocol FrameSource: AnyObject {
     /// The current time, in seconds, on the same clock as the frame times passed to `start`.
     var now: TimeInterval { get }
     /// Starts calling `tick` once per refresh with the time that refresh's frame will appear.
@@ -115,22 +30,22 @@ public protocol OutlineFrameSource: AnyObject {
     func stop()
 }
 
-/// Moves the island's outline toward a target, one screen refresh at a time.
+/// Moves a value toward a target, one screen refresh at a time.
 ///
-/// SwiftUI's own animations sample a spring at uneven moments, so the outline's steps zig-zag
-/// from frame to frame (see `docs/perf/m1.md`). Here every frame evaluates the spring at the time
-/// that frame will reach the screen, so the steps are even. A new target picks up from the current
-/// position and velocity, so an interrupted movement carries its momentum. Frames are requested
-/// only while something moves: a resting island costs nothing.
+/// SwiftUI's own animations sample a spring at uneven moments, so the island's steps zig-zag
+/// from frame to frame (see `docs/perf/transitions.md`). Here every frame evaluates the curve at the
+/// time that frame will reach the screen, so the steps are even. A new target picks up from the
+/// current position and velocity, so an interrupted movement carries its momentum. Frames are
+/// requested only while something moves: a resting island costs nothing.
 @MainActor
 @Observable
-public final class OutlineAnimator {
-    /// The outline to draw now.
-    public private(set) var current: IslandOutline
-    /// Where the outline is heading.
-    @ObservationIgnored public private(set) var target: IslandOutline
+public final class FrameAnimator<Value: FrameAnimatable> {
+    /// The value to draw now.
+    public private(set) var current: Value
+    /// Where the value is heading.
+    @ObservationIgnored public private(set) var target: Value
     /// Supplies frame times; without one every change lands at once (as in tests).
-    @ObservationIgnored public var frameSource: (any OutlineFrameSource)? {
+    @ObservationIgnored public var frameSource: (any FrameSource)? {
         // A new source takes over a movement in progress.
         didSet {
             // Silence the old source.
@@ -150,26 +65,19 @@ public final class OutlineAnimator {
         }
     }
     /// The movement in progress, if any.
-    @ObservationIgnored private var movement: Movement?
+    @ObservationIgnored private var movement: Movement<Value>?
     /// Called once the movement in progress lands.
     @ObservationIgnored private var completion: (@MainActor () -> Void)?
     /// Whether the frame source is calling back.
     @ObservationIgnored private var isTicking = false
 
-    /// How close every number must be to its target, in points, to count as landed.
-    nonisolated static let positionTolerance: CGFloat = 0.25
-    /// How slow every number must be moving, in points per second, to count as landed.
-    nonisolated static let speedTolerance: CGFloat = 10
-    /// No movement runs longer than this, in seconds, whatever its curve says.
-    nonisolated static let longestMovement: TimeInterval = 10
-
-    /// Creates an animator resting on an outline.
-    /// - Parameter outline: Where the outline starts.
-    public init(outline: IslandOutline) {
+    /// Creates an animator resting on a value.
+    /// - Parameter value: Where it starts.
+    public init(_ value: Value) {
         // Draw it there.
-        current = outline
+        current = value
         // And keep it there.
-        target = outline
+        target = value
     }
 
     /// Whether a movement is in progress.
@@ -182,10 +90,8 @@ public final class OutlineAnimator {
     /// - Parameters:
     ///   - newTarget: Where to go.
     ///   - curve: How to get there.
-    ///   - completion: Called once the outline lands; dropped if another `animate` or `jump` replaces this one.
-    public func animate(
-        to newTarget: IslandOutline, curve: MotionCurve, completion: (@MainActor () -> Void)? = nil
-    ) {
+    ///   - completion: Called once the value lands; dropped if another `animate` or `jump` replaces this one.
+    public func animate(to newTarget: Value, curve: MotionCurve, completion: (@MainActor () -> Void)? = nil) {
         // Without frames there's nothing to animate on: land at once.
         guard let frameSource else {
             // Forget any earlier movement without calling its completion.
@@ -199,9 +105,9 @@ public final class OutlineAnimator {
         }
         // The time the new movement starts.
         let now = frameSource.now
-        // Where the outline is right now, and how fast it's moving.
+        // Where the value is right now, and how fast it's moving.
         let start = movement.map { $0.value(at: now) } ?? current
-        // A movement in flight hands its velocity on; a resting outline starts still.
+        // A movement in flight hands its velocity on; a resting value starts still.
         let velocity = movement.map { $0.velocity(at: now) } ?? .zero
         // Aim for the new target.
         target = newTarget
@@ -214,20 +120,20 @@ public final class OutlineAnimator {
         startTicking()
     }
 
-    /// Moves to an outline at once, ending any movement in progress.
+    /// Moves to a value at once, ending any movement in progress.
     ///
     /// A movement this cuts short counts as landed: its completion runs.
-    /// - Parameter outline: Where to be.
-    public func jump(to outline: IslandOutline) {
+    /// - Parameter value: Where to be.
+    public func jump(to value: Value) {
         // Aim there.
-        target = outline
+        target = value
         // Land the movement in progress there, if any.
         if movement != nil {
             // Same path as a natural landing.
             finish()
-        } else if current != outline {
+        } else if current != value {
             // Only write a real change, so the view doesn't redraw for nothing.
-            current = outline
+            current = value
         }
     }
 
@@ -264,7 +170,7 @@ public final class OutlineAnimator {
             // Done.
             return
         }
-        // Where the curve puts the outline at that time.
+        // Where the curve puts the value at that time.
         let value = movement.value(at: frameTime)
         // Only write a real change.
         if value != current {
@@ -297,22 +203,32 @@ public final class OutlineAnimator {
     }
 }
 
-/// One movement of the outline: where from, where to, how, and when it began.
-private struct Movement {
-    /// The outline when the movement began.
-    let from: IslandOutline
+/// How close and how slow a movement must be to count as landed, and how long it may run.
+enum Landing {
+    /// How close every component must be to its target, in points, to count as landed.
+    static let positionTolerance = 0.25
+    /// How slow every component must be moving, in points per second, to count as landed.
+    static let speedTolerance = 10.0
+    /// No movement runs longer than this, in seconds, whatever its curve says.
+    static let longestMovement: TimeInterval = 10
+}
+
+/// One movement of a value: where from, where to, how, and when it began.
+private struct Movement<Value: FrameAnimatable> {
+    /// The value when the movement began.
+    let from: Value
     /// The target.
-    let to: IslandOutline
-    /// The velocity carried over from an interrupted movement, in points per second.
-    let initialVelocity: IslandOutline
+    let to: Value
+    /// The velocity carried over from an interrupted movement, per second.
+    let initialVelocity: Value
     /// The easing.
     let curve: MotionCurve
     /// When it began, on the frame source's clock.
     let startTime: TimeInterval
 
-    /// The outline at a moment.
+    /// The value at a moment.
     /// - Parameter time: A time on the frame source's clock.
-    func value(at time: TimeInterval) -> IslandOutline {
+    func value(at time: TimeInterval) -> Value {
         // Seconds since the start; never before it.
         let elapsed = max(0, time - startTime)
         // The distance to cover.
@@ -330,9 +246,9 @@ private struct Movement {
         }
     }
 
-    /// The outline's velocity at a moment, in points per second.
+    /// The value's velocity at a moment, per second.
     /// - Parameter time: A time on the frame source's clock.
-    func velocity(at time: TimeInterval) -> IslandOutline {
+    func velocity(at time: TimeInterval) -> Value {
         // Seconds since the start; never before it.
         let elapsed = max(0, time - startTime)
         // The distance to cover.
@@ -350,20 +266,20 @@ private struct Movement {
         }
     }
 
-    /// Whether the outline has landed by a moment.
+    /// Whether the value has landed by a moment.
     /// - Parameter time: A time on the frame source's clock.
     func hasLanded(at time: TimeInterval) -> Bool {
         // Seconds since the start.
         let elapsed = time - startTime
         // A safety net against a curve that never settles.
-        if elapsed >= OutlineAnimator.longestMovement { return true }
+        if elapsed >= Landing.longestMovement { return true }
         // Each curve ends differently.
         switch curve {
         case .spring:
             // Still far from the target.
-            if (to - value(at: time)).largestMagnitude > OutlineAnimator.positionTolerance { return false }
+            if (to - value(at: time)).largestMagnitude > Landing.positionTolerance { return false }
             // Close and nearly still.
-            return velocity(at: time).largestMagnitude <= OutlineAnimator.speedTolerance
+            return velocity(at: time).largestMagnitude <= Landing.speedTolerance
         case .ease(let duration):
             // An ease ends exactly on time.
             return elapsed >= duration
