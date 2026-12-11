@@ -147,8 +147,9 @@ struct GlassBody: View {
         if #available(macOS 26, *) {
             // Clear content carrying the glass, cut to the outline.
             Color.clear
-                // The system's glass material in our shape.
-                .glassEffect(.regular, in: shape)
+                // The clear variant: the regular one is dimmed so far in dark appearance that the
+                // translucency slider barely changes anything; the tint below sets the strength.
+                .glassEffect(.clear, in: shape)
                 // The fill on top, at the tint strength.
                 .overlay {
                     // The user's colors.
