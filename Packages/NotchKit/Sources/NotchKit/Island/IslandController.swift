@@ -48,8 +48,9 @@ public enum IslandSwipe: String, Sendable {
 @MainActor
 @Observable
 public final class IslandController {
-    /// Seconds after which a transition counts as settled even if SwiftUI never reports completion.
-    public static let settleFallbackDelay: TimeInterval = 0.9
+    /// Seconds after which a transition counts as settled even if the pose never lands (its
+    /// window gets no frames while off screen). Longer than the slowest spring: gentle at half speed.
+    public static let settleFallbackDelay: TimeInterval = 2.5
 
     /// The display this island lives on.
     public let displayID: DisplayID
@@ -69,6 +70,11 @@ public final class IslandController {
     public private(set) var hideReasons: Set<IslandHideReason> = []
     /// A size being dragged out with the panel corner, before it's saved (CORE-07).
     public private(set) var resizeOverride: CGSize?
+    /// The island's outline, content fades and visibility, moved frame by frame toward the
+    /// presentation's own pose.
+    public let pose: FrameAnimator<IslandPose>
+    /// The popup on screen, kept while it fades out after the slot empties.
+    public private(set) var shownPopup: IslandPopup?
 
     /// Called just before the window must grow: the union of the old and new island frames, and
     /// whether anything will be visible.
@@ -139,6 +145,8 @@ public final class IslandController {
         self.displayID = displayID
         // Store the layout.
         self.layout = layout
+        // The pose rests where a hidden island would be.
+        pose = FrameAnimator(IslandPose(layout: layout, presentation: .hidden))
         // Store the settings.
         self.settings = settings
         // Store the motion system.
@@ -312,7 +320,6 @@ public final class IslandController {
         motion.perform(.content) {
             // Switch.
             selectedTabID = id
-        } completion: {
         }
         // A small tick on the trackpad.
         motion.playHaptic(.step)
@@ -423,6 +430,8 @@ public final class IslandController {
         guard presentation != .hidden else {
             // Store it.
             layout = newLayout
+            // Keep the pose in step, unless it's still fading out of sight.
+            if !pose.isMoving { pose.jump(to: IslandPose(layout: newLayout, presentation: .hidden)) }
             // Done.
             return
         }
@@ -434,6 +443,8 @@ public final class IslandController {
             onFrameWillChange?(frame.union(layout.windowFrame(for: presentation)), true)
             // Swap.
             layout = newLayout
+            // The pose follows at once.
+            pose.jump(to: IslandPose(layout: newLayout, presentation: presentation))
             // Shrink to fit.
             onFrameDidSettle?(frame)
             // Done.
@@ -459,6 +470,8 @@ public final class IslandController {
         onFrameDidSettle = nil
         // And the layout callback.
         onNeedsLayout = nil
+        // Release the display link; a movement in flight lands where it was heading.
+        pose.frameSource = nil
     }
 
     // MARK: Popups
@@ -610,23 +623,28 @@ public final class IslandController {
         }
         // Start an Instruments interval for this transition.
         transitionSignpost = Log.signposter.beginInterval("island transition", "\(to.rawValue, privacy: .public)")
-        // Animate the change.
-        motion.perform(kind) {
-            // The base state.
-            state = newState
-            // The popup slot.
-            popup = newPopup
-            // The layout, if it changed.
-            if layout != newLayout { layout = newLayout }
-        } completion: { [weak self] in
-            // SwiftUI says the animation is done.
+        // Replace any earlier fallback; scheduled first so a pose that lands at once cancels it.
+        settleWork?.cancel()
+        // Settle anyway if the pose never lands (e.g. its window gets no frames).
+        settleWork = scheduler.schedule(after: Self.settleFallbackDelay) { [weak self] in
+            // Land the pose where it was heading; its completion settles.
+            self?.pose.finish()
+            // Settle here too, in case the pose had nothing left to do.
             self?.settle(current)
         }
-        // Replace any earlier fallback.
-        settleWork?.cancel()
-        // Settle anyway if SwiftUI never reports completion (e.g. the view isn't on screen).
-        settleWork = scheduler.schedule(after: Self.settleFallbackDelay) { [weak self] in
-            // Same settle path.
+        // The base state, without a SwiftUI animation: a running one would pace every frame of
+        // the island on SwiftUI's uneven clock (see docs/perf/transitions.md).
+        state = newState
+        // The popup slot.
+        popup = newPopup
+        // A new popup is what shows until it has faded out.
+        if let newPopup { shownPopup = newPopup }
+        // The layout, if it changed.
+        if layout != newLayout { layout = newLayout }
+        // The outline and the content fades follow the motion's curve, one display refresh at a time.
+        pose.animate(to: IslandPose(layout: newLayout, presentation: to), curve: motion.curve(for: kind)) {
+            [weak self] in
+            // The pose has landed: the transition is over.
             self?.settle(current)
         }
     }
@@ -649,6 +667,8 @@ public final class IslandController {
             // Forget it.
             self.transitionSignpost = nil
         }
+        // A popup that has faded out is gone.
+        if popup == nil { shownPopup = nil }
         // Tell the panel.
         onFrameDidSettle?(currentFrame)
     }
