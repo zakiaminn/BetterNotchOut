@@ -119,6 +119,8 @@ final class NotchPanelController {
     private func frameWillChange(_ frame: CGRect, willBeVisible: Bool) {
         // Never shrink here; shrinking waits for the settle.
         setFrame(frame.union(panel.isVisible ? panel.frame : frame))
+        // Opening allows typing in text fields from the first frame.
+        if island.state == .open { panel.allowsKeyFocus = true }
         // Make sure the window is on screen when something will be visible.
         if willBeVisible {
             // Show without activating the app.
@@ -126,9 +128,26 @@ final class NotchPanelController {
         }
     }
 
+    /// Lets text fields take typing only while the island is open, and hands typing back to the
+    /// front app once it isn't.
+    private func syncKeyFocus() {
+        // Open islands may hold a focused text field.
+        let isOpen = island.state == .open
+        // Allow or forbid.
+        panel.allowsKeyFocus = isOpen
+        // Closed but still key (the search field had focus): give typing back.
+        guard !isOpen, panel.isKeyWindow else { return }
+        // Ordering out drops key status; the window server returns typing to the active app.
+        panel.orderOut(nil)
+        // Back on screen unless the island is hidden.
+        if island.currentFrame != nil { panel.orderFrontRegardless() }
+    }
+
     /// Shrinks the window to the settled island and resyncs the pointer state.
     /// - Parameter frame: The island's frame, or nil when it's hidden.
     private func frameDidSettle(_ frame: CGRect?) {
+        // Typing goes back to the front app once the island isn't open.
+        syncKeyFocus()
         // A hidden island's window leaves the screen.
         guard let frame else {
             // Remove it from the window list.

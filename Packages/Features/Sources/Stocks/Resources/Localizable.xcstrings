@@ -1,0 +1,169 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ above %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ above %2$@"
+          }
+        }
+      }
+    },
+    "%@ below %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ below %2$@"
+          }
+        }
+      }
+    },
+    "%@ fell below %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ fell below %2$@ (%3$@)"
+          }
+        }
+      }
+    },
+    "%@ rose above %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ rose above %2$@ (%3$@)"
+          }
+        }
+      }
+    },
+    "A key is saved in your Keychain." : {
+
+    },
+    "A watchlist with daily charts and price alerts on a Home card, and a ticker beside the notch." : {
+
+    },
+    "AAPL, MSFT, ^GSPC…" : {
+
+    },
+    "above" : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a ticker" : {
+
+    },
+    "Add tickers in Settings → Stocks." : {
+
+    },
+    "Add your Finnhub key in Settings → Stocks." : {
+
+    },
+    "An alert pops up once each time the price crosses it. Prices are checked while the Stocks card is on screen or the ticker is showing." : {
+
+    },
+    "below" : {
+
+    },
+    "Beside the notch" : {
+
+    },
+    "Company logos" : {
+
+    },
+    "Direction" : {
+
+    },
+    "Each logo is the icon from the company's own website, which sees a request from your Mac." : {
+
+    },
+    "Finnhub (your own key)" : {
+
+    },
+    "Finnhub key" : {
+
+    },
+    "Get a free key at finnhub.io. It's kept in your Keychain." : {
+
+    },
+    "Logos" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move up" : {
+
+    },
+    "No quote for %@." : {
+
+    },
+    "Paste your key" : {
+
+    },
+    "Press Return to save. Leave a field empty to use the built-in website, if there is one." : {
+
+    },
+    "Price" : {
+
+    },
+    "Price alerts" : {
+
+    },
+    "Quotes" : {
+
+    },
+    "Quotes from" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Remove alert" : {
+
+    },
+    "Save" : {
+
+    },
+    "Shows each ticker's change in turn while the market is open, and goes quiet when it's closed." : {
+
+    },
+    "Stocks" : {
+
+    },
+    "Ticker" : {
+
+    },
+    "Ticker beside the notch" : {
+
+    },
+    "Tickers" : {
+
+    },
+    "Up to %lld tickers. The card shows as many as fit its height." : {
+
+    },
+    "Watchlist" : {
+
+    },
+    "Website for %@" : {
+
+    },
+    "Yahoo Finance (no key)" : {
+
+    },
+    "Your tickers are sent to the provider you pick, every two minutes while the Stocks card is on screen or the ticker is showing, and never otherwise." : {
+
+    }
+  },
+  "version" : "1.0"
+}
