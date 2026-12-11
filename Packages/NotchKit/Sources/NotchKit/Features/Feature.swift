@@ -58,6 +58,12 @@ public protocol Feature: AnyObject {
     /// Whether a fresh install has it on.
     static var isEnabledByDefault: Bool { get }
 
+    /// The feature's own Settings page, listed whether or not the feature is on; nil for none.
+    /// Use `FeatureSettingsContext.pageID(for:)` as its ID and `FeatureSettingsPages.order` as its
+    /// order, and start it with `context.enabledRow()`.
+    /// - Parameter context: What the page reads and changes.
+    static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage?
+
     /// Creates the feature. Keep this cheap: real work belongs in `start()`.
     /// - Parameter context: The feature's ledger and the shared services.
     init(context: FeatureContext)
@@ -81,6 +87,12 @@ extension Feature {
     public static var summary: String {
         // Empty string.
         ""
+    }
+
+    /// No Settings page by default; the Features page still lists the switch.
+    public static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
+        // None.
+        nil
     }
 
     /// Features are off until the user turns them on, unless they say otherwise.
@@ -109,6 +121,10 @@ public final class FeatureContext {
     private let buttons: HeaderButtonRegistry
     /// Where status items beside the notch are posted.
     private let status: StatusRegistry
+    /// Where live activities and popups are posted.
+    private let activities: ActivityCenter
+    /// Ledger tokens for posted activities, by activity ID, so hiding one releases its token.
+    private var activityTokens: [String: ResourceLedger.Token] = [:]
     /// The cards running features offer to the Home tab (HOME-02). Add cards with
     /// `addHomeCard(_:)`; the Home feature reads the registry to lay them out.
     public let homeCards: HomeCardRegistry
@@ -121,6 +137,7 @@ public final class FeatureContext {
     ///   - tabs: The shared tab registry.
     ///   - buttons: The shared header-button registry.
     ///   - status: The shared status registry.
+    ///   - activities: The shared activity center.
     ///   - homeCards: The shared Home card registry.
     public init(
         featureID: FeatureID,
@@ -129,6 +146,7 @@ public final class FeatureContext {
         tabs: TabRegistry,
         buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
         status: StatusRegistry = StatusRegistry(),
+        activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry()
     ) {
         // Remember the owner.
@@ -147,6 +165,8 @@ public final class FeatureContext {
         self.buttons = buttons
         // Share the status registry.
         self.status = status
+        // Share the activity center.
+        self.activities = activities
         // Share the Home card registry.
         self.homeCards = homeCards
     }
@@ -216,6 +236,45 @@ public final class FeatureContext {
     public func updateStatus(_ item: IslandStatusItem) {
         // Replace it in place.
         status.set(item)
+    }
+
+    /// Posts a live activity on the closed island, or updates the one with the same ID (CORE-09).
+    /// It's removed by `hideActivity(id:)` or automatically when the feature stops.
+    /// - Parameter activity: The activity.
+    public func showActivity(_ activity: LiveActivity) {
+        // Post or update it.
+        activities.set(activity)
+        // Already tracked: the existing token still removes it.
+        guard activityTokens[activity.id] == nil else { return }
+        // Removing it is the release.
+        activityTokens[activity.id] = resources.track(.registration) { [activities, weak self] in
+            // Take it off the island.
+            activities.remove(id: activity.id)
+            // Forget the token.
+            self?.activityTokens[activity.id] = nil
+        }
+    }
+
+    /// Takes a live activity off the closed island; unknown IDs are ignored.
+    /// - Parameter id: The activity's ID.
+    public func hideActivity(id: String) {
+        // Releasing the token removes the activity and forgets the token.
+        if let token = activityTokens[id] { resources.release(token) }
+    }
+
+    /// Whether one of this feature's activities is posted.
+    /// - Parameter id: The activity's ID.
+    public func isShowingActivity(id: String) -> Bool {
+        // Tracked tokens are exactly the posted activities.
+        activityTokens[id] != nil
+    }
+
+    /// Shows a short popup over the closed island (a track change, a HUD), on the display with the
+    /// pointer unless the user chose every display.
+    /// - Parameter popup: What to show.
+    public func showPopup(_ popup: IslandPopup) {
+        // Hand it to the displays.
+        activities.post(popup)
     }
 
     /// Marks one of this feature's tabs as the current activity, or clears it (CORE-06).

@@ -569,7 +569,57 @@ extension CoreSettingsPages {
         ]
     }
 
-    /// The Behavior page's M1 rows: visibility, privacy, gestures and displays (BEH-*, CORE-03).
+    /// Live activity rows (CORE-09).
+    /// - Parameters:
+    ///   - settings: The settings store.
+    ///   - section: The heading they sit under.
+    static func activityRows(_ settings: SettingsStore, section: String) -> [SettingsRow] {
+        // Three switches.
+        [
+            // Hover shows details.
+            SettingsRow(
+                id: "activityHover", title: String(localized: "Show details on hover", bundle: .module),
+                section: section, keywords: ["activity", "mini player", "peek", "hover", "now playing"]
+            ) {
+                // Toggle with explanation.
+                SettingToggleRow(
+                    settings: settings, key: ActivitySettings.hoverShowsDetails,
+                    title: String(localized: "Show details on hover", bundle: .module),
+                    detail: String(
+                        localized:
+                            "Resting the pointer on an activity shows its controls instead of opening the panel. Click to open.",
+                        bundle: .module))
+            },
+            // Split island.
+            SettingsRow(
+                id: "activitySplit", title: String(localized: "Split between two activities", bundle: .module),
+                section: section, keywords: ["activity", "split", "two", "both sides"]
+            ) {
+                // Toggle with explanation.
+                SettingToggleRow(
+                    settings: settings, key: ActivitySettings.splitIsland,
+                    title: String(localized: "Split between two activities", bundle: .module),
+                    detail: String(
+                        localized: "When two things happen at once, each gets one side of the notch.", bundle: .module))
+            },
+            // Line under popups.
+            SettingsRow(
+                id: "activityLine", title: String(localized: "Keep a line under popups", bundle: .module),
+                section: section, keywords: ["activity", "popup", "line", "covered"]
+            ) {
+                // Toggle with explanation.
+                SettingToggleRow(
+                    settings: settings, key: ActivitySettings.lineUnderPopups,
+                    title: String(localized: "Keep a line under popups", bundle: .module),
+                    detail: String(
+                        localized: "A popup over an activity shows a short line in the activity's color.",
+                        bundle: .module))
+            },
+        ]
+    }
+
+    /// The Behavior page's rows: live activities, visibility, privacy, gestures and displays
+    /// (CORE-09, BEH-*, CORE-03).
     /// - Parameter services: The shared services.
     static func behaviorRows(_ services: CoreSettingsServices) -> [SettingsRow] {
         // Shorthand.
@@ -582,8 +632,10 @@ extension CoreSettingsPages {
         let gestures = String(localized: "Gestures", bundle: .module)
         // The displays heading.
         let displays = String(localized: "Displays", bundle: .module)
+        // The live activities heading.
+        let activities = String(localized: "Live activities", bundle: .module)
         // The rows.
-        return [
+        return activityRows(settings, section: activities) + [
             // Invisible until hover.
             SettingsRow(
                 id: "invisibleUntilHover", title: String(localized: "Invisible until hovered", bundle: .module),

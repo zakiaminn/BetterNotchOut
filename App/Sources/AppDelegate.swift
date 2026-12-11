@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let buttons = HeaderButtonRegistry()
     /// Status items beside the notch.
     private let status = StatusRegistry()
+    /// Live activities on the closed island.
+    private let activities = ActivityCenter()
     /// Cards features offer to the Home tab.
     private let homeCards = HomeCardRegistry()
     /// Connected displays, for Settings.
@@ -59,6 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let buttons = buttons
         // The status registry.
         let status = status
+        // The activity center.
+        let activities = activities
         // The Home card registry.
         let homeCards = homeCards
         // The permissions center.
@@ -70,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Discover features in our own binary.
         let features = FeatureRegistry(
             featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs,
-            buttons: buttons, status: status, homeCards: homeCards)
+            buttons: buttons, status: status, activities: activities, homeCards: homeCards)
         // Keep it.
         self.features = features
         // Refresh live states whenever Settings opens.
@@ -90,7 +94,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             toggleHidden: { relay.coordinator?.toggleHidden() })
         // Everything an island reads.
         let services = IslandServices(
-            settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, homeCards: homeCards,
+            settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, activities: activities,
+            homeCards: homeCards,
             actions: actions)
         // Keep them.
         self.services = services

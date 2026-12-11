@@ -96,6 +96,8 @@ public enum CoreSettingsPages {
         catalog.register(permissions(services))
         // About.
         catalog.register(about())
+        // Each feature's own page.
+        FeatureSettingsPages.register(in: catalog, services: services)
     }
 
     /// General: open at login and recovery (CORE-11, CORE-12).

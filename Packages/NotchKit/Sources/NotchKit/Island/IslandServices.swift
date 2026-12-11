@@ -38,6 +38,8 @@ public final class IslandServices {
     public let buttons: HeaderButtonRegistry
     /// Status items beside the notch.
     public let status: StatusRegistry
+    /// Live activities on the closed island (CORE-09).
+    public let activities: ActivityCenter
     /// Cards running features offer to the Home tab (HOME-02).
     public let homeCards: HomeCardRegistry
     /// App-level actions.
@@ -50,6 +52,7 @@ public final class IslandServices {
     ///   - tabs: The tab registry.
     ///   - buttons: The header-button registry.
     ///   - status: The status registry.
+    ///   - activities: The activity center.
     ///   - homeCards: The Home card registry.
     ///   - actions: App-level actions.
     public init(
@@ -58,6 +61,7 @@ public final class IslandServices {
         tabs: TabRegistry,
         buttons: HeaderButtonRegistry,
         status: StatusRegistry,
+        activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry(),
         actions: IslandActions
     ) {
@@ -71,6 +75,8 @@ public final class IslandServices {
         self.buttons = buttons
         // Store the status items.
         self.status = status
+        // Store the activities.
+        self.activities = activities
         // Store the Home cards.
         self.homeCards = homeCards
         // Store the actions.
@@ -126,6 +132,20 @@ public final class IslandServices {
             fontDesign: settings[AppearanceSettings.fontDesign],
             textSize: settings[AppearanceSettings.textSize],
             layoutScale: minimalScale)
+    }
+
+    /// Whether resting the pointer on the island shows the top activity's hover view instead of
+    /// opening the panel (CORE-09, MUS-02).
+    public var activityHoldsPeek: Bool {
+        // The setting, and a top activity with a hover view.
+        settings[ActivitySettings.hoverShowsDetails] && activities.arrangement.primary?.expanded != nil
+    }
+
+    /// Whether anything is going on beside the notch: a status item or a live activity. The
+    /// invisible-until-hover island stays visible while there is (BEH-01).
+    public var hasClosedContent: Bool {
+        // Either kind counts.
+        status.hasItems || activities.arrangement.primary != nil
     }
 
     /// The minimal layout's scale, or 1 when it's off (LOOK-10).
