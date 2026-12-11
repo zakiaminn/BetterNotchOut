@@ -42,6 +42,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let shortcuts: ShortcutCenter
     /// The menu bar item.
     private let menuBar: MenuBarController
+    #if DEBUG
+        /// Terminal commands for on-device checks (debug builds only).
+        private let debugCommands: DebugCommands
+    #endif
 
     /// Builds the object graph; nothing starts until the app finishes launching.
     override init() {
@@ -108,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onToggleHidden: { displays.toggleHidden() },
             isHidden: { displays.isUserHidden },
             onOpenSettings: { settingsWindow.show() })
+        #if DEBUG
+            // Terminal commands for on-device checks.
+            debugCommands = DebugCommands(displays: displays, services: services)
+        #endif
         // NSObject's initializer.
         super.init()
     }
@@ -135,6 +143,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.start()
         // Tabs the user moved to the menu bar.
         menuBarTabs.start()
+        #if DEBUG
+            // Listen for Terminal commands.
+            debugCommands.start()
+        #endif
         // The menu bar item.
         menuBar.install()
         // Accessibility and friends.
