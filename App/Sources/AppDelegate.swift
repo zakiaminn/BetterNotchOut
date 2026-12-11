@@ -22,6 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let status = StatusRegistry()
     /// Live activities on the closed island.
     private let activities = ActivityCenter()
+    /// Cards features offer to the Home tab.
+    private let homeCards = HomeCardRegistry()
     /// Connected displays, for Settings.
     private let directory = DisplayDirectory()
     /// Permission states and explanations.
@@ -61,6 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let status = status
         // The activity center.
         let activities = activities
+        // The Home card registry.
+        let homeCards = homeCards
         // The permissions center.
         let permissions = permissions
         // The login item.
@@ -70,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Discover features in our own binary.
         let features = FeatureRegistry(
             featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs,
-            buttons: buttons, status: status, activities: activities)
+            buttons: buttons, status: status, activities: activities, homeCards: homeCards)
         // Keep it.
         self.features = features
         // Refresh live states whenever Settings opens.
@@ -91,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Everything an island reads.
         let services = IslandServices(
             settings: settings, motion: motion, tabs: tabs, buttons: buttons, status: status, activities: activities,
+            homeCards: homeCards,
             actions: actions)
         // Keep them.
         self.services = services
