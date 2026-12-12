@@ -1,3 +1,5 @@
+// AppKit decodes system-defined events (the volume, brightness and backlight keys).
+import AppKit
 // ApplicationServices provides AXIsProcessTrusted.
 import ApplicationServices
 // CoreGraphics provides event taps.
@@ -25,6 +27,10 @@ public struct TapEvent: Sendable, Equatable {
     public let deltaY: Double
     /// The process the event is headed to (0 when unknown).
     public let targetProcessID: pid_t
+    /// A system-defined event's subtype (8 for the volume, brightness and media keys); 0 otherwise.
+    public let subtype: Int
+    /// A system-defined event's first data word (which key, and whether it went down); 0 otherwise.
+    public let data1: Int
 
     /// Creates an event by hand (tests; the tap builds them from `CGEvent`s).
     /// - Parameters:
@@ -35,9 +41,11 @@ public struct TapEvent: Sendable, Equatable {
     ///   - deltaX: Horizontal movement.
     ///   - deltaY: Vertical movement.
     ///   - targetProcessID: The receiving process.
+    ///   - subtype: A system-defined event's subtype.
+    ///   - data1: A system-defined event's first data word.
     public init(
         type: CGEventType, keyCode: Int64 = 0, isRepeat: Bool = false, flags: CGEventFlags = [],
-        deltaX: Double = 0, deltaY: Double = 0, targetProcessID: pid_t = 0
+        deltaX: Double = 0, deltaY: Double = 0, targetProcessID: pid_t = 0, subtype: Int = 0, data1: Int = 0
     ) {
         // Store each field.
         self.type = type
@@ -53,6 +61,10 @@ public struct TapEvent: Sendable, Equatable {
         self.deltaY = deltaY
         // Receiver.
         self.targetProcessID = targetProcessID
+        // System-defined subtype.
+        self.subtype = subtype
+        // System-defined data.
+        self.data1 = data1
     }
 
     /// Copies what features need out of a `CGEvent`.
@@ -62,8 +74,12 @@ public struct TapEvent: Sendable, Equatable {
     init(_ event: CGEvent, type: CGEventType) {
         // Keyboard events carry a key code and a repeat flag.
         let isKey = type == .keyDown || type == .keyUp || type == .flagsChanged
+        // System-defined events carry the special keys in a subtype and a data word.
+        let isSystem = type.rawValue == TapEventMask.systemDefinedType
+        // AppKit reads those two fields (only for system-defined events).
+        let system = isSystem ? NSEvent(cgEvent: event) : nil
         // Mouse events carry movement.
-        let isMouse = !isKey && type != .null
+        let isMouse = !isKey && !isSystem && type != .null
         // Build from the fields.
         self.init(
             type: type,
@@ -72,7 +88,9 @@ public struct TapEvent: Sendable, Equatable {
             flags: event.flags,
             deltaX: isMouse ? event.getDoubleValueField(.mouseEventDeltaX) : 0,
             deltaY: isMouse ? event.getDoubleValueField(.mouseEventDeltaY) : 0,
-            targetProcessID: pid_t(truncatingIfNeeded: event.getIntegerValueField(.eventTargetUnixProcessID)))
+            targetProcessID: pid_t(truncatingIfNeeded: event.getIntegerValueField(.eventTargetUnixProcessID)),
+            subtype: system.map { Int($0.subtype.rawValue) } ?? 0,
+            data1: system?.data1 ?? 0)
     }
 }
 
@@ -130,6 +148,10 @@ public struct TapEventMask: OptionSet, Sendable, Hashable {
     public static let clicks = TapEventMask([.leftMouseDown, .rightMouseDown, .otherMouseDown])
     /// Pointer movement, including drags.
     public static let movement = TapEventMask([.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged])
+    /// The raw event type of system-defined events (NX_SYSDEFINED), which has no `CGEventType` name.
+    public static let systemDefinedType: UInt32 = 14
+    /// System-defined events: the volume, brightness, keyboard backlight and media keys.
+    public static let systemDefined = TapEventMask(rawValue: 1 << UInt64(systemDefinedType))
     /// Whether any keyboard kind is included (those need Input Monitoring).
     public var includesKeyboard: Bool {
         // Any of the three keyboard kinds.
