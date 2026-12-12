@@ -1,7 +1,66 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@: didn't work" : {
 
+    },
+    "%@: done" : {
+
+    },
+    "Copy Command" : {
+
+    },
+    "Homebrew" : {
+
+    },
+    "Homebrew isn't installed on this Mac. You can get it from brew.sh." : {
+
+    },
+    "Install" : {
+
+    },
+    "Installing %@" : {
+
+    },
+    "Nothing found." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove %@…" : {
+
+    },
+    "Removing %@" : {
+
+    },
+    "Search Homebrew" : {
+
+    },
+    "Search, install, update and remove Homebrew packages from the notch." : {
+
+    },
+    "Stop" : {
+
+    },
+    "This one asks for your password. Run it in Terminal:" : {
+
+    },
+    "Update" : {
+
+    },
+    "Update All (%lld)" : {
+
+    },
+    "Update Homebrew Packages" : {
+
+    },
+    "Updating %@" : {
+
+    },
+    "Updating everything" : {
+
+    }
   },
   "version" : "1.0"
 }

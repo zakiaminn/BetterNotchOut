@@ -1,7 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld rpm" : {
 
+    },
+    "At least" : {
+
+    },
+    "Auto" : {
+
+    },
+    "Choose Auto, Manual or Curve for each fan in the Fans tab. A speed you set is the least a fan turns: it speeds up by itself as your Mac gets warm. macOS takes over at 95 °C, while your Mac sleeps, and whenever BetterNotchOut isn't running." : {
+
+    },
+    "Curve" : {
+
+    },
+    "Fan" : {
+
+    },
+    "Fan %lld" : {
+
+    },
+    "Fans" : {
+
+    },
+    "Fans (beta)" : {
+
+    },
+    "Fans turn faster than set when your Mac gets warm, and go back to macOS at 95 °C." : {
+
+    },
+    "Fans: Automatic" : {
+
+    },
+    "Fans: Full Speed" : {
+
+    },
+    "Full speed at" : {
+
+    },
+    "How fans stay safe" : {
+
+    },
+    "Left fan" : {
+
+    },
+    "Manual" : {
+
+    },
+    "Right fan" : {
+
+    },
+    "Run the fans faster than macOS would, at a set speed or by temperature." : {
+
+    },
+    "Starts at" : {
+
+    },
+    "The helper stopped, so macOS runs the fans again" : {
+
+    },
+    "This Mac has no fans, or they can't be read." : {
+
+    },
+    "Your Mac is very warm, so macOS is running the fans until it cools down." : {
+
+    }
   },
   "version" : "1.0"
 }

@@ -1,7 +1,84 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Above the limit, your Mac runs from its battery even while it's plugged in. Not every Mac can." : {
 
+    },
+    "Charge Limit" : {
+
+    },
+    "Charge to 100% once" : {
+
+    },
+    "Charge to 100% Once" : {
+
+    },
+    "Charging to %lld%%" : {
+
+    },
+    "Charging to 100% once" : {
+
+    },
+    "Drift before recharging" : {
+
+    },
+    "Drift by" : {
+
+    },
+    "Holding" : {
+
+    },
+    "Lets the level sink a good way below the limit before charging again, instead of topping up all the time." : {
+
+    },
+    "Limit" : {
+
+    },
+    "Limit charging" : {
+
+    },
+    "Limit Charging to %lld%%" : {
+
+    },
+    "No limit" : {
+
+    },
+    "On battery" : {
+
+    },
+    "Run down to it" : {
+
+    },
+    "Run down to the limit" : {
+
+    },
+    "Running down to %lld%%" : {
+
+    },
+    "Stays in place when BetterNotchOut isn't running. Turning this feature off removes it." : {
+
+    },
+    "Stop at" : {
+
+    },
+    "Stop charging at a level you choose, so the battery lasts longer." : {
+
+    },
+    "Stop Limiting Charging" : {
+
+    },
+    "The helper can't watch the level while your Mac sleeps, so charging waits below the limit until it wakes. Your Mac stays awake until the limit is reached, unless you close the lid or put it to sleep. On Macs with a charge limit of their own, macOS keeps limits from 80% up itself, and they work during sleep too." : {
+
+    },
+    "This Mac has no battery." : {
+
+    },
+    "While your Mac sleeps" : {
+
+    },
+    "With the helper" : {
+
+    }
   },
   "version" : "1.0"
 }

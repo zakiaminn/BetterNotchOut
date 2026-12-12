@@ -1,7 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "After 5 seconds" : {
 
+    },
+    "After 10 seconds" : {
+
+    },
+    "After 30 seconds" : {
+
+    },
+    "Always shown" : {
+
+    },
+    "Apps whose icons stay" : {
+
+    },
+    "Choosing what hides" : {
+
+    },
+    "Hide again" : {
+
+    },
+    "Hide icons" : {
+
+    },
+    "Hide Menu Bar Icons" : {
+
+    },
+    "Hold ⌘ and drag an icon to the left of the line to hide it, or to the right of the arrow to keep it." : {
+
+    },
+    "Hold ⌘ and drag the line to the left of the arrow" : {
+
+    },
+    "Icons left of it only show when you click the arrow with ⌥ held." : {
+
+    },
+    "Move Always-Shown Icons Next to the Clock" : {
+
+    },
+    "Never" : {
+
+    },
+    "Run “Move Always-Shown Icons Next to the Clock” from the command palette to move them right of the arrow. Your pointer moves for a moment." : {
+
+    },
+    "Second line for always-hidden icons" : {
+
+    },
+    "Show hidden icons" : {
+
+    },
+    "Show Hidden Menu Bar Icons" : {
+
+    },
+    "Show or hide" : {
+
+    },
+    "Show when the pointer is on the arrow" : {
+
+    },
+    "Showing and hiding" : {
+
+    },
+    "Tuck menu bar icons behind an arrow and show them when you need them." : {
+
+    }
   },
   "version" : "1.0"
 }

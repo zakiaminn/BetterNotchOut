@@ -1,7 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Click to lock your Mac. Hold to turn the display off." : {
 
+    },
+    "Couldn't lock the screen" : {
+
+    },
+    "Couldn't turn the display off" : {
+
+    },
+    "Lock Button" : {
+
+    },
+    "Lock Screen" : {
+
+    },
+    "Turn Display Off" : {
+
+    }
   },
   "version" : "1.0"
 }

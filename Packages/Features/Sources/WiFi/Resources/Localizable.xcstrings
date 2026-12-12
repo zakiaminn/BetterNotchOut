@@ -1,7 +1,63 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld Mbps" : {
 
+    },
+    "Allow Location in Settings → Wi-Fi to see the network's name and look up its password." : {
+
+    },
+    "Channel" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Hide" : {
+
+    },
+    "Link speed" : {
+
+    },
+    "macOS wasn't allowed to show it." : {
+
+    },
+    "Needed for the network's name" : {
+
+    },
+    "Noise" : {
+
+    },
+    "See your Wi-Fi signal, band, channel and speed, and look up the network's password." : {
+
+    },
+    "Show Password…" : {
+
+    },
+    "Signal" : {
+
+    },
+    "Signal over noise" : {
+
+    },
+    "Standard" : {
+
+    },
+    "This Mac has no saved password for this network." : {
+
+    },
+    "This Mac isn't connected to Wi-Fi." : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Waiting for macOS…" : {
+
+    },
+    "Wi-Fi" : {
+
+    }
   },
   "version" : "1.0"
 }

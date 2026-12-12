@@ -1,7 +1,55 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Force Stop" : {
 
+    },
+    "Lists AirPlay, sharing and other parts of macOS too. Programs of other users are never listed." : {
+
+    },
+    "No program of yours is listening on a port." : {
+
+    },
+    "Open in the browser" : {
+
+    },
+    "Open Ports" : {
+
+    },
+    "Options" : {
+
+    },
+    "Other devices on your network can reach it" : {
+
+    },
+    "Ports" : {
+
+    },
+    "Reachable from your network" : {
+
+    },
+    "See which programs listen on a network port, and stop them in one click." : {
+
+    },
+    "Show macOS services" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stop %@ on port %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop %1$@ on port %2$@"
+          }
+        }
+      }
+    },
+    "Stopping…" : {
+
+    }
   },
   "version" : "1.0"
 }

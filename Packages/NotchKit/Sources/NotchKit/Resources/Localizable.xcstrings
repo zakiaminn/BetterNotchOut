@@ -10,6 +10,9 @@
     "%@ (the system's screenshot folder)" : {
 
     },
+    "%@/s" : {
+
+    },
     "%@×" : {
 
     },
@@ -106,6 +109,12 @@
     "BetterNotchOut Settings" : {
 
     },
+    "BetterNotchOut wants to install its helper, which sets the charge limit, fans and Low Power Mode." : {
+
+    },
+    "BetterNotchOut wants to remove its helper and undo everything it changed." : {
+
+    },
     "Black" : {
 
     },
@@ -125,6 +134,12 @@
 
     },
     "Camera" : {
+
+    },
+    "Charge limits, fan speeds, Low Power Mode and staying awake with the lid closed need a small helper that runs as administrator. It takes only those few commands, only from this app. Removing it puts everything back." : {
+
+    },
+    "Charging, fans and sleep go back to how macOS handles them. The features that need the helper stop working until you install it again." : {
 
     },
     "Checking…" : {
@@ -310,6 +325,21 @@
     "Height" : {
 
     },
+    "Helper" : {
+
+    },
+    "Helper installed" : {
+
+    },
+    "Helper installed, not answering" : {
+
+    },
+    "Helper needs an update" : {
+
+    },
+    "Helper not installed" : {
+
+    },
     "Hidden everywhere" : {
 
     },
@@ -367,6 +397,9 @@
     "Input Monitoring" : {
 
     },
+    "Install…" : {
+
+    },
     "Invisible until hovered" : {
 
     },
@@ -391,10 +424,10 @@
     "Last used tab" : {
 
     },
-    "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks and the dictation key. What you type is never recorded or sent." : {
+    "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks, the dictation key and brightness keys for other displays. What you type is never recorded or sent." : {
 
     },
-    "Lets BetterNotchOut read which Focus modes you have and which one is on. Nothing else is read." : {
+    "Lets BetterNotchOut read which Focus modes you have and which one is on, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere." : {
 
     },
     "Lets BetterNotchOut take the screenshots and recordings you ask for, read QR codes and text from the area you pick, and show pictures of your windows when you switch between them. Nothing leaves your Mac unless you ask." : {
@@ -412,10 +445,19 @@
     "Live activities" : {
 
     },
+    "Location" : {
+
+    },
     "Low levels turn red, middle ones amber, good ones green." : {
 
     },
+    "macOS didn't allow the change." : {
+
+    },
     "macOS needs your approval in System Settings → General → Login Items." : {
+
+    },
+    "macOS tells only apps with Location access which Wi-Fi network you're on. BetterNotchOut reads the network's name and never your position." : {
 
     },
     "Material" : {
@@ -571,7 +613,16 @@
     "Reminders" : {
 
     },
+    "Remove" : {
+
+    },
     "Remove %@" : {
+
+    },
+    "Remove the helper?" : {
+
+    },
+    "Remove…" : {
 
     },
     "Reset" : {
@@ -727,7 +778,16 @@
     "Text size" : {
 
     },
+    "That value isn't allowed." : {
+
+    },
     "The answer couldn't be read: %@" : {
+
+    },
+    "The helper doesn't answer. Installing it again usually helps." : {
+
+    },
+    "The helper isn't installed." : {
 
     },
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
@@ -740,6 +800,12 @@
 
     },
     "This build doesn't include any features yet." : {
+
+    },
+    "This Mac can't do that." : {
+
+    },
+    "This needs the helper, a small program that runs as administrator. You can remove it in Settings at any time." : {
 
     },
     "Time format" : {
@@ -767,6 +833,9 @@
 
     },
     "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make." : {
+
+    },
+    "Update…" : {
 
     },
     "Use Default" : {

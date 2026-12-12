@@ -1,7 +1,55 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ connected" : {
 
+    },
+    "%@ connected at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ connected at %2$@"
+          }
+        }
+      }
+    },
+    "%@ disconnected" : {
+
+    },
+    "%@ Gbps" : {
+
+    },
+    "%@ Mbps" : {
+
+    },
+    "%lld USB devices connected" : {
+
+    },
+    "%lld USB devices disconnected" : {
+
+    },
+    "Nothing is plugged into USB." : {
+
+    },
+    "Options" : {
+
+    },
+    "Say when something is plugged in" : {
+
+    },
+    "See what's plugged into USB, who made it and how fast it's connected." : {
+
+    },
+    "Shows its name and speed on the island, and when it's unplugged." : {
+
+    },
+    "USB" : {
+
+    },
+    "USB Devices" : {
+
+    }
   },
   "version" : "1.0"
 }

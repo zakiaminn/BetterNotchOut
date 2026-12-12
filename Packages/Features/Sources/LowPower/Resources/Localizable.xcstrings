@@ -1,7 +1,33 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Helper" : {
 
+    },
+    "Low Power Mode" : {
+
+    },
+    "Low Power Mode off" : {
+
+    },
+    "Low Power Mode on" : {
+
+    },
+    "Shortcut" : {
+
+    },
+    "Switch Low Power Mode" : {
+
+    },
+    "Switch Low Power Mode from the notch, without System Settings." : {
+
+    },
+    "Turn Low Power Mode Off" : {
+
+    },
+    "Turn Low Power Mode On" : {
+
+    }
   },
   "version" : "1.0"
 }

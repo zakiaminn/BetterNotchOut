@@ -1,7 +1,39 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is in the Trash" : {
 
+    },
+    "%@ was asked to quit. Try again when it has." : {
+
+    },
+    "App Uninstaller" : {
+
+    },
+    "Back to all apps" : {
+
+    },
+    "Find an app" : {
+
+    },
+    "Move an app to the Trash together with the files it would leave behind." : {
+
+    },
+    "Move to Trash (%@)" : {
+
+    },
+    "Optional: also finds sandboxed apps' files" : {
+
+    },
+    "Some files of %@ couldn't be moved" : {
+
+    },
+    "These need an administrator or are in use. Click one to show it in Finder and move it there." : {
+
+    },
+    "Uninstall" : {
+
+    }
   },
   "version" : "1.0"
 }

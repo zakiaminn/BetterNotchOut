@@ -1,7 +1,80 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ swapped" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ swapped"
+          }
+        }
+      }
+    },
+    "%lld s" : {
 
+    },
+    "Battery %@" : {
+
+    },
+    "Chip %@" : {
+
+    },
+    "CPU" : {
+
+    },
+    "Energy" : {
+
+    },
+    "GPU" : {
+
+    },
+    "Macs that don't count energy sort by processor use instead. The Mac is read only while the tab or the card is open." : {
+
+    },
+    "Memory" : {
+
+    },
+    "Network" : {
+
+    },
+    "Options" : {
+
+    },
+    "See processor, graphics, memory, network and temperatures, and which apps use the most." : {
+
+    },
+    "Sort apps by energy" : {
+
+    },
+    "Sort by" : {
+
+    },
+    "SSD %@" : {
+
+    },
+    "System" : {
+
+    },
+    "System Monitor" : {
+
+    },
+    "Temperature" : {
+
+    },
+    "Update every" : {
+
+    }
   },
   "version" : "1.0"
 }
