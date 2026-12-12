@@ -18,7 +18,7 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 ///
 /// SwiftPM caches this manifest's result by its text, in a cache Xcode shares across projects, so
 /// a local Xcode build can miss a folder added since this text last changed. `swift build` and
-/// `swift test` take `--manifest-cache none`; for Xcode, editing any line here (this one included)
+/// `swift test` take `--manifest-cache none`; for Xcode, editing any line of this file (this one too)
 /// makes it look again. Fresh machines, like CI's, aren't affected.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
