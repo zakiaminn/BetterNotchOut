@@ -102,6 +102,13 @@ struct QuickNotesCardView: View {
                 Text("Quick Notes", bundle: .module)
                     // Emphasized.
                     .font(theme.font(.caption).weight(.semibold))
+                    // Never cut short by the status beside it.
+                    .layoutPriority(1)
+                // A one-row card has no room for a line below the field.
+                if span.rows == 1 {
+                    // How the last save went, cut short when it's long.
+                    QuickNotesStatusText(model: model).lineLimit(1)
+                }
                 // Push the button right.
                 Spacer(minLength: 4)
                 // Save to Notes.
@@ -131,8 +138,11 @@ struct QuickNotesCardView: View {
             .font(theme.font(.caption))
             // As many lines as the card allows.
             .lineLimit(max(1, span.rows * 3 - 2))
-            // How the last save went.
-            QuickNotesStatusText(model: model)
+            // Taller cards have room for it here.
+            if span.rows > 1 {
+                // How the last save went.
+                QuickNotesStatusText(model: model)
+            }
             // Keep everything at the top.
             Spacer(minLength: 0)
         }
