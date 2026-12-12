@@ -146,7 +146,12 @@ public enum TapDecision: Sendable {
     case pass
     /// Drop it (only filtering subscribers can).
     case swallow
+    /// Let it through with these modifiers held too (only filtering subscribers can).
+    case addFlags(CGEventFlags)
 }
+
+/// A decision can be compared in tests and when several subscribers answer.
+extension TapDecision: Equatable {}
 
 /// How a subscriber uses the tap.
 public enum TapMode: Sendable {
@@ -194,6 +199,10 @@ public struct TapEventMask: OptionSet, Sendable, Hashable {
     public static let clicks = TapEventMask([.leftMouseDown, .rightMouseDown, .otherMouseDown])
     /// Pointer movement, including drags.
     public static let movement = TapEventMask([.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged])
+    /// Presses, drags and releases of the left and right buttons (moving and snapping windows).
+    public static let drags = TapEventMask([
+        .leftMouseDown, .leftMouseDragged, .leftMouseUp, .rightMouseDown, .rightMouseDragged, .rightMouseUp,
+    ])
     /// Scroll wheel and trackpad scrolls.
     public static let scroll = TapEventMask([.scrollWheel])
     /// The raw event type of system-defined events (NX_SYSDEFINED), which has no `CGEventType` name.
@@ -260,7 +269,7 @@ final class TapDispatcher: Sendable {
     }
 
     /// Gives an event to every subscriber that wants it. Swallowed if any filtering subscriber
-    /// says so; listeners can't swallow.
+    /// says so, else given every modifier they add; listeners can't do either.
     /// - Parameter event: The event.
     func dispatch(_ event: TapEvent) -> TapDecision {
         // Snapshot under the lock, then call handlers outside it.
@@ -271,11 +280,31 @@ final class TapDispatcher: Sendable {
         for subscriber in current where subscriber.mask.contains(event.type) {
             // Ask it.
             let answer = subscriber.handler(event)
-            // Only filters may swallow.
-            if answer == .swallow && subscriber.mode == .filter { decision = .swallow }
+            // Only filters may change anything.
+            guard subscriber.mode == .filter else { continue }
+            // Combine it with the answers so far.
+            decision = Self.combine(decision, answer)
         }
         // The verdict.
         return decision
+    }
+
+    /// Combines two filters' answers: dropping wins over modifiers, and modifiers add up.
+    /// - Parameters:
+    ///   - first: One answer.
+    ///   - second: The other.
+    static func combine(_ first: TapDecision, _ second: TapDecision) -> TapDecision {
+        // Every pair.
+        switch (first, second) {
+        // Either one drops it.
+        case (.swallow, _), (_, .swallow): .swallow
+        // Both add modifiers.
+        case (.addFlags(let one), .addFlags(let two)): .addFlags(one.union(two))
+        // Only the first adds some.
+        case (.addFlags, .pass): first
+        // The second's answer stands.
+        case (.pass, _): second
+        }
     }
 }
 
@@ -312,8 +341,17 @@ private func eventTapCallback(
     }
     // Ask the subscribers.
     let decision = context.dispatcher.dispatch(TapEvent(event, type: type))
-    // Drop swallowed events; pass the rest unchanged.
-    return decision == .swallow ? nil : Unmanaged.passUnretained(event)
+    // Act on the verdict.
+    switch decision {
+    // Dropped.
+    case .swallow: return nil
+    // Passed on with more modifiers held.
+    case .addFlags(let flags): event.flags = event.flags.union(flags)
+    // Unchanged.
+    case .pass: break
+    }
+    // On to the apps.
+    return Unmanaged.passUnretained(event)
 }
 
 /// Stops the run loop of whichever thread it's performed on. Stateless, so it can be shared.
