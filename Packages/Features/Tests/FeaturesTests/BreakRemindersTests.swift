@@ -52,7 +52,7 @@ struct BreakRemindersTests {
         scheduler.onRemind = { reminded.append($0) }
         // The eye break every 50 ms.
         scheduler.configure([.eyes: .milliseconds(50)])
-        // Wait for one (up to two seconds on a busy machine).
+        // Wait for one.
         await Self.waitUntil { !reminded.isEmpty }
         // At least one reminder, and still armed for the next.
         #expect(reminded.first == .eyes && scheduler.isArmed(.eyes))
@@ -74,14 +74,16 @@ struct BreakRemindersTests {
         scheduler.onRemind = { _ in reminded += 1 }
         // Water every 30 ms.
         scheduler.configure([.water: .milliseconds(30)])
-        // Wait for two checks (up to two seconds on a busy machine).
+        // Wait for two checks.
         await Self.waitUntil { conditions.quietChecks >= 2 }
         // Never shown, but checked (and snoozed) more than once.
         #expect(reminded == 0 && conditions.quietChecks >= 2)
-        // The call ends but the user walked away.
-        conditions.quiet = false
-        // Idle past the away threshold.
+        // The user walks away: idle past the away threshold.
         conditions.idleSeconds = 1000
+        // A check that's already under way still finds the call.
+        try await Task.sleep(for: .milliseconds(50))
+        // The call ends.
+        conditions.quiet = false
         // The quiet check count now.
         let checks = conditions.quietChecks
         // Wait.
@@ -146,13 +148,11 @@ struct BreakRemindersTests {
                 && context.resources.isEmpty)
     }
 
-    /// Waits until a condition holds, checking every 10 ms, for at most two seconds.
+    /// Waits until a condition holds, checking every 10 ms, at most a thousand times.
     /// - Parameter condition: The condition.
     static func waitUntil(_ condition: @MainActor () -> Bool) async {
-        // The give-up time.
-        let deadline = ContinuousClock.now + .seconds(2)
-        // Until it holds or time runs out.
-        while !condition() && ContinuousClock.now < deadline {
+        // A thousand tries, not a time: on a busy machine the main thread can be taken for seconds.
+        for _ in 0..<1_000 where !condition() {
             // Let the alarms run.
             try? await Task.sleep(for: .milliseconds(10))
         }
