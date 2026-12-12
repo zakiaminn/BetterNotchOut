@@ -15,6 +15,8 @@ enum ActivitySettings {
     static let focusGoal = SettingKey<Int>("activity.focusGoal", default: 120)
     /// Show the floating orb.
     static let orb = SettingKey<Bool>("activity.orb", default: false)
+    /// Show the rings beside the notch.
+    static let notchRings = SettingKey<Bool>("activity.notchRings", default: false)
 }
 
 /// Move, Type and Focus rings from keys, clicks and pointer travel, with an energy estimate and
@@ -60,6 +62,12 @@ final class ActivityFeature: Feature {
     private var orb: ActivityOrb?
     /// The ledger token that closes the orb.
     private var orbToken: ResourceLedger.Token?
+    /// The ledger token for the once-a-minute refresh that keeps the notch rings current.
+    private var ringsRefreshToken: ResourceLedger.Token?
+    /// The ID of the rings beside the notch.
+    static let ringsActivityID = "activity.rings"
+    /// Below the clock: the rings give way to anything else.
+    static let ringsPriority = ActivityPriority(rawValue: 50)
 
     /// Stores the context; nothing starts until start().
     /// - Parameter context: The feature's services and resource ledger.
@@ -107,6 +115,8 @@ final class ActivityFeature: Feature {
         context.onSettingChange(ActivitySettings.focusGoal) { [weak self] _ in self?.applyGoals() }
         // The orb follows its setting.
         context.onSettingChange(ActivitySettings.orb) { [weak self] _ in self?.updateOrb() }
+        // So do the rings beside the notch.
+        context.onSettingChange(ActivitySettings.notchRings) { [weak self] _ in self?.updateNotchRings() }
         // The tab.
         context.addTab(
             IslandTab(
@@ -130,6 +140,8 @@ final class ActivityFeature: Feature {
         context.resources.repeating(every: Self.saveInterval, leeway: 0.2) { [weak self] in self?.save() }
         // The orb, if wanted.
         updateOrb()
+        // The rings beside the notch, if wanted.
+        updateNotchRings()
         // Note the start.
         context.logger.info("activity feature started")
     }
@@ -142,6 +154,8 @@ final class ActivityFeature: Feature {
         context.resources.releaseAll()
         // Forget the orb.
         orb = nil
+        // And the rings' refresh.
+        ringsRefreshToken = nil
         // Its token.
         orbToken = nil
         // And the model.
@@ -187,6 +201,39 @@ final class ActivityFeature: Feature {
             meters: max(0, settings[ActivitySettings.moveGoal]),
             keystrokes: max(0, settings[ActivitySettings.typeGoal]),
             focusMinutes: max(0, settings[ActivitySettings.focusGoal]))
+    }
+
+    /// Shows or hides the rings beside the notch to match the setting.
+    private func updateNotchRings() {
+        // Whether they're wanted.
+        let wanted = context.settings[ActivitySettings.notchRings]
+        // Show them.
+        if wanted, ringsRefreshToken == nil, let model {
+            // Small rings on the left, the level on the right; a click opens the tab.
+            context.showActivity(
+                LiveActivity(
+                    id: Self.ringsActivityID, priority: Self.ringsPriority, tabID: "activity", wingWidth: 30,
+                    leading: { ActivityRings(rings: model.goals.rings(for: model.today), size: 18) },
+                    trailing: {
+                        // The level.
+                        Text("\(model.level)").font(.system(size: 12, weight: .bold, design: .rounded))
+                            // White on the island.
+                            .foregroundStyle(.white)
+                    },
+                    minimal: { ActivityRings(rings: model.goals.rings(for: model.today), size: 18) }))
+            // Pull in the counts once a minute, so the rings move without a per-event wakeup.
+            ringsRefreshToken = context.resources.repeating(every: 60, leeway: 0.2) { [weak model] in
+                // Drain the counter into today.
+                model?.refresh()
+            }
+        } else if !wanted, let token = ringsRefreshToken {
+            // Stop refreshing.
+            context.resources.release(token)
+            // Forget it.
+            ringsRefreshToken = nil
+            // Take the rings down.
+            context.hideActivity(id: Self.ringsActivityID)
+        }
     }
 
     /// Shows or hides the orb to match the setting.

@@ -169,11 +169,13 @@ struct ActivityFeatureTests {
             feature: ActivityFeature.id, name: "history.json", directory: directory)
         // A detached tap.
         let center = EventTapCenter.detached()
+        // Where activities are posted.
+        let activities = ActivityCenter()
         // A context.
         let context = FeatureContext(
             featureID: ActivityFeature.id,
             settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
-            permissions: PermissionsCenter(), tabs: TabRegistry())
+            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
         // The feature.
         let feature = ActivityFeature(context: context, file: file, focusSession: FocusSession(), tapCenter: center)
         // Start.
@@ -185,6 +187,14 @@ struct ActivityFeatureTests {
             // Deliver it; listening always passes.
             #expect(center.deliver(TapEvent(type: type)) == .pass)
         }
+        // Rings beside the notch on.
+        context.settings[ActivitySettings.notchRings] = true
+        // Shown.
+        #expect(activities.activity(id: ActivityFeature.ringsActivityID)?.priority == ActivityFeature.ringsPriority)
+        // Off again.
+        context.settings[ActivitySettings.notchRings] = false
+        // Gone.
+        #expect(activities.activity(id: ActivityFeature.ringsActivityID) == nil)
         // Stop (saves).
         await feature.stop()
         // Nothing held, no tap wanted.
