@@ -9,6 +9,8 @@ enum SpotifyAuthError: Error, Equatable, Sendable {
     case noClientID
     /// The user closed the sign-in window.
     case cancelled
+    /// The sign-in window couldn't open, or closed with an error.
+    case windowFailed
     /// Spotify sent the user back with an error (for example "access_denied").
     case refused(String)
     /// The answer didn't belong to the sign-in BetterNotchOut started.
@@ -155,6 +157,8 @@ enum SpotifyAuth {
         func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
         // Not ours: refuse it.
         guard value("state") == state else { return .failure(.stateMismatch) }
+        // The user pressed Cancel on Spotify's page.
+        if value("error") == "access_denied" { return .failure(.cancelled) }
         // An error from Spotify.
         if let error = value("error") { return .failure(.refused(error)) }
         // The code.

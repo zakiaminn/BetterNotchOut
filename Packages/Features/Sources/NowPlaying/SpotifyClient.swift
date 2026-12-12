@@ -9,6 +9,10 @@ struct SpotifyItem: Equatable, Sendable {
     let uri: String
     /// Its name.
     let name: String
+    /// Its artists' names; empty for episodes.
+    var artists: [String] = []
+    /// Its length in seconds, when known.
+    var duration: TimeInterval?
 }
 
 /// The signed-in Spotify user.
@@ -244,8 +248,8 @@ actor SpotifyClient {
             // Done.
             return new
         }
-        // Revoked, expired or replaced: sign out.
-        if SpotifyAuth.tokenError(data) == "invalid_grant" {
+        // Revoked, expired or replaced: sign out, unless the user signed in again meanwhile.
+        if SpotifyAuth.tokenError(data) == "invalid_grant", tokens == current {
             // Forget them.
             disconnect()
             // Say so.
@@ -478,8 +482,12 @@ actor SpotifyClient {
             // Its URI.
             let uri = item["uri"] as? String, !uri.isEmpty
         else { return nil }
+        // Its artists' names.
+        let artists = (item["artists"] as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
+        // Its length, in seconds.
+        let duration = (item["duration_ms"] as? NSNumber).map { $0.doubleValue / 1000 }
         // With its name.
-        return SpotifyItem(uri: uri, name: item["name"] as? String ?? "")
+        return SpotifyItem(uri: uri, name: item["name"] as? String ?? "", artists: artists, duration: duration)
     }
 
     /// An array of true and false.
@@ -559,14 +567,35 @@ actor SpotifyClient {
         ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["snapshot_id"] as? String
     }
 
-    /// Whether Spotify's playing item is the song the island shows (the API can lag a moment
-    /// behind the app).
+    /// Whether Spotify's playing item is the song the island shows. The API can lag a moment
+    /// behind the app, and the wrong song must never be saved, so names match exactly at first;
+    /// a looser match also needs the same length.
     /// - Parameters:
     ///   - item: Spotify's item.
     ///   - title: The island's title.
-    static func isSameSong(_ item: SpotifyItem, title: String) -> Bool {
+    ///   - artist: The island's artist, when known.
+    ///   - duration: The island's length in seconds, when known.
+    ///   - loosely: Whether "(Remastered)" and the like may differ.
+    static func isSameSong(
+        _ item: SpotifyItem, title: String, artist: String?, duration: TimeInterval?, loosely: Bool
+    ) -> Bool {
+        // Lengths, when both are known, within 2 seconds.
+        let sameLength = item.duration.flatMap { length in duration.map { abs(length - $0) <= 2 } }
+        // Different lengths: another song or version.
+        if sameLength == false { return false }
+        // An artist in common, when both sides name one.
+        if let artist = artist?.lowercased().nilIfEmpty, !item.artists.isEmpty {
+            // One of Spotify's artists is in the island's line.
+            guard item.artists.contains(where: { artist.contains($0.lowercased()) }) else { return false }
+        }
+        // The same name.
+        if item.name.caseInsensitiveCompare(title) == .orderedSame { return true }
+        // Not the same, and that isn't enough yet.
+        guard loosely, sameLength == true else { return false }
         // Compared without bracketed or dashed extras.
-        LyricsClient.comparable(item.name) == LyricsClient.comparable(title)
+        let name = LyricsClient.comparable(item.name)
+        // The same, and something left to compare.
+        return !name.isEmpty && name == LyricsClient.comparable(title)
     }
 }
 

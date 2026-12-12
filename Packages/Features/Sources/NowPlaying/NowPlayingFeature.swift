@@ -838,6 +838,10 @@ final class NowPlayingFeature: Feature {
             // Done.
             return
         }
+        // Its artist and length, to tell songs with the same name apart.
+        let artist = model.info?.artist
+        // The length in seconds.
+        let duration = model.info?.duration
         // The account.
         let account = SpotifyAccount.shared
         // In the background; the ledger cancels it on stop.
@@ -858,7 +862,11 @@ final class NowPlayingFeature: Feature {
                 // Stopped, or the song changed again.
                 guard !Task.isCancelled, self?.spotifyGeneration == generation else { return }
                 // Spotify's song, if it's the one shown.
-                if let found = await account.client.currentItem(), SpotifyClient.isSameSong(found, title: title) {
+                if let found = await account.client.currentItem(),
+                    // A looser match only on the last try, when the API has surely caught up.
+                    SpotifyClient.isSameSong(
+                        found, title: title, artist: artist, duration: duration, loosely: attempt == 3)
+                {
                     // Found.
                     item = found
                     // Done trying.
@@ -962,8 +970,8 @@ final class NowPlayingFeature: Feature {
     private func addToSpotifyPlaylist(_ id: String) {
         // The song and the playlist, not already holding it or being added to.
         guard let uri = model.spotify?.uri, let row = model.spotifyPlaylists?.first(where: { $0.id == id }),
-            // Not there yet.
-            row.contains != true, !row.isAdding
+            // Known not to be there, and not being added.
+            row.canAdd
         else { return }
         // Busy.
         model.updateSpotifyPlaylist(id) { $0.isAdding = true }

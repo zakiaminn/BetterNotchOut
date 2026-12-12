@@ -548,6 +548,9 @@ struct SpotifyPlaylistRow: Equatable, Identifiable, Sendable {
     var isChecking = true
     /// Whether the song is being added.
     var isAdding = false
+    /// Whether a click adds the song: checked, and not found there. A playlist too long to check
+    /// can still be added to.
+    var canAdd: Bool { !isChecking && !isAdding && contains != true }
     /// The playlist ID.
     var id: String { playlist.id }
 }
