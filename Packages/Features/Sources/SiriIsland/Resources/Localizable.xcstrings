@@ -1,0 +1,27 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Lights up the notch while Siri is on screen, and opens Siri with a shortcut." : {
+
+    },
+    "Open Siri" : {
+
+    },
+    "Siri" : {
+
+    },
+    "Siri is on screen" : {
+
+    },
+    "Siri Island" : {
+
+    },
+    "The notch lights up while Siri is on screen, however you called it. Siri itself is set up in System Settings." : {
+
+    },
+    "When it shows" : {
+
+    }
+  },
+  "version" : "1.0"
+}

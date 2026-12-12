@@ -102,6 +102,8 @@ struct IslandRootView: View {
         .frame(width: outline.width, height: outline.height, alignment: .top)
         // Content never spills outside the outline.
         .clipShape(shape)
+        // Files dragged over the island open the feature that takes them (FILE-01).
+        .onDrop(of: [.fileURL], delegate: IslandFileDropDelegate(island: island, activities: services.activities))
         // Hidden islands fade out; an invisible-until-hover pill keeps a trace that still takes hovers.
         .opacity(opacity(for: pose))
         // Island views and feature tabs read the theme from the environment.
@@ -393,12 +395,8 @@ struct PopupContentView: View {
                 Image(systemName: popup.systemImage)
                     // Header size.
                     .font(theme.font(.header))
-                // The text.
-                Text(popup.title)
-                    // Body size.
-                    .font(theme.font(.body))
-                    // One line.
-                    .lineLimit(1)
+                // The level bar, or the text.
+                detail
             }
             // Inner padding so long text doesn't touch the rounded ends.
             .padding(.horizontal, 20)
@@ -408,6 +406,26 @@ struct PopupContentView: View {
             .foregroundStyle(theme.primary)
             // Read as one announcement.
             .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// The level bar when the popup has a level, else its text.
+    @ViewBuilder private var detail: some View {
+        // A HUD.
+        if let level = popup.level {
+            // The bar, read aloud as the title.
+            PopupLevelBar(level: level, steps: popup.steps, isDimmed: popup.isDimmed, color: theme.primary)
+                // Short enough to sit in the strip.
+                .frame(height: 6)
+                // VoiceOver reads the title ("Volume 50%").
+                .accessibilityLabel(popup.title)
+        } else {
+            // The text.
+            Text(popup.title)
+                // Body size.
+                .font(theme.font(.body))
+                // One line.
+                .lineLimit(1)
         }
     }
 
@@ -431,12 +449,10 @@ struct PopupContentView: View {
             .frame(height: layout.notchRowHeight)
             // Inner padding.
             .padding(.horizontal, 16)
-            // The text strip.
-            Text(popup.title)
-                // Body size.
-                .font(theme.font(.body))
-                // One line.
-                .lineLimit(1)
+            // The text strip, or the level bar.
+            detail
+                // Clear of the rounded ends.
+                .padding(.horizontal, popup.level == nil ? 0 : 20)
                 // Fill the strip.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -448,5 +464,49 @@ struct PopupContentView: View {
         .foregroundStyle(theme.primary)
         // Read as one announcement.
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A HUD's level: a smooth capsule, or a row of segments like the macOS volume overlay.
+struct PopupLevelBar: View {
+    /// From 0 to 1.
+    let level: Double
+    /// Segments, or nil for a smooth bar.
+    let steps: Int?
+    /// Drawn dimmed (muted).
+    let isDimmed: Bool
+    /// The fill color.
+    let color: Color
+
+    /// The bar.
+    var body: some View {
+        // Dimmed bars fade the fill.
+        let fill = color.opacity(isDimmed ? 0.35 : 1)
+        // The empty part.
+        let track = color.opacity(0.2)
+        // Pick the style.
+        if let steps {
+            // How many segments are lit, rounding to the nearest (macOS shows a quarter as part).
+            let lit = (level * Double(steps)).rounded()
+            // One segment per step.
+            HStack(spacing: 2) {
+                // Each segment.
+                ForEach(0..<steps, id: \.self) { index in
+                    // Lit up to the level.
+                    Capsule().fill(Double(index) < lit ? fill : track)
+                }
+            }
+        } else {
+            // A track with the level drawn over it.
+            GeometryReader { proxy in
+                // Left-aligned fill over the track.
+                ZStack(alignment: .leading) {
+                    // The track.
+                    Capsule().fill(track)
+                    // The fill, as wide as the level.
+                    Capsule().fill(fill).frame(width: proxy.size.width * level)
+                }
+            }
+        }
     }
 }

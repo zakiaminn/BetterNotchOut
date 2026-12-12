@@ -1,0 +1,111 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "# Welcome\nThis is your teleprompter. Paste or write your script in the Prompter tab, then press play.\n\nTurn on **Follow my voice** and the script keeps pace as you speak. Recognition runs on this Mac.\n\n- The strip is hidden from screen shares and recordings.\n- Scroll it with your trackpad or mouse at any time." : {
+
+    },
+    "Alignment" : {
+
+    },
+    "Allow the microphone and speech recognition for BetterNotchOut in System Settings to follow your voice." : {
+
+    },
+    "Centered" : {
+
+    },
+    "Comfortable" : {
+
+    },
+    "Compact" : {
+
+    },
+    "Fast Talker" : {
+
+    },
+    "Faster" : {
+
+    },
+    "Follow my voice" : {
+
+    },
+    "Hide" : {
+
+    },
+    "Large Print" : {
+
+    },
+    "Left" : {
+
+    },
+    "Lines shown" : {
+
+    },
+    "Listens with the microphone while the strip shows and keeps your place. Speech is recognized on this Mac and never sent anywhere." : {
+
+    },
+    "Look" : {
+
+    },
+    "Medium" : {
+
+    },
+    "Narrow" : {
+
+    },
+    "Open…" : {
+
+    },
+    "Play or pause" : {
+
+    },
+    "Presets" : {
+
+    },
+    "Prompter" : {
+
+    },
+    "Scrolling" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show or hide" : {
+
+    },
+    "Slower" : {
+
+    },
+    "Speed" : {
+
+    },
+    "Teleprompter" : {
+
+    },
+    "Text size" : {
+
+    },
+    "The microphone couldn't start: %@" : {
+
+    },
+    "This build can't use the microphone." : {
+
+    },
+    "Wide" : {
+
+    },
+    "Width" : {
+
+    },
+    "Your Mac can't recognize this language on-device, so the teleprompter won't follow your voice." : {
+
+    },
+    "Your script under the camera, scrolling with you and hidden from screen shares." : {
+
+    }
+  },
+  "version" : "1.0"
+}

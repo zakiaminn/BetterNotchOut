@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Brown Noise" : {
+
+    },
+    "Focus Sounds" : {
+
+    },
+    "Play during Pomodoro focus" : {
+
+    },
+    "Rain" : {
+
+    },
+    "Rain, brown noise, wind and waves to help you concentrate." : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sounds" : {
+
+    },
+    "Starts the sound when a focus session starts and stops it when it ends." : {
+
+    },
+    "Volume" : {
+
+    },
+    "Waves" : {
+
+    },
+    "Wind" : {
+
+    }
+  },
+  "version" : "1.0"
+}

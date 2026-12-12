@@ -1,0 +1,96 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ clicks · about %lld kcal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ clicks · about %2$lld kcal"
+          }
+        }
+      }
+    },
+    "%@ keys" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld / %lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld min"
+          }
+        }
+      }
+    },
+    "%lld m" : {
+
+    },
+    "%lld min" : {
+
+    },
+    "A small draggable ring that stays on top." : {
+
+    },
+    "Activity" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Daily goals" : {
+
+    },
+    "Floating orb" : {
+
+    },
+    "Focus" : {
+
+    },
+    "History" : {
+
+    },
+    "Level %lld" : {
+
+    },
+    "Move" : {
+
+    },
+    "Move %lld percent, Type %lld percent, Focus %lld percent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Move %1$lld percent, Type %2$lld percent, Focus %3$lld percent"
+          }
+        }
+      }
+    },
+    "Move, Type and Focus rings from how much you type and click. Counts only." : {
+
+    },
+    "Only counts are kept, never what you type. They stay on this Mac." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Rings beside the notch" : {
+
+    },
+    "Show" : {
+
+    },
+    "Shown when nothing else is in the island." : {
+
+    },
+    "Type" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -15,6 +15,11 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 ///
 /// Adding a feature is adding a folder: no list to edit here, in the umbrella or in the app
 /// (see docs/adr/0001-feature-self-registration.md).
+///
+/// SwiftPM caches this manifest's result by its text, in a cache Xcode shares across projects, so
+/// a local Xcode build can miss a folder added since this text last changed. `swift build` and
+/// `swift test` take `--manifest-cache none`; for Xcode, editing any line of this file (this one too)
+/// makes it look again. Fresh machines, like CI's, aren't affected.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
     let entries = (try? FileManager.default.contentsOfDirectory(atPath: sourcesRoot.path)) ?? []
@@ -50,6 +55,20 @@ let featureDependencies: [Target.Dependency] = [
     .product(name: "SystemBridge", package: "SystemBridge"),
 ]
 
+/// Extra libraries a single feature needs, by feature folder name. Add a line here rather than
+/// reshaping the manifest, so parallel branches merge cleanly.
+let featureExtras: [String: [Target.Dependency]] = [
+    // Clipboard history lives in SQLite through GRDB (bulk data goes in SQLite, settings in UserDefaults); ⌃⌥C is a recordable shortcut.
+    "Clipboard": [
+        .product(name: "GRDB", package: "GRDB.swift"),
+        .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
+    ],
+    // The palette answers sums, searches the web and translates the way those features do.
+    "Palette": ["Calculator", "QuickSearch", "Translate"],
+    // Selected text is searched and translated the same way.
+    "TextActions": ["QuickSearch", "Translate"],
+]
+
 /// The Features package: one target per feature, plus a `Features` umbrella the app links.
 let package = Package(
     // The package name shown in Xcode and used by `swift test`.
@@ -71,12 +90,16 @@ let package = Package(
         .package(path: "../NotchUI"),
         // Low-level wrappers.
         .package(path: "../SystemBridge"),
+        // SQLite stores (MIT; docs/adr/0004-grdb-for-local-stores.md).
+        .package(url: "https://github.com/groue/GRDB.swift", exact: "7.9.0"),
+        // Global shortcuts; the same pinned version NotchKit uses.
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
     // One target per feature folder, then the umbrella and the tests.
     targets: featureNames.map { name in
         // A feature target named after its folder, with its resources if it has any.
         .target(
-            name: name, dependencies: featureDependencies,
+            name: name, dependencies: featureDependencies + (featureExtras[name] ?? []),
             resources: hasResources(name) ? [.process("Resources")] : nil)
     } + [
         // The umbrella: depends on every feature so they all link into the app.

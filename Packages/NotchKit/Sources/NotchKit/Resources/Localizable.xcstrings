@@ -4,6 +4,12 @@
     "\"Hidden everywhere\" also takes the island off your own screen while something is capturing it." : {
 
     },
+    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
+
+    },
+    "%@ (the system's screenshot folder)" : {
+
+    },
     "%@×" : {
 
     },
@@ -44,6 +50,9 @@
 
     },
     "Add to Favorites" : {
+
+    },
+    "Add…" : {
 
     },
     "All Tools" : {
@@ -112,6 +121,12 @@
     "Buttons in the minimal layout" : {
 
     },
+    "Calendars" : {
+
+    },
+    "Camera" : {
+
+    },
     "Checking…" : {
 
     },
@@ -119,6 +134,27 @@
 
     },
     "Choose hugging the notch or a floating pill for each display in Behavior → Displays." : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Clear…" : {
+
+    },
+    "Cleared." : {
+
+    },
+    "Click a display to capture it · Esc to cancel" : {
+
+    },
+    "Click a window · Space to drag an area · Esc to cancel" : {
+
+    },
+    "Click again to clear" : {
 
     },
     "Clock" : {
@@ -151,6 +187,9 @@
     "Compact" : {
 
     },
+    "Contacts" : {
+
+    },
     "Corner radius" : {
 
     },
@@ -173,6 +212,9 @@
 
     },
     "Double-click to open" : {
+
+    },
+    "Drag to capture an area · Space for windows · Esc to cancel" : {
 
     },
     "Dynamic" : {
@@ -211,6 +253,9 @@
     "Fill opacity" : {
 
     },
+    "Finds the person you type when sending a quick message. Nothing is copied or sent anywhere." : {
+
+    },
     "Fixed" : {
 
     },
@@ -230,6 +275,9 @@
 
     },
     "Free and open source under GPL-3.0" : {
+
+    },
+    "Full Disk Access" : {
 
     },
     "General" : {
@@ -277,6 +325,9 @@
     "Hide Island" : {
 
     },
+    "Hide or Show Island" : {
+
+    },
     "Hide or show the island" : {
 
     },
@@ -313,6 +364,9 @@
     "In the menu bar" : {
 
     },
+    "Input Monitoring" : {
+
+    },
     "Invisible until hovered" : {
 
     },
@@ -337,6 +391,15 @@
     "Last used tab" : {
 
     },
+    "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks and the dictation key. What you type is never recorded or sent." : {
+
+    },
+    "Lets BetterNotchOut read which Focus modes you have and which one is on. Nothing else is read." : {
+
+    },
+    "Lets BetterNotchOut take the screenshots and recordings you ask for, read QR codes and text from the area you pick, and show pictures of your windows when you switch between them. Nothing leaves your Mac unless you ask." : {
+
+    },
     "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
 
     },
@@ -359,6 +422,9 @@
 
     },
     "Maximum height" : {
+
+    },
+    "Microphone" : {
 
     },
     "Minimal layout" : {
@@ -421,6 +487,9 @@
     "Notch and screen corners" : {
 
     },
+    "Nothing" : {
+
+    },
     "Notifications only" : {
 
     },
@@ -431,6 +500,9 @@
 
     },
     "Open at login" : {
+
+    },
+    "Open in the island" : {
 
     },
     "Open Island" : {
@@ -496,6 +568,9 @@
     "Reduce motion" : {
 
     },
+    "Reminders" : {
+
+    },
     "Remove %@" : {
 
     },
@@ -526,10 +601,19 @@
     "Rounded" : {
 
     },
+    "Save to" : {
+
+    },
+    "Screen Recording" : {
+
+    },
     "Screen sharing" : {
 
     },
     "Search" : {
+
+    },
+    "Search actions and apps" : {
 
     },
     "Search settings" : {
@@ -542,6 +626,9 @@
 
     },
     "Settings" : {
+
+    },
+    "Settings → %@" : {
 
     },
     "Settings…" : {
@@ -577,6 +664,15 @@
     "Show the time on the pill" : {
 
     },
+    "Shows reminders that are due and lets you add and complete them from the notch." : {
+
+    },
+    "Shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded." : {
+
+    },
+    "Shows your events from the accounts in System Settings → Internet Accounts, and adds or changes events you edit from the notch." : {
+
+    },
     "Size" : {
 
     },
@@ -593,6 +689,9 @@
 
     },
     "Source code on GitHub" : {
+
+    },
+    "Speech Recognition" : {
 
     },
     "Split between two activities" : {
@@ -628,7 +727,16 @@
     "Text size" : {
 
     },
+    "The answer couldn't be read: %@" : {
+
+    },
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
+
+    },
+    "The server answered with error %lld." : {
+
+    },
+    "The server didn't answer." : {
 
     },
     "This build doesn't include any features yet." : {
@@ -653,6 +761,15 @@
 
     },
     "Two-finger swipes" : {
+
+    },
+    "Types what you dictate and scrolls the teleprompter as you read. Speech is recognized on this Mac and never sent anywhere." : {
+
+    },
+    "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make." : {
+
+    },
+    "Use Default" : {
 
     },
     "Use Panel Size" : {

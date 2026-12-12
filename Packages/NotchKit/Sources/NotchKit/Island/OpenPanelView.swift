@@ -329,6 +329,8 @@ struct HeaderButtonView: View {
     let showsHoverLabel: Bool
     /// Whether the pointer is over it.
     @State private var isHovering = false
+    /// Set when the button has been held long enough to run its hold action on release.
+    @State private var didHold = false
     /// The theme.
     @Environment(\.islandTheme) private var theme
 
@@ -338,6 +340,15 @@ struct HeaderButtonView: View {
         let active = button.isActive(context)
         // A plain button.
         Button {
+            // Released after a hold: run the hold action instead of the click.
+            if didHold, let holdAction = button.holdAction {
+                // Ready for the next click.
+                didHold = false
+                // Run it.
+                holdAction(context)
+                // Skip the click.
+                return
+            }
             // Run it.
             button.action(context)
         } label: {
@@ -354,8 +365,20 @@ struct HeaderButtonView: View {
         }
         // No system button chrome.
         .buttonStyle(.plain)
-        // Track the pointer.
-        .onHover { isHovering = $0 }
+        // Holding a button that has a hold action arms it for the release.
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+                // Only buttons with a hold action.
+                didHold = button.holdAction != nil
+            }
+        )
+        // Track the pointer; leaving disarms a hold released elsewhere.
+        .onHover { hovering in
+            // Remember the hover.
+            isHovering = hovering
+            // A hold released outside the button shouldn't fire on the next click.
+            if !hovering { didHold = false }
+        }
         // The name, just under the button, while hovered.
         .overlay(alignment: .bottom) {
             // Only when wanted.

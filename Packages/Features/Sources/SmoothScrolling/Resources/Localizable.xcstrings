@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@×" : {
+
+    },
+    "Apps" : {
+
+    },
+    "Apps that say they're games get the wheel's own scrolling." : {
+
+    },
+    "Distance per notch" : {
+
+    },
+    "Feel" : {
+
+    },
+    "Glide" : {
+
+    },
+    "Leave games alone" : {
+
+    },
+    "Leave these apps alone" : {
+
+    },
+    "Long" : {
+
+    },
+    "Makes a wheel mouse glide like a trackpad." : {
+
+    },
+    "Medium" : {
+
+    },
+    "Short" : {
+
+    },
+    "Smooth Scrolling" : {
+
+    }
+  },
+  "version" : "1.0"
+}

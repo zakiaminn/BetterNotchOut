@@ -1,0 +1,162 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add Zone" : {
+
+    },
+    "Allow Accessibility in Settings → Window Snapping to snap windows." : {
+
+    },
+    "Bottom Half" : {
+
+    },
+    "Bottom Left" : {
+
+    },
+    "Bottom Right" : {
+
+    },
+    "Bring a window to the front, then choose a tile." : {
+
+    },
+    "Center Third" : {
+
+    },
+    "Drag a window to the notch, or press a shortcut, to snap it to a part of the screen." : {
+
+    },
+    "Drag windows to the notch" : {
+
+    },
+    "Drop the window on a tile." : {
+
+    },
+    "Fill the screen" : {
+
+    },
+    "Full Screen" : {
+
+    },
+    "Full-screen windows can't be snapped" : {
+
+    },
+    "Height" : {
+
+    },
+    "Keyboard" : {
+
+    },
+    "Left" : {
+
+    },
+    "Left Half" : {
+
+    },
+    "Left Third" : {
+
+    },
+    "Left Two Thirds" : {
+
+    },
+    "Left, top, width and height are percentages of the screen. Hidden zones still work from the command palette." : {
+
+    },
+    "Move Down" : {
+
+    },
+    "Move Up" : {
+
+    },
+    "My Zone" : {
+
+    },
+    "Name" : {
+
+    },
+    "No window to snap" : {
+
+    },
+    "Notch and tiles" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Reset Zones" : {
+
+    },
+    "Right Half" : {
+
+    },
+    "Right Third" : {
+
+    },
+    "Right Two Thirds" : {
+
+    },
+    "Show Tile" : {
+
+    },
+    "Snap %@" : {
+
+    },
+    "Snap to %@" : {
+
+    },
+    "Snap to the left half" : {
+
+    },
+    "Snap to the right half" : {
+
+    },
+    "Snap Window: %@" : {
+
+    },
+    "Snapping needs Accessibility" : {
+
+    },
+    "Space between windows" : {
+
+    },
+    "The app didn't let the window move" : {
+
+    },
+    "The tiles open when a window reaches the notch. If macOS fills the screen instead, turn off “Drag windows to menu bar to fill screen” in System Settings → Desktop & Dock." : {
+
+    },
+    "Tiles per row" : {
+
+    },
+    "Top" : {
+
+    },
+    "Top Half" : {
+
+    },
+    "Top Left" : {
+
+    },
+    "Top Right" : {
+
+    },
+    "Width" : {
+
+    },
+    "Window Snapping" : {
+
+    },
+    "Windows" : {
+
+    },
+    "Zone" : {
+
+    },
+    "Zones" : {
+
+    }
+  },
+  "version" : "1.0"
+}

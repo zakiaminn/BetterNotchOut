@@ -6,9 +6,14 @@ import AppKit
 /// - Non-activating: clicking the island never pulls focus from the app the user is in.
 /// - Status-bar level: above the menu bar, so it can sit on the notch.
 /// - Joins every Space, stays put during Mission Control and shows over full-screen apps.
-/// - Never key: M0 has no text fields, so the panel must not take typing away from the front app.
-///   Later features with text input make it key only while open.
+/// - Key only while open, and only when a text field is clicked (`becomesKeyOnlyIfNeeded`): the
+///   clipboard search field takes typing, buttons never do, and closing gives typing back.
 final class NotchPanel: NSPanel {
+    /// Whether a text field may take typing; the controller sets it while the island is open.
+    var allowsKeyFocus = false
+    /// Called when the panel takes the keyboard.
+    var onBecomeKey: (() -> Void)?
+
     /// Creates an empty, hidden panel; the panel controller sets its frame and content.
     init() {
         // Borderless + non-activating; deferred so no window-server resources exist until shown.
@@ -39,6 +44,8 @@ final class NotchPanel: NSPanel {
         animationBehavior = .none
         // Keep it out of the Window menu.
         isExcludedFromWindowsMenu = true
+        // Only controls that need typing (text fields) make it key; other clicks leave focus alone.
+        becomesKeyOnlyIfNeeded = true
     }
 
     /// The Spaces behavior for the island's window.
@@ -53,10 +60,18 @@ final class NotchPanel: NSPanel {
         return base.union(hiddenInExpose ? .transient : .stationary)
     }
 
-    /// Never becomes key, so typing always stays with the front app.
+    /// Becomes key only while open, so a closed island never takes typing from the front app.
     override var canBecomeKey: Bool {
-        // M0 has no text input in the island.
-        false
+        // Set by the controller.
+        allowsKeyFocus
+    }
+
+    /// Tells the controller when a text field takes the keyboard.
+    override func becomeKey() {
+        // As usual.
+        super.becomeKey()
+        // Told.
+        onBecomeKey?()
     }
 
     /// Never becomes main.

@@ -95,6 +95,27 @@ struct SystemBridgeTests {
         _ = await WindowListBridge.shared.processesPreventingDisplaySleep()
     }
 
+    /// Only a process's own windows count, and only those somebody can see.
+    @Test func visibleWindows() async {
+        // A window as the window server describes it.
+        let window = { (owner: pid_t, alpha: Double, size: Double) -> [String: Any] in
+            [
+                kCGWindowOwnerPID as String: owner, kCGWindowAlpha as String: alpha,
+                kCGWindowBounds as String: ["X": 0, "Y": 0, "Width": size, "Height": size],
+            ]
+        }
+        // Its own.
+        #expect(WindowListBridge.isVisible(window(7, 1, 300), processID: 7))
+        // Somebody else's.
+        #expect(!WindowListBridge.isVisible(window(8, 1, 300), processID: 7))
+        // Faded out.
+        #expect(!WindowListBridge.isVisible(window(7, 0, 300), processID: 7))
+        // Too small to be more than a helper.
+        #expect(!WindowListBridge.isVisible(window(7, 1, 1), processID: 7))
+        // A process that can't exist shows nothing.
+        #expect(await WindowListBridge.shared.isShowingWindow(processID: -1) == false)
+    }
+
     /// Full-screen windows on notched Macs stop below the housing; SkyLight's answer still finds
     /// their owner, while the bounds-only fallback needs a window over the whole display.
     @Test func fullScreenOwnersMatchWindowsToDisplays() {
@@ -158,5 +179,28 @@ struct SystemBridgeTests {
     @Test func missingFrameworkReturnsNil() {
         // dlopen of a bogus path must not crash.
         #expect(PrivateFramework(path: "/System/Library/PrivateFrameworks/DoesNotExist.framework/DoesNotExist") == nil)
+    }
+}
+
+/// Key strokes from the shared tap (CLIP-10). The tap itself needs Input Monitoring, so only the
+/// stroke logic is tested here.
+@Suite("Key strokes")
+struct KeyStrokeTests {
+    /// Modifiers and special keys are recognized.
+    @Test func classifies() {
+        // A plain "a".
+        let plain = KeyStroke(characters: "a", keyCode: 0, flags: 0)
+        // Typing, not a shortcut.
+        #expect(!plain.hasCommandModifiers && !plain.movesCaret && !plain.isDeleteBackward)
+        // ⌘A.
+        let command = KeyStroke(characters: "a", keyCode: 0, flags: CGEventFlags.maskCommand.rawValue)
+        // A shortcut.
+        #expect(command.hasCommandModifiers)
+        // ⌥A types a character, so it's not a shortcut.
+        #expect(!KeyStroke(characters: "å", keyCode: 0, flags: CGEventFlags.maskAlternate.rawValue).hasCommandModifiers)
+        // Left arrow moves the caret.
+        #expect(KeyStroke(characters: "", keyCode: 123, flags: 0).movesCaret)
+        // Delete.
+        #expect(KeyStroke(characters: "\u{7f}", keyCode: 51, flags: 0).isDeleteBackward)
     }
 }

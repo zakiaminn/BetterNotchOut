@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ volume" : {
+
+    },
+    "Allow" : {
+
+    },
+    "App Mixer" : {
+
+    },
+    "Apps show up here while they play sound." : {
+
+    },
+    "Bass" : {
+
+    },
+    "EQ and output" : {
+
+    },
+    "How the mixer works" : {
+
+    },
+    "Mid" : {
+
+    },
+    "Mixer" : {
+
+    },
+    "Open the Mixer tab to change an app's volume, bass, mid and treble (±12 dB) or send it to other speakers. Only apps you change are touched, and every change is undone when you turn the mixer off or quit. Needs macOS 14.4 and System Audio Recording." : {
+
+    },
+    "Reset" : {
+
+    },
+    "Same as the Mac" : {
+
+    },
+    "Set each app's volume, EQ and speakers from the notch." : {
+
+    },
+    "The mixer can't check System Audio Recording on this Mac, so it stays off." : {
+
+    },
+    "The mixer needs System Audio Recording to change an app's sound. Untouched apps are never recorded." : {
+
+    },
+    "This app couldn't be mixed: %@" : {
+
+    },
+    "Treble" : {
+
+    },
+    "Turn on System Audio Recording for BetterNotchOut in System Settings → Privacy & Security to use the mixer." : {
+
+    }
+  },
+  "version" : "1.0"
+}

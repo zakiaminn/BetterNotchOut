@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld" : {
+
+    },
+    "%lld min" : {
+
+    },
+    "Break Reminders" : {
+
+    },
+    "Breaks" : {
+
+    },
+    "Custom reminder text" : {
+
+    },
+    "Drink water" : {
+
+    },
+    "Every %lld min" : {
+
+    },
+    "Look at something far away for 20 seconds" : {
+
+    },
+    "Reminders" : {
+
+    },
+    "Reminders wait during calls, full-screen apps and presentations, and start over when you come back from a break." : {
+
+    },
+    "Rest your eyes (20-20-20)" : {
+
+    },
+    "Rest your eyes, stand up and drink water, quietly skipped during calls." : {
+
+    },
+    "Stand up" : {
+
+    },
+    "Time away that counts as a break" : {
+
+    },
+    "Time for a break" : {
+
+    },
+    "Time for a glass of water" : {
+
+    },
+    "Time to stand up and stretch" : {
+
+    },
+    "Your own reminder" : {
+
+    }
+  },
+  "version" : "1.0"
+}

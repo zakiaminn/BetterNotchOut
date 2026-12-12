@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Every window" : {
+
+    },
+    "Hold ⌥ and press Tab to pick any window, with live previews." : {
+
+    },
+    "Keyboard" : {
+
+    },
+    "List" : {
+
+    },
+    "Live previews" : {
+
+    },
+    "Needs Screen Recording. Pictures are taken only while the switcher is open and never saved; without it, icons and titles are shown." : {
+
+    },
+    "No windows here" : {
+
+    },
+    "Permissions" : {
+
+    },
+    "Stay open after letting go" : {
+
+    },
+    "Switch Window" : {
+
+    },
+    "Switch Window in This App" : {
+
+    },
+    "The front app's windows" : {
+
+    },
+    "The window switcher needs Accessibility" : {
+
+    },
+    "Then pick with the arrow keys and Return, or a click." : {
+
+    },
+    "Window Switcher" : {
+
+    },
+    "Windows in the Dock" : {
+
+    }
+  },
+  "version" : "1.0"
+}

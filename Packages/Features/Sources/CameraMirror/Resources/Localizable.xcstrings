@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Allow Camera" : {
+
+    },
+    "Camera access is off for BetterNotchOut." : {
+
+    },
+    "Camera Mirror" : {
+
+    },
+    "Check how you look before a call. The camera is on only while the mirror is open." : {
+
+    },
+    "Circle" : {
+
+    },
+    "Flip like a mirror" : {
+
+    },
+    "Mirror" : {
+
+    },
+    "Off shows you as others see you on a call." : {
+
+    },
+    "Open the mirror" : {
+
+    },
+    "Rounded" : {
+
+    },
+    "Shape" : {
+
+    },
+    "The mirror needs your camera. It's on only while this tab is open." : {
+
+    }
+  },
+  "version" : "1.0"
+}

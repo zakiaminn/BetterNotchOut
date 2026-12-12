@@ -1,0 +1,295 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ can be unplugged" : {
+
+    },
+    "%@ free" : {
+
+    },
+    "%@ free of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ free of %2$@"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants to send %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to send %2$@ (%3$@)"
+          }
+        }
+      }
+    },
+    "%@ wants to send %lld files (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to send %2$lld files (%3$@)"
+          }
+        }
+      }
+    },
+    "%@ wasn't ejected" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld ↓" : {
+
+    },
+    "%lld items" : {
+
+    },
+    "%lld pixels" : {
+
+    },
+    "Accept" : {
+
+    },
+    "Add Files" : {
+
+    },
+    "Add Folder…" : {
+
+    },
+    "Add new files from" : {
+
+    },
+    "Add new screenshots" : {
+
+    },
+    "Add to Shelf" : {
+
+    },
+    "Adding files" : {
+
+    },
+    "AirDrop" : {
+
+    },
+    "AirDrop isn't available." : {
+
+    },
+    "AirDrop…" : {
+
+    },
+    "An Install button copies the app to Applications, then ejects the image." : {
+
+    },
+    "Cancel Download" : {
+
+    },
+    "Choose Files…" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Clear Shelf" : {
+
+    },
+    "Compress" : {
+
+    },
+    "Compress images to" : {
+
+    },
+    "Compressing…" : {
+
+    },
+    "Convert to" : {
+
+    },
+    "Converting…" : {
+
+    },
+    "Couldn't add that file." : {
+
+    },
+    "Couldn't copy the app to Applications." : {
+
+    },
+    "Decline" : {
+
+    },
+    "Desktop" : {
+
+    },
+    "Download" : {
+
+    },
+    "Downloaded %@" : {
+
+    },
+    "Downloading" : {
+
+    },
+    "Downloads" : {
+
+    },
+    "Drives" : {
+
+    },
+    "Drop files here to keep them handy." : {
+
+    },
+    "Drop files on the island to keep them handy, then drag them out, AirDrop or convert them." : {
+
+    },
+    "Eject" : {
+
+    },
+    "Ejecting…" : {
+
+    },
+    "Files you receive with AirDrop also appear on the shelf. The originals stay in Downloads." : {
+
+    },
+    "Folder" : {
+
+    },
+    "GIF width" : {
+
+    },
+    "In use; quit apps using it and try again." : {
+
+    },
+    "Install %@" : {
+
+    },
+    "Installed %@" : {
+
+    },
+    "Installing…" : {
+
+    },
+    "Keep files after dragging them out" : {
+
+    },
+    "LocalSend couldn't start." : {
+
+    },
+    "Make GIF" : {
+
+    },
+    "Making GIF…" : {
+
+    },
+    "Merge PDFs" : {
+
+    },
+    "Merging…" : {
+
+    },
+    "Name others see" : {
+
+    },
+    "Nearby devices" : {
+
+    },
+    "No folders yet." : {
+
+    },
+    "Not chosen (results go to the shelf)" : {
+
+    },
+    "Offer to install apps from disk images" : {
+
+    },
+    "Open" : {
+
+    },
+    "Other folder" : {
+
+    },
+    "Otherwise a file leaves the shelf once it's dropped somewhere." : {
+
+    },
+    "Phones and computers running LocalSend on the same network can send files here. You accept each transfer first." : {
+
+    },
+    "Put AirDrop files on the shelf" : {
+
+    },
+    "Quit the app first, then try again." : {
+
+    },
+    "Receive with LocalSend" : {
+
+    },
+    "Received from %@" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove from Shelf" : {
+
+    },
+    "Save results to" : {
+
+    },
+    "Saved to %@" : {
+
+    },
+    "Screenshots from macOS and apps that save to the same folder land on the shelf." : {
+
+    },
+    "Shelf" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "Shows downloads in progress beside the notch and puts AirDrop arrivals on the shelf." : {
+
+    },
+    "Shows drives and disk images as you connect them, with Eject and app install." : {
+
+    },
+    "That didn't work for these files." : {
+
+    },
+    "The shelf" : {
+
+    },
+    "This Mac's name" : {
+
+    },
+    "Tools" : {
+
+    },
+    "Unzip" : {
+
+    },
+    "Unzipping…" : {
+
+    },
+    "Zip" : {
+
+    },
+    "Zipping…" : {
+
+    }
+  },
+  "version" : "1.0"
+}
