@@ -79,7 +79,7 @@ targets:
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
-    # The app's own code and its String Catalog.
+    # The app's own code, its String Catalog and its icons.
     sources:
       - path: App
     # Libraries the app links.
@@ -150,8 +150,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: App/BetterNotchOut.entitlements
         # Not sandboxed (Accessibility, event taps and private frameworks need it).
         ENABLE_APP_SANDBOX: NO
-        # No asset catalog app icon yet.
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        # The app icon in App/Assets.xcassets, drawn by Scripts/make-icon.swift.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Keep the generated Info.plist free of iOS-only keys.
         SUPPORTED_PLATFORMS: macosx
 

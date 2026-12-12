@@ -58,8 +58,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         guard statusItem == nil else { return }
         // A square item sized for an icon.
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        // Our own glyph: a bar with a small island hanging from its middle.
-        let image = NSImage(systemSymbolName: "rectangle.topthird.inset.filled", accessibilityDescription: nil)
+        // The app's mark: the island shut, and open below it.
+        let image = NSImage(named: "MenuBarIcon")
         // Template images follow the menu bar's light/dark appearance.
         image?.isTemplate = true
         // VoiceOver label.

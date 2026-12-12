@@ -1,0 +1,8 @@
+<!-- The mark for the menu bar: the island shut, and open below it. One color, because macOS tints it,
+     and every edge on a whole point, so it stays sharp on any display. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+  <!-- Shut. -->
+  <rect x="4" y="2" width="10" height="4" rx="2"/>
+  <!-- Open: a 2-point line around a hole the size of the shut one. -->
+  <rect x="3" y="9" width="12" height="6" rx="3" fill="none" stroke="#000" stroke-width="2"/>
+</svg>
