@@ -1,7 +1,99 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ isn't available" : {
 
+    },
+    "Actions" : {
+
+    },
+    "Fingers" : {
+
+    },
+    "fn or 🌐" : {
+
+    },
+    "For Apple silicon laptops. Knocks while you type don't count." : {
+
+    },
+    "Key" : {
+
+    },
+    "Key taps: %lld" : {
+
+    },
+    "Knock" : {
+
+    },
+    "Knock next to the trackpad. The bar has to pass the line." : {
+
+    },
+    "Knock on the Mac" : {
+
+    },
+    "Knock on your Mac, tap the trackpad or tap a key to run an action." : {
+
+    },
+    "Knocks: %lld" : {
+
+    },
+    "Left ⌃" : {
+
+    },
+    "Left ⌘" : {
+
+    },
+    "Left ⌥" : {
+
+    },
+    "macOS may use three fingers for Look Up." : {
+
+    },
+    "Once" : {
+
+    },
+    "Pressing it with other keys works as usual." : {
+
+    },
+    "Right ⌘" : {
+
+    },
+    "Right ⌥" : {
+
+    },
+    "Sensitivity" : {
+
+    },
+    "Tap a key" : {
+
+    },
+    "Tap the trackpad" : {
+
+    },
+    "The motion sensor is turned off for BetterNotchOut." : {
+
+    },
+    "This Mac has no motion sensor. Tap the trackpad or a key instead." : {
+
+    },
+    "This version of macOS doesn't let apps read the motion sensor, so knocking on the Mac doesn't work. Tapping the trackpad or a key does." : {
+
+    },
+    "Three times" : {
+
+    },
+    "Trackpad taps: %lld" : {
+
+    },
+    "Try it" : {
+
+    },
+    "Turn this on to try it." : {
+
+    },
+    "Twice" : {
+
+    }
   },
   "version" : "1.0"
 }

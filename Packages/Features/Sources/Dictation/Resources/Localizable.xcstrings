@@ -1,7 +1,84 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Add a space at the end" : {
 
+    },
+    "Allow the microphone in Settings to dictate" : {
+
+    },
+    "Checking…" : {
+
+    },
+    "Copied. Allow Accessibility to type it." : {
+
+    },
+    "Dictation" : {
+
+    },
+    "Dictation stopped. Try again." : {
+
+    },
+    "Download" : {
+
+    },
+    "Download this language in Settings to dictate" : {
+
+    },
+    "Downloading…" : {
+
+    },
+    "Hold fn (🌐)" : {
+
+    },
+    "Hold fn and speak to type into any app. Works offline." : {
+
+    },
+    "Language" : {
+
+    },
+    "Listening…" : {
+
+    },
+    "macOS needs to download this language once." : {
+
+    },
+    "Nothing heard" : {
+
+    },
+    "Permissions" : {
+
+    },
+    "Ready. Speech is recognized on this Mac." : {
+
+    },
+    "Same as macOS" : {
+
+    },
+    "Shortcut" : {
+
+    },
+    "Speak while you hold it. Any other key cancels." : {
+
+    },
+    "Speak while you hold it. Any other key cancels. macOS also uses this key: choose Do Nothing for “Press 🌐 key to” in Keyboard settings." : {
+
+    },
+    "Start dictating" : {
+
+    },
+    "Start or Stop Dictation" : {
+
+    },
+    "Text" : {
+
+    },
+    "The microphone didn't start" : {
+
+    },
+    "This language can't be recognized on this Mac. You may be able to add it in Keyboard settings, under Dictation." : {
+
+    }
   },
   "version" : "1.0"
 }

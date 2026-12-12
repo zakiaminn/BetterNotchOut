@@ -1,7 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Caps Lock" : {
 
+    },
+    "Hold Caps Lock for ⌃⌥⇧⌘, tap it for Escape." : {
+
+    },
+    "Hyper Key" : {
+
+    },
+    "Include ⇧" : {
+
+    },
+    "macOS didn't allow Caps Lock to be remapped, so it still works as usual." : {
+
+    },
+    "Off, holding Caps Lock is ⌃⌥⌘, and adding ⇧ gives a second set of shortcuts." : {
+
+    },
+    "Off. Caps Lock works as usual." : {
+
+    },
+    "On. Caps Lock goes back to normal when you turn this off or quit the app." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Starting…" : {
+
+    },
+    "Status" : {
+
+    },
+    "Tap alone for Escape" : {
+
+    }
   },
   "version" : "1.0"
 }

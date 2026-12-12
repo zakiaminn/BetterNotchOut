@@ -1,7 +1,33 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ isn't available" : {
 
+    },
+    "Apps and actions" : {
+
+    },
+    "Hold for the wheel" : {
+
+    },
+    "Hold the shortcut, move the pointer towards an icon and let go. The first %lld are on the wheel; a quick tap opens the tab with all of them." : {
+
+    },
+    "How the wheel works" : {
+
+    },
+    "Launcher" : {
+
+    },
+    "Pin apps and actions to a tab, or hold ⌃⌥L for a wheel: point and let go." : {
+
+    },
+    "Pinned" : {
+
+    },
+    "Wheel" : {
+
+    }
   },
   "version" : "1.0"
 }

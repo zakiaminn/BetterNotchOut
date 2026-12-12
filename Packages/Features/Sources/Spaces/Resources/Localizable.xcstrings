@@ -1,7 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Allow Accessibility in Settings → Permissions to switch from here." : {
 
+    },
+    "BetterNotchOut presses your own Mission Control shortcuts. Turn on “Switch to Desktop 1”, “2” and so on in System Settings → Keyboard → Keyboard Shortcuts → Mission Control to jump straight to a desktop instead of passing the ones between." : {
+
+    },
+    "Desktop %lld" : {
+
+    },
+    "Desktops" : {
+
+    },
+    "Desktops can't be read on this version of macOS." : {
+
+    },
+    "Full-Screen App" : {
+
+    },
+    "Go to %@" : {
+
+    },
+    "How switching works" : {
+
+    },
+    "Island" : {
+
+    },
+    "Keyboard" : {
+
+    },
+    "Name" : {
+
+    },
+    "Name your desktops, switch between them and see which one you're on." : {
+
+    },
+    "Next desktop" : {
+
+    },
+    "Next Desktop" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Previous desktop" : {
+
+    },
+    "Previous Desktop" : {
+
+    },
+    "Rename %@" : {
+
+    },
+    "Rename…" : {
+
+    },
+    "Show the desktop's name after switching" : {
+
+    },
+    "Switching desktops needs Accessibility" : {
+
+    },
+    "Turn on the desktop shortcuts in System Settings → Keyboard" : {
+
+    }
   },
   "version" : "1.0"
 }
