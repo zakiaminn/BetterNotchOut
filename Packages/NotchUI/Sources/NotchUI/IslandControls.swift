@@ -247,6 +247,29 @@ public struct IslandSearchField: View {
     }
 }
 
+/// Does something again and again while the view it's on is on screen.
+private struct VisibleWork: ViewModifier {
+    /// The time between two runs.
+    let interval: Duration
+    /// What to do.
+    let work: @MainActor () async -> Void
+
+    /// The view with the work tied to it.
+    /// - Parameter content: The view.
+    func body(content: Content) -> some View {
+        // Cancelled when the view goes; started over when the interval changes.
+        content.task(id: interval) {
+            // Until then.
+            while !Task.isCancelled {
+                // Once.
+                await work()
+                // A pause macOS may stretch a little; cancelled with the view.
+                try? await Task.sleep(for: interval, tolerance: interval / 10)
+            }
+        }
+    }
+}
+
 extension View {
     /// Runs `work` right away and then again and again, only while this view is on screen.
     ///
@@ -258,16 +281,9 @@ extension View {
     public func whileVisible(
         every interval: Duration, perform work: @escaping @MainActor () async -> Void
     ) -> some View {
-        // Cancelled when the view goes; started over when the interval changes.
-        task(id: interval) {
-            // Until then.
-            while !Task.isCancelled {
-                // Once.
-                await work()
-                // A pause macOS may stretch a little; cancelled with the view.
-                try? await Task.sleep(for: interval, tolerance: interval / 10)
-            }
-        }
+        // A modifier of its own, not `task` right here: SwiftUI compiles `task(id:)` into each module
+        // that calls it, and the Release optimizer would have features look for NotchUI's copy.
+        modifier(VisibleWork(interval: interval, work: work))
     }
 
     /// How a feature's tab sits in the island: from the top, away from the sides.
