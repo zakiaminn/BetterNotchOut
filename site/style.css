@@ -204,10 +204,10 @@ a:focus-visible {
   animation: pool 1.1s var(--ease) 0.7s backwards; /* opens with the island */
 }
 
-/* From a pool around the closed notch to the whole screen. */
+/* The rings spread a little as the island opens. */
 @keyframes pool {
   from {
-    transform: scale(0.86); /* a little smaller */
+    transform: scale(0.95); /* a little smaller, but still clear of the words */
   }
   to {
     transform: none; /* full size */
