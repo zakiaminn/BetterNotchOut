@@ -271,6 +271,13 @@ struct TimerEngineTests {
         let alarm = DeadlineAlarm()
         // 300 ms from now.
         let deadline = ContinuousClock.now + .milliseconds(300)
+        // A plain sleep until then, waiting for the same main actor.
+        let plain = Task { @MainActor in
+            // Until the deadline.
+            try? await Task.sleep(until: deadline, clock: .continuous)
+            // How late that was.
+            return ContinuousClock.now - deadline
+        }
         // Wait for it.
         let lateness = await withCheckedContinuation { continuation in
             // Arm it.
@@ -279,9 +286,13 @@ struct TimerEngineTests {
                 continuation.resume(returning: ContinuousClock.now - deadline)
             }
         }
-        // Never early. Late only by scheduling, which a machine busy with parallel tests can stretch;
-        // the 100 ms-per-hour drift goal is checked by the long run below, where lateness can't add up.
-        #expect(lateness >= .zero && lateness < .milliseconds(500), "late by \(lateness)")
+        // How long the main actor kept anyone waiting: hundreds of tests share it.
+        let queue = await plain.value
+        // Never early, and late only by scheduling; the 100 ms-per-hour drift goal is checked by the
+        // long run below, where lateness can't add up.
+        #expect(
+            lateness >= .zero && lateness < queue + .milliseconds(500), "late by \(lateness), a plain sleep by \(queue)"
+        )
     }
 
     /// A long real-time run: a timer of `BNO_DRIFT_SECONDS` seconds (for example 3600) ends within
