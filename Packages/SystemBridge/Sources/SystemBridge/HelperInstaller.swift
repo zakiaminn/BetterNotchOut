@@ -55,6 +55,8 @@ enum CodeIdentity {
 
 /// Whether the helper is there.
 public enum HelperInstallation: Equatable, Sendable {
+    /// It isn't, and this copy of the app was built without it.
+    case unavailable
     /// It isn't.
     case missing
     /// It is, but from another build of the app, so it won't listen to this one.
@@ -107,7 +109,8 @@ struct HelperInstaller: Sendable {
     ) -> HelperInstallation {
         // Its job, which anyone may read.
         guard let data = try? Data(contentsOf: job), FileManager.default.fileExists(atPath: installed.path) else {
-            return .missing
+            // It can only be installed from a copy the app carries.
+            return FileManager.default.fileExists(atPath: tool.path) ? .missing : .unavailable
         }
         // What it was told at installation.
         let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]

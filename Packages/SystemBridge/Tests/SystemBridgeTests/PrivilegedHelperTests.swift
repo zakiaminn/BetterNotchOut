@@ -102,6 +102,10 @@ struct PrivilegedHelperTests {
         let job = folder.appendingPathComponent("job.plist")
         // Nothing there.
         #expect(installer.installation(job: job, installed: tool) == .missing)
+        // Nothing there, and an app built without one.
+        let bare = HelperInstaller(tool: folder.appendingPathComponent("none"), clientRequirement: "identifier \"app\"")
+        // It can't be installed from here.
+        #expect(bare.installation(job: job, installed: tool) == .unavailable && bare.installScript() == nil)
         // Made for this app, with the same helper.
         try HelperInstaller.job(clientRequirement: "identifier \"app\"").write(to: job)
         // Right.

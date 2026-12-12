@@ -245,19 +245,25 @@ public struct HelperNotice: View {
     public var body: some View {
         // Under each other.
         VStack(alignment: .leading, spacing: 8) {
-            // Why nothing works yet.
-            IslandNote(
-                Text(
-                    "This needs the helper, a small program that runs as administrator. You can remove it in Settings at any time.",
-                    bundle: .module))
-            // Side by side.
-            HStack(spacing: 8) {
-                // macOS asks for the password next.
-                Button(HelperRow.installTitle(for: controller.installation)) { Task { await controller.install() } }
-                    // Compact.
-                    .controlSize(.small).disabled(controller.isWorking)
-                // Waiting for the password.
-                if controller.isWorking { ProgressView().controlSize(.small) }
+            // Nothing to install.
+            if controller.installation == .unavailable {
+                // Why it never will.
+                IslandNote(Text(HelperRow.unavailableText))
+            } else {
+                // Why nothing works yet.
+                IslandNote(
+                    Text(
+                        "This needs the helper, a small program that runs as administrator. You can remove it in Settings at any time.",
+                        bundle: .module))
+                // Side by side.
+                HStack(spacing: 8) {
+                    // macOS asks for the password next.
+                    Button(HelperRow.installTitle(for: controller.installation)) { Task { await controller.install() } }
+                        // Compact.
+                        .controlSize(.small).disabled(controller.isWorking)
+                    // Waiting for the password.
+                    if controller.isWorking { ProgressView().controlSize(.small) }
+                }
             }
             // What went wrong.
             if let problem = controller.problem { IslandNote(Text(problem)) }
@@ -280,13 +286,13 @@ struct HelperRow: View {
             HStack {
                 // Waiting for the password.
                 if controller.isWorking { ProgressView().controlSize(.small) }
-                // Install or update.
-                if controller.installation != .installed {
+                // Install or update, where this copy of the app carries a helper.
+                if controller.installation == .missing || controller.installation == .outdated {
                     // macOS asks for the password next.
                     Button(Self.installTitle(for: controller.installation)) { Task { await controller.install() } }
                 }
                 // Remove.
-                if controller.installation != .missing {
+                if controller.installation == .installed || controller.installation == .outdated {
                     // Asks first.
                     Button(String(localized: "Remove…", bundle: .module)) { confirmsRemoval = true }
                 }
@@ -297,9 +303,15 @@ struct HelperRow: View {
             // Its state.
             Text(stateText)
             // Why.
-            Text(
-                "Charge limits, fan speeds, Low Power Mode and staying awake with the lid closed need a small helper that runs as administrator. It takes only those few commands, only from this app. Removing it puts everything back.",
-                bundle: .module)
+            if controller.installation == .unavailable {
+                // It can't be had here.
+                Text(Self.unavailableText)
+            } else {
+                // What it's for.
+                Text(
+                    "Charge limits, fan speeds, Low Power Mode and staying awake with the lid closed need a small helper that runs as administrator. It takes only those few commands, only from this app. Removing it puts everything back.",
+                    bundle: .module)
+            }
             // What went wrong.
             if let problem = controller.problem { Text(problem).foregroundStyle(.red) }
         }
@@ -322,6 +334,15 @@ struct HelperRow: View {
         }
     }
 
+    /// What a copy of the app without a helper says.
+    static var unavailableText: String {
+        // What doesn't work, and why.
+        String(
+            localized:
+                "This copy of BetterNotchOut was built without its helper. It can't change fan speeds, Low Power Mode or staying awake with the lid closed, and sets only the charge limits macOS offers itself.",
+            bundle: .module)
+    }
+
     /// Install, or update one from another build.
     /// - Parameter installation: What's there.
     static func installTitle(for installation: HelperInstallation) -> String {
@@ -334,6 +355,8 @@ struct HelperRow: View {
     private var stateText: String {
         // By state.
         switch controller.installation {
+        // Not there, and not to be had.
+        case .unavailable: String(localized: "Helper not included", bundle: .module)
         // Not there.
         case .missing: String(localized: "Helper not installed", bundle: .module)
         // From another build.
