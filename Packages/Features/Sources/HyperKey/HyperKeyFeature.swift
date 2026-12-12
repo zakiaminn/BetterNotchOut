@@ -54,6 +54,8 @@ struct HyperKeyEnvironment {
     var isDown: @Sendable () -> Bool
     /// How long to wait between looks at the tap.
     var pause: Duration
+    /// Where it says how it's doing, for the Settings page.
+    var status: HyperKeyStatus
 
     /// The real world.
     @MainActor static var live: HyperKeyEnvironment {
@@ -62,7 +64,7 @@ struct HyperKeyEnvironment {
             remapper: KeyRemapBridge.shared, keys: SyntheticKeys.shared, tapCenter: .shared,
             isListening: { EventTapCenter.shared.isInstalled && EventTapCenter.shared.wanted?.filters == true },
             isDown: { CGEventSource.keyState(.hidSystemState, key: CGKeyCode(HyperWatcher.hyperKeyCode)) },
-            pause: .milliseconds(50))
+            pause: .milliseconds(50), status: .shared)
     }
 }
 
@@ -210,7 +212,7 @@ final class HyperKeyFeature: Feature {
         // Already on.
         guard tapToken == nil else { return }
         // On the way.
-        HyperKeyStatus.shared.state = .starting
+        environment.status.state = .starting
         // Nothing held.
         watcher.reset()
         // Used on the tap's thread.
@@ -233,12 +235,12 @@ final class HyperKeyFeature: Feature {
             // As before.
             await turnOff()
             // Say so on the Settings page.
-            HyperKeyStatus.shared.state = .refused
+            environment.status.state = .refused
             // And in the log.
             return context.logger.error("caps lock couldn't be remapped")
         }
         // Working.
-        HyperKeyStatus.shared.state = .on
+        environment.status.state = .on
     }
 
     /// Puts Caps Lock back, then stops listening.
@@ -252,6 +254,6 @@ final class HyperKeyFeature: Feature {
         // Nothing held.
         watcher.reset()
         // Off.
-        HyperKeyStatus.shared.state = .off
+        environment.status.state = .off
     }
 }

@@ -82,6 +82,8 @@ struct HyperKeyTests {
         let tap = EventTapCenter.detached()
         /// The permissions.
         let permissions: TestPermissions
+        /// Its own status: the running feature's is shared with every other test.
+        let status = HyperKeyStatus()
         /// Whether the tap runs.
         var isListening = true
 
@@ -109,7 +111,7 @@ struct HyperKeyTests {
                 context: context,
                 environment: HyperKeyEnvironment(
                     remapper: remapper, keys: keys, tapCenter: tap, isListening: { [unowned self] in isListening },
-                    isDown: { true }, pause: .zero))
+                    isDown: { true }, pause: .zero, status: status))
             // Started.
             try await feature.start()
             // Turned on, if allowed.
@@ -129,7 +131,7 @@ struct HyperKeyTests {
         // On, and filtering keys.
         #expect(await setup.remapper.isActive && setup.tap.wanted?.filters == true)
         // Shown in Settings.
-        #expect(HyperKeyStatus.shared.state == .on)
+        #expect(setup.status.state == .on)
         // Tapped.
         setup.tap.deliver(Self.key(HyperWatcher.hyperKeyCode, true))
         // Alone.
@@ -157,7 +159,7 @@ struct HyperKeyTests {
         // Done.
         await feature.work?.value
         // Off.
-        #expect(await !setup.remapper.isActive && HyperKeyStatus.shared.state == .off)
+        #expect(await !setup.remapper.isActive && setup.status.state == .off)
         // Given back.
         setup.permissions.set(.accessibility, granted: true)
         // Noticed.
@@ -185,7 +187,7 @@ struct HyperKeyTests {
         // Started.
         let (second, _) = try await deaf.start()
         // Never remapped, and the user is told.
-        #expect(await deaf.remapper.begins == 0 && HyperKeyStatus.shared.state == .refused)
+        #expect(await deaf.remapper.begins == 0 && deaf.status.state == .refused)
         // Stopped.
         await second.stop()
         // A tool that refuses.
