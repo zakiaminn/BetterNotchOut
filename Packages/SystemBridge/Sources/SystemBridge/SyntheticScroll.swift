@@ -45,11 +45,12 @@ public enum ScrollPoster {
     /// - Parameters:
     ///   - deltaY: Vertical points, as a wheel reports them (positive shows what's above).
     ///   - deltaX: Horizontal points.
+    ///   - checksPermission: Whether to check Accessibility first; a glide checks once, not every frame.
     /// - Returns: Whether the event was posted.
     @discardableResult
-    public static func smoothStep(deltaY: Double, deltaX: Double) -> Bool {
+    public static func smoothStep(deltaY: Double, deltaX: Double, checksPermission: Bool = true) -> Bool {
         // Not allowed.
-        guard canPost() else { return false }
+        guard !checksPermission || canPost() else { return false }
         // Whole points, as the event takes them.
         let vertical = Int32(clamping: Int(deltaY.rounded()))
         // Whole points.
