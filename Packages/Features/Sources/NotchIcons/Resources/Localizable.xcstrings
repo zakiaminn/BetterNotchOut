@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ didn't answer the click" : {
+
+    },
+    "Every menu bar icon is visible." : {
+
+    },
+    "Find and click menu bar icons that don't fit beside the notch." : {
+
+    },
+    "Icons Behind the Notch" : {
+
+    },
+    "List every icon" : {
+
+    },
+    "Menu bar icon" : {
+
+    },
+    "Menu Icons" : {
+
+    },
+    "Options" : {
+
+    },
+    "Otherwise only the ones you can't see." : {
+
+    },
+    "Permissions" : {
+
+    },
+    "Show Icons Behind the Notch" : {
+
+    }
+  },
+  "version" : "1.0"
+}

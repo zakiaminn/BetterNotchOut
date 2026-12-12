@@ -9,8 +9,15 @@ public struct FeatureDataFile<Value: Codable & Sendable>: Sendable {
     /// Where the file lives.
     public let url: URL
 
-    /// The app's own folder in Application Support.
+    /// The app's own folder in Application Support. Test runners aren't apps: they get a temporary
+    /// folder, so tests that start every feature never touch the user's own history.
     public static var defaultDirectory: URL {
+        // Not the app.
+        guard Bundle.main.bundlePath.hasSuffix(".app") else {
+            // One folder per run.
+            return FileManager.default.temporaryDirectory
+                .appendingPathComponent("BetterNotchOutTests-\(ProcessInfo.processInfo.processIdentifier)")
+        }
         // ~/Library/Application Support (always exists for a user process).
         let base =
             FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first

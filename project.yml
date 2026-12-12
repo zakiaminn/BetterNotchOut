@@ -3,6 +3,14 @@
 # The project (and .xcodeproj) name.
 name: BetterNotchOut
 
+# The privileged helper, for builds that have its source and ask for it with BNO_HELPER=YES (which
+# Scripts/ci.sh does by itself). Without it the app says so wherever the helper would be needed.
+include:
+  - path: Helper/project.yml
+    # Paths in that file start here too.
+    relativePaths: false
+    enable: ${BNO_HELPER}
+
 # Project-wide options.
 options:
   # Bundle IDs start with the maintainer's reverse-DNS prefix.
@@ -120,8 +128,8 @@ targets:
         INFOPLIST_KEY_NSRemindersUsageDescription: "BetterNotchOut shows reminders that are due and lets you add and complete them from the notch. Nothing leaves your Mac."
         # Why the app asks for contacts (finding who to message, HOME-11).
         INFOPLIST_KEY_NSContactsUsageDescription: "BetterNotchOut finds the person you type when you send a quick message. Nothing is copied or sent anywhere."
-        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09).
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. It only reads what nearby AirPods announce."
+        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09; mice and keyboards with the lid closed, TIME-08).
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. If you turn it on, it also disconnects Bluetooth mice and keyboards while the lid is closed."
         # Why the app reads a chosen note in Documents (the Obsidian card, HOME-05).
         INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
         # The same for Desktop.
@@ -132,6 +140,8 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "BetterNotchOut types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make."
         # Why the app recognizes speech (dictation, INP-10; the teleprompter following your voice, PRES-02; on this Mac only).
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BetterNotchOut recognizes your speech on this Mac to type what you dictate and to scroll the teleprompter as you read. Nothing is sent anywhere."
+        # Why the app asks for location (the Wi-Fi network's name, which macOS hides otherwise, SYS-06).
+        INFOPLIST_KEY_NSLocationUsageDescription: "BetterNotchOut shows the name of the Wi-Fi network you're on. macOS only gives it to apps with Location access; your position is never read."
         # Keys with no INFOPLIST_KEY_ setting (System Audio Recording's reason), merged in.
         INFOPLIST_FILE: App/Info.plist
         # Hardened runtime, as for any distributed Mac app.

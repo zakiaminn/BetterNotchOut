@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Clear history" : {
+
+    },
+    "Counts only amounts, never what you visit. A year is kept on this Mac. Traffic while the Mac sleeps isn't counted." : {
+
+    },
+    "Data" : {
+
+    },
+    "Ethernet" : {
+
+    },
+    "History" : {
+
+    },
+    "Network History" : {
+
+    },
+    "See how much data went over Wi-Fi and Ethernet each day, month and year." : {
+
+    },
+    "This month" : {
+
+    },
+    "This year" : {
+
+    },
+    "Today" : {
+
+    },
+    "Wi-Fi" : {
+
+    }
+  },
+  "version" : "1.0"
+}

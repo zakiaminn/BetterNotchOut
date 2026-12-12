@@ -1,0 +1,81 @@
+// AppKit provides app icons.
+import AppKit
+// NotchUI provides the island's look and controls.
+import NotchUI
+// SwiftUI provides the views.
+import SwiftUI
+
+/// The Menu Icons tab: a button per icon.
+struct NotchIconsTab: View {
+    /// What to show.
+    let model: NotchIconsModel
+    /// Looks for icons.
+    let onOpen: @MainActor () async -> Void
+    /// Clicks an icon.
+    let onPress: @MainActor (ListedIcon) -> Void
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The icons, or why there are none.
+    var body: some View {
+        // One of three.
+        Group {
+            // Looked already.
+            if let icons = model.icons {
+                // None.
+                if icons.isEmpty {
+                    // Good news.
+                    IslandNote(Text("Every menu bar icon is visible.", bundle: .module))
+                } else {
+                    // Any number of them.
+                    ScrollView {
+                        // As many as fit in a row.
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], spacing: 6) {
+                            // Each icon.
+                            ForEach(icons) { button(for: $0) }
+                        }
+                    }
+                }
+            } else {
+                // A moment.
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+            }
+        }
+        // As every tab.
+        .islandTabLayout()
+        // Look when it opens.
+        .task { await onOpen() }
+    }
+
+    /// One icon's button.
+    /// - Parameter listed: The icon.
+    private func button(for listed: ListedIcon) -> some View {
+        // The whole row clicks.
+        Button {
+            // Its menu opens.
+            onPress(listed)
+        } label: {
+            // The app's icon and a name.
+            HStack(spacing: 6) {
+                // The app's.
+                Image(nsImage: NSRunningApplication(processIdentifier: listed.icon.processID)?.icon ?? NSImage())
+                    // Small.
+                    .resizable().frame(width: 18, height: 18)
+                    // The name says it.
+                    .accessibilityHidden(true)
+                // The name.
+                Text(listed.title).lineLimit(1)
+                // To the left.
+                Spacer(minLength: 0)
+            }
+            // The space counts too.
+            .contentShape(Rectangle())
+        }
+        // Bare.
+        .buttonStyle(.plain)
+        // Small.
+        .font(theme.font(.caption))
+        // The island's text color.
+        .foregroundStyle(theme.primary)
+    }
+}

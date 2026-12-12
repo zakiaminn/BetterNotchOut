@@ -67,6 +67,8 @@ let featureExtras: [String: [Target.Dependency]] = [
     "Palette": ["Calculator", "QuickSearch", "Translate"],
     // Selected text is searched and translated the same way.
     "TextActions": ["QuickSearch", "Translate"],
+    // Updates for apps that came from Homebrew are found and installed the way that feature does.
+    "AppUpdates": ["Homebrew"],
 ]
 
 /// The Features package: one target per feature, plus a `Features` umbrella the app links.

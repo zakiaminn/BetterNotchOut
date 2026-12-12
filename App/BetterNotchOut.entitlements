@@ -18,5 +18,8 @@
 	<!-- Use the microphone for a voice track in recordings (CAP-05) and the teleprompter following your voice (PRES-02). macOS still asks the user first. -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
+	<!-- Read the Wi-Fi network's name, which macOS gives only to apps with Location access (SYS-06). macOS still asks the user first. -->
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
 </dict>
 </plist>

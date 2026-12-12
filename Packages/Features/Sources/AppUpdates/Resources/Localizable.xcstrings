@@ -1,0 +1,66 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld app updates" : {
+
+    },
+    "%lld updates" : {
+
+    },
+    "1 app update" : {
+
+    },
+    "1 update" : {
+
+    },
+    "App Store" : {
+
+    },
+    "App Updates" : {
+
+    },
+    "Asks for your password. Run “%@” in Terminal." : {
+
+    },
+    "Check every day" : {
+
+    },
+    "Check for App Updates" : {
+
+    },
+    "Check Now" : {
+
+    },
+    "Everything is up to date" : {
+
+    },
+    "Homebrew" : {
+
+    },
+    "Looking for updates…" : {
+
+    },
+    "Open App" : {
+
+    },
+    "Options" : {
+
+    },
+    "Otherwise it checks when you open the tab. Checking asks Apple about your App Store apps, each other app's own update feed, and Homebrew." : {
+
+    },
+    "Own updater" : {
+
+    },
+    "See updates from the App Store, apps' own updaters and Homebrew in one list." : {
+
+    },
+    "Update" : {
+
+    },
+    "Updates" : {
+
+    }
+  },
+  "version" : "1.0"
+}

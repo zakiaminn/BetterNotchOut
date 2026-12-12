@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Extra Brightness" : {
+
+    },
+    "Extra brightness drains the battery faster" : {
+
+    },
+    "Extra brightness is off: the battery is low" : {
+
+    },
+    "Extra brightness is off: the charger is unplugged" : {
+
+    },
+    "Extra brightness is off: your Mac is hot" : {
+
+    },
+    "Extra brightness uses a lot of power and makes your Mac warm. It turns off by itself when your Mac gets hot or the battery is at 20%." : {
+
+    },
+    "Make XDR and HDR displays brighter than macOS lets you, for example in the sun." : {
+
+    },
+    "No display here can go brighter" : {
+
+    },
+    "Only with the charger connected" : {
+
+    },
+    "Options" : {
+
+    },
+    "Strength" : {
+
+    },
+    "Turn Extra Brightness Off" : {
+
+    },
+    "Turn Extra Brightness On" : {
+
+    },
+    "Turn on or off" : {
+
+    }
+  },
+  "version" : "1.0"
+}

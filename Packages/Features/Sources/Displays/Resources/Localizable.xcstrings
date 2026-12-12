@@ -1,0 +1,63 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Also change other makers' monitors" : {
+
+    },
+    "Brightness" : {
+
+    },
+    "Brightness %lld%%" : {
+
+    },
+    "Brightness keys" : {
+
+    },
+    "Change the brightness, input, color and refresh rate of every display, also other makers' monitors." : {
+
+    },
+    "Color" : {
+
+    },
+    "Color temperature" : {
+
+    },
+    "Contrast" : {
+
+    },
+    "Current refresh rate" : {
+
+    },
+    "Displays" : {
+
+    },
+    "Extra dim" : {
+
+    },
+    "Input" : {
+
+    },
+    "Make Displays Brighter" : {
+
+    },
+    "Make Displays Darker" : {
+
+    },
+    "Refresh rate" : {
+
+    },
+    "The brightness keys then change them along with your Mac's own screen." : {
+
+    },
+    "The display didn't take that refresh rate" : {
+
+    },
+    "This monitor doesn't take brightness from your Mac, so the picture is darkened." : {
+
+    },
+    "Turn Extra Dim On or Off" : {
+
+    }
+  },
+  "version" : "1.0"
+}

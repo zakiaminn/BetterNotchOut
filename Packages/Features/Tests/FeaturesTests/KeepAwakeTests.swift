@@ -86,7 +86,7 @@ struct KeepAwakeTests {
         controller.turnOn(.duration(.milliseconds(150)))
         // Held.
         #expect(holder.liveCount == 1)
-        // Wait past the end (up to 2 s, since the alarm runs late when the machine is busy).
+        // Wait past the end (the alarm runs late when the machine is busy).
         await BreakRemindersTests.waitUntil { holder.liveCount == 0 }
         // Released by itself.
         #expect(holder.liveCount == 0 && !controller.isOn)

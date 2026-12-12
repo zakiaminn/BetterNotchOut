@@ -1,0 +1,27 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ can be unplugged" : {
+
+    },
+    "%@ free" : {
+
+    },
+    "%@ is in use" : {
+
+    },
+    "Disk Space" : {
+
+    },
+    "Disks" : {
+
+    },
+    "Eject %@" : {
+
+    },
+    "See how full your disks are, and eject external ones." : {
+
+    }
+  },
+  "version" : "1.0"
+}

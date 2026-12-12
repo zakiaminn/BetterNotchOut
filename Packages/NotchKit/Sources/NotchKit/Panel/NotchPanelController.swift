@@ -227,35 +227,3 @@ final class NotchPanelController {
         NSMenu.popUpContextMenu(menu, with: event, for: hostingView)
     }
 }
-
-/// A menu item that runs a closure, so menus don't need a target object and selector each.
-final class ClosureMenuItem: NSMenuItem {
-    /// What choosing the item does.
-    private let handler: @MainActor () -> Void
-
-    /// Creates the item.
-    /// - Parameters:
-    ///   - title: The item's text.
-    ///   - handler: What choosing it does.
-    init(title: String, handler: @escaping @MainActor () -> Void) {
-        // Keep the closure.
-        self.handler = handler
-        // A plain item with no key equivalent.
-        super.init(title: title, action: #selector(run), keyEquivalent: "")
-        // Send the action to the item itself.
-        target = self
-    }
-
-    /// Not used: items are always created in code.
-    @available(*, unavailable)
-    required init(coder: NSCoder) {
-        // Refuse nib/storyboard creation.
-        fatalError("init(coder:) is not supported")
-    }
-
-    /// Runs the closure; menu actions arrive on the main thread.
-    @MainActor @objc private func run() {
-        // Run it.
-        handler()
-    }
-}

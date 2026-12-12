@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Awake with Lid Closed" : {
+
+    },
+    "Battery low: your Mac can sleep again" : {
+
+    },
+    "Disconnect Bluetooth mice and keyboards while the lid is closed" : {
+
+    },
+    "Helper" : {
+
+    },
+    "Keep your Mac running with the lid closed, until you turn it off." : {
+
+    },
+    "Let your Mac sleep when the battery runs low" : {
+
+    },
+    "Low is" : {
+
+    },
+    "Shortcut" : {
+
+    },
+    "Show an icon beside the notch" : {
+
+    },
+    "Sleep When the Lid Closes" : {
+
+    },
+    "So nothing in your bag moves the pointer or types. They're connected again when you open the lid." : {
+
+    },
+    "Stay awake with the lid closed" : {
+
+    },
+    "Stay Awake with the Lid Closed" : {
+
+    },
+    "Staying awake with the lid closed" : {
+
+    },
+    "The helper stopped, so your Mac sleeps when the lid closes" : {
+
+    },
+    "While it's on" : {
+
+    },
+    "Your Mac sleeps when the lid closes" : {
+
+    },
+    "Your Mac stays awake with the lid closed" : {
+
+    }
+  },
+  "version" : "1.0"
+}

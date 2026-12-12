@@ -277,6 +277,16 @@ struct FeatureLifecycleTests {
         #expect(tabs.tabs.isEmpty)
         // The instance was released.
         #expect(registry.instance(of: CleanTestFeature.id) == nil)
+        // It was switched off, so the app isn't quitting.
+        #expect(!feature.context.isQuitting)
+        // On once more.
+        await registry.setEnabled(true, for: CleanTestFeature.self)
+        // The new instance.
+        let last = try #require(registry.instance(of: CleanTestFeature.id) as? CleanTestFeature)
+        // The app quits.
+        await registry.stopAll()
+        // This time the feature could tell.
+        #expect(last.context.isQuitting && last.context.resources.isEmpty)
     }
 
     /// A feature that leaks is reported, and the registry releases the leak for it.

@@ -1,0 +1,131 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ is using a lot of battery" : {
+
+    },
+    "%@ left" : {
+
+    },
+    "%@ until full" : {
+
+    },
+    "Alerts" : {
+
+    },
+    "Battery" : {
+
+    },
+    "Battery charged to %lld%%" : {
+
+    },
+    "Battery low: %lld%%" : {
+
+    },
+    "Battery Settings…" : {
+
+    },
+    "Battery, %lld%%, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Battery, %1$lld%%, %2$@"
+          }
+        }
+      }
+    },
+    "Capacity" : {
+
+    },
+    "Charged is" : {
+
+    },
+    "Charger" : {
+
+    },
+    "Charging" : {
+
+    },
+    "Cycles" : {
+
+    },
+    "Full" : {
+
+    },
+    "Health" : {
+
+    },
+    "How alerts show" : {
+
+    },
+    "Light up the screen's edges" : {
+
+    },
+    "Low is" : {
+
+    },
+    "Menu bar" : {
+
+    },
+    "On battery" : {
+
+    },
+    "On battery, %lld%%" : {
+
+    },
+    "Play a sound" : {
+
+    },
+    "Plugged in, %lld%%" : {
+
+    },
+    "Plugged in, not charging" : {
+
+    },
+    "Power" : {
+
+    },
+    "Say when it's charged" : {
+
+    },
+    "Say when it's plugged in or unplugged" : {
+
+    },
+    "See your Mac's battery in detail, and hear when it's low, charged, or drained by an app." : {
+
+    },
+    "Show the battery in the menu bar" : {
+
+    },
+    "Temperature" : {
+
+    },
+    "This Mac has no battery." : {
+
+    },
+    "This Mac: %lld%% – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This Mac: %1$lld%% – %2$@"
+          }
+        }
+      }
+    },
+    "Warn about apps that drain it" : {
+
+    },
+    "Warn when it's low" : {
+
+    },
+    "When an app keeps the processor busy for 5 minutes while you're on battery." : {
+
+    },
+    "With the percentage inside. Click it for your other devices' batteries." : {
+
+    }
+  },
+  "version" : "1.0"
+}

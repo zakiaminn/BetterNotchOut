@@ -2,6 +2,8 @@
 import AppKit
 // Foundation provides DateFormatter.
 import Foundation
+// NotchKit provides the closure menu item.
+import NotchKit
 
 /// Builds the Keep Awake menu: durations, "until" times and Turn Off (TIME-07, "hold to set a
 /// timer"). Used by the header button's hold menu and the menu bar item.
@@ -90,41 +92,6 @@ enum KeepAwakeMenu {
         }
         // On with no end.
         return String(localized: "Keep Awake: On", bundle: .module)
-    }
-}
-
-/// A menu item that runs a closure, so menus don't need target objects.
-@MainActor
-final class ClosureMenuItem: NSMenuItem {
-    /// What a click does.
-    private let handler: @MainActor () -> Void
-
-    /// Creates an item.
-    /// - Parameters:
-    ///   - title: Its title.
-    ///   - handler: What a click does.
-    init(title: String, handler: @escaping @MainActor () -> Void) {
-        // Keep the handler.
-        self.handler = handler
-        // A plain item.
-        super.init(title: title, action: #selector(run), keyEquivalent: "")
-        // It targets itself.
-        target = self
-    }
-
-    /// Not used: menus are built in code.
-    /// - Parameter coder: Unused.
-    required init(coder: NSCoder) {
-        // Never decoded; an inert item.
-        handler = {}
-        // Decode the rest.
-        super.init(coder: coder)
-    }
-
-    /// Runs the handler.
-    @objc private func run() {
-        // Menu actions arrive on the main actor.
-        handler()
     }
 }
 
