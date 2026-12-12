@@ -253,7 +253,8 @@ public final class CoreAudioHardware: AudioHardware {
     ///   - direction: Output or input.
     public func volume(of id: AudioObjectID, _ direction: AudioDirection) -> Float? {
         // The virtual main volume covers every channel, like the menu bar slider.
-        let value: Float32? = Self.value(id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope)
+        let value: Float32? = Self.value(
+            id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope)
         // Fall back to the main element's own volume.
         return value ?? Self.value(id, selector: kAudioDevicePropertyVolumeScalar, scope: direction.scope)
     }
@@ -279,9 +280,12 @@ public final class CoreAudioHardware: AudioHardware {
         // Keep it within range.
         let clamped = Float32(min(max(value, 0), 1))
         // The virtual main volume, when the device has it.
-        if Self.isSettable(id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope) {
+        if Self.isSettable(id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope)
+        {
             // Write it.
-            return Self.set(clamped, on: id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope)
+            return Self.set(
+                clamped, on: id, selector: kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: direction.scope
+            )
         }
         // Else the main element's volume.
         return Self.set(clamped, on: id, selector: kAudioDevicePropertyVolumeScalar, scope: direction.scope)
@@ -319,12 +323,20 @@ public final class CoreAudioHardware: AudioHardware {
         let (object, selector, scope): (AudioObjectID, AudioObjectPropertySelector, AudioObjectPropertyScope) =
             switch change {
             // The system's device list.
-            case .devices: (AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices, kAudioObjectPropertyScopeGlobal)
+            case .devices:
+                (
+                    AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDevices,
+                    kAudioObjectPropertyScopeGlobal
+                )
             // The system's default device.
             case .defaultDevice(let direction):
-                (AudioObjectID(kAudioObjectSystemObject), Self.defaultSelector(direction), kAudioObjectPropertyScopeGlobal)
+                (
+                    AudioObjectID(kAudioObjectSystemObject), Self.defaultSelector(direction),
+                    kAudioObjectPropertyScopeGlobal
+                )
             // A device's volume (the virtual main volume follows every channel).
-            case .volume(let id, let direction): (id, kAudioHardwareServiceDeviceProperty_VirtualMainVolume, direction.scope)
+            case .volume(let id, let direction):
+                (id, kAudioHardwareServiceDeviceProperty_VirtualMainVolume, direction.scope)
             // A device's mute.
             case .mute(let id, let direction): (id, kAudioDevicePropertyMute, direction.scope)
             }
@@ -344,7 +356,8 @@ public final class CoreAudioHardware: AudioHardware {
         handler: @escaping @MainActor () -> Void
     ) -> AudioObservation {
         // The address.
-        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
         // The block Core Audio calls, on the main queue.
         let block: AudioObjectPropertyListenerBlock = { _, _ in
             // The main queue is the main actor.
@@ -387,7 +400,8 @@ public final class CoreAudioHardware: AudioHardware {
         // Describe it.
         return AudioDevice(
             id: id, uid: uid, name: name, hasOutput: channelCount(id, scope: kAudioObjectPropertyScopeOutput) > 0,
-            hasInput: channelCount(id, scope: kAudioObjectPropertyScopeInput) > 0, transport: AudioTransport(code: transport))
+            hasInput: channelCount(id, scope: kAudioObjectPropertyScopeInput) > 0,
+            transport: AudioTransport(code: transport))
     }
 
     /// How many channels a device has in a scope, from its stream configuration.
@@ -397,13 +411,15 @@ public final class CoreAudioHardware: AudioHardware {
     private static func channelCount(_ id: AudioObjectID, scope: AudioObjectPropertyScope) -> Int {
         // The property.
         var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyStreamConfiguration, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+            mSelector: kAudioDevicePropertyStreamConfiguration, mScope: scope, mElement: kAudioObjectPropertyElementMain
+        )
         // Its size.
         var size: UInt32 = 0
         // Ask for the size first.
         guard AudioObjectGetPropertyDataSize(id, &address, 0, nil, &size) == noErr, size > 0 else { return 0 }
         // Room for the buffer list.
-        let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
+        let raw = UnsafeMutableRawPointer.allocate(
+            byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
         // Freed on return.
         defer { raw.deallocate() }
         // Read it.
@@ -424,7 +440,8 @@ public final class CoreAudioHardware: AudioHardware {
         scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
     ) -> Value? {
         // The property.
-        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
         // Missing on this object.
         guard AudioObjectHasProperty(id, &address) else { return nil }
         // Its size.
@@ -443,7 +460,9 @@ public final class CoreAudioHardware: AudioHardware {
     /// - Parameters:
     ///   - id: The object.
     ///   - selector: The property.
-    nonisolated static func array<Element: BitwiseCopyable>(_ id: AudioObjectID, selector: AudioObjectPropertySelector) -> [Element] {
+    nonisolated static func array<Element: BitwiseCopyable>(_ id: AudioObjectID, selector: AudioObjectPropertySelector)
+        -> [Element]
+    {
         // The property.
         var address = AudioObjectPropertyAddress(
             mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
@@ -498,7 +517,8 @@ public final class CoreAudioHardware: AudioHardware {
         _ id: AudioObjectID, selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope
     ) -> Bool {
         // The property.
-        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
         // Missing means not settable.
         guard AudioObjectHasProperty(id, &address) else { return false }
         // Ask.
@@ -522,7 +542,8 @@ public final class CoreAudioHardware: AudioHardware {
         scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
     ) -> Bool {
         // The property.
-        var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
+        var address = AudioObjectPropertyAddress(
+            mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
         // A copy to pass by pointer.
         var copy = value
         // Write it.

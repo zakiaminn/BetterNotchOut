@@ -72,7 +72,8 @@ extension HUDsFeature {
                 },
                 // Feedback sound.
                 toggle(
-                    "sounds", HUDSettings.sounds, String(localized: "Play feedback when the volume changes", bundle: .module),
+                    "sounds", HUDSettings.sounds,
+                    String(localized: "Play feedback when the volume changes", bundle: .module),
                     sound, ["sound", "feedback", "click"]),
                 // Quiet in Focus.
                 SettingsRow(
@@ -83,7 +84,8 @@ extension HUDsFeature {
                     SettingToggleRow(
                         settings: settings, key: HUDSettings.quietInFocus,
                         title: String(localized: "Quiet while a Focus is on", bundle: .module),
-                        detail: String(localized: "Needs the Focus Modes feature to know when a Focus is on.", bundle: .module))
+                        detail: String(
+                            localized: "Needs the Focus Modes feature to know when a Focus is on.", bundle: .module))
                 },
             ] + context.permissionRows(Array(requiredPermissions).sorted(), section: permission))
     }

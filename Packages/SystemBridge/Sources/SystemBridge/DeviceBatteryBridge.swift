@@ -68,12 +68,15 @@ public struct DeviceBattery: Identifiable, Equatable, Sendable {
         // Its name.
         let name = (properties["Product"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Accessory"
         // A stable key.
-        let id = (properties["SerialNumber"] as? String) ?? (properties["DeviceAddress"] as? String) ?? "registry-\(registryID)"
+        let id =
+            (properties["SerialNumber"] as? String) ?? (properties["DeviceAddress"] as? String)
+            ?? "registry-\(registryID)"
         // The name in lower case, to guess the kind.
         let lower = name.lowercased()
         // Guess the kind from the name.
         let kind: Kind =
-            lower.contains("keyboard") ? .keyboard : lower.contains("trackpad") ? .trackpad : lower.contains("mouse") ? .mouse : .other
+            lower.contains("keyboard")
+            ? .keyboard : lower.contains("trackpad") ? .trackpad : lower.contains("mouse") ? .mouse : .other
         // Done.
         return DeviceBattery(id: id, name: name, percent: percent, kind: kind)
     }

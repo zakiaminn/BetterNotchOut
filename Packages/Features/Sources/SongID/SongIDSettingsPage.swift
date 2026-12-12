@@ -41,7 +41,8 @@ extension SongIDFeature {
                 },
                 // AcoustID on or off.
                 SettingsRow(
-                    id: "acoustID", title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .module),
+                    id: "acoustID",
+                    title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .module),
                     section: fallback, keywords: ["acoustid", "fingerprint", "chromaprint", "fpcalc"]
                 ) {
                     // The toggle.
@@ -49,7 +50,8 @@ extension SongIDFeature {
                         settings: settings, key: SongIDSettings.useAcoustID,
                         title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .module),
                         detail: String(
-                            localized: "Records 12 seconds of what your Mac plays (never the microphone), makes a fingerprint with Chromaprint's fpcalc and sends only the fingerprint to acoustid.org. The recording is deleted straight away. Needs fpcalc, a free AcoustID key and System Audio Recording.",
+                            localized:
+                                "Records 12 seconds of what your Mac plays (never the microphone), makes a fingerprint with Chromaprint's fpcalc and sends only the fingerprint to acoustid.org. The recording is deleted straight away. Needs fpcalc, a free AcoustID key and System Audio Recording.",
                             bundle: .module))
                 },
                 // The key.
@@ -67,7 +69,9 @@ extension SongIDFeature {
                 ) {
                     // Two clicks to clear.
                     ConfirmedClearRow(
-                        detail: String(localized: "Up to 500 songs you identified. Bookmarks stay. It all stays on this Mac.", bundle: .module),
+                        detail: String(
+                            localized: "Up to 500 songs you identified. Bookmarks stay. It all stays on this Mac.",
+                            bundle: .module),
                         isAvailable: { SongIDFeature.running != nil },
                         clear: { SongIDFeature.running?.clearHistory() })
                 },
@@ -87,7 +91,10 @@ struct ShortcutPickerRow: View {
         // Stacked.
         VStack(alignment: .leading, spacing: 6) {
             // The picker.
-            Picker(selection: Binding(get: { settings[SongIDSettings.shortcutName] }, set: { settings[SongIDSettings.shortcutName] = $0 })) {
+            Picker(
+                selection: Binding(
+                    get: { settings[SongIDSettings.shortcutName] }, set: { settings[SongIDSettings.shortcutName] = $0 })
+            ) {
                 // None.
                 Text("None", bundle: .module).tag("")
                 // The saved one, even if the list hasn't loaded.
@@ -143,7 +150,8 @@ struct AcoustIDKeyRow: View {
                 // Save.
                 Button {
                     // Into the Keychain.
-                    secrets.setSecret(entry.trimmingCharacters(in: .whitespacesAndNewlines), for: SongIDFeature.keyAccount)
+                    secrets.setSecret(
+                        entry.trimmingCharacters(in: .whitespacesAndNewlines), for: SongIDFeature.keyAccount)
                     // Clear the field.
                     entry = ""
                     // Read the state back.
@@ -171,7 +179,9 @@ struct AcoustIDKeyRow: View {
             Text(
                 hasKey
                     ? String(localized: "A key is saved in your Keychain.", bundle: .module)
-                    : String(localized: "Get a free application key at acoustid.org. It's kept in your Keychain.", bundle: .module)
+                    : String(
+                        localized: "Get a free application key at acoustid.org. It's kept in your Keychain.",
+                        bundle: .module)
             )
             // Small.
             .font(.caption)

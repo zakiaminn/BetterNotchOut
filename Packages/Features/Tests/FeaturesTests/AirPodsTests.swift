@@ -1,11 +1,12 @@
 // Foundation provides Data, Date and UserDefaults.
 import Foundation
-// The feature under test.
-@testable import AirPods
 // NotchKit provides the context.
 import NotchKit
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import AirPods
 
 /// A scanner that never touches the radio: tests push adverts by hand.
 @MainActor
@@ -121,7 +122,9 @@ struct AirPodsTests {
     /// The case-open popup: close by only, once per opening, again after the lid counter moves.
     @Test func caseOpenPopup() async throws {
         // AirPods paired.
-        let pairing = FakePairing([PairedHeadphones(address: "00-11-22-33-44-55", name: "AirPods Pro", isConnected: false)])
+        let pairing = FakePairing([
+            PairedHeadphones(address: "00-11-22-33-44-55", name: "AirPods Pro", isConnected: false)
+        ])
         // The radio.
         let scanner = FakeScanner()
         // Popups.
@@ -132,7 +135,8 @@ struct AirPodsTests {
         let context = FeatureContext(
             featureID: AirPodsFeature.id,
             settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
-            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center(), homeCards: HomeCardRegistry())
+            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center(),
+            homeCards: HomeCardRegistry())
         // The feature.
         let feature = AirPodsFeature(context: context, scanner: scanner, pairing: pairing, now: { clock })
         // Start.

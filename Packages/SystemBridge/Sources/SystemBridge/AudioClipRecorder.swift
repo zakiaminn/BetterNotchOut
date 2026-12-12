@@ -197,7 +197,9 @@ private final class ClipSession: @unchecked Sendable {
             // The tap starts with the device.
             kAudioAggregateDeviceTapAutoStartKey: true,
             // The tap as input.
-            kAudioAggregateDeviceTapListKey: [[kAudioSubTapUIDKey: description.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]],
+            kAudioAggregateDeviceTapListKey: [
+                [kAudioSubTapUIDKey: description.uuid.uuidString, kAudioSubTapDriftCompensationKey: true]
+            ],
         ]
         // Create it.
         var device = AudioObjectID(kAudioObjectUnknown)

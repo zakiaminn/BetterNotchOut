@@ -29,12 +29,14 @@ extension AirPodsFeature {
                         settings: settings, key: AirPodsSettings.casePopup,
                         title: String(localized: "Show batteries when the case opens", bundle: .module),
                         detail: String(
-                            localized: "Listens for what nearby AirPods announce over Bluetooth, only while AirPods or Beats are paired with this Mac. macOS asks for Bluetooth access the first time.",
+                            localized:
+                                "Listens for what nearby AirPods announce over Bluetooth, only while AirPods or Beats are paired with this Mac. macOS asks for Bluetooth access the first time.",
                             bundle: .module))
                 },
                 // Connection alerts.
                 SettingsRow(
-                    id: "connectAlerts", title: String(localized: "Say when AirPods connect or disconnect", bundle: .module),
+                    id: "connectAlerts",
+                    title: String(localized: "Say when AirPods connect or disconnect", bundle: .module),
                     section: alerts, keywords: ["connect", "disconnect", "headphones"]
                 ) {
                     // The toggle.

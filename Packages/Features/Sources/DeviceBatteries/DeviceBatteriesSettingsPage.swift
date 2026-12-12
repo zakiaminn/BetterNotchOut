@@ -50,7 +50,8 @@ extension DeviceBatteriesFeature {
                         settings: settings, key: DeviceBatteriesSettings.alertFull,
                         title: String(localized: "Say when charging is done", bundle: .module),
                         detail: String(
-                            localized: "Covers Bluetooth accessories that report their battery, like Magic Keyboard, Mouse and Trackpad. Levels are read every ten minutes.",
+                            localized:
+                                "Covers Bluetooth accessories that report their battery, like Magic Keyboard, Mouse and Trackpad. Levels are read every ten minutes.",
                             bundle: .module))
                 },
             ])

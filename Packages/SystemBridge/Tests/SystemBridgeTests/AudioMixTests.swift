@@ -2,10 +2,11 @@
 import CoreAudio
 // Foundation provides sin and UserDefaults.
 import Foundation
-// The module under test.
-@testable import SystemBridge
 // Swift Testing.
 import Testing
+
+// The module under test.
+@testable import SystemBridge
 
 /// The mixer's DSP, sample layouts, clips and doubles. Nothing here taps real audio.
 @MainActor
@@ -45,7 +46,8 @@ struct AudioMixTests {
     /// Values clamp, flat is exact, and each band moves only its own range.
     @Test func eqBands() {
         // Out-of-range values clamp.
-        #expect(AudioMix(volume: 2, bass: 20, mid: -30, treble: 5) == AudioMix(volume: 1, bass: 12, mid: -12, treble: 5))
+        #expect(
+            AudioMix(volume: 2, bass: 20, mid: -30, treble: 5) == AudioMix(volume: 1, bass: 12, mid: -12, treble: 5))
         // A tone.
         let low = Self.sine(60)
         // Flat and full volume changes nothing at all.
@@ -95,9 +97,11 @@ struct AudioMixTests {
                 // Right.
                 right.withUnsafeMutableBytes { rightBytes in
                     // Left buffer.
-                    two[0] = AudioBuffer(mNumberChannels: 1, mDataByteSize: UInt32(leftBytes.count), mData: leftBytes.baseAddress)
+                    two[0] = AudioBuffer(
+                        mNumberChannels: 1, mDataByteSize: UInt32(leftBytes.count), mData: leftBytes.baseAddress)
                     // Right buffer.
-                    two[1] = AudioBuffer(mNumberChannels: 1, mDataByteSize: UInt32(rightBytes.count), mData: rightBytes.baseAddress)
+                    two[1] = AudioBuffer(
+                        mNumberChannels: 1, mDataByteSize: UInt32(rightBytes.count), mData: rightBytes.baseAddress)
                     // Both layouts.
                     let a = SampleLayout(one)
                     // Per channel.

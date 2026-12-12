@@ -1,13 +1,14 @@
 // Foundation provides UserDefaults and UUID.
 import Foundation
-// The feature under test.
-@testable import MicMute
 // NotchKit provides the context.
 import NotchKit
 // SystemBridge provides the audio double.
 import SystemBridge
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import MicMute
 
 /// Mic Mute: every input silenced, levels restored, new inputs follow, the icon lights up.
 @MainActor
@@ -16,7 +17,8 @@ struct MicMuteTests {
     static let builtIn = AudioDevice(
         id: 20, uid: "mic.builtin", name: "MacBook Microphone", hasOutput: false, hasInput: true, transport: .builtIn)
     /// A USB microphone with only a level.
-    static let usb = AudioDevice(id: 21, uid: "mic.usb", name: "USB Mic", hasOutput: false, hasInput: true, transport: .usb)
+    static let usb = AudioDevice(
+        id: 21, uid: "mic.usb", name: "USB Mic", hasOutput: false, hasInput: true, transport: .usb)
     /// Speakers, which must never be touched.
     static let speakers = AudioDevice(
         id: 10, uid: "speakers", name: "Speakers", hasOutput: true, hasInput: false, transport: .builtIn)
@@ -24,7 +26,8 @@ struct MicMuteTests {
     /// Mutes both kinds of input, restores the USB level, and leaves outputs alone.
     @Test func mutesEveryInput() async throws {
         // Two inputs and the speakers.
-        let audio = MemoryAudioHardware(devices: [Self.builtIn, Self.usb, Self.speakers], defaults: [.input: 20, .output: 10])
+        let audio = MemoryAudioHardware(
+            devices: [Self.builtIn, Self.usb, Self.speakers], defaults: [.input: 20, .output: 10])
         // The built-in mic has a mute; the USB one only a level.
         audio.mutes = [.init(20, .input): false]
         // Levels.
@@ -55,7 +58,8 @@ struct MicMuteTests {
         // Said.
         #expect(popups.popups.last?.title == "Microphone muted")
         // A new microphone arrives while muted.
-        let headset = AudioDevice(id: 22, uid: "mic.headset", name: "Headset", hasOutput: false, hasInput: true, transport: .bluetooth)
+        let headset = AudioDevice(
+            id: 22, uid: "mic.headset", name: "Headset", hasOutput: false, hasInput: true, transport: .bluetooth)
         // It has a mute switch.
         audio.mutes[.init(22, .input)] = false
         // Plugged in.

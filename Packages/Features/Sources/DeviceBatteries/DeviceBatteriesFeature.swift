@@ -90,7 +90,9 @@ final class DeviceBatteriesFeature: Feature {
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See your keyboard, mouse and trackpad batteries, and get a warning when one runs low.", bundle: .module)
+        String(
+            localized: "See your keyboard, mouse and trackpad batteries, and get a warning when one runs low.",
+            bundle: .module)
     }
     /// How often to read: battery levels change slowly, and a reading costs one wakeup.
     static let interval: TimeInterval = 10 * 60

@@ -32,7 +32,8 @@ struct SongIDView: View {
                     // Icon and words.
                     Label(
                         model.isListening
-                            ? String(localized: "Listening…", bundle: .module) : String(localized: "Identify", bundle: .module),
+                            ? String(localized: "Listening…", bundle: .module)
+                            : String(localized: "Identify", bundle: .module),
                         systemImage: "waveform.and.magnifyingglass")
                 }
                 // Island style.
@@ -102,12 +103,15 @@ struct SongIDView: View {
                 // The title.
                 Text(song.title).lineLimit(1)
                 // The artist.
-                if let artist = song.artist { Text(artist).font(theme.font(.caption)).foregroundStyle(theme.secondary).lineLimit(1) }
+                if let artist = song.artist {
+                    Text(artist).font(theme.font(.caption)).foregroundStyle(theme.secondary).lineLimit(1)
+                }
             }
             // Push the rest right.
             Spacer(minLength: 4)
             // When.
-            Text(song.date, format: .relative(presentation: .named)).font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            Text(song.date, format: .relative(presentation: .named)).font(theme.font(.caption)).foregroundStyle(
+                theme.secondary)
             // The star.
             Button {
                 // Toggle it.

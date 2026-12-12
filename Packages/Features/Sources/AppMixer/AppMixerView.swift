@@ -66,9 +66,12 @@ struct AppMixerView: View {
         // Not asked yet.
         case .notDetermined:
             // Explain.
-            Text("The mixer needs System Audio Recording to change an app's sound. Untouched apps are never recorded.", bundle: .module)
-                // Small.
-                .font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            Text(
+                "The mixer needs System Audio Recording to change an app's sound. Untouched apps are never recorded.",
+                bundle: .module
+            )
+            // Small.
+            .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             // Ask.
             Button {
                 // Show macOS's prompt.
@@ -84,9 +87,12 @@ struct AppMixerView: View {
         // Turned off.
         case .denied:
             // Where to turn it on.
-            Text("Turn on System Audio Recording for BetterNotchOut in System Settings → Privacy & Security to use the mixer.", bundle: .module)
-                // Small.
-                .font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            Text(
+                "Turn on System Audio Recording for BetterNotchOut in System Settings → Privacy & Security to use the mixer.",
+                bundle: .module
+            )
+            // Small.
+            .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         // Can't tell.
         default:
             // The mixer stays off.
@@ -115,7 +121,8 @@ struct AppMixerView: View {
                 Text(app.name).lineLimit(1).frame(width: 90, alignment: .leading)
                 // The volume.
                 Slider(
-                    value: Binding(get: { Double(mix.volume) }, set: { onMix(app.id, Self.with(mix, volume: Float($0))) }),
+                    value: Binding(
+                        get: { Double(mix.volume) }, set: { onMix(app.id, Self.with(mix, volume: Float($0))) }),
                     in: 0...1
                 )
                 // Named for VoiceOver.
@@ -151,11 +158,15 @@ struct AppMixerView: View {
         // The three bands.
         HStack(spacing: 8) {
             // Bass.
-            band(String(localized: "Bass", bundle: .module), value: mix.bass) { onMix(app.id, Self.with(mix, bass: $0)) }
+            band(String(localized: "Bass", bundle: .module), value: mix.bass) {
+                onMix(app.id, Self.with(mix, bass: $0))
+            }
             // Mid.
             band(String(localized: "Mid", bundle: .module), value: mix.mid) { onMix(app.id, Self.with(mix, mid: $0)) }
             // Treble.
-            band(String(localized: "Treble", bundle: .module), value: mix.treble) { onMix(app.id, Self.with(mix, treble: $0)) }
+            band(String(localized: "Treble", bundle: .module), value: mix.treble) {
+                onMix(app.id, Self.with(mix, treble: $0))
+            }
         }
         // Output and reset.
         HStack {
@@ -206,7 +217,8 @@ struct AppMixerView: View {
         // Name over slider.
         VStack(spacing: 0) {
             // Name and gain.
-            Text(verbatim: "\(title) \(value > 0 ? "+" : "")\(Int(value.rounded())) dB").font(theme.font(.caption)).lineLimit(1)
+            Text(verbatim: "\(title) \(value > 0 ? "+" : "")\(Int(value.rounded())) dB").font(theme.font(.caption))
+                .lineLimit(1)
             // The slider, in whole dB.
             Slider(value: Binding(get: { Double(value) }, set: { set(Float($0.rounded())) }), in: -12...12)
                 // Named for VoiceOver.
@@ -218,7 +230,9 @@ struct AppMixerView: View {
     /// - Parameter id: The row.
     private func outputName(for id: String) -> String {
         // A chosen device's name.
-        if let uid = model.outputs[id], let device = model.devices.first(where: { $0.uid == uid }) { return device.name }
+        if let uid = model.outputs[id], let device = model.devices.first(where: { $0.uid == uid }) {
+            return device.name
+        }
         // The system's.
         return String(localized: "Same as the Mac", bundle: .module)
     }
@@ -234,6 +248,7 @@ struct AppMixerView: View {
         _ mix: AudioMix, volume: Float? = nil, bass: Float? = nil, mid: Float? = nil, treble: Float? = nil
     ) -> AudioMix {
         // Each value, new or kept.
-        AudioMix(volume: volume ?? mix.volume, bass: bass ?? mix.bass, mid: mid ?? mix.mid, treble: treble ?? mix.treble)
+        AudioMix(
+            volume: volume ?? mix.volume, bass: bass ?? mix.bass, mid: mid ?? mix.mid, treble: treble ?? mix.treble)
     }
 }

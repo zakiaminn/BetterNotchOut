@@ -120,7 +120,9 @@ enum ShortcutOutput {
             return (title, ((object["artist"] ?? object["Artist"]) as? String).flatMap { $0.isEmpty ? nil : $0 })
         }
         // Lines.
-        let lines = trimmed.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let lines = trimmed.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter {
+            !$0.isEmpty
+        }
         // Title then artist.
         if lines.count >= 2 { return (lines[0], lines[1]) }
         // One line: try each separator.

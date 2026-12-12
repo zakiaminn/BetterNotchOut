@@ -107,7 +107,9 @@ struct Biquad: Equatable, Sendable {
         // Peak.
         case .peak:
             // Cookbook formulas.
-            (rb0, rb1, rb2, ra0, ra1, ra2) = (1 + alpha * a, -2 * cosW, 1 - alpha * a, 1 + alpha / a, -2 * cosW, 1 - alpha / a)
+            (rb0, rb1, rb2, ra0, ra1, ra2) = (
+                1 + alpha * a, -2 * cosW, 1 - alpha * a, 1 + alpha / a, -2 * cosW, 1 - alpha / a
+            )
         // High shelf.
         case .highShelf:
             // Cookbook formulas.
@@ -199,7 +201,8 @@ struct MixProcessor: Sendable {
         // Mid.
         filters[1] = Biquad(.peak, frequency: Self.midFrequency, gain: Double(mix.mid), q: 0.9, sampleRate: sampleRate)
         // Treble.
-        filters[2] = Biquad(.highShelf, frequency: Self.trebleFrequency, gain: Double(mix.treble), sampleRate: sampleRate)
+        filters[2] = Biquad(
+            .highShelf, frequency: Self.trebleFrequency, gain: Double(mix.treble), sampleRate: sampleRate)
         // Remember.
         designed = mix
         // Remember.

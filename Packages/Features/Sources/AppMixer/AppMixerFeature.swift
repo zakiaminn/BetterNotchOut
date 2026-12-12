@@ -100,7 +100,8 @@ final class AppMixerFeature: Feature {
     ///   - router: Starts routes.
     ///   - access: System Audio Recording.
     init(
-        context: FeatureContext, audio: any AudioHardware, processes: any AudioProcessListing, router: any AppAudioRouting,
+        context: FeatureContext, audio: any AudioHardware, processes: any AudioProcessListing,
+        router: any AppAudioRouting,
         access: any AudioCaptureAccessChecking
     ) {
         // Keep each.
@@ -312,7 +313,8 @@ final class AppMixerFeature: Feature {
                 model.problems[target.row] = nil
             } catch {
                 // Say why on the row.
-                model.problems[target.row] = String(localized: "This app couldn't be mixed: \(String(describing: error))", bundle: .module)
+                model.problems[target.row] = String(
+                    localized: "This app couldn't be mixed: \(String(describing: error))", bundle: .module)
                 // Note it.
                 context.logger.error("mixer route failed: \(String(describing: error))")
             }

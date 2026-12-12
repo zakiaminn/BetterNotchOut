@@ -2,12 +2,13 @@
 import Foundation
 // NotchKit provides the context, fixtures and secret store.
 import NotchKit
-// The feature under test.
-@testable import SongID
 // SystemBridge provides the clip double.
 import SystemBridge
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import SongID
 
 /// A Shortcut runner that runs nothing: it returns a set answer.
 struct FakeShortcuts: ShortcutRunning {
@@ -88,7 +89,8 @@ struct SongIDTests {
         // "by".
         #expect(ShortcutOutput.parse("Song Title by Some Artist")! == ("Song Title", "Some Artist"))
         // JSON.
-        #expect(ShortcutOutput.parse(#"{"title":"Song Title","artist":"Some Artist"}"#)! == ("Song Title", "Some Artist"))
+        #expect(
+            ShortcutOutput.parse(#"{"title":"Song Title","artist":"Some Artist"}"#)! == ("Song Title", "Some Artist"))
         // A bare title.
         #expect(ShortcutOutput.parse("Instrumental")! == ("Instrumental", nil))
         // Nothing, or a no-match message.
@@ -106,9 +108,13 @@ struct SongIDTests {
         // Bookmarked.
         library.toggleBookmark(first.id)
         // 500 more.
-        for index in 0..<500 { library.add(SongMatch(title: "Song \(index)", artist: nil, date: Date(), source: .shortcut)) }
+        for index in 0..<500 {
+            library.add(SongMatch(title: "Song \(index)", artist: nil, date: Date(), source: .shortcut))
+        }
         // Capped, newest first, the first trimmed away.
-        #expect(library.history.count == 500 && library.history.first?.title == "Song 499" && !library.history.contains(first))
+        #expect(
+            library.history.count == 500 && library.history.first?.title == "Song 499"
+                && !library.history.contains(first))
         // Still bookmarked.
         #expect(library.isBookmarked(first.id))
         // Cleared.
@@ -132,13 +138,20 @@ struct SongIDTests {
         // The body.
         let body = String(decoding: request.httpBody ?? Data(), as: UTF8.self)
         // Every field, encoded; nothing in the URL.
-        #expect(body.contains("client=test-acoustid") && body.contains("duration=12") && body.contains("fingerprint=AQAD") && request.url?.query == nil)
+        #expect(
+            body.contains("client=test-acoustid") && body.contains("duration=12") && body.contains("fingerprint=AQAD")
+                && request.url?.query == nil)
         // The answer.
         let match = try #require(try AcoustID.parse(Self.acoustIDAnswer, date: Date(timeIntervalSince1970: 0)))
         // The strong one.
-        #expect(match.title == "Test Song" && match.artist == "Band A, Band B" && match.album == "Test Album" && match.source == .acoustID)
+        #expect(
+            match.title == "Test Song" && match.artist == "Band A, Band B" && match.album == "Test Album"
+                && match.source == .acoustID)
         // Only weak results: none.
-        #expect(try AcoustID.parse(Data(#"{"status":"ok","results":[{"score":0.2,"recordings":[{"title":"X"}]}]}"#.utf8), date: Date()) == nil)
+        #expect(
+            try AcoustID.parse(
+                Data(#"{"status":"ok","results":[{"score":0.2,"recordings":[{"title":"X"}]}]}"#.utf8), date: Date())
+                == nil)
         // An error answer.
         #expect(throws: AcoustIDError.rejected) { try AcoustID.parse(Data(#"{"status":"error"}"#.utf8), date: Date()) }
         // fpcalc's output.
@@ -260,7 +273,8 @@ struct SongIDTests {
         await feature.stop()
         // Silence.
         let (quiet, quietContext, quietSecrets) = Self.feature(
-            shortcut: nil, clip: AudioClip(samples: Array(repeating: 0, count: 100), sampleRate: 100), fpcalc: true, log: log,
+            shortcut: nil, clip: AudioClip(samples: Array(repeating: 0, count: 100), sampleRate: 100), fpcalc: true,
+            log: log,
             directory: directory, popups: popups)
         // Start.
         try await quiet.start()

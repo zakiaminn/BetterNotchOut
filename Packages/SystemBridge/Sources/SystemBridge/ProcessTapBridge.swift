@@ -158,7 +158,9 @@ private final class ProcessWatch {
         // Each one's flag.
         observations = ids.map { id in
             // Its playing flag.
-            CoreAudioHardware.listen(id, selector: kAudioProcessPropertyIsRunningOutput, scope: kAudioObjectPropertyScopeGlobal) {
+            CoreAudioHardware.listen(
+                id, selector: kAudioProcessPropertyIsRunningOutput, scope: kAudioObjectPropertyScopeGlobal
+            ) {
                 [weak self] in self?.handler()
             }
         }
@@ -388,7 +390,8 @@ private final class ProcessTapEngine: @unchecked Sendable {
             // Each frame.
             for frame in 0..<frames {
                 // Through the mix.
-                scratch[channel][frame] = processor.process(inLayout.sample(inputs, frame: frame, channel: channel), channel: channel)
+                scratch[channel][frame] = processor.process(
+                    inLayout.sample(inputs, frame: frame, channel: channel), channel: channel)
             }
         }
         // Each output channel takes a tap channel (left, right, left, right…).

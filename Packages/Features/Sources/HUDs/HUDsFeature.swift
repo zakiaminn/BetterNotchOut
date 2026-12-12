@@ -6,10 +6,10 @@ import CoreAudio
 import CoreGraphics
 // NotchKit provides the feature protocol, the shared tap and popups.
 import NotchKit
-// os provides the lock shared with the tap's thread.
-import os
 // SystemBridge provides the audio, display and keyboard bridges.
 import SystemBridge
+// os provides the lock shared with the tap's thread.
+import os
 
 /// Plays the volume feedback sound.
 @MainActor
@@ -279,13 +279,16 @@ final class HUDsFeature: Feature {
         // Pick by key.
         switch press.key {
         // Louder or quieter.
-        case .volumeUp, .volumeDown: changeVolume(up: press.key == .volumeUp, fine: press.wantsFineSteps, isRepeat: press.isRepeat)
+        case .volumeUp, .volumeDown:
+            changeVolume(up: press.key == .volumeUp, fine: press.wantsFineSteps, isRepeat: press.isRepeat)
         // Mute on or off (not on repeats, or holding it would flicker).
         case .mute: if !press.isRepeat { toggleMute() }
         // Display brightness.
         case .brightnessUp, .brightnessDown:
             // In order with earlier presses.
-            enqueueLevelChange { [weak self] in await self?.changeBrightness(up: press.key == .brightnessUp, fine: press.wantsFineSteps) }
+            enqueueLevelChange { [weak self] in
+                await self?.changeBrightness(up: press.key == .brightnessUp, fine: press.wantsFineSteps)
+            }
         // Keyboard backlight.
         case .backlightUp, .backlightDown, .backlightToggle:
             // In order with earlier presses.
@@ -428,7 +431,9 @@ final class HUDsFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: isOn ? "capslock.fill" : "capslock",
-                title: isOn ? String(localized: "Caps Lock on", bundle: .module) : String(localized: "Caps Lock off", bundle: .module),
+                title: isOn
+                    ? String(localized: "Caps Lock on", bundle: .module)
+                    : String(localized: "Caps Lock off", bundle: .module),
                 duration: HUDLevels.duration, group: "huds.capsLock"))
     }
 
@@ -449,7 +454,9 @@ final class HUDsFeature: Feature {
         // How many there are.
         var count: UInt32 = 0
         // The online displays.
-        guard CGGetOnlineDisplayList(UInt32(displays.count), &displays, &count) == .success else { return CGMainDisplayID() }
+        guard CGGetOnlineDisplayList(UInt32(displays.count), &displays, &count) == .success else {
+            return CGMainDisplayID()
+        }
         // The first built-in one, else the main one.
         return displays.prefix(Int(count)).first { CGDisplayIsBuiltin($0) != 0 } ?? CGMainDisplayID()
     }

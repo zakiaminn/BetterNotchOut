@@ -1,9 +1,10 @@
 // CoreAudio provides AudioObjectID.
 import CoreAudio
-// SystemBridge is under test.
-@testable import SystemBridge
 // Swift Testing.
 import Testing
+
+// SystemBridge is under test.
+@testable import SystemBridge
 
 /// The audio bridge: the in-memory fake's rules, and read-only calls against the real hardware.
 @MainActor

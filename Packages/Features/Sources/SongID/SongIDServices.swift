@@ -95,7 +95,9 @@ struct SystemShortcuts: ShortcutRunning {
         // One name per line.
         let data = try await ToolRunner.run(Self.tool, ["list"], timeout: 15)
         // Split and trimmed.
-        return String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init).filter { !$0.isEmpty }
+        return String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init).filter {
+            !$0.isEmpty
+        }
     }
 
     /// Runs a Shortcut and reads its text output.

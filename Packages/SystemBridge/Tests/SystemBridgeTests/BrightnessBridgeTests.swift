@@ -2,10 +2,11 @@
 import CoreGraphics
 // Foundation provides UserDefaults and UUID.
 import Foundation
-// SystemBridge is under test.
-@testable import SystemBridge
 // Swift Testing.
 import Testing
+
+// SystemBridge is under test.
+@testable import SystemBridge
 
 /// The display brightness and keyboard backlight bridges: kill switches, and read-only calls.
 struct BrightnessBridgeTests {

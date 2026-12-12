@@ -2,12 +2,13 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
-// The feature under test.
-@testable import SoundOutput
 // SystemBridge provides the audio double.
 import SystemBridge
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import SoundOutput
 
 /// Sound Output: lists outputs only, switches the default, follows changes made elsewhere.
 @MainActor
@@ -15,9 +16,11 @@ struct SoundOutputTests {
     /// Switches outputs and follows the list.
     @Test func switchesOutputs() async throws {
         // Speakers, headphones and a microphone.
-        let speakers = AudioDevice(id: 10, uid: "s", name: "Speakers", hasOutput: true, hasInput: false, transport: .builtIn)
+        let speakers = AudioDevice(
+            id: 10, uid: "s", name: "Speakers", hasOutput: true, hasInput: false, transport: .builtIn)
         // Headphones.
-        let headphones = AudioDevice(id: 12, uid: "h", name: "AirPods", hasOutput: true, hasInput: true, transport: .bluetooth)
+        let headphones = AudioDevice(
+            id: 12, uid: "h", name: "AirPods", hasOutput: true, hasInput: true, transport: .bluetooth)
         // A microphone.
         let mic = AudioDevice(id: 20, uid: "m", name: "Mic", hasOutput: false, hasInput: true, transport: .usb)
         // Speakers by default.

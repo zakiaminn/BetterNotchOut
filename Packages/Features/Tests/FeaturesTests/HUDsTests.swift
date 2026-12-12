@@ -2,14 +2,15 @@
 import CoreGraphics
 // Foundation provides UserDefaults and UUID.
 import Foundation
-// The feature under test.
-@testable import HUDs
 // NotchKit provides the context, the tap and popups.
 import NotchKit
 // SystemBridge provides the hardware doubles.
 import SystemBridge
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import HUDs
 
 /// Counts feedback sounds instead of playing them.
 @MainActor
@@ -108,7 +109,8 @@ struct HUDsTests {
         // Quarter steps.
         #expect(HUDLevels.step(from: 0.5, up: true, fine: true) == 0.515625)
         // Never past the ends.
-        #expect(HUDLevels.step(from: 1, up: true, fine: false) == 1 && HUDLevels.step(from: 0, up: false, fine: false) == 0)
+        #expect(
+            HUDLevels.step(from: 1, up: true, fine: false) == 1 && HUDLevels.step(from: 0, up: false, fine: false) == 0)
         // Muted shows the slashed speaker.
         #expect(HUDLevels.volumeSymbol(level: 0.8, muted: true) == "speaker.slash.fill")
     }

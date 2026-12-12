@@ -87,7 +87,8 @@ public actor DisplayBrightnessBridge: DisplayBrightnessControlling {
             // The setter.
             setFunction = framework.function(named: "DisplayServicesSetBrightness", as: SetFunction.self)
             // The capability check.
-            canChangeFunction = framework.function(named: "DisplayServicesCanChangeBrightness", as: CanChangeFunction.self)
+            canChangeFunction = framework.function(
+                named: "DisplayServicesCanChangeBrightness", as: CanChangeFunction.self)
             // The change notice.
             changedFunction = framework.function(named: "DisplayServicesBrightnessChanged", as: ChangedFunction.self)
         }

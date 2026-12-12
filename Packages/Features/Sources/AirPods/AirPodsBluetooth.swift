@@ -136,7 +136,9 @@ final class ConnectionWatcher: NSObject {
         // Headphones only.
         guard let name = device.name, isHeadphonesName(name) else { return }
         // Follow its disconnection.
-        if let disconnect = device.register(forDisconnectNotification: self, selector: #selector(disconnected(_:device:))) {
+        if let disconnect = device.register(
+            forDisconnectNotification: self, selector: #selector(disconnected(_:device:)))
+        {
             // Keep it.
             disconnectNotifications.append(disconnect)
         }
@@ -178,7 +180,8 @@ final class CoreBluetoothScanner: NSObject, AirPodsScanning, CBCentralManagerDel
         // Make the manager on the main queue, without the "turn Bluetooth on" alert.
         if manager == nil {
             // Created.
-            manager = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
+            manager = CBCentralManager(
+                delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: false])
         }
         // Scan if it's already on.
         scanIfReady()
@@ -227,17 +230,17 @@ final class CoreBluetoothScanner: NSObject, AirPodsScanning, CBCentralManagerDel
     ///   - central: The manager.
     ///   - peripheral: Who sent it.
     ///   - advertisementData: What it said.
-    ///   - RSSI: Its signal strength.
+    ///   - signal: Its signal strength.
     nonisolated func centralManager(
         _ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any],
-        rssi RSSI: NSNumber
+        rssi signal: NSNumber
     ) {
         // Only Apple manufacturer data matters.
         guard let data = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data,
             data.count >= 3, data[data.startIndex] == 0x4C, data[data.startIndex + 1] == 0x00
         else { return }
         // The strength as a plain number.
-        let strength = RSSI.intValue
+        let strength = signal.intValue
         // Delegate calls arrive on the main queue.
         MainActor.assumeIsolated {
             // Hand it on.

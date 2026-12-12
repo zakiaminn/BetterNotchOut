@@ -29,7 +29,8 @@ extension MicMuteFeature {
                 },
                 // The status icon.
                 SettingsRow(
-                    id: "showStatus", title: String(localized: "Show a red microphone beside the notch while muted", bundle: .module),
+                    id: "showStatus",
+                    title: String(localized: "Show a red microphone beside the notch while muted", bundle: .module),
                     section: controls, keywords: ["status", "icon", "red", "notch"]
                 ) {
                     // The toggle.
@@ -37,7 +38,8 @@ extension MicMuteFeature {
                         settings: settings, key: MicMuteSettings.showStatus,
                         title: String(localized: "Show a red microphone beside the notch while muted", bundle: .module),
                         detail: String(
-                            localized: "Mutes every microphone, including ones plugged in while muted. The header button lights up while they're muted.",
+                            localized:
+                                "Mutes every microphone, including ones plugged in while muted. The header button lights up while they're muted.",
                             bundle: .module))
                 },
             ])

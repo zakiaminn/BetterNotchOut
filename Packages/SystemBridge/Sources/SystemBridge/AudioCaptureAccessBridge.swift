@@ -43,7 +43,8 @@ public actor AudioCaptureAccessBridge: AudioCaptureAccessChecking {
     /// `TCCAccessPreflight(service, options)`: 0 granted, 1 denied, other values not asked yet.
     private typealias PreflightFunction = @convention(c) (CFString, CFDictionary?) -> Int32
     /// `TCCAccessRequest(service, options, completion)`: asks and reports the answer.
-    private typealias RequestFunction = @convention(c) (CFString, CFDictionary?, @escaping @convention(block) (Bool) -> Void) -> Void
+    private typealias RequestFunction =
+        @convention(c) (CFString, CFDictionary?, @escaping @convention(block) (Bool) -> Void) -> Void
 
     /// The defaults the kill switch reads; tests pass a private suite.
     private let defaults: UserDefaults

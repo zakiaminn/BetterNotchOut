@@ -43,7 +43,8 @@ final class AirPodsFeature: Feature {
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See AirPods batteries when you open the case, and connect them in one click.", bundle: .module)
+        String(
+            localized: "See AirPods batteries when you open the case, and connect them in one click.", bundle: .module)
     }
     /// Weaker announcements come from someone else's AirPods.
     static let minimumSignal = -65
@@ -154,7 +155,8 @@ final class AirPodsFeature: Feature {
         // Remember it.
         lastHeard[advert.model] = (date, advert.lidCounter)
         // Opened: first time, after a quiet gap, or the lid counter moved.
-        let opened = last.map { date.timeIntervalSince($0.date) >= Self.quietGap || $0.lid != advert.lidCounter } ?? true
+        let opened =
+            last.map { date.timeIntervalSince($0.date) >= Self.quietGap || $0.lid != advert.lidCounter } ?? true
         // Popups can be turned off.
         guard opened, context.settings[AirPodsSettings.casePopup] else { return }
         // The batteries.

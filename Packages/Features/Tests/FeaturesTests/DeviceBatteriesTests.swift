@@ -1,13 +1,14 @@
 // Foundation provides UserDefaults and UUID.
 import Foundation
-// The feature under test.
-@testable import DeviceBatteries
 // NotchKit provides the context.
 import NotchKit
 // SystemBridge provides the reader double and the parser.
 import SystemBridge
 // Swift Testing.
 import Testing
+
+// The feature under test.
+@testable import DeviceBatteries
 
 /// Device Batteries: registry parsing, alert rules, and the feature's popups.
 @MainActor

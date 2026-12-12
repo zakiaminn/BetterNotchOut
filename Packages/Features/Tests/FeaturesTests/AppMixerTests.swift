@@ -1,7 +1,5 @@
 // Foundation provides UserDefaults and UUID.
 import Foundation
-// The feature under test.
-@testable import AppMixer
 // NotchKit provides the context.
 import NotchKit
 // SystemBridge provides the doubles.
@@ -9,13 +7,18 @@ import SystemBridge
 // Swift Testing.
 import Testing
 
+// The feature under test.
+@testable import AppMixer
+
 /// App Mixer: untouched apps are never tapped, changes follow devices, and everything goes on stop.
 @MainActor
 struct AppMixerTests {
     /// Speakers.
-    static let speakers = AudioDevice(id: 10, uid: "speakers", name: "Speakers", hasOutput: true, hasInput: false, transport: .builtIn)
+    static let speakers = AudioDevice(
+        id: 10, uid: "speakers", name: "Speakers", hasOutput: true, hasInput: false, transport: .builtIn)
     /// Headphones.
-    static let headphones = AudioDevice(id: 12, uid: "headphones", name: "Headphones", hasOutput: true, hasInput: false, transport: .usb)
+    static let headphones = AudioDevice(
+        id: 12, uid: "headphones", name: "Headphones", hasOutput: true, hasInput: false, transport: .usb)
     /// A music app, playing.
     static let music = AudioProcess(id: 1, pid: 101, bundleID: "com.example.music", isPlaying: true)
     /// A browser, playing.
@@ -53,7 +56,8 @@ struct AppMixerTests {
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = AppMixerFeature(
-            context: context, audio: audio, processes: processes, router: router, access: MemoryAudioCaptureAccess(access))
+            context: context, audio: audio, processes: processes, router: router,
+            access: MemoryAudioCaptureAccess(access))
         // Start.
         try await feature.start()
         // Ready.
