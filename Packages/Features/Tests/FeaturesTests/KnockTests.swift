@@ -51,7 +51,7 @@ struct KnockTests {
     ///   - detector: The detector.
     ///   - dice: The sensor's noise.
     /// - Returns: When knocks were found.
-    private static func play(
+    private nonisolated static func play(
         _ pushes: [Push], length: TimeInterval, into detector: inout ChassisDetector, dice: inout Dice
     ) -> [TimeInterval] {
         // Found.
@@ -112,8 +112,9 @@ struct KnockTests {
     }
 
     /// An hour of heavy typing at the usual sensitivity: less than one false knock, though the
-    /// chassis alone feels thousands.
-    @Test func anHourOfTyping() {
+    /// chassis alone feels thousands. Off the main actor: it takes seconds, and other tests there
+    /// measure time.
+    @Test nonisolated func anHourOfTyping() async {
         // Repeatable.
         var dice = Dice(state: 8)
         // Keys pressed.

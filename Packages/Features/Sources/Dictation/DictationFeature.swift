@@ -44,6 +44,8 @@ struct DictationEnvironment {
     var tapLength: Duration
     /// How long nothing may be understood before it stops by itself.
     var silenceLimit: Duration
+    /// How long the last words may take to be worked out.
+    var finishLimit: Duration
 
     /// The real world.
     @MainActor static var live: DictationEnvironment {
@@ -56,7 +58,7 @@ struct DictationEnvironment {
                 // The text.
                 NSPasteboard.general.setString(text, forType: .string)
             }, tapCenter: .shared, holdDelay: .milliseconds(250), tapLength: .milliseconds(400),
-            silenceLimit: .seconds(30))
+            silenceLimit: .seconds(30), finishLimit: .seconds(10))
     }
 }
 
@@ -104,7 +106,7 @@ final class DictationFeature: Feature {
     private var generation = 0
     /// Waits until fn has been held long enough.
     private var holding: Task<Void, Never>?
-    /// Stops a dictation nobody speaks in.
+    /// Stops a dictation nobody speaks in, or whose recognizer doesn't answer.
     private var silence: Task<Void, Never>?
     /// Whether fn started the dictation.
     private var isFromFunctionKey = false
@@ -170,10 +172,8 @@ final class DictationFeature: Feature {
 
     /// Stops listening, without typing anything.
     func stop() async {
-        // Thrown away.
+        // Thrown away; a recognizer that's slow to end has nothing left to change.
         cancel()
-        // Really over.
-        await session?.value
         // Closed.
         gate = nil
         // Not watching fn.
@@ -309,15 +309,9 @@ final class DictationFeature: Feature {
         generation += 1
         // Its number.
         let number = generation
-        // After the last one has really ended.
-        let previous = session
-        // Until the text is typed.
-        session = Task { [weak self] in
-            // Over.
-            await previous?.value
-            // This one.
-            await self?.dictate(number)
-        }
+        // Until the text is typed. An older one that's still ending changes nothing any more: its
+        // number has passed and its microphone is off.
+        session = Task { [weak self] in await self?.dictate(number) }
     }
 
     /// Stops the microphone; the text is typed once the last words are clear.
@@ -330,8 +324,8 @@ final class DictationFeature: Feature {
         case .listening:
             // Working.
             model.phase = .finishing
-            // Not waiting for silence.
-            silence?.cancel()
+            // Not waiting for silence, but not forever for the recognizer either.
+            waitForAnswer()
             // Off.
             environment.sound.stop()
         // Already, or nothing.
@@ -368,7 +362,7 @@ final class DictationFeature: Feature {
     /// Listens, shows the words and types them.
     /// - Parameter number: Which dictation this is.
     private func dictate(_ number: Int) async {
-        // Cancelled while waiting for the last one.
+        // Cancelled before it began.
         guard number == generation else { return }
         // Whatever happens, unless another has begun.
         defer { if number == generation { reset() } }
@@ -460,6 +454,25 @@ final class DictationFeature: Feature {
             guard !Task.isCancelled else { return }
             // Typed, if there's anything.
             self?.finish()
+        }
+    }
+
+    /// Gives up when the recognizer doesn't answer.
+    private func waitForAnswer() {
+        // Instead of waiting for silence.
+        silence?.cancel()
+        // How long.
+        let limit = environment.finishLimit
+        // Waits.
+        silence = Task { [weak self] in
+            // A while.
+            try? await Task.sleep(for: limit)
+            // It answered.
+            guard !Task.isCancelled else { return }
+            // Free for the next time.
+            self?.cancel()
+            // Said so.
+            self?.report(.recognition)
         }
     }
 

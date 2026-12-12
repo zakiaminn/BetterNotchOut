@@ -213,14 +213,17 @@ struct AnalyzerTranscriber: SpeechTranscribing {
                     audio.compactMap { converter.convert($0).map { AnalyzerInput(buffer: $0.buffer) } })
                 // Given up on.
                 try Task.checkCancellation()
-                // Everything up to the end is settled; without any sound there's nothing to settle.
-                if let last {
-                    // The last words.
-                    try await analyzer.finalizeAndFinish(through: last)
-                } else {
-                    // Over.
+                // Without any sound there's nothing to settle, and the results would never end.
+                guard let last else {
+                    // Not waiting for them.
+                    results.cancel()
+                    // Free for the next time.
                     await analyzer.cancelAndFinishNow()
+                    // Nothing was said.
+                    return ""
                 }
+                // Everything up to the end is settled.
+                try await analyzer.finalizeAndFinish(through: last)
                 // The text.
                 return try await results.value
             } catch {

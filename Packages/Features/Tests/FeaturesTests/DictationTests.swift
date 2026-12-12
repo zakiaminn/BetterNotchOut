@@ -142,6 +142,8 @@ struct DictationTests {
     private struct FakeEngine: SpeechTranscribing {
         /// What it hears.
         let text: String
+        /// Whether it answers once the sound ends.
+        var answers = true
 
         /// Reports the first word, then waits for the sound to end.
         /// - Parameters:
@@ -154,6 +156,8 @@ struct DictationTests {
             onText(String(text.prefix(5)))
             // Until it ends.
             for await _ in audio {}
+            // Stuck, until it's given up on.
+            if !answers { try await Task.sleep(for: .seconds(600)) }
             // Given up on.
             try Task.checkCancellation()
             // All of it.
@@ -178,6 +182,8 @@ struct DictationTests {
         var copied: [String] = []
         /// What the recognizer hears; nil when the language is missing.
         var hears: String? = "Hello there."
+        /// Whether the recognizer answers once the sound ends.
+        var answers = true
         /// How long a silence may last.
         var silence = Duration.seconds(60)
 
@@ -201,14 +207,15 @@ struct DictationTests {
                 permissions: await permissions.center(knowing: [.microphone, .speechRecognition, .inputMonitoring]),
                 tabs: TabRegistry(), activities: popups.center())
             // For the recognizer's thread.
-            let engine = hears.map { FakeEngine(text: $0) }
+            let engine = hears.map { FakeEngine(text: $0, answers: answers) }
             // The feature.
             let feature = DictationFeature(
                 context: context,
                 environment: DictationEnvironment(
                     sound: microphone, engine: { _ in engine }, keys: keys,
                     copy: { [unowned self] in copied.append($0) }, tapCenter: tap, holdDelay: .milliseconds(20),
-                    tapLength: .milliseconds(400), silenceLimit: silence))
+                    tapLength: .milliseconds(400), silenceLimit: silence,
+                    finishLimit: answers ? .seconds(60) : .milliseconds(20)))
             // Started.
             try await feature.start()
             // Ready.
@@ -331,8 +338,8 @@ struct DictationTests {
         #expect(denied.microphone.starts == 0 && denied.popups.popups.count == 1 && second.model.phase == .idle)
         // Stopped.
         await second.stop()
-        // A language that isn't downloaded, a broken microphone, and silence.
-        for problem in 0..<3 {
+        // A language that isn't downloaded, a broken microphone, silence, and a stuck recognizer.
+        for problem in 0..<4 {
             // All allowed.
             let setup = Setup()
             // No model.
@@ -341,12 +348,16 @@ struct DictationTests {
             if problem == 1 { setup.microphone.works = false }
             // Nothing said.
             if problem == 2 { (setup.hears, setup.silence) = ("", .milliseconds(10)) }
+            // Never answers.
+            if problem == 3 { (setup.answers, setup.silence) = (false, .milliseconds(10)) }
             // Started.
             let (feature, _) = try await setup.start()
             // Pressed.
             feature.toggle()
             // Over.
             await feature.session?.value
+            // The popup of a stuck one comes right after.
+            try await setup.wait { !setup.popups.popups.isEmpty }
             // Said so; nothing typed, and the microphone is off.
             #expect(setup.popups.popups.count == 1 && setup.keys.typed.isEmpty && !setup.microphone.isOn)
             // Stopped.
