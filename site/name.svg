@@ -1,0 +1,16 @@
+<!-- The name in letters drawn for it: no font needed. White, for the footer. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -156 1455 164" role="img" aria-label="BetterNotchOut">
+  <!-- Every letter is one 24-unit line. -->
+  <g fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round">
+    <!-- "bettern". -->
+    <path d="M12,-148V0M12,-50A38.0,38.0 0 1 0 88,-50A38.0,38.0 0 1 0 12,-50ZM127,-50H203A38,38 0 1 0 193.24,-24.57M248,-134V-34A24,24 0 0 0 272,-12H284M226,-88H282M319,-134V-34A24,24 0 0 0 343,-12H355M297,-88H353M382,-50H458A38,38 0 1 0 448.24,-24.57M495,-100V0M495,-53A35,35 0 0 1 541.97,-85.89M572,-100V0M572,-53A35,35 0 0 1 642,-53V0"/>
+    <!-- "tch". -->
+    <path d="M20,-134V-34A24,24 0 0 0 44,-12H56M-2,-88H54M147.87,-76.87A38,38 0 1 0 147.87,-23.13M184,-148V0M184,-53A35,35 0 0 1 254,-53V0" transform="translate(796 0)"/>
+    <!-- The second "o": the island open. -->
+    <path d="M1127,-88H1217A38.0,38.0 0 0 1 1255,-50V-50A38.0,38.0 0 0 1 1217,-12H1127A38.0,38.0 0 0 1 1089,-50V-50A38.0,38.0 0 0 1 1127,-88Z"/>
+    <!-- "ut". -->
+    <path d="M82,-100V0M12,-100V-47A35,35 0 0 0 82,-47M129,-134V-34A24,24 0 0 0 153,-12H165M107,-88H163" transform="translate(1282 0)"/>
+  </g>
+  <!-- The first "o": the island shut. -->
+  <path d="M719,-100H731A50,50 0 0 1 781,-50V-50A50,50 0 0 1 731,0H719A50,50 0 0 1 669,-50V-50A50,50 0 0 1 719,-100Z" fill="#fff"/>
+</svg>

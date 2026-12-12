@@ -22,10 +22,13 @@
   <meta property="og:image:alt" content="The BetterNotchOut island open at the top of a Mac's screen, playing a song">
   <!-- A large picture where links are previewed. -->
   <meta name="twitter:card" content="summary_large_image">
-  <!-- The browser's own bars take the color of the sky. -->
-  <meta name="theme-color" content="#c3e3e9">
-  <!-- The tab's icon. -->
+  <!-- The browser's own bars are white, like the page. -->
+  <meta name="theme-color" content="#ffffff">
+  <!-- The tab's icon: a small picture for browsers that can't use the drawing. -->
+  <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- The icon on a phone's home screen and in Safari's favorites. -->
+  <link rel="apple-touch-icon" href="icon-180.png">
   <!-- The look. -->
   <link rel="stylesheet" href="style.css">
 </head>
@@ -35,8 +38,12 @@
 
   <!-- The top of the page is the top of a Mac's screen: a menu bar with the island in its middle. -->
   <header class="menubar">
-    <!-- The app's name, where macOS puts the front app's. -->
-    <a class="menubar-name" href="#main">BetterNotchOut</a>
+    <!-- The mark and the app's name, where macOS puts the front app's. -->
+    <a class="menubar-name" href="#main">
+      <!-- The same drawing as the app's own menu bar icon: the island shut, and open below it. -->
+      <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="2" width="10" height="4" rx="2"/><rect x="3" y="9" width="12" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      BetterNotchOut
+    </a>
     <!-- The page's parts. -->
     <nav class="menubar-links" aria-label="Page">
       <a href="#tools">Tools</a>
@@ -78,28 +85,28 @@
       </div>
       <!-- Each tile is the top edge of a screen, with the real tab hanging from it. -->
       <div class="tiles">
-        <article class="tile tile-sea">
+        <article class="tile tile-white">
           <img src="pictures/clipboard.webp" width="1860" height="846" loading="lazy" alt="The Clipboard tab listing copied text, a link and a color">
           <div class="tile-text">
             <h3>Clipboard history</h3>
             <p>Find what you copied an hour ago and use it again. Copies from password managers are left out.</p>
           </div>
         </article>
-        <article class="tile tile-sun">
+        <article class="tile tile-black">
           <img src="pictures/calendar.webp" width="1860" height="756" loading="lazy" alt="The Calendar tab with a day of meetings and Join buttons">
           <div class="tile-text">
             <h3>Calendar</h3>
             <p>Your week, with a Join button on video calls. The closed notch counts down to the next one.</p>
           </div>
         </article>
-        <article class="tile tile-clay">
+        <article class="tile tile-black">
           <img src="pictures/shelf.webp" width="1860" height="696" loading="lazy" alt="The Shelf tab holding two pictures, two documents and a zip file">
           <div class="tile-text">
             <h3>File shelf</h3>
             <p>Drop files on the notch and drag them out later, in another app or on another desktop. The originals stay where they are.</p>
           </div>
         </article>
-        <article class="tile tile-night">
+        <article class="tile tile-white">
           <img src="pictures/timer.webp" width="1860" height="606" loading="lazy" alt="The Timer tab counting down from 25 minutes">
           <div class="tile-text">
             <h3>Timers</h3>
@@ -214,7 +221,7 @@
     </section>
   </main>
 
-  <!-- A thank-you and the small print, at the bottom of the same landscape. -->
+  <!-- A thank-you, the name and the small print, on the logo's shut pill. -->
   <footer class="footer">
     <div class="footer-top">
       <h2>BetterNotchOut is free</h2>
@@ -222,6 +229,8 @@
       <!-- A plain link instead of Buy Me a Coffee's script, so visiting this page tells nobody. -->
       <a class="coffee" href="https://www.buymeacoffee.com/zakiaminn"><img src="coffee.svg" width="235" height="60" alt="Buy me a coffee"></a>
     </div>
+    <!-- The name in its own letters. -->
+    <img class="footer-name" src="name.svg" width="1455" height="164" alt="BetterNotchOut">
     <div class="wrap footer-links">
       <!-- Where everything else is. -->
       <nav aria-label="Project">
