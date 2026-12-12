@@ -48,6 +48,9 @@ final class ActivityFeature: Feature {
     /// Seconds between saves.
     static let saveInterval: TimeInterval = 300
 
+    /// The running instance, so its Settings page can clear the history it holds.
+    private(set) static weak var running: ActivityFeature?
+
     /// The services the registry gave us.
     private let context: FeatureContext
     /// Where the history is stored.
@@ -142,6 +145,8 @@ final class ActivityFeature: Feature {
         updateOrb()
         // The rings beside the notch, if wanted.
         updateNotchRings()
+        // Reachable from the Settings page.
+        Self.running = self
         // Note the start.
         context.logger.info("activity feature started")
     }
@@ -160,6 +165,8 @@ final class ActivityFeature: Feature {
         orbToken = nil
         // And the model.
         model = nil
+        // No longer reachable.
+        if Self.running === self { Self.running = nil }
         // Note the stop.
         context.logger.info("activity feature stopped")
     }

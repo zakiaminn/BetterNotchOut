@@ -32,6 +32,9 @@ final class ScreenTimeFeature: Feature {
     /// Seconds between saves.
     static let saveInterval: TimeInterval = 300
 
+    /// The running instance, so its Settings page can clear the history it holds.
+    private(set) static weak var running: ScreenTimeFeature?
+
     /// The services the registry gave us.
     private let context: FeatureContext
     /// Where usage is stored.
@@ -122,6 +125,8 @@ final class ScreenTimeFeature: Feature {
                 // The list, with a way to clear it.
                 ScreenTimeTabView(tracker: tracker) { self?.clearHistory() }
             })
+        // Reachable from the Settings page.
+        Self.running = self
         // Note the start.
         context.logger.info("screen time feature started")
     }
@@ -136,6 +141,8 @@ final class ScreenTimeFeature: Feature {
         context.resources.releaseAll()
         // Forget the tracker.
         tracker = nil
+        // No longer reachable.
+        if Self.running === self { Self.running = nil }
         // Note the stop.
         context.logger.info("screen time feature stopped")
     }
