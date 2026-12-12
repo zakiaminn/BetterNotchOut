@@ -304,3 +304,26 @@ struct HardwareReadingTests {
         #expect(await SystemTool.run("/not/there", []) == nil)
     }
 }
+
+/// The lid: reading it changes nothing, and its stream ends cleanly.
+struct LidTests {
+    /// The real lid can be asked on any Mac; the one in memory says what it's told.
+    @Test func reads() async {
+        // Closed, open or not there: any answer is fine, as long as asking works.
+        _ = await LidBridge.shared.isClosed()
+        // A watcher that's dropped at once.
+        _ = LidBridge.shared.changes()
+        // One in memory.
+        let lid = MemoryLid()
+        // Open.
+        #expect(await lid.isClosed() == false)
+        // Its announcements.
+        var changes = lid.changes().makeAsyncIterator()
+        // Closed.
+        await lid.set(isClosed: true)
+        // Announced.
+        #expect(await changes.next() != nil)
+        // Closed.
+        #expect(await lid.isClosed() == true)
+    }
+}
