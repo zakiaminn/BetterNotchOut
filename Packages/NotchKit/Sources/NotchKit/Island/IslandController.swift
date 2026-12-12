@@ -539,8 +539,16 @@ public final class IslandController {
         guard state != .hidden else { return }
         // Cancel the previous popup's timer.
         popupWork?.cancel()
-        // Animate it in.
-        commit(state: state, popup: popup, layout: layout, motion: .popup)
+        // A popup of the same group is up: swap its content in place, with no new transition.
+        if let group = popup.group, self.popup?.group == group {
+            // The slot.
+            self.popup = popup
+            // What's drawn.
+            shownPopup = popup
+        } else {
+            // Animate it in.
+            commit(state: state, popup: popup, layout: layout, motion: .popup)
+        }
         // Remove it after its duration.
         popupWork = scheduler.schedule(after: popup.duration) { [weak self] in
             // Only this popup; a newer one has its own timer.
