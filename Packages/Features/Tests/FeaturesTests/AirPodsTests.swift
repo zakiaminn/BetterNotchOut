@@ -45,6 +45,11 @@ final class FakeScanner: AirPodsScanning {
 /// Paired devices held in memory; connecting is only recorded.
 @MainActor
 final class FakePairing: HeadphonesPairing {
+    /// Always usable.
+    var isAvailable: Bool {
+        // Yes.
+        true
+    }
     /// The paired list.
     var devices: [PairedHeadphones]
     /// Addresses asked to connect.

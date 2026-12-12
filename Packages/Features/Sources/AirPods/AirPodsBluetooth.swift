@@ -15,9 +15,34 @@ struct PairedHeadphones: Equatable, Sendable {
     let isConnected: Bool
 }
 
+/// Whether this process may use Bluetooth without macOS ending it.
+enum BluetoothAccess {
+    /// Whether the app says why it uses Bluetooth. macOS ends any process that touches Bluetooth
+    /// without this reason (a test runner, for one), so nothing here touches it otherwise.
+    static var isDeclared: Bool {
+        // The reason in Info.plist.
+        Bundle.main.object(forInfoDictionaryKey: "NSBluetoothAlwaysUsageDescription") != nil
+    }
+
+    /// Whether Bluetooth may be used, or asked for, now.
+    static var isUsable: Bool {
+        // Undeclared: never touch it.
+        guard isDeclared else { return false }
+        // Turned off in System Settings, or blocked by a profile.
+        switch CBManager.authorization {
+        // Refused.
+        case .denied, .restricted: return false
+        // Allowed, or not asked yet.
+        default: return true
+        }
+    }
+}
+
 /// Lists paired headphones, connects them, and reports connections.
 @MainActor
 protocol HeadphonesPairing: AnyObject {
+    /// Whether Bluetooth can be used (declared and not refused).
+    var isAvailable: Bool { get }
     /// Paired AirPods and Beats.
     func paired() -> [PairedHeadphones]
     /// Connects one (only ever called from a click).
@@ -53,8 +78,16 @@ func isHeadphonesName(_ name: String) -> Bool {
 /// Paired devices through IOBluetooth.
 @MainActor
 final class IOBluetoothPairing: HeadphonesPairing {
+    /// Whether Bluetooth can be used.
+    var isAvailable: Bool {
+        // Declared and not refused.
+        BluetoothAccess.isUsable
+    }
+
     /// Paired AirPods and Beats.
     func paired() -> [PairedHeadphones] {
+        // Never touch Bluetooth when it can't be used.
+        guard isAvailable else { return [] }
         // Every paired device.
         let devices = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
         // Headphones only.
@@ -70,6 +103,8 @@ final class IOBluetoothPairing: HeadphonesPairing {
     /// - Parameter address: Its address.
     /// - Returns: Whether the connection started.
     func connect(_ address: String) -> Bool {
+        // Never touch Bluetooth when it can't be used.
+        guard isAvailable else { return false }
         // Find it.
         guard let device = IOBluetoothDevice(addressString: address) else { return false }
         // Open a connection (macOS then routes audio to it).
@@ -80,6 +115,8 @@ final class IOBluetoothPairing: HeadphonesPairing {
     /// - Parameter handler: Runs with the name and whether it connected.
     /// - Returns: Stops reporting.
     func watchConnections(_ handler: @escaping @MainActor (String, Bool) -> Void) -> () -> Void {
+        // Never touch Bluetooth when it can't be used.
+        guard isAvailable else { return {} }
         // The Objective-C target.
         let watcher = ConnectionWatcher(handler: handler)
         // Start.
@@ -173,6 +210,8 @@ final class CoreBluetoothScanner: NSObject, AirPodsScanning, CBCentralManagerDel
     /// Starts scanning once Bluetooth is on.
     /// - Parameter handler: Runs for each Apple announcement.
     func start(_ handler: @escaping @MainActor (Data, Int) -> Void) {
+        // Never touch Bluetooth when it can't be used.
+        guard BluetoothAccess.isUsable else { return }
         // Keep the handler.
         self.handler = handler
         // Wanted.

@@ -23,6 +23,8 @@ final class AirPodsModel {
     var latest: AirPodsAdvert?
     /// Paired AirPods and Beats.
     var paired: [PairedHeadphones] = []
+    /// Whether Bluetooth can be used.
+    var bluetoothAvailable = true
 }
 
 /// Shows AirPods batteries when their case opens nearby, connects them with one click, and says
@@ -95,6 +97,8 @@ final class AirPodsFeature: Feature {
 
     /// Reads the paired devices, scans if any are AirPods, and follows connections.
     func start() async throws {
+        // Whether Bluetooth can be used at all.
+        model.bluetoothAvailable = pairing.isAvailable
         // Paired headphones.
         model.paired = pairing.paired()
         // The card.
@@ -217,8 +221,13 @@ struct AirPodsCard: View {
     var body: some View {
         // Stacked.
         VStack(alignment: .leading, spacing: 6) {
-            // The latest announcement.
-            if let latest = model.latest {
+            // Bluetooth refused: nothing else works.
+            if !model.bluetoothAvailable {
+                // Where to allow it.
+                Text("Allow Bluetooth for BetterNotchOut in System Settings → Privacy & Security.", bundle: .module)
+                    // Small and dim.
+                    .font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            } else if let latest = model.latest {
                 // Icon and name.
                 Label(latest.name, systemImage: latest.symbol).lineLimit(1)
                 // Levels.
