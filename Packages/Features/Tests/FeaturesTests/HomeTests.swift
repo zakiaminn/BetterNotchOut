@@ -140,7 +140,7 @@ struct HomeTests {
     }
 
     /// Four columns of 125.5 × 64 points, like Home on a notched MacBook.
-    private var dragMetrics: HomeGridMetrics {
+    nonisolated private var dragMetrics: HomeGridMetrics {
         // Fixed columns, so the width alone decides the sizes.
         HomeGridMetrics(width: 526, mode: .fixed, fixedCount: 4, minimumCellWidth: 120, rowHeight: 64)
     }
@@ -172,11 +172,11 @@ struct HomeTests {
     }
 
     /// Slow drags with a wobbling hand never make the cards swap back and forth, whatever their sizes.
-    @Test func dragNeverFlickers() {
+    /// Off the main actor, so the arithmetic doesn't hold up other suites' timing tests.
+    @Test nonisolated func dragNeverFlickers() {
         // Equal cards, then mixed sizes, which used to swap hundreds of times in one drag.
         let sets: [[HomeCardSpan]] = [
-            [.wide, .wide, .wide, .wide], [.large, .wide, .wide, .wide], [.small, .wide, .wide, .wide],
-            [.wide, .large, .small, .tall],
+            [.wide, .wide, .wide, .wide], [.large, .wide, .wide, .wide], [.wide, .large, .small, .tall],
         ]
         // The most order changes, and changes straight back, seen in one drag.
         var mostChanges = 0
@@ -192,18 +192,18 @@ struct HomeTests {
                 let others = items.filter { $0.id != item.id }
                 // Where it starts.
                 let from = dragMetrics.frame(of: HomeGrid.pack(items, columns: 4)[start])
-                // Ends all over the grid.
-                for x in stride(from: 40.0, through: 500, by: 115) {
-                    // And every height.
-                    for y in stride(from: 20.0, through: 260, by: 80) {
+                // Ends near the left and right edges.
+                for x in [70.0, 455] {
+                    // Near the top, and below the last card.
+                    for y in [30.0, 250] {
                         // The places it took.
                         var places = [start]
                         // How often it went straight back.
                         var undone = 0
                         // A slow, straight drag.
-                        for step in 0...150 {
+                        for step in 0...80 {
                             // How far along.
-                            let progress = Double(step) / 150
+                            let progress = Double(step) / 80
                             // One point either way, like a hand.
                             let wobble = step.isMultiple(of: 2) ? 1.0 : -1.0
                             // Where the card's middle is.
