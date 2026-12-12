@@ -89,24 +89,31 @@ struct HomeLayout: Codable, Equatable, Sendable {
         return HomeCardSpan(columns: min(chosen.columns, max(1, columns)), rows: chosen.rows)
     }
 
-    /// Moves a card onto another card's place: after it when moving forward, before it otherwise.
+    /// Puts a card at a place among the cards on Home.
     /// - Parameters:
-    ///   - id: The card being dragged.
-    ///   - targetID: The card it was dropped on.
+    ///   - id: The card being moved.
+    ///   - index: How many of the other shown cards come before it.
     ///   - cards: The registered cards.
-    mutating func move(_ id: String, onto targetID: String, cards: [HomeCard]) {
-        // Moving onto itself changes nothing.
-        guard id != targetID else { return }
-        // Every known ID in order.
-        var ids = fullOrder(cards)
-        // Both must be known.
-        guard let from = ids.firstIndex(of: id), let to = ids.firstIndex(of: targetID) else { return }
-        // Take the card out.
-        ids.remove(at: from)
-        // The target's index after the removal.
-        let targetIndex = ids.firstIndex(of: targetID) ?? to
-        // Forward moves land after the target, backward moves before it.
-        ids.insert(id, at: from < to ? targetIndex + 1 : targetIndex)
+    mutating func place(_ id: String, at index: Int, cards: [HomeCard]) {
+        // What's on Home now, in order.
+        let shown = visibleCards(cards).map(\.id)
+        // Already there, or not on Home: leave the saved order alone.
+        guard let current = shown.firstIndex(of: id), current != index else { return }
+        // The cards it moves among.
+        let others = shown.filter { $0 != id }
+        // Every known ID in order, without it.
+        var ids = fullOrder(cards).filter { $0 != id }
+        // Before the card that should follow it.
+        if others.indices.contains(index), let next = ids.firstIndex(of: others[index]) {
+            // In front of that one.
+            ids.insert(id, at: next)
+        } else if let last = others.last.flatMap(ids.firstIndex(of:)) {
+            // Past the last shown card.
+            ids.insert(id, at: last + 1)
+        } else {
+            // It's the only one.
+            ids.append(id)
+        }
         // Save the whole order so newcomers keep their place too.
         order = ids
     }
@@ -133,21 +140,14 @@ struct HomeGridPlacement: Equatable, Sendable {
     let row: Int
     /// How many columns and rows it covers.
     let span: HomeCardSpan
-
-    /// Whether the placement covers a cell.
-    /// - Parameters:
-    ///   - column: The cell's column.
-    ///   - row: The cell's row.
-    func covers(column: Int, row: Int) -> Bool {
-        // Inside both ranges.
-        (self.column..<self.column + span.columns).contains(column) && (self.row..<self.row + span.rows).contains(row)
-    }
 }
 
 /// Grid arithmetic for the Home tab: how many columns fit, and where each card goes.
 enum HomeGrid {
     /// Points between cards.
     static let spacing: CGFloat = 8
+    /// How much closer another place must be, in points, before a dragged card takes it.
+    static let switchMargin: CGFloat = 12
 
     /// How many columns the grid has.
     /// - Parameters:
@@ -231,13 +231,45 @@ enum HomeGrid {
         placements.map { $0.row + $0.span.rows }.max() ?? 0
     }
 
-    /// The card covering a cell, if any.
+    /// Where in the order a dragged card belongs: the place whose slot is closest to where it's held.
+    ///
+    /// Looking only at where the card is, never at how it got there, keeps the others from swapping
+    /// back and forth when sizes differ.
     /// - Parameters:
-    ///   - column: The cell's column.
-    ///   - row: The cell's row.
-    ///   - placements: The packed cards.
-    static func card(atColumn column: Int, row: Int, in placements: [HomeGridPlacement]) -> String? {
-        // The first placement that covers it.
-        placements.first { $0.covers(column: column, row: row) }?.id
+    ///   - item: The dragged card's ID and size.
+    ///   - center: The middle of the card where it's held, in the grid.
+    ///   - others: The other cards in order.
+    ///   - current: Its place right now.
+    ///   - metrics: Grid sizes.
+    /// - Returns: How many of the others come before it.
+    static func dropIndex(
+        of item: (id: String, span: HomeCardSpan), at center: CGPoint, among others: [(id: String, span: HomeCardSpan)],
+        current: Int, metrics: HomeGridMetrics
+    ) -> Int {
+        // How far its slot would be from where it's held, for each place in the order.
+        let distances = (0...others.count).map { index -> CGFloat in
+            // The order with the card there.
+            var items = others
+            // Put it in.
+            items.insert(item, at: index)
+            // Where it would sit.
+            guard let slot = pack(items, columns: metrics.columns).first(where: { $0.id == item.id }) else {
+                // Every card is placed, so this can't happen; never pick it.
+                return .infinity
+            }
+            // That slot's frame.
+            let frame = metrics.frame(of: slot)
+            // Center to center.
+            return hypot(frame.midX - center.x, frame.midY - center.y)
+        }
+        // The closest; the first one when several are equal.
+        guard let best = distances.indices.min(by: { distances[$0] < distances[$1] }) else { return current }
+        // Stay put unless the other place is clearly closer, so a wobbling hand changes nothing.
+        guard distances.indices.contains(current), distances[current] - distances[best] <= switchMargin else {
+            // Move there.
+            return best
+        }
+        // Keep its place.
+        return current
     }
 }

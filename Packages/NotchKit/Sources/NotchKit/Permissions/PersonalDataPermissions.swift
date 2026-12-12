@@ -34,11 +34,11 @@ extension PermissionDescriptor {
         suggestsRestartAfterGrant: false,
         check: {
             // Only full access lets us read events; not asked yet stays unknown.
-            eventKitState(EKEventStore.authorizationStatus(for: .event))
+            eventKitState(await EventKitAccess.shared.status(for: .event))
         },
         request: {
-            // macOS's own prompt; a throwaway store is enough to ask.
-            _ = try? await EKEventStore().requestFullAccessToEvents()
+            // macOS's own prompt, remembered so the next check is right.
+            await EventKitAccess.shared.request(.event)
         }
     )
 
@@ -54,11 +54,11 @@ extension PermissionDescriptor {
         suggestsRestartAfterGrant: false,
         check: {
             // Only full access lets us read reminders; not asked yet stays unknown.
-            eventKitState(EKEventStore.authorizationStatus(for: .reminder))
+            eventKitState(await EventKitAccess.shared.status(for: .reminder))
         },
         request: {
-            // macOS's own prompt.
-            _ = try? await EKEventStore().requestFullAccessToReminders()
+            // macOS's own prompt, remembered so the next check is right.
+            await EventKitAccess.shared.request(.reminder)
         }
     )
 
