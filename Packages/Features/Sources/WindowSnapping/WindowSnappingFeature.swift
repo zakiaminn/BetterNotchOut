@@ -294,18 +294,17 @@ final class WindowSnappingFeature: Feature {
         watcher.setHotZones(environment.areas().map(DragJudge.hotZone).filter { !$0.isNull })
     }
 
-    /// Handles drag news in order.
+    /// Handles drag news in order. The news is taken only once the last piece is done, so moves
+    /// that pile up behind a slow app collapse into the latest one.
     func collectNews() {
-        // Everything so far.
-        let news = watcher.drain()
         // After what's still being handled.
         let previous = dragWork
         // One after another.
         dragWork = Task { [weak self] in
             // In order.
             await previous?.value
-            // Each piece.
-            for item in news { await self?.handle(item) }
+            // Everything so far.
+            for item in self?.watcher.drain() ?? [] { await self?.handle(item) }
         }
     }
 
