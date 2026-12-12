@@ -141,7 +141,7 @@ final class PaletteFeature: Feature {
         context.addTab(
             IslandTab(
                 id: Self.tabID, title: String(localized: "Command Palette", bundle: .module), systemImage: "command",
-                order: 20, preferredHeight: 290
+                order: 35, preferredHeight: 290
             ) { [model] in PaletteTabView(model: model) })
         // ⌘K while the island is open.
         context.onPaletteKey { [weak self] in self?.toggle() }
