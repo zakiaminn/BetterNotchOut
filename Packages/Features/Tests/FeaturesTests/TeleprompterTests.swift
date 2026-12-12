@@ -159,6 +159,32 @@ struct TeleprompterTests {
     }
 }
 
+extension TeleprompterTests {
+    /// Starting and stopping without editing writes nothing (the example script isn't saved).
+    @Test func leavesUntouchedScriptsUnsaved() async throws {
+        // A file of its own.
+        let file = FeatureDataFile<String>(
+            feature: TeleprompterFeature.id, name: "script.json",
+            directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        // Settings of their own.
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        // The context.
+        let context = FeatureContext(
+            featureID: TeleprompterFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry()
+        )
+        // The feature, without windows.
+        let feature = TeleprompterFeature(
+            context: context,
+            environment: TeleprompterEnvironment(voice: FakeVoice(), scriptFile: file, showsWindows: false))
+        // Started.
+        try await feature.start()
+        // Stopped.
+        await feature.stop()
+        // No file.
+        #expect(file.load() == nil)
+    }
+}
+
 /// A voice that records whether it's listening.
 @MainActor
 private final class FakeVoice: VoiceListening {

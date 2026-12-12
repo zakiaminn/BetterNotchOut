@@ -160,6 +160,8 @@ final class TeleprompterFeature: Feature {
     private var lastTick = Date()
     /// Saves the script a moment after typing stops.
     private var saveTask: Task<Void, Never>?
+    /// The script as last read from or written to disk; nil while the example shows.
+    private var savedText: String?
 
     /// Creates the feature with the real world.
     /// - Parameter context: The feature's context.
@@ -185,8 +187,10 @@ final class TeleprompterFeature: Feature {
         context.permissions.register(.microphone)
         // Likewise.
         context.permissions.register(.speechRecognition)
-        // The saved script, or a short example.
-        model.scriptText = environment.scriptFile.load() ?? Self.example
+        // The saved script.
+        savedText = environment.scriptFile.load()
+        // Or a short example.
+        model.scriptText = savedText ?? Self.example
         // Parsed.
         reparse()
         // The speed.
@@ -234,8 +238,8 @@ final class TeleprompterFeature: Feature {
         hide()
         // Saved now rather than later.
         saveTask?.cancel()
-        // Written.
-        try? environment.scriptFile.save(model.scriptText)
+        // Written, if edited.
+        saveIfEdited()
         // Tab, shortcuts and observers.
         context.resources.releaseAll()
         // Note it.
@@ -382,6 +386,8 @@ final class TeleprompterFeature: Feature {
             model.isFollowing = true
             // The steady scroll stops.
             engine.isPlaying = false
+            // The strip's play button follows.
+            relayout()
             // No problem.
             model.problem = nil
             // Note it.
@@ -400,6 +406,8 @@ final class TeleprompterFeature: Feature {
         environment.voice.stop()
         // Not following.
         model.isFollowing = false
+        // The strip's play button follows.
+        relayout()
     }
 
     /// Moves to what was just said.
@@ -422,14 +430,27 @@ final class TeleprompterFeature: Feature {
         // The last save waits.
         saveTask?.cancel()
         // Saved after a pause in typing.
-        saveTask = Task { [model, environment] in
+        saveTask = Task { [weak self] in
             // A pause.
             try? await Task.sleep(for: .seconds(1))
             // Still wanted.
             guard !Task.isCancelled else { return }
-            // Written.
-            try? environment.scriptFile.save(model.scriptText)
+            // Written, if edited.
+            self?.saveIfEdited()
         }
+    }
+
+    /// Writes the script only when it differs from what's on disk (or from the example), so an
+    /// untouched script never creates a file.
+    private func saveIfEdited() {
+        // The text now.
+        let text = model.scriptText
+        // Unchanged.
+        guard text != (savedText ?? Self.example) else { return }
+        // Written.
+        guard (try? environment.scriptFile.save(text)) != nil else { return }
+        // Remembered.
+        savedText = text
     }
 
     /// Loads a Markdown or text file as the script.

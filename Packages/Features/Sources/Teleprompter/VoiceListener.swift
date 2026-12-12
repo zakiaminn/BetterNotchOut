@@ -62,6 +62,8 @@ final class OnDeviceVoiceListener: VoiceListening {
     private var onWords: (@MainActor ([String]) -> Void)?
     /// Whether it's listening.
     private var isListening = false
+    /// Counts recognitions, so a late "ended" from an old one never starts a second chain.
+    private var generation = 0
 
     /// Starts listening.
     /// - Parameter onWords: Called with the latest words.
@@ -117,6 +119,8 @@ final class OnDeviceVoiceListener: VoiceListening {
         guard isListening else { return }
         // Not listening.
         isListening = false
+        // Any pending restart is dropped.
+        generation += 1
         // Recognition ends.
         task?.cancel()
         // Forgotten.
@@ -135,6 +139,12 @@ final class OnDeviceVoiceListener: VoiceListening {
     private func beginRecognition() {
         // Only while listening.
         guard isListening, let recognizer else { return }
+        // A new recognition.
+        generation += 1
+        // This one's number.
+        let current = generation
+        // The previous one ends (its late "ended" is ignored by number).
+        task?.cancel()
         // A new request.
         let request = SFSpeechAudioBufferRecognitionRequest()
         // Never sent to a server.
@@ -151,15 +161,18 @@ final class OnDeviceVoiceListener: VoiceListening {
             let ended = error != nil || result?.isFinal == true
             // Back on the main actor.
             Task { @MainActor in
+                // Only the current recognition reports and restarts.
+                guard let self, self.generation == current else { return }
                 // Reported.
-                if !words.isEmpty { self?.onWords?(words) }
-                // Over: start the next one after a breath (so a repeating error can't spin).
-                if ended {
-                    // A short pause.
-                    try? await Task.sleep(for: .milliseconds(300))
-                    // Again.
-                    self?.beginRecognition()
-                }
+                if !words.isEmpty { self.onWords?(words) }
+                // Still going.
+                guard ended else { return }
+                // A short pause, so a repeating error can't spin.
+                try? await Task.sleep(for: .milliseconds(300))
+                // Still the current one (not stopped or restarted meanwhile).
+                guard self.generation == current else { return }
+                // Again.
+                self.beginRecognition()
             }
         }
     }
