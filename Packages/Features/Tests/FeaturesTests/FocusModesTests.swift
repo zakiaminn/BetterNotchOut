@@ -155,14 +155,14 @@ struct FocusModesTests {
         #expect(feature.model.problem == .noShortcut && runner.ran.isEmpty)
         // A mapped one.
         feature.switchTo("test.mode.dnd")
-        // Let it run.
-        try await Task.sleep(for: .milliseconds(100))
+        // Let it run (up to 2 s on a busy machine).
+        await BreakRemindersTests.waitUntil { !runner.ran.isEmpty && !feature.model.isSwitching }
         // Its Shortcut ran, nothing went wrong.
         #expect(runner.ran == ["DND On"] && feature.model.problem == nil && !feature.model.isSwitching)
         // Off.
         feature.switchTo(nil)
-        // Let it run.
-        try await Task.sleep(for: .milliseconds(100))
+        // Let it run (up to 2 s on a busy machine).
+        await BreakRemindersTests.waitUntil { runner.ran.count == 2 && !feature.model.isSwitching }
         // The off Shortcut ran.
         #expect(runner.ran == ["DND On", "Focus Off"])
         // Stop.
@@ -191,8 +191,8 @@ struct FocusModesTests {
         // A mode turns on (a new file in the folder).
         try Data(Self.assertionsJSON.utf8).write(
             to: directory.appendingPathComponent(FocusStore.assertionsFile), options: .atomic)
-        // Wait for the watcher and the settle delay.
-        try await Task.sleep(for: .milliseconds(900))
+        // Wait for the watcher and the settle delay (up to 2 s on a busy machine).
+        await BreakRemindersTests.waitUntil { feature.model.snapshot.active != nil }
         // Seen.
         #expect(feature.model.snapshot.active?.id == "test.mode.reading")
         // Stop.

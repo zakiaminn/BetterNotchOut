@@ -122,8 +122,8 @@ struct KeyboardCleanerTests {
         lock.lock(for: .milliseconds(80), blackout: false)
         // Locked.
         #expect(lock.isLocked && lock.isAlarmArmed)
-        // Wait past the end.
-        try await Task.sleep(for: .milliseconds(300))
+        // Wait past the end (up to 2 s on a busy machine).
+        await BreakRemindersTests.waitUntil { !lock.isLocked }
         // Unlocked.
         #expect(!lock.isLocked && lock.remaining() == .zero)
     }
