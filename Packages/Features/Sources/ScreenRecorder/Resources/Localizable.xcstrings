@@ -1,0 +1,126 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A recording is already starting or stopping." : {
+
+    },
+    "Allow" : {
+
+    },
+    "Allow Screen Recording for BetterNotchOut in System Settings, then try again." : {
+
+    },
+    "Asks for the microphone the first time." : {
+
+    },
+    "BetterNotchOut's own sounds are left out." : {
+
+    },
+    "Clicks" : {
+
+    },
+    "File name" : {
+
+    },
+    "Frame rate" : {
+
+    },
+    "Mic" : {
+
+    },
+    "Needs macOS 15 or later." : {
+
+    },
+    "Nothing was recorded." : {
+
+    },
+    "Open" : {
+
+    },
+    "Pointer" : {
+
+    },
+    "Record" : {
+
+    },
+    "Record an area" : {
+
+    },
+    "Record an area (or stop)" : {
+
+    },
+    "Record Area" : {
+
+    },
+    "Record Screen" : {
+
+    },
+    "Record the microphone" : {
+
+    },
+    "Record the screen" : {
+
+    },
+    "Record the Screen" : {
+
+    },
+    "Record the screen (or stop)" : {
+
+    },
+    "Record the screen or an area from the notch, with a timer beside it." : {
+
+    },
+    "Record what the Mac plays" : {
+
+    },
+    "Recording" : {
+
+    },
+    "Recording saved" : {
+
+    },
+    "Recording without the microphone: it isn't allowed in System Settings." : {
+
+    },
+    "Save to" : {
+
+    },
+    "Saving" : {
+
+    },
+    "Screen Recorder" : {
+
+    },
+    "Screen Recording is off for BetterNotchOut." : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Show clicks" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "Show the pointer" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Stop" : {
+
+    },
+    "That area isn't on a display." : {
+
+    },
+    "The recording couldn't be moved to the folder: %@" : {
+
+    },
+    "The recording failed: %@" : {
+
+    }
+  },
+  "version" : "1.0"
+}

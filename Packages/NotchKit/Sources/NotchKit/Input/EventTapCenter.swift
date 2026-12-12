@@ -31,6 +31,20 @@ public struct TapEvent: Sendable, Equatable {
     public let subtype: Int
     /// A system-defined event's first data word (which key, and whether it went down); 0 otherwise.
     public let data1: Int
+    /// Where the pointer was, in global points with the origin at the top left of the main display.
+    public let location: CGPoint
+    /// A scroll's vertical movement in lines (fractional for wheels), signed as the system reports it.
+    public let scrollLines: Double
+    /// A scroll's horizontal movement in lines.
+    public let scrollLinesX: Double
+    /// A scroll's vertical movement in points.
+    public let scrollPoints: Double
+    /// A scroll's horizontal movement in points.
+    public let scrollPointsX: Double
+    /// Whether a scroll is continuous (trackpads, Magic Mouse, smoothed scrolls) rather than wheel clicks.
+    public let isContinuous: Bool
+    /// The tag a process put on an event it posted (0 for real input), so a feature can skip its own.
+    public let userData: Int64
 
     /// Creates an event by hand (tests; the tap builds them from `CGEvent`s).
     /// - Parameters:
@@ -43,9 +57,18 @@ public struct TapEvent: Sendable, Equatable {
     ///   - targetProcessID: The receiving process.
     ///   - subtype: A system-defined event's subtype.
     ///   - data1: A system-defined event's first data word.
+    ///   - location: The pointer's place in global top-left points.
+    ///   - scrollLines: Vertical scroll in lines.
+    ///   - scrollLinesX: Horizontal scroll in lines.
+    ///   - scrollPoints: Vertical scroll in points.
+    ///   - scrollPointsX: Horizontal scroll in points.
+    ///   - isContinuous: Whether the scroll is continuous.
+    ///   - userData: The posting process's tag.
     public init(
         type: CGEventType, keyCode: Int64 = 0, isRepeat: Bool = false, flags: CGEventFlags = [],
-        deltaX: Double = 0, deltaY: Double = 0, targetProcessID: pid_t = 0, subtype: Int = 0, data1: Int = 0
+        deltaX: Double = 0, deltaY: Double = 0, targetProcessID: pid_t = 0, subtype: Int = 0, data1: Int = 0,
+        location: CGPoint = .zero, scrollLines: Double = 0, scrollLinesX: Double = 0, scrollPoints: Double = 0,
+        scrollPointsX: Double = 0, isContinuous: Bool = false, userData: Int64 = 0
     ) {
         // Store each field.
         self.type = type
@@ -65,6 +88,20 @@ public struct TapEvent: Sendable, Equatable {
         self.subtype = subtype
         // System-defined data.
         self.data1 = data1
+        // Pointer.
+        self.location = location
+        // Vertical lines.
+        self.scrollLines = scrollLines
+        // Horizontal lines.
+        self.scrollLinesX = scrollLinesX
+        // Vertical points.
+        self.scrollPoints = scrollPoints
+        // Horizontal points.
+        self.scrollPointsX = scrollPointsX
+        // Continuous or not.
+        self.isContinuous = isContinuous
+        // The poster's tag.
+        self.userData = userData
     }
 
     /// Copies what features need out of a `CGEvent`.
@@ -80,6 +117,8 @@ public struct TapEvent: Sendable, Equatable {
         let system = isSystem ? NSEvent(cgEvent: event) : nil
         // Mouse events carry movement.
         let isMouse = !isKey && !isSystem && type != .null
+        // Scroll events carry their own deltas.
+        let isScroll = type == .scrollWheel
         // Build from the fields.
         self.init(
             type: type,
@@ -90,7 +129,14 @@ public struct TapEvent: Sendable, Equatable {
             deltaY: isMouse ? event.getDoubleValueField(.mouseEventDeltaY) : 0,
             targetProcessID: pid_t(truncatingIfNeeded: event.getIntegerValueField(.eventTargetUnixProcessID)),
             subtype: system.map { Int($0.subtype.rawValue) } ?? 0,
-            data1: system?.data1 ?? 0)
+            data1: system?.data1 ?? 0,
+            location: isMouse ? event.location : .zero,
+            scrollLines: isScroll ? event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1) : 0,
+            scrollLinesX: isScroll ? event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2) : 0,
+            scrollPoints: isScroll ? Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)) : 0,
+            scrollPointsX: isScroll ? Double(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)) : 0,
+            isContinuous: isScroll && event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0,
+            userData: event.getIntegerValueField(.eventSourceUserData))
     }
 }
 
@@ -148,6 +194,8 @@ public struct TapEventMask: OptionSet, Sendable, Hashable {
     public static let clicks = TapEventMask([.leftMouseDown, .rightMouseDown, .otherMouseDown])
     /// Pointer movement, including drags.
     public static let movement = TapEventMask([.mouseMoved, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged])
+    /// Scroll wheel and trackpad scrolls.
+    public static let scroll = TapEventMask([.scrollWheel])
     /// The raw event type of system-defined events (NX_SYSDEFINED), which has no `CGEventType` name.
     public static let systemDefinedType: UInt32 = 14
     /// System-defined events: the volume, brightness, keyboard backlight and media keys.

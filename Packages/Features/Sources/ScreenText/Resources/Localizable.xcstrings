@@ -1,0 +1,166 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A key is saved in your Keychain." : {
+
+    },
+    "Accurate recognition" : {
+
+    },
+    "Add an Anthropic API key in Settings → Screen Text to ask Claude about this area." : {
+
+    },
+    "Add your Anthropic API key in Settings → Screen Text to ask Claude." : {
+
+    },
+    "Allow" : {
+
+    },
+    "Allow Screen Recording for BetterNotchOut in System Settings, then try again." : {
+
+    },
+    "Anthropic answered with error %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anthropic answered with error %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Anthropic answered with error %lld." : {
+
+    },
+    "Anthropic API key" : {
+
+    },
+    "Anthropic didn't accept the API key. Check it in Settings → Screen Text." : {
+
+    },
+    "Ask" : {
+
+    },
+    "Ask about an area" : {
+
+    },
+    "Ask About Area" : {
+
+    },
+    "Ask about this area…" : {
+
+    },
+    "Ask Claude" : {
+
+    },
+    "Asking sends this picture and your question to Anthropic." : {
+
+    },
+    "Claude declined to answer that." : {
+
+    },
+    "Claude is busy right now. Try again in a moment." : {
+
+    },
+    "Claude's answer couldn't be read." : {
+
+    },
+    "Code copied" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy Answer" : {
+
+    },
+    "Copy scanned codes" : {
+
+    },
+    "Copy Text" : {
+
+    },
+    "Copy text from an area" : {
+
+    },
+    "Copy text or codes from anywhere on screen, and ask Claude about what you see." : {
+
+    },
+    "Create a key in the Claude Console at platform.claude.com. It's kept in your Keychain." : {
+
+    },
+    "Links are never opened until you click Open." : {
+
+    },
+    "Model" : {
+
+    },
+    "No code found on this screen" : {
+
+    },
+    "No text found" : {
+
+    },
+    "Only the area you picked and your question are sent, and only when you click Ask." : {
+
+    },
+    "Open" : {
+
+    },
+    "Paste your key" : {
+
+    },
+    "Pick an area to copy its text, scan the codes on this screen, or ask Claude about an area." : {
+
+    },
+    "Reading" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Save" : {
+
+    },
+    "Scan Code" : {
+
+    },
+    "Scan codes on screen" : {
+
+    },
+    "Screen Recording is off for BetterNotchOut." : {
+
+    },
+    "Screen Text" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Slower, but better with small or unusual text. Everything is read on this Mac." : {
+
+    },
+    "Text" : {
+
+    },
+    "Text copied" : {
+
+    },
+    "The answer ran out of room. Try a narrower question." : {
+
+    },
+    "The picture couldn't be prepared." : {
+
+    },
+    "The picture couldn't be taken: %@" : {
+
+    },
+    "The text couldn't be read: %@" : {
+
+    },
+    "There was nothing to capture there." : {
+
+    }
+  },
+  "version" : "1.0"
+}

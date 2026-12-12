@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Backlight" : {
+
+    },
+    "Bottom edge" : {
+
+    },
+    "Brightness" : {
+
+    },
+    "Edges" : {
+
+    },
+    "Keyboard Brightness" : {
+
+    },
+    "Left edge" : {
+
+    },
+    "Nothing" : {
+
+    },
+    "Right edge" : {
+
+    },
+    "Slide one finger along a trackpad edge to change volume, brightness or the backlight." : {
+
+    },
+    "Slide one finger up or down along the edge. Top and bottom edges slide left and right." : {
+
+    },
+    "Top edge" : {
+
+    },
+    "Trackpad Edge Sliders" : {
+
+    },
+    "Volume" : {
+
+    }
+  },
+  "version" : "1.0"
+}

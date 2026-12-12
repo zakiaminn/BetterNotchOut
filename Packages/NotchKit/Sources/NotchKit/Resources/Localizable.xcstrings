@@ -4,6 +4,12 @@
     "\"Hidden everywhere\" also takes the island off your own screen while something is capturing it." : {
 
     },
+    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
+
+    },
+    "%@ (the system's screenshot folder)" : {
+
+    },
     "%@×" : {
 
     },
@@ -44,6 +50,9 @@
 
     },
     "Add to Favorites" : {
+
+    },
+    "Adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make." : {
 
     },
     "All Tools" : {
@@ -115,6 +124,9 @@
     "Calendars" : {
 
     },
+    "Camera" : {
+
+    },
     "Checking…" : {
 
     },
@@ -124,6 +136,9 @@
     "Choose hugging the notch or a floating pill for each display in Behavior → Displays." : {
 
     },
+    "Choose…" : {
+
+    },
     "Clear history" : {
 
     },
@@ -131,6 +146,12 @@
 
     },
     "Cleared." : {
+
+    },
+    "Click a display to capture it · Esc to cancel" : {
+
+    },
+    "Click a window · Space to drag an area · Esc to cancel" : {
 
     },
     "Click again to clear" : {
@@ -191,6 +212,9 @@
 
     },
     "Double-click to open" : {
+
+    },
+    "Drag to capture an area · Space for windows · Esc to cancel" : {
 
     },
     "Dynamic" : {
@@ -370,7 +394,13 @@
     "Lets BetterNotchOut read which Focus modes you have and which one is on. Nothing else is read." : {
 
     },
+    "Lets BetterNotchOut take the screenshots and recordings you ask for, and read QR codes and text from the area you pick. Nothing leaves your Mac unless you ask." : {
+
+    },
     "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
+
+    },
+    "Lets the teleprompter scroll as you read. Speech is recognized on this Mac and never sent anywhere." : {
 
     },
     "License" : {
@@ -392,6 +422,9 @@
 
     },
     "Maximum height" : {
+
+    },
+    "Microphone" : {
 
     },
     "Minimal layout" : {
@@ -562,6 +595,12 @@
     "Rounded" : {
 
     },
+    "Save to" : {
+
+    },
+    "Screen Recording" : {
+
+    },
     "Screen sharing" : {
 
     },
@@ -616,6 +655,9 @@
     "Shows reminders that are due and lets you add and complete them from the notch." : {
 
     },
+    "Shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded." : {
+
+    },
     "Shows your events from the accounts in System Settings → Internet Accounts, and adds or changes events you edit from the notch." : {
 
     },
@@ -635,6 +677,9 @@
 
     },
     "Source code on GitHub" : {
+
+    },
+    "Speech Recognition" : {
 
     },
     "Split between two activities" : {
@@ -704,6 +749,9 @@
 
     },
     "Two-finger swipes" : {
+
+    },
+    "Use Default" : {
 
     },
     "Use Panel Size" : {
