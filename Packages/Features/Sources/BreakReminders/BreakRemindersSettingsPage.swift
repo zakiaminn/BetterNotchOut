@@ -49,7 +49,7 @@ extension BreakRemindersFeature {
                         title: String(localized: "Time away that counts as a break", bundle: .module),
                         detail: String(
                             localized:
-                                "Reminders wait during calls, full-screen video and presentations, and start over when you come back from a break.",
+                                "Reminders wait during calls, full-screen apps and presentations, and start over when you come back from a break.",
                             bundle: .module),
                         choices: [2, 5, 10, 15].map {
                             // n minutes.
