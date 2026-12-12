@@ -189,9 +189,14 @@ final class KeepAwakeFeature: Feature {
         }
     }
 
-    /// Tells the user Keep Awake is still on.
-    private func remindStillOn() {
-        // Logged until popups are available to features.
+    /// Tells the user Keep Awake is still on, with a popup on the island.
+    func remindStillOn() {
+        // A cup and a few words.
+        context.showPopup(
+            IslandPopup(
+                systemImage: "cup.and.saucer.fill",
+                title: String(localized: "Keep Awake is still on", bundle: .module), duration: 4))
+        // Logged too.
         context.logger.info("keep awake still on")
     }
 }

@@ -1,5 +1,7 @@
-// NotchKit provides the Feature protocol, header buttons and the shared event tap.
+// NotchKit provides the Feature protocol, header buttons, live activities and the shared event tap.
 import NotchKit
+// SwiftUI provides the countdown's views.
+import SwiftUI
 
 /// Keyboard Cleaner's settings (TIME-13). Keys start with `keyboardCleaner.`.
 enum KeyboardCleanerSettings {
@@ -45,6 +47,8 @@ final class KeyboardCleanerFeature: Feature {
     static let buttonID = "cleanKeyboard"
     /// The ID of the lock shown beside the notch.
     static let statusID = "keyboardCleaner.locked"
+    /// The ID of the countdown activity.
+    static let activityID = "keyboardCleaner.countdown"
 
     /// The services the registry gave us.
     private let context: FeatureContext
@@ -160,6 +164,8 @@ final class KeyboardCleanerFeature: Feature {
                 // Done.
                 return
             }
+            // The countdown in the closed island (above status items, which hide under activities).
+            context.showActivity(Self.lockActivity(lock: lock))
             // The lock beside the notch, once.
             if statusToken == nil {
                 // A small lock on the trailing side.
@@ -178,6 +184,8 @@ final class KeyboardCleanerFeature: Feature {
             // Note it.
             context.logger.info("keyboard locked (blackout: \(self.lock.blackout, privacy: .public))")
         } else {
+            // The countdown goes.
+            context.hideActivity(id: Self.activityID)
             // Release each piece that's up.
             for token in [tapToken, statusToken, blackoutToken].compactMap({ $0 }) {
                 // Release it.
@@ -194,6 +202,31 @@ final class KeyboardCleanerFeature: Feature {
         }
     }
 
+    /// The lock's countdown: a lock on the left, seconds left on the right; hovering offers Unlock.
+    /// - Parameter lock: The lock.
+    static func lockActivity(lock: KeyboardLock) -> LiveActivity {
+        // Above a running timer, since the keyboard is out of action.
+        LiveActivity(
+            id: activityID, priority: ActivityPriority(rawValue: 850), wingWidth: 44,
+            expandedSize: CGSize(width: 240, height: 56),
+            leading: {
+                // A lock.
+                Image(systemName: "lock.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange)
+            },
+            trailing: {
+                // Seconds left.
+                LockCountdown(lock: lock)
+            },
+            minimal: {
+                // Just the lock.
+                Image(systemName: "lock.fill").foregroundStyle(.orange)
+            },
+            expanded: {
+                // A way out by mouse.
+                AnyView(LockHoverView(lock: lock))
+            })
+    }
+
     /// Subscribes to keyboard events in filter mode: everything is swallowed, and ⌃⌥⌘⎋ unlocks.
     private func installFilter() {
         // The lock, for the unlock shortcut (MainActor-isolated, so it's safe to send).
@@ -208,5 +241,58 @@ final class KeyboardCleanerFeature: Feature {
             // Nothing reaches apps while locked, the shortcut included.
             return .swallow
         }
+    }
+}
+
+/// Whole seconds until the keyboard unlocks, once a second while shown.
+struct LockCountdown: View {
+    /// The lock.
+    let lock: KeyboardLock
+
+    /// The seconds.
+    var body: some View {
+        // Once a second.
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            // Seconds left, rounded up.
+            Text("\(BlackoutView.seconds(lock.remaining()))")
+                // Even digits.
+                .monospacedDigit()
+                // Small and bold.
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                // White on the island.
+                .foregroundStyle(.white)
+        }
+    }
+}
+
+/// The hover view: what's locked, how long, and an Unlock button.
+struct LockHoverView: View {
+    /// The lock.
+    let lock: KeyboardLock
+
+    /// Words and a button.
+    var body: some View {
+        // In a row.
+        HStack(spacing: 10) {
+            // A lock.
+            Image(systemName: "lock.fill").foregroundStyle(.orange)
+            // What's going on.
+            VStack(alignment: .leading, spacing: 2) {
+                // The title.
+                Text("Keyboard locked", bundle: .module).font(.system(size: 12, weight: .semibold))
+                // The countdown.
+                LockCountdown(lock: lock)
+            }
+            // Push the button right.
+            Spacer(minLength: 8)
+            // Unlock.
+            Button(String(localized: "Unlock", bundle: .module)) { lock.unlock() }
+                // Small.
+                .controlSize(.small)
+        }
+        // White text.
+        .foregroundStyle(.white)
+        // Padding.
+        .padding(.horizontal, 14)
     }
 }

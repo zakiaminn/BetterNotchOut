@@ -172,6 +172,33 @@ struct KeyboardCleanerTests {
         await feature.stop()
     }
 
+    /// The countdown shows in the closed island while locked and goes away on unlock.
+    @Test func countdownActivity() async throws {
+        // Where activities are posted.
+        let activities = ActivityCenter()
+        // The context.
+        let context = FeatureContext(
+            featureID: KeyboardCleanerFeature.id,
+            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
+        // The feature on a detached tap.
+        let feature = KeyboardCleanerFeature(context: context, blackout: FakeBlackout(), tapCenter: .detached())
+        // Start.
+        try await feature.start()
+        // Lock.
+        feature.toggle()
+        // The countdown shows.
+        #expect(activities.activity(id: KeyboardCleanerFeature.activityID) != nil)
+        // Unlock.
+        feature.toggle()
+        // Gone.
+        #expect(activities.activity(id: KeyboardCleanerFeature.activityID) == nil)
+        // Stop.
+        await feature.stop()
+        // Nothing held.
+        #expect(context.resources.isEmpty)
+    }
+
     /// Yields so queued main-actor tasks run.
     static func settle() async {
         // A few turns of the main actor.
