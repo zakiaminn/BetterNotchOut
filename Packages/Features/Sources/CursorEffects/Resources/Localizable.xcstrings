@@ -1,7 +1,69 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ s" : {
 
+    },
+    "%@×" : {
+
+    },
+    "Blue" : {
+
+    },
+    "Click ripples" : {
+
+    },
+    "Click ripples, a halo, a trail and a spotlight to show where you're pointing." : {
+
+    },
+    "Color" : {
+
+    },
+    "Cursor Effects" : {
+
+    },
+    "Effects" : {
+
+    },
+    "Green" : {
+
+    },
+    "Halo" : {
+
+    },
+    "Hide after" : {
+
+    },
+    "Hide pointer when idle" : {
+
+    },
+    "Hold ⌃⌥ and move the pointer to dim everything around it." : {
+
+    },
+    "Pointer" : {
+
+    },
+    "Pointer size" : {
+
+    },
+    "Red" : {
+
+    },
+    "Spotlight" : {
+
+    },
+    "Trail" : {
+
+    },
+    "Turn on or off" : {
+
+    },
+    "While the effects are on. Your usual size comes back when they're off." : {
+
+    },
+    "Yellow" : {
+
+    }
   },
   "version" : "1.0"
 }

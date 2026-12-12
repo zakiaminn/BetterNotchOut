@@ -1,7 +1,48 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ copied" : {
 
+    },
+    "Clear recent colors" : {
+
+    },
+    "Color Picker" : {
+
+    },
+    "Colors" : {
+
+    },
+    "Colors you pick appear here. Click one to copy it." : {
+
+    },
+    "Copy as" : {
+
+    },
+    "Copy when picked" : {
+
+    },
+    "Pick a color" : {
+
+    },
+    "Pick any color on screen and copy it as hex, CSS or code." : {
+
+    },
+    "Pick Color" : {
+
+    },
+    "Picking" : {
+
+    },
+    "Recent Colors" : {
+
+    },
+    "Right-click a color in the tab for every other format." : {
+
+    },
+    "The last 12 colors you picked, kept in this Mac's preferences." : {
+
+    }
   },
   "version" : "1.0"
 }

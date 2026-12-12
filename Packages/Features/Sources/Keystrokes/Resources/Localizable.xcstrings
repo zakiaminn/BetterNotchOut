@@ -1,7 +1,63 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ s" : {
 
+    },
+    "Allow Input Monitoring to show keys" : {
+
+    },
+    "Bottom" : {
+
+    },
+    "Keep keys for" : {
+
+    },
+    "Keys can't be shown right now" : {
+
+    },
+    "Keystroke Display" : {
+
+    },
+    "Large" : {
+
+    },
+    "Look" : {
+
+    },
+    "Medium" : {
+
+    },
+    "Position" : {
+
+    },
+    "Shortcuts only" : {
+
+    },
+    "Show Keystrokes" : {
+
+    },
+    "Show or hide" : {
+
+    },
+    "Showing" : {
+
+    },
+    "Shows only combinations with ⌘, ⌃ or ⌥, so typed text never appears on screen." : {
+
+    },
+    "Shows the keys you press as keycaps, for demos and recordings." : {
+
+    },
+    "Size" : {
+
+    },
+    "Small" : {
+
+    },
+    "Top" : {
+
+    }
   },
   "version" : "1.0"
 }
