@@ -10,7 +10,7 @@ MUS-01…03 need what macOS calls Now Playing: title, artist, artwork, position 
 
 All of that lives in the private MediaRemote framework. Since macOS 15.4 MediaRemote answers only processes Apple entitled. Checked on macOS 26.3.1: an unentitled command-line tool calling `MRMediaRemoteGetNowPlayingInfo` gets `nil` while a browser video plays. A dynamic library loaded into `/usr/bin/perl` gets the full dictionary (title, artist, duration, elapsed time, playback rate, artwork data) and the playing app's process ID, because perl is a system binary MediaRemote still trusts.
 
-The PRD planned to vendor `mediaremote-adapter` (BSD-3-Clause), which works this way.
+The original plan was to vendor `mediaremote-adapter` (BSD-3-Clause), which works this way.
 
 ## Decision
 

@@ -6,9 +6,9 @@
 
 ## Context
 
-BetterNotchOut will ship dozens of features (PRD §9), each in its own target under `Packages/Features/Sources/`. Features are added in parallel by different sessions and branches. Any central list of features (in the app delegate, the umbrella target or the package manifest) becomes a merge-conflict hotspot and something to forget.
+BetterNotchOut will ship dozens of features, each in its own target under `Packages/Features/Sources/`. Features are added in parallel by different sessions and branches. Any central list of features (in the app delegate, the umbrella target or the package manifest) becomes a merge-conflict hotspot and something to forget.
 
-The PRD (§8.3) asks that adding a feature means adding its folder and nothing else.
+Adding a feature should mean adding its folder and nothing else.
 
 ## Decision
 

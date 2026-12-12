@@ -6,7 +6,7 @@
 
 ## Context
 
-Clipboard history (CLIP-01) has to survive restarts, hold up to a few thousand clips with their images and rich text, be searched as the user types, and be trimmed to the user's limit. Saved lists and snippets (CLIP-09) need ordering and identities that sync across Macs. PRD §8.3 already names SQLite through GRDB for bulk data, and §8.4 lists GRDB.swift (MIT) as an approved dependency; §8.4 also asks for an ADR for every new dependency.
+Clipboard history (CLIP-01) has to survive restarts, hold up to a few thousand clips with their images and rich text, be searched as the user types, and be trimmed to the user's limit. Saved lists and snippets (CLIP-09) need ordering and identities that sync across Macs. The plan from the start was to keep bulk data in SQLite through GRDB.swift (MIT). Every new dependency gets an ADR explaining why the platform's own APIs aren't enough; this is GRDB's.
 
 Platform options:
 
@@ -27,4 +27,4 @@ Use GRDB.swift, pinned to an exact version (7.9.0), in the Features package as a
 
 - One more package to resolve and build (about 35 s on a clean build); the app grows by roughly 1.5 MB per architecture.
 - GRDB's MIT license is GPL-3.0-compatible; it's listed in `CREDITS.md`.
-- Later stores in the PRD (screen time, network history, listening library) can reuse the same pattern.
+- Later stores (screen time, network history, listening library) can reuse the same pattern.
