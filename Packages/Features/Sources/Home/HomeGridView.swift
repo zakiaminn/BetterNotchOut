@@ -54,17 +54,6 @@ struct HomeGridMetrics: Equatable {
         // Rows plus the gaps between them.
         CGFloat(rows) * rowHeight + CGFloat(max(rows - 1, 0)) * HomeGrid.spacing
     }
-
-    /// The cell under a point in the grid, as column and row.
-    /// - Parameter point: A point in the grid's coordinates.
-    func cell(at point: CGPoint) -> (column: Int, row: Int) {
-        // Whole columns to the left.
-        let column = Int((point.x / (cellWidth + HomeGrid.spacing)).rounded(.down))
-        // Whole rows above.
-        let row = Int((point.y / (rowHeight + HomeGrid.spacing)).rounded(.down))
-        // Never negative.
-        return (max(column, 0), max(row, 0))
-    }
 }
 
 /// Which edge of a card a resize drag moves.
@@ -98,6 +87,10 @@ struct HomeGridView: View {
     @State private var draft: HomeLayout?
     /// The card being dragged, if any.
     @State private var dragging: DragState?
+    /// The card last picked up; it stays above the others while it settles into its place.
+    @State private var raisedID: String?
+    /// The card held long enough to move. SwiftUI clears it when the gesture ends in any way.
+    @GestureState private var heldID: String?
     /// The card being resized, if any.
     @State private var resizing: ResizeState?
 
@@ -109,8 +102,6 @@ struct HomeGridView: View {
         let grabOffset: CGSize
         /// The pointer's location in the grid.
         var location: CGPoint
-        /// The card it was last moved onto, so hovering one card moves only once.
-        var lastTarget: String?
     }
 
     /// A card being resized.
@@ -155,7 +146,7 @@ struct HomeGridView: View {
                             // The card, if it's still registered.
                             if let card = cards.first(where: { $0.id == placement.id }) {
                                 // The card at its place.
-                                cardView(card, placement: placement, metrics: metrics, placements: placements)
+                                cardView(card, placement: placement, metrics: metrics)
                             }
                         }
                     }
@@ -168,9 +159,20 @@ struct HomeGridView: View {
                     .coordinateSpace(name: Self.space)
                     // Reflow smoothly while arranging, unless Reduce Motion is on.
                     .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.15), value: placements)
+                    // Let go of a card and it glides into its place.
+                    .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0.15), value: dragging?.id)
                 }
                 // Hold still while a card moves.
                 .scrollDisabled(dragging != nil || resizing != nil)
+                // The clip below replaces the scroll view's own.
+                .scrollClipDisabled()
+                // A little past the edges while a card is in hand, so its lifted edge and shadow aren't cut off.
+                .clipShape(Rectangle().inset(by: heldID == nil && dragging == nil ? 0 : -HomeGrid.spacing))
+                // Also when the gesture was taken away, which never reports an end.
+                .onChange(of: heldID) { _, held in
+                    // Let go.
+                    if held == nil { finishMove() }
+                }
             }
         }
     }
@@ -195,10 +197,7 @@ struct HomeGridView: View {
     ///   - card: The card.
     ///   - placement: Its cells.
     ///   - metrics: Grid sizes.
-    ///   - placements: Every card's cells, for finding drop targets.
-    private func cardView(
-        _ card: HomeCard, placement: HomeGridPlacement, metrics: HomeGridMetrics, placements: [HomeGridPlacement]
-    ) -> some View {
+    private func cardView(_ card: HomeCard, placement: HomeGridPlacement, metrics: HomeGridMetrics) -> some View {
         // Its frame in the grid.
         let frame = metrics.frame(of: placement)
         // Whether this card follows the pointer.
@@ -213,7 +212,7 @@ struct HomeGridView: View {
                     : nil
             } ?? frame.origin
         // The card.
-        return HomeCardChrome(card: card, span: placement.span, isLifted: isDragged) { edge in
+        return HomeCardChrome(card: card, span: placement.span, isLifted: isDragged || heldID == card.id) { edge in
             // Each edge strip resizes along its own axes.
             resizeGesture(card, edge: edge, metrics: metrics)
         }
@@ -221,15 +220,15 @@ struct HomeGridView: View {
         .frame(width: frame.width, height: frame.height)
         // At its place, or under the pointer.
         .offset(x: origin.x, y: origin.y)
-        // The dragged card floats above the others.
-        .zIndex(isDragged ? 1 : 0)
+        // The card in hand floats above the others, also while it settles.
+        .zIndex(raisedID == card.id ? 1 : 0)
         // The dragged card follows the pointer without lag.
         .transaction { transaction in
             // No animation for the card in hand.
             if isDragged { transaction.animation = nil }
         }
         // Press and hold, then drag, to move it.
-        .gesture(moveGesture(card, frame: frame, metrics: metrics, placements: placements))
+        .gesture(moveGesture(card, placement: placement, metrics: metrics))
         // Right-click for sizes and removal.
         .contextMenu { cardMenu(card) }
     }
@@ -237,16 +236,22 @@ struct HomeGridView: View {
     /// Press and hold a card, then drag, to move it (HOME-01).
     /// - Parameters:
     ///   - card: The card.
-    ///   - frame: Its frame when the drag starts.
+    ///   - placement: Its cells.
     ///   - metrics: Grid sizes.
-    ///   - placements: Every card's cells.
     private func moveGesture(
-        _ card: HomeCard, frame: CGRect, metrics: HomeGridMetrics, placements: [HomeGridPlacement]
+        _ card: HomeCard, placement: HomeGridPlacement, metrics: HomeGridMetrics
     ) -> some Gesture {
+        // Its frame in the grid.
+        let frame = metrics.frame(of: placement)
         // Hold first, so ordinary clicks and scrolls inside cards still work.
-        LongPressGesture(minimumDuration: 0.3)
+        return LongPressGesture(minimumDuration: 0.3)
             // Then drag, measured in the grid.
             .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
+            // Lift the card as soon as it can move, before the pointer does.
+            .updating($heldID) { value, held, _ in
+                // The hold succeeded.
+                if case .second(true, _) = value { held = card.id }
+            }
             // Follow the pointer.
             .onChanged { value in
                 // Only once the hold succeeded and the drag has a location.
@@ -260,34 +265,46 @@ struct HomeGridView: View {
                         id: card.id,
                         grabOffset: CGSize(
                             width: drag.startLocation.x - frame.minX, height: drag.startLocation.y - frame.minY),
-                        location: drag.location, lastTarget: nil)
+                        location: drag.location)
+                    // Above the others from now on.
+                    raisedID = card.id
                 }
                 // Follow the pointer.
                 dragging?.location = drag.location
-                // The cell under the pointer.
-                let cell = metrics.cell(at: drag.location)
-                // The card in that cell, if it's another card.
-                let target = HomeGrid.card(atColumn: cell.column, row: cell.row, in: placements)
-                // Move onto a new target once; hovering the same card again does nothing.
-                if let target, target != card.id, target != dragging?.lastTarget {
-                    // Reorder the draft.
-                    draft?.move(card.id, onto: target, cards: registry.cards)
-                    // Remember the target.
-                    dragging?.lastTarget = target
-                } else if target == nil || target == card.id {
-                    // Over empty space or its own slot: the next card hovered counts again.
-                    dragging?.lastTarget = nil
+                // Both were set above.
+                guard let grab = dragging?.grabOffset, let layout = draft else { return }
+                // The middle of the card where it's held.
+                let center = CGPoint(
+                    x: drag.location.x - grab.width + frame.width / 2,
+                    y: drag.location.y - grab.height + frame.height / 2)
+                // What's on Home, in the order so far.
+                let items = layout.visibleCards(registry.cards).map { card in
+                    // With the sizes on screen.
+                    (id: card.id, span: layout.span(of: card, columns: metrics.columns))
                 }
+                // Its place in that order; gone if its feature was just turned off.
+                guard let current = items.firstIndex(where: { $0.id == card.id }) else { return }
+                // The place closest to where it's held.
+                let index = HomeGrid.dropIndex(
+                    of: items[current], at: center, among: items.filter { $0.id != card.id }, current: current,
+                    metrics: metrics)
+                // Make room there; does nothing when it's already there.
+                draft?.place(card.id, at: index, cards: registry.cards)
             }
             // Save the new order.
-            .onEnded { _ in
-                // Persist the draft.
-                if let draft { settings[HomeSettings.layout] = draft.encoded }
-                // Back to the saved layout.
-                draft = nil
-                // Nothing in hand.
-                dragging = nil
-            }
+            .onEnded { _ in finishMove() }
+    }
+
+    /// Saves the order as it looks now and lets go of the card. Safe to call twice.
+    private func finishMove() {
+        // Nothing in hand.
+        guard dragging != nil else { return }
+        // Persist the draft.
+        if let draft { settings[HomeSettings.layout] = draft.encoded }
+        // Back to the saved layout.
+        draft = nil
+        // Let go.
+        dragging = nil
     }
 
     /// Drag an edge or the corner to resize a card (HOME-01).
@@ -386,6 +403,8 @@ struct HomeCardChrome<ResizeGesture: Gesture>: View {
 
     /// The island's look.
     @Environment(\.islandTheme) private var theme
+    /// The system's Reduce Motion setting.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Whether the pointer is over the card, which shows the corner grip.
     @State private var isHovered = false
 
@@ -436,6 +455,8 @@ struct HomeCardChrome<ResizeGesture: Gesture>: View {
             .scaleEffect(isLifted ? 1.03 : 1)
             // With a soft shadow.
             .shadow(color: .black.opacity(isLifted ? 0.4 : 0), radius: 8, y: 3)
+            // Up and down smoothly, unless Reduce Motion is on.
+            .animation(reduceMotion ? nil : .spring(duration: 0.2), value: isLifted)
             // Track the pointer for the grip.
             .onHover { isHovered = $0 }
             // VoiceOver reads the card's name first.
