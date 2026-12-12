@@ -1,0 +1,58 @@
+# Puts the website (the site folder) on GitHub Pages: https://zakiaminn.github.io/BetterNotchOut/
+# It's plain files, so there's nothing to build.
+name: Website
+
+# When to run.
+on:
+  # A change to the site, or to this file, on main.
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  # The "Run workflow" button.
+  workflow_dispatch:
+
+# What the job may do.
+permissions:
+  # Read the code.
+  contents: read
+  # Publish to Pages.
+  pages: write
+  # Prove to Pages where the files come from.
+  id-token: write
+
+# One deployment at a time.
+concurrency:
+  # They share a group.
+  group: pages
+  # Let a running one finish, so the site is never left half updated.
+  cancel-in-progress: false
+
+jobs:
+  # The single job: upload the folder and publish it.
+  deploy:
+    # Only in the repository the site belongs to, not in copies of it.
+    if: github.repository == 'zakiaminn/BetterNotchOut'
+    # The smallest machine will do.
+    runs-on: ubuntu-latest
+    # It takes seconds; stop it if it hangs.
+    timeout-minutes: 10
+    # Shown on the repository's front page with the site's address.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Get the code.
+      - name: Check out
+        uses: actions/checkout@v7
+      # Read the Pages settings.
+      - name: Set up Pages
+        uses: actions/configure-pages@v6
+      # Pack the folder.
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      # Make it live.
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

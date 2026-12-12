@@ -1,0 +1,13 @@
+<!-- The Buy Me a Coffee button, drawn here so neither the site nor the README loads it from elsewhere. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="235" height="60" viewBox="0 0 235 60" role="img" aria-label="Buy me a coffee">
+  <!-- The yellow button with its black outline. -->
+  <rect x="1" y="1" width="233" height="58" rx="12" fill="#ffdd00" stroke="#000" stroke-width="1.5"/>
+  <!-- Steam. -->
+  <path d="M31 9c-3 3 3 4 0 8M38 9c-3 3 3 4 0 8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+  <!-- The handle. -->
+  <path d="M44 27h3.5a5.5 5.5 0 0 1 0 11H43" fill="none" stroke="#000" stroke-width="2.2"/>
+  <!-- The white cup. -->
+  <path d="M23 22h22l-2.2 20.5a5 5 0 0 1-5 4.5h-7.6a5 5 0 0 1-5-4.5z" fill="#fff" stroke="#000" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- The words, in the reader's own system font; a fixed length keeps them inside the button. -->
+  <text x="65" y="37" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" textLength="152" lengthAdjust="spacingAndGlyphs" fill="#000">Buy me a coffee</text>
+</svg>

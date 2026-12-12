@@ -1,0 +1,12 @@
+How to open BetterNotchOut
+
+BetterNotchOut isn't notarized by Apple, because that needs a paid developer account. macOS blocks it the first time and you allow it once:
+
+1. Drag BetterNotchOut into Applications and open it from there.
+2. macOS says it can't check the app. Press Done, not Move to Trash.
+3. Open System Settings, then Privacy & Security, and scroll down to Security.
+4. Press Open Anyway next to BetterNotchOut and enter your password. The button is there for about an hour after step 2.
+
+On macOS 14, you can right-click the app and choose Open instead.
+
+If you'd rather not, you can build it yourself from the source: https://github.com/zakiaminn/BetterNotchOut

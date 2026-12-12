@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<!-- BetterNotchOut's website: one page, no scripts, no cookies, nothing loaded from other servers.
+     GitHub Pages serves this folder as it is (see .github/workflows/pages.yml). -->
+<html lang="en">
+<head>
+  <!-- Text encoding. -->
+  <meta charset="utf-8">
+  <!-- Use the phone's real width. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The tab's and search results' title. -->
+  <title>BetterNotchOut: a free notch app for Mac</title>
+  <!-- Search results' second line. -->
+  <meta name="description" content="A free, open-source app that turns your Mac's notch into a panel of tools: music, calendar, clipboard history, files and timers. For macOS 14 and later.">
+  <!-- The page's one true address. -->
+  <link rel="canonical" href="https://zakiaminn.github.io/BetterNotchOut/">
+  <!-- What a shared link shows: title, text, address and picture. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BetterNotchOut: a free notch app for Mac">
+  <meta property="og:description" content="Music, calendar, clipboard history, files and timers in your Mac's notch. Free and open source.">
+  <meta property="og:url" content="https://zakiaminn.github.io/BetterNotchOut/">
+  <meta property="og:image" content="https://zakiaminn.github.io/BetterNotchOut/share.png">
+  <meta property="og:image:alt" content="The BetterNotchOut island open at the top of a Mac's screen, playing a song">
+  <!-- A large picture where links are previewed. -->
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- The browser's own bars take the color of the sky. -->
+  <meta name="theme-color" content="#c3e3e9">
+  <!-- The tab's icon. -->
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- The look. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- First stop for the Tab key: jump over the menu. -->
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- The top of the page is the top of a Mac's screen: a menu bar with the island in its middle. -->
+  <header class="menubar">
+    <!-- The app's name, where macOS puts the front app's. -->
+    <a class="menubar-name" href="#main">BetterNotchOut</a>
+    <!-- The page's parts. -->
+    <nav class="menubar-links" aria-label="Page">
+      <a href="#tools">Tools</a>
+      <a href="#install">Install</a>
+    </nav>
+    <!-- The source, on the side of the status icons. -->
+    <a class="menubar-source" href="https://github.com/zakiaminn/BetterNotchOut">GitHub</a>
+  </header>
+
+  <main id="main">
+    <!-- What it is, who it's for and how to get it. -->
+    <section class="hero" aria-labelledby="hero-title">
+      <!-- The real island: closed for a moment, then open. -->
+      <div class="island">
+        <!-- Open on the music player. -->
+        <img class="island-open" src="pictures/player.webp" width="1860" height="492" alt="The island open under the notch: a song called Slow Morning with its cover, progress bar and playback buttons">
+        <!-- Closed around the notch; only there for the opening move. -->
+        <img class="island-closed" src="pictures/closed.webp" width="894" height="96" alt="">
+      </div>
+      <!-- The words. -->
+      <div class="hero-text">
+        <h1 id="hero-title">Turn your Mac's notch into a panel of tools</h1>
+        <p class="lead">Point at the notch and it opens: your music, calendar, clipboard history, files and timers. On a display without a notch, it's a floating pill.</p>
+        <!-- The two things to do here. -->
+        <p class="actions">
+          <a class="button" href="https://github.com/zakiaminn/BetterNotchOut/releases/latest/download/BetterNotchOut.dmg">Download for Mac</a>
+          <a class="button button-light" href="https://github.com/zakiaminn/BetterNotchOut">View the source</a>
+        </p>
+        <!-- The facts people look for before downloading. -->
+        <p class="facts">Free beta for macOS 14 or later. Apple hasn't notarized it, so <a href="#install">you allow it once</a>.</p>
+      </div>
+    </section>
+
+    <!-- The tools that work without setting anything up. -->
+    <section class="section wrap" id="tools" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 id="tools-title">Tools that are on from the start</h2>
+        <p>Home, Now Playing and these four are ready when you first open the app. Switch off any you don't use.</p>
+      </div>
+      <!-- Each tile is the top edge of a screen, with the real tab hanging from it. -->
+      <div class="tiles">
+        <article class="tile tile-sea">
+          <img src="pictures/clipboard.webp" width="1860" height="846" loading="lazy" alt="The Clipboard tab listing copied text, a link and a color">
+          <div class="tile-text">
+            <h3>Clipboard history</h3>
+            <p>Find what you copied an hour ago and use it again. Copies from password managers are left out.</p>
+          </div>
+        </article>
+        <article class="tile tile-sun">
+          <img src="pictures/calendar.webp" width="1860" height="756" loading="lazy" alt="The Calendar tab with a day of meetings and Join buttons">
+          <div class="tile-text">
+            <h3>Calendar</h3>
+            <p>Your week, with a Join button on video calls. The closed notch counts down to the next one.</p>
+          </div>
+        </article>
+        <article class="tile tile-clay">
+          <img src="pictures/shelf.webp" width="1860" height="696" loading="lazy" alt="The Shelf tab holding two pictures, two documents and a zip file">
+          <div class="tile-text">
+            <h3>File shelf</h3>
+            <p>Drop files on the notch and drag them out later, in another app or on another desktop. The originals stay where they are.</p>
+          </div>
+        </article>
+        <article class="tile tile-night">
+          <img src="pictures/timer.webp" width="1860" height="606" loading="lazy" alt="The Timer tab counting down from 25 minutes">
+          <div class="tile-text">
+            <h3>Timers</h3>
+            <p>A timer, a stopwatch and Pomodoro. They keep running beside the notch while the panel is closed.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Everything that's off until asked for. -->
+    <section class="section wrap more" aria-labelledby="more-title">
+      <!-- One of them, shown. -->
+      <div class="tile more-picture">
+        <img src="pictures/volume.webp" width="1278" height="198" loading="lazy" alt="A volume popup under the notch, about two thirds full">
+        <div class="tile-text">
+          <h3>Volume and brightness</h3>
+          <p>Popups under the notch take the place of the ones macOS shows.</p>
+        </div>
+      </div>
+      <div class="more-lists">
+        <h2 id="more-title">More to switch on in Settings</h2>
+        <!-- Grouped by what they're for. -->
+        <div class="groups">
+          <div>
+            <h3>Sound</h3>
+            <ul>
+              <li>App mixer</li>
+              <li>Sound output</li>
+              <li>Mic mute</li>
+              <li>Focus sounds</li>
+              <li>AirPods battery</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Windows and typing</h3>
+            <ul>
+              <li>Window snapping</li>
+              <li>Window switcher</li>
+              <li>Command palette</li>
+              <li>Dictation</li>
+              <li>Emoji</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Screen</h3>
+            <ul>
+              <li>Screenshots</li>
+              <li>Screen recorder</li>
+              <li>Text from the screen</li>
+              <li>Color picker</li>
+              <li>Teleprompter</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Your Mac</h3>
+            <ul>
+              <li>System monitor</li>
+              <li>Battery</li>
+              <li>Disk space</li>
+              <li>App updates</li>
+              <li>App uninstaller</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What running it costs and what it sends. -->
+    <section class="band" aria-labelledby="band-title">
+      <div class="wrap">
+        <h2 id="band-title">Small at rest, and quiet on the network</h2>
+        <div class="band-columns">
+          <div>
+            <h3>Processor and memory</h3>
+            <p>The limit with the island closed is 0.3% of one processor core and 50 MB of memory. A feature that's switched off uses nothing.</p>
+            <p>A script in the repository, <a href="https://github.com/zakiaminn/BetterNotchOut/blob/main/Scripts/measure-idle.sh">measure-idle.sh</a>, checks it on your own Mac.</p>
+          </div>
+          <div>
+            <h3>Your data</h3>
+            <p>There's no account, tracking or advertising. Nothing leaves your Mac unless you turn on something that needs it, such as weather or lyrics.</p>
+            <p>The source of every release is <a href="https://github.com/zakiaminn/BetterNotchOut">on GitHub</a> under the GPL-3.0 license.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Getting past Gatekeeper, said plainly. -->
+    <section class="section wrap install" id="install" aria-labelledby="install-title">
+      <div class="section-head">
+        <h2 id="install-title">Install it and allow it once</h2>
+        <p>BetterNotchOut isn't notarized, because that needs a paid Apple developer account. macOS blocks it the first time you open it.</p>
+        <p class="actions">
+          <a class="button" href="https://github.com/zakiaminn/BetterNotchOut/releases/latest/download/BetterNotchOut.dmg">Download for Mac</a>
+        </p>
+      </div>
+      <div>
+        <!-- In the order they happen. -->
+        <ol class="steps">
+          <li><strong>Drag it into Applications</strong> and open it from there.</li>
+          <li><strong>Press Done</strong> when macOS says it can't check the app. Don't move it to the Trash.</li>
+          <li><strong>Open System Settings</strong>, then Privacy &amp; Security, and scroll down to Security.</li>
+          <li><strong>Press Open Anyway</strong> and enter your password. The button is there for about an hour.</li>
+        </ol>
+        <!-- What to know about a first beta. -->
+        <h3>Before you install the beta</h3>
+        <ul class="notes">
+          <li>It has only been run on one Mac so far, a MacBook Pro with an M1 Pro. Intel Macs and external displays haven't been tried.</li>
+          <li>It doesn't update itself yet. New versions appear on the <a href="https://github.com/zakiaminn/BetterNotchOut/releases">releases page</a>.</li>
+          <li>You can also <a href="https://github.com/zakiaminn/BetterNotchOut#building-from-source">build it yourself</a>, and then macOS doesn't ask.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- A thank-you and the small print, at the bottom of the same landscape. -->
+  <footer class="footer">
+    <div class="footer-top">
+      <h2>BetterNotchOut is free</h2>
+      <p>If it earns its place on your Mac, you can buy me a coffee.</p>
+      <!-- A plain link instead of Buy Me a Coffee's script, so visiting this page tells nobody. -->
+      <a class="coffee" href="https://www.buymeacoffee.com/zakiaminn"><img src="coffee.svg" width="235" height="60" alt="Buy me a coffee"></a>
+    </div>
+    <div class="wrap footer-links">
+      <!-- Where everything else is. -->
+      <nav aria-label="Project">
+        <a href="https://github.com/zakiaminn/BetterNotchOut">Source</a>
+        <a href="https://github.com/zakiaminn/BetterNotchOut/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/zakiaminn/BetterNotchOut/issues">Report a problem</a>
+        <a href="https://github.com/zakiaminn/BetterNotchOut/blob/main/LICENSE">License</a>
+      </nav>
+      <p>Not made or endorsed by Apple. Mac and macOS are trademarks of Apple Inc.</p>
+    </div>
+  </footer>
+</body>
+</html>

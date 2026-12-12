@@ -1,0 +1,642 @@
+/* BetterNotchOut's website. The page is a Mac's screen: the menu bar along the top, the island
+   hanging from its middle, and a landscape for a wallpaper. */
+
+/* Colors and sizes used in more than one place. */
+:root {
+  --ink: #07211f; /* text: the darkest green of the hills */
+  --soft: #3d5452; /* quieter text, still easy to read on white */
+  --paper: #ffffff; /* the page */
+  --deep: #0e4b4a; /* the nearest hill: the dark band */
+  --sea: #2f8782; /* the middle hill */
+  --line: #d3dfdc; /* hairlines */
+  --bar: 38px; /* the menu bar's height, the same as the notch's row */
+  --edge: clamp(20px, 5vw, 64px); /* the page's side margins */
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1); /* quick start, soft landing, like the app */
+}
+
+/* Padding and borders count as part of a box's size. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* widths mean what they say */
+}
+
+/* The document. */
+html {
+  scroll-behavior: smooth; /* the menu's links glide */
+  -webkit-text-size-adjust: 100%; /* phones keep the sizes below */
+}
+
+/* The page. */
+body {
+  margin: 0; /* edge to edge */
+  background: var(--paper); /* white */
+  color: var(--ink); /* dark green text */
+  font: 400 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; /* the Mac's own typeface: nothing to download */
+  -webkit-font-smoothing: antialiased; /* as macOS draws its interface */
+}
+
+/* Pictures. */
+img {
+  display: block; /* no gap under them */
+  max-width: 100%; /* never wider than their box */
+  height: auto; /* keep their proportions */
+}
+
+/* Headings and paragraphs start without margins; the layout spaces them. */
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0; /* none */
+}
+
+/* Section titles. */
+h2 {
+  font-size: clamp(30px, 3.4vw, 46px); /* grows with the window */
+  line-height: 1.08; /* tight */
+  letter-spacing: -0.028em; /* large type needs less space */
+  font-weight: 700; /* bold */
+  text-wrap: balance; /* lines of similar length */
+}
+
+/* Small titles. */
+h3 {
+  font-size: 20px; /* a step above the text */
+  line-height: 1.25; /* tight */
+  letter-spacing: -0.012em; /* slightly */
+  font-weight: 650; /* between semibold and bold */
+}
+
+/* Links inside text. */
+a {
+  color: inherit; /* the text's own color */
+  text-underline-offset: 0.18em; /* clear of the letters */
+  text-decoration-thickness: 1px; /* thin */
+}
+
+/* On hover. */
+a:hover {
+  text-decoration-thickness: 2px; /* the line gets heavier */
+}
+
+/* Keyboard focus. */
+a:focus-visible {
+  outline: 3px solid #0a66d6; /* a ring you can't miss */
+  outline-offset: 3px; /* around, not on */
+  border-radius: 6px; /* soft corners */
+}
+
+/* The shared width. */
+.wrap {
+  width: 100%; /* all of it */
+  max-width: calc(1200px + 2 * var(--edge)); /* up to a comfortable width */
+  margin-inline: auto; /* centered */
+  padding-inline: var(--edge); /* equal sides */
+}
+
+/* The link that skips the menu. */
+.skip {
+  position: absolute; /* out of the way */
+  z-index: 10; /* above the island */
+  top: 8px; /* near the corner */
+  left: 8px; /* near the corner */
+  padding: 10px 16px; /* easy to hit */
+  border-radius: 10px; /* like a button */
+  background: var(--ink); /* dark */
+  color: #fff; /* on light text */
+  transform: translateY(-80px); /* hidden above the page */
+}
+
+/* When the Tab key reaches it. */
+.skip:focus {
+  transform: none; /* in view */
+}
+
+/* ---------- The menu bar ---------- */
+
+.menubar {
+  position: absolute; /* over the wallpaper */
+  z-index: 1; /* under the island, as on a Mac */
+  inset: 0 0 auto; /* along the top */
+  height: var(--bar); /* as tall as the notch's row */
+  padding-inline: clamp(14px, 1.6vw, 24px); /* closer to the edge than the page's text */
+  display: flex; /* one row */
+  align-items: center; /* centered up and down */
+  gap: 22px; /* between the items */
+  background: rgb(255 255 255 / 0.34); /* a light strip */
+  font-size: 14px; /* a menu's size */
+}
+
+/* Its links. */
+.menubar a {
+  text-decoration: none; /* menus have no underlines */
+  line-height: var(--bar); /* the whole height answers a click */
+}
+
+/* On hover. */
+.menubar a:hover {
+  text-decoration: underline; /* say it's a link */
+}
+
+/* The app's name. */
+.menubar-name {
+  font-weight: 700; /* bold, like the front app's */
+}
+
+/* The page's parts. */
+.menubar-links {
+  display: flex; /* side by side */
+  gap: 20px; /* apart */
+}
+
+/* The source. */
+.menubar-source {
+  margin-left: auto; /* on the far right */
+}
+
+/* ---------- The first screen ---------- */
+
+.hero {
+  position: relative; /* the island hangs from it */
+  min-height: 100vh; /* a whole screen, for older browsers */
+  min-height: 100svh; /* a whole screen, minding a phone's bars */
+  padding: 0 var(--edge) 34vh; /* the hills stay clear of the text */
+  background: #c3e3e9 url("wallpaper.svg") center bottom / cover no-repeat; /* the landscape */
+  text-align: center; /* under the island */
+}
+
+/* The island. */
+.island {
+  position: relative; /* holds both pictures */
+  z-index: 2; /* over the menu bar, as on a Mac */
+  width: min(744px, 100vw); /* a little larger than life */
+  aspect-ratio: 1860 / 492; /* the open picture's shape */
+  margin-inline: 50%; /* start at the middle */
+  transform: translateX(-50%); /* and center */
+  filter: drop-shadow(0 18px 30px rgb(7 33 31 / 0.28)); /* it floats over the desktop */
+}
+
+/* Both pictures. */
+.island img {
+  position: absolute; /* on top of each other */
+  top: 0; /* from the screen's edge */
+  left: 50%; /* the middle */
+  transform: translateX(-50%); /* centered */
+  max-width: none; /* sized below */
+}
+
+/* The open panel. */
+.island-open {
+  width: 100%; /* the island's full width */
+  animation: open 0.75s var(--ease) 0.7s backwards; /* grows out of the notch once */
+}
+
+/* The closed island. */
+.island-closed {
+  width: calc(100% * 894 / 1860); /* to the same scale */
+  opacity: 0; /* gone once the panel is open */
+  animation: leave 0.18s linear 0.7s backwards; /* fades as the panel grows */
+}
+
+/* From the closed island's outline to the whole panel. */
+@keyframes open {
+  from {
+    clip-path: inset(0 29.2% 80.5% 29.2% round 0 0 14px 14px); /* just the notch */
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 34px 34px); /* all of it */
+  }
+}
+
+/* The closed island goes. */
+@keyframes leave {
+  from {
+    opacity: 1; /* there */
+  }
+  to {
+    opacity: 0; /* gone */
+  }
+}
+
+/* The words. */
+.hero-text {
+  max-width: 900px; /* two lines of title */
+  margin: clamp(36px, 7vh, 76px) auto 0; /* below the island */
+}
+
+/* The page's title. */
+h1 {
+  font-size: clamp(38px, 5.3vw, 74px); /* grows with the window */
+  line-height: 1.02; /* tight */
+  letter-spacing: -0.038em; /* large type needs less space */
+  font-weight: 750; /* heavy */
+  text-wrap: balance; /* lines of similar length */
+}
+
+/* The line under it. */
+.lead {
+  max-width: 620px; /* short lines */
+  margin: 20px auto 0; /* centered, a step below */
+  font-size: clamp(18px, 1.5vw, 21px); /* a step above the text */
+  line-height: 1.45; /* roomy */
+  text-wrap: pretty; /* no single last word */
+}
+
+/* A row of buttons. */
+.actions {
+  display: flex; /* side by side */
+  flex-wrap: wrap; /* or stacked when narrow */
+  gap: 12px; /* apart */
+  margin-top: 28px; /* below the text */
+}
+
+/* Centered on the first screen. */
+.hero .actions {
+  justify-content: center; /* in the middle */
+}
+
+/* A button. */
+.button {
+  display: inline-flex; /* sized by its words */
+  align-items: center; /* centered up and down */
+  justify-content: center; /* and across */
+  min-height: 50px; /* easy to hit */
+  padding: 0 26px; /* room at the sides */
+  border-radius: 25px; /* round ends, like the pill */
+  background: #000; /* the island's black */
+  color: #fff; /* white words */
+  font-weight: 600; /* semibold */
+  text-decoration: none; /* a button, not a text link */
+  transition: background-color 0.15s, transform 0.15s var(--ease); /* quick answers */
+}
+
+/* On hover. */
+.button:hover {
+  background: var(--deep); /* the deepest green */
+}
+
+/* While pressed. */
+.button:active,
+.coffee:active {
+  transform: scale(0.97); /* gives a little */
+}
+
+/* The second choice. */
+.button-light {
+  background: #fff; /* white */
+  color: var(--ink); /* dark words */
+}
+
+/* On hover. */
+.button-light:hover {
+  background: #e3f0ee; /* a shade darker */
+}
+
+/* Focus rings follow the round ends. */
+.button:focus-visible {
+  border-radius: 25px; /* the button's own */
+}
+
+/* The facts under the buttons. */
+.facts {
+  margin-top: 18px; /* below the buttons */
+  font-size: 15px; /* small print, still readable */
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  padding-block: clamp(72px, 10vw, 128px); /* room above and below */
+}
+
+/* A title and its paragraph. */
+.section-head {
+  max-width: 640px; /* short lines */
+}
+
+/* The paragraph. */
+.section-head p:not(.actions) {
+  margin-top: 16px; /* below the title */
+  color: var(--soft); /* quieter */
+  font-size: 19px; /* a step above the text */
+  text-wrap: pretty; /* no single last word */
+}
+
+/* ---------- Tiles: the top of a screen with a tab hanging from it ---------- */
+
+.tiles {
+  display: grid; /* two columns */
+  grid-template-columns: 1fr 1fr; /* equal */
+  gap: 24px; /* apart */
+  margin-top: 44px; /* below the title */
+}
+
+/* One tile. */
+.tile {
+  display: flex; /* picture, then words */
+  flex-direction: column; /* top to bottom */
+  justify-content: space-between; /* words on the same line across a row */
+  gap: 36px; /* apart */
+  border-radius: 28px; /* like a screen's corners */
+  overflow: hidden; /* the picture hangs from the edge */
+  color: #fff; /* white words */
+}
+
+/* The tab. */
+.tile img {
+  width: 92%; /* a margin of wallpaper on each side */
+  margin-inline: auto; /* centered, like the notch */
+}
+
+/* The words. */
+.tile-text {
+  padding: 0 32px 32px; /* clear of the corners */
+}
+
+/* The sentence. */
+.tile-text p {
+  margin-top: 6px; /* below the name */
+  max-width: 46ch; /* short lines */
+  text-wrap: pretty; /* no single last word */
+}
+
+/* The wallpapers, one color each, from the landscape and the song's cover. */
+.tile-sea {
+  background: #226e6a; /* sea green */
+}
+
+.tile-sun {
+  background: #f6b65c; /* the cover's sky */
+  color: #2b1608; /* dark words on the light color */
+}
+
+.tile-clay {
+  background: #b4492a; /* the cover's hills */
+}
+
+.tile-night {
+  background: #123a4d; /* the sea at night */
+}
+
+/* ---------- The longer list ---------- */
+
+/* The picture beside it: a whole small screen, with the sky for the words. */
+.more-picture {
+  justify-content: flex-start; /* the words right under the popup */
+  min-height: 420px; /* room for the hills when stacked */
+  background: #c3e3e9 url("wallpaper.svg") center bottom / cover no-repeat; /* the landscape */
+  color: var(--ink); /* dark words on the sky */
+}
+
+.more {
+  display: grid; /* picture and lists */
+  grid-template-columns: 5fr 7fr; /* the lists are wider */
+  gap: clamp(32px, 6vw, 88px); /* apart */
+  padding-top: 0; /* the section above already left room */
+}
+
+/* The groups. */
+.groups {
+  display: grid; /* two columns */
+  grid-template-columns: 1fr 1fr; /* equal */
+  gap: 36px 32px; /* rows, then columns */
+  margin-top: 36px; /* below the title */
+}
+
+/* One list. */
+.groups ul {
+  margin-top: 10px; /* below its name */
+  padding: 0; /* no indent */
+  list-style: none; /* no bullets */
+  border-top: 1px solid var(--line); /* a hairline on top */
+}
+
+/* One feature. */
+.groups li {
+  padding: 8px 0; /* room */
+  border-bottom: 1px solid var(--line); /* a hairline under each */
+}
+
+/* ---------- The dark band ---------- */
+
+.band {
+  padding-block: clamp(72px, 9vw, 120px); /* room above and below */
+  background: var(--deep); /* the nearest hill */
+  color: #fff; /* white text */
+}
+
+/* Two columns under the title. */
+.band-columns {
+  display: grid; /* side by side */
+  grid-template-columns: 1fr 1fr; /* equal */
+  gap: clamp(32px, 6vw, 88px); /* apart */
+  margin-top: 44px; /* below the title */
+}
+
+/* Their text. */
+.band-columns p {
+  margin-top: 12px; /* apart */
+  max-width: 52ch; /* short lines */
+  color: #d5e7e4; /* a softer white */
+}
+
+/* ---------- Installing ---------- */
+
+.install {
+  display: grid; /* what and how */
+  grid-template-columns: 5fr 7fr; /* the steps are wider */
+  gap: clamp(32px, 6vw, 88px); /* apart */
+}
+
+/* The steps. */
+.steps {
+  padding: 0; /* no indent */
+  list-style: none; /* numbers drawn below */
+  counter-reset: step; /* from one */
+}
+
+/* One step. */
+.steps li {
+  position: relative; /* holds its number */
+  padding: 18px 0 18px 56px; /* room for the number */
+  border-top: 1px solid var(--line); /* a hairline above */
+  font-size: 19px; /* a step above the text */
+  counter-increment: step; /* count it */
+}
+
+/* Its number. */
+.steps li::before {
+  content: counter(step); /* 1, 2, 3, 4 */
+  position: absolute; /* in the margin */
+  left: 0; /* on the edge */
+  top: 16px; /* level with the first line */
+  width: 32px; /* a circle */
+  height: 32px; /* a circle */
+  border-radius: 50%; /* a circle */
+  background: #000; /* the island's black */
+  color: #fff; /* white */
+  font-size: 15px; /* small */
+  font-weight: 650; /* bold */
+  line-height: 32px; /* centered up and down */
+  text-align: center; /* and across */
+}
+
+/* The title under the steps. */
+.install h3 {
+  margin-top: 36px; /* apart from the steps */
+}
+
+/* The notes. */
+.notes {
+  margin-top: 12px; /* below the title */
+  padding-left: 20px; /* room for the bullets */
+  color: var(--soft); /* quieter */
+}
+
+/* One note. */
+.notes li + li {
+  margin-top: 8px; /* apart */
+}
+
+/* ---------- The footer ---------- */
+
+/* The whole footer. */
+.footer {
+  background: var(--deep); /* the nearest hill, so no line shows between the two parts */
+}
+
+/* The thank-you, over the same landscape. */
+.footer-top {
+  padding: clamp(72px, 9vw, 112px) var(--edge) clamp(200px, 26vw, 340px); /* the hills show below the words */
+  background: #c3e3e9 url("wallpaper.svg") center bottom / cover no-repeat; /* its nearest hill runs into the row below */
+  text-align: center; /* in the middle */
+}
+
+/* Its sentence. */
+.footer-top p {
+  margin-top: 12px; /* below the title */
+  font-size: 19px; /* a step above the text */
+}
+
+/* The coffee button. */
+.coffee {
+  display: inline-block; /* as big as its picture */
+  margin-top: 24px; /* below the sentence */
+  border-radius: 12px; /* the picture's corners */
+  transition: transform 0.15s var(--ease); /* a quick answer */
+}
+
+/* On hover. */
+.coffee:hover {
+  transform: translateY(-2px); /* lifts a little */
+}
+
+/* The links and the small print. */
+.footer-links {
+  display: flex; /* one row */
+  flex-wrap: wrap; /* or more */
+  justify-content: space-between; /* to both edges */
+  align-items: center; /* on one line */
+  gap: 8px 32px; /* apart */
+  max-width: none; /* the hill runs across the window */
+  padding-block: 18px; /* room */
+  padding-inline: max(var(--edge), (100vw - 1200px) / 2); /* in line with the text above */
+  background: var(--deep); /* the nearest hill */
+  color: #fff; /* white */
+  font-size: 15px; /* small */
+}
+
+/* The links. */
+.footer-links nav {
+  display: flex; /* side by side */
+  flex-wrap: wrap; /* or stacked when narrow */
+  gap: 0 24px; /* apart */
+}
+
+/* One link. */
+.footer-links a {
+  padding-block: 11px; /* easy to hit */
+}
+
+/* ---------- Smaller windows ---------- */
+
+/* The open island covers the middle of the menu bar, so only the two ends stay. */
+@media (max-width: 1180px) {
+  .menubar-links {
+    display: none; /* the page is short, and the buttons lead to both parts */
+  }
+}
+
+/* Tablets and phones: one column. */
+@media (max-width: 860px) {
+  .tiles,
+  .more,
+  .band-columns,
+  .install {
+    grid-template-columns: minmax(0, 1fr); /* stacked */
+  }
+
+  /* No room beside the island: the menu bar moves under it. */
+  body {
+    display: flex; /* so the order can change */
+    flex-direction: column; /* top to bottom */
+  }
+
+  /* The menu bar. */
+  .menubar {
+    top: calc(min(744px, 100vw) * 492 / 1860); /* right below the open island */
+    height: 48px; /* easier to hit */
+    background: none; /* no strip under the island */
+  }
+
+  /* Its links. */
+  .menubar a {
+    line-height: 48px; /* the whole height answers a tap */
+  }
+
+  /* The words start below it. */
+  .hero-text {
+    margin-top: 76px; /* the menu bar and some air */
+  }
+}
+
+/* Phones. */
+@media (max-width: 520px) {
+  .hero {
+    padding-bottom: 26vh; /* more room for words, fewer hills */
+  }
+
+  /* Buttons. */
+  .button {
+    width: 100%; /* as wide as the text */
+  }
+
+  /* The words in a tile. */
+  .tile-text {
+    padding: 0 22px 24px; /* closer to the edge */
+  }
+
+  /* The groups. */
+  .groups {
+    gap: 28px 20px; /* closer */
+  }
+}
+
+/* People who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto; /* links jump */
+  }
+
+  /* Everything that moves. */
+  .island-open,
+  .island-closed,
+  .button,
+  .coffee {
+    animation: none; /* the island starts open */
+    transition: none; /* buttons change at once */
+  }
+}
