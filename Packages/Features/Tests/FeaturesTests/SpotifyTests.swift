@@ -126,7 +126,7 @@ final class StubSpotify: @unchecked Sendable {
     /// Token requests are form posts without a client secret, with values escaped.
     @Test func tokenRequests() throws {
         // A code exchange.
-        let exchange = SpotifyAuth.tokenRequest(clientID: "app", code: "a+b/c", verifier: "ver")
+        let exchange = try #require(SpotifyAuth.tokenRequest(clientID: "app", code: "a+b/c", verifier: "ver"))
         // Its form.
         let form = String(data: try #require(exchange.httpBody), encoding: .utf8)
         // Every field, escaped.
@@ -141,7 +141,7 @@ final class StubSpotify: @unchecked Sendable {
         // No client secret.
         #expect(exchange.value(forHTTPHeaderField: "Authorization") == nil)
         // A refresh.
-        let refresh = SpotifyAuth.refreshRequest(clientID: "app", refreshToken: "r1")
+        let refresh = try #require(SpotifyAuth.refreshRequest(clientID: "app", refreshToken: "r1"))
         // Its form.
         #expect(
             String(data: try #require(refresh.httpBody), encoding: .utf8)

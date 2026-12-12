@@ -311,9 +311,11 @@ final class NowPlayingModel {
     ///   - change: What to change.
     func updateSpotifyPlaylist(_ id: String, _ change: (inout SpotifyPlaylistRow) -> Void) {
         // Its row.
-        guard let index = spotifyPlaylists?.firstIndex(where: { $0.id == id }) else { return }
-        // Changed in place.
-        change(&spotifyPlaylists![index])
+        guard var rows = spotifyPlaylists, let index = rows.firstIndex(where: { $0.id == id }) else { return }
+        // Changed.
+        change(&rows[index])
+        // Shown.
+        spotifyPlaylists = rows
     }
 
     /// Whether the YouTube Music desktop app is playing.

@@ -172,7 +172,7 @@ enum SpotifyAuth {
     ///   - clientID: The user's app.
     ///   - code: The authorization code.
     ///   - verifier: The PKCE verifier the challenge came from.
-    static func tokenRequest(clientID: String, code: String, verifier: String) -> URLRequest {
+    static func tokenRequest(clientID: String, code: String, verifier: String) -> URLRequest? {
         // A form post.
         formRequest([
             // A code exchange.
@@ -192,7 +192,7 @@ enum SpotifyAuth {
     /// - Parameters:
     ///   - clientID: The user's app.
     ///   - refreshToken: The refresh token.
-    static func refreshRequest(clientID: String, refreshToken: String) -> URLRequest {
+    static func refreshRequest(clientID: String, refreshToken: String) -> URLRequest? {
         // A form post.
         formRequest([
             // A refresh.
@@ -206,9 +206,11 @@ enum SpotifyAuth {
 
     /// A form-encoded POST to the token endpoint.
     /// - Parameter fields: Names and values, in order.
-    private static func formRequest(_ fields: [(String, String)]) -> URLRequest {
-        // The endpoint (a constant, so it parses).
-        var request = URLRequest(url: URL(string: tokenEndpoint)!)
+    private static func formRequest(_ fields: [(String, String)]) -> URLRequest? {
+        // The endpoint.
+        guard let url = URL(string: tokenEndpoint) else { return nil }
+        // The request.
+        var request = URLRequest(url: url)
         // A POST.
         request.httpMethod = "POST"
         // Form encoded.

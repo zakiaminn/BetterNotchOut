@@ -188,7 +188,9 @@ actor SpotifyClient {
         // The exchange.
         let request = SpotifyAuth.tokenRequest(clientID: clientID, code: code, verifier: verifier)
         // Send it.
-        guard let (data, status) = await perform(request) else { return .failure(.tokenExchange("no answer")) }
+        guard let request, let (data, status) = await perform(request) else {
+            return .failure(.tokenExchange("no answer"))
+        }
         // The tokens.
         guard status == 200, let new = SpotifyAuth.parseTokens(data, previousRefresh: nil, now: now()) else {
             // Say what Spotify answered.
@@ -238,7 +240,7 @@ actor SpotifyClient {
         // The request.
         let request = SpotifyAuth.refreshRequest(clientID: clientID, refreshToken: current.refresh)
         // No answer (offline): keep the tokens and try again later.
-        guard let (data, status) = await perform(request) else { return nil }
+        guard let request, let (data, status) = await perform(request) else { return nil }
         // New tokens.
         if status == 200, let new = SpotifyAuth.parseTokens(data, previousRefresh: current.refresh, now: now()) {
             // Signed out meanwhile: don't bring them back.
