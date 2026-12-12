@@ -72,6 +72,11 @@ final class NowPlayingFeature: Feature {
     private var hideToken: ResourceLedger.Token?
     /// Counts Spotify lookups, so an older one's answer is dropped (MUS-08).
     private var spotifyGeneration = 0
+    /// How long to wait before each try at matching the song: short at first, since Spotify's API
+    /// usually catches up within a second, and about five seconds in all.
+    private static let spotifyWaits: [Duration] = [
+        .zero, .milliseconds(400), .milliseconds(800), .milliseconds(1500), .milliseconds(2500),
+    ]
     /// Counts playlist list loads, so an older one stops.
     private var spotifyPlaylistLoad = 0
     /// The YouTube Music API client, made when first used (MUS-09).
@@ -387,6 +392,8 @@ final class NowPlayingFeature: Feature {
         case .playback:
             // Started or paused.
             updateActivity()
+            // Spotify's API may not have known the song while it was paused: ask again.
+            if model.needsSpotifyLookup { refreshSpotify() }
         case .none:
             // Nothing new.
             break
@@ -855,17 +862,18 @@ final class NowPlayingFeature: Feature {
             }
             // The Web API can lag a moment behind the app, so try a few times.
             var item: SpotifyItem?
-            // Up to four tries, 1.5 s apart.
-            for attempt in 0..<4 {
-                // Wait between tries.
-                if attempt > 0 { try? await Task.sleep(for: .seconds(1.5)) }
+            // At once, then after longer and longer waits.
+            for wait in Self.spotifyWaits {
+                // Wait before this try.
+                if wait > .zero { try? await Task.sleep(for: wait) }
                 // Stopped, or the song changed again.
                 guard !Task.isCancelled, self?.spotifyGeneration == generation else { return }
                 // Spotify's song, if it's the one shown.
                 if let found = await account.client.currentItem(),
                     // A looser match only on the last try, when the API has surely caught up.
                     SpotifyClient.isSameSong(
-                        found, title: title, artist: artist, duration: duration, loosely: attempt == 3)
+                        found, title: title, artist: artist, duration: duration, loosely: wait == Self.spotifyWaits.last
+                    )
                 {
                     // Found.
                     item = found

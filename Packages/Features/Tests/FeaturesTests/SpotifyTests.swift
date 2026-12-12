@@ -653,6 +653,30 @@ final class StubSpotify: @unchecked Sendable {
             other.apply(Self.song(216.269, in: "com.apple.Music"), ignored: false, spokenWordSkips: true) == .newItem)
     }
 
+    /// A song that was paused when it was looked up is looked up again once it plays.
+    @Test func lookupAfterPause() {
+        // The model.
+        let model = NowPlayingModel()
+        // Paused in Spotify.
+        var state = Self.song(200)
+        // Not playing.
+        state.isPlaying = false
+        // Shown.
+        model.apply(state, ignored: false, spokenWordSkips: true)
+        // Nothing to ask while paused.
+        #expect(!model.needsSpotifyLookup)
+        // Play.
+        state.isPlaying = true
+        // A playback change, not a new song.
+        #expect(model.apply(state, ignored: false, spokenWordSkips: true) == .playback)
+        // Asked now.
+        #expect(model.needsSpotifyLookup)
+        // Answered.
+        model.noteSpotify(SpotifyTrackState(uri: "u1", isSaved: false))
+        // Not again.
+        #expect(!model.needsSpotifyLookup)
+    }
+
     /// Another song forgets the last one's details; another answer for the same song doesn't.
     @Test func newSong() {
         // The model.

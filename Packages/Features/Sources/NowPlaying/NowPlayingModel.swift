@@ -287,6 +287,12 @@ final class NowPlayingModel {
         app?.bundleID == Self.spotifyBundleID
     }
 
+    /// Whether Spotify plays a song whose details are still missing.
+    var needsSpotifyLookup: Bool {
+        // Playing there, without details.
+        isSpotify && isPlaying && spotify == nil
+    }
+
     /// Spotify's bundle ID.
     static let spotifyBundleID = "com.spotify.client"
     /// The most Spotify shortens a song's reported length by: its longest crossfade, 12 seconds,
