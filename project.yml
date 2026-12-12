@@ -59,6 +59,9 @@ packages:
   # Every feature, behind one umbrella library.
   Features:
     path: Packages/Features
+  # The privileged helper's code.
+  Helper:
+    path: Helper
 
 # Build targets.
 targets:
@@ -82,6 +85,14 @@ targets:
         embed: true
         copy:
           destination: frameworks
+      # The privileged helper: copied into the app, and from there into the system only when the
+      # user installs it.
+      - target: PrivilegedHelper
+        link: false
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/LaunchServices
       # Core services.
       - package: NotchKit
       # Motion system.
@@ -120,8 +131,8 @@ targets:
         INFOPLIST_KEY_NSRemindersUsageDescription: "BetterNotchOut shows reminders that are due and lets you add and complete them from the notch. Nothing leaves your Mac."
         # Why the app asks for contacts (finding who to message, HOME-11).
         INFOPLIST_KEY_NSContactsUsageDescription: "BetterNotchOut finds the person you type when you send a quick message. Nothing is copied or sent anywhere."
-        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09).
-        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. It only reads what nearby AirPods announce."
+        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09; mice and keyboards with the lid closed, TIME-08).
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. If you turn it on, it also disconnects Bluetooth mice and keyboards while the lid is closed."
         # Why the app reads a chosen note in Documents (the Obsidian card, HOME-05).
         INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
         # The same for Desktop.
@@ -176,6 +187,39 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         # Only Foundation; MediaRemote is opened at run time.
         OTHER_LDFLAGS: "-framework Foundation"
+
+  # The privileged helper (docs/adr/0005-privileged-helper.md): a root daemon with a fixed list of
+  # commands. Building never installs it.
+  PrivilegedHelper:
+    # A command-line program.
+    type: tool
+    platform: macOS
+    # Signed the same way as the app, so local signing overrides apply to it too.
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    # The few lines that start it.
+    sources:
+      - path: Helper/Sources/BetterNotchOutHelper
+    # Everything else is in the package.
+    dependencies:
+      - package: Helper
+        product: HelperCore
+    settings:
+      base:
+        # Its file is named like its launchd job, as macOS expects of helpers.
+        PRODUCT_NAME: io.github.zakiaminn.betternotchout.helper
+        # The module can't have dots.
+        PRODUCT_MODULE_NAME: BetterNotchOutHelper
+        # The identifier in its signature.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.zakiaminn.betternotchout.helper
+        # Said outright: codesign would take ".helper" for a file extension and drop it, leaving the
+        # helper with the app's own identifier.
+        OTHER_CODE_SIGN_FLAGS: $(inherited) --identifier $(PRODUCT_BUNDLE_IDENTIFIER)
+        # Hardened runtime, like the app.
+        ENABLE_HARDENED_RUNTIME: YES
+        # It's only ever shipped inside the app.
+        SKIP_INSTALL: YES
 
 # The shared scheme CI and Scripts/ci.sh build.
 schemes:
