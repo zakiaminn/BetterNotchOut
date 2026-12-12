@@ -95,6 +95,27 @@ struct SystemBridgeTests {
         _ = await WindowListBridge.shared.processesPreventingDisplaySleep()
     }
 
+    /// Only a process's own windows count, and only those somebody can see.
+    @Test func visibleWindows() async {
+        // A window as the window server describes it.
+        let window = { (owner: pid_t, alpha: Double, size: Double) -> [String: Any] in
+            [
+                kCGWindowOwnerPID as String: owner, kCGWindowAlpha as String: alpha,
+                kCGWindowBounds as String: ["X": 0, "Y": 0, "Width": size, "Height": size],
+            ]
+        }
+        // Its own.
+        #expect(WindowListBridge.isVisible(window(7, 1, 300), processID: 7))
+        // Somebody else's.
+        #expect(!WindowListBridge.isVisible(window(8, 1, 300), processID: 7))
+        // Faded out.
+        #expect(!WindowListBridge.isVisible(window(7, 0, 300), processID: 7))
+        // Too small to be more than a helper.
+        #expect(!WindowListBridge.isVisible(window(7, 1, 1), processID: 7))
+        // A process that can't exist shows nothing.
+        #expect(await WindowListBridge.shared.isShowingWindow(processID: -1) == false)
+    }
+
     /// Full-screen windows on notched Macs stop below the housing; SkyLight's answer still finds
     /// their owner, while the bounds-only fallback needs a window over the whole display.
     @Test func fullScreenOwnersMatchWindowsToDisplays() {

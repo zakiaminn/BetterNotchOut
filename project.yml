@@ -128,9 +128,9 @@ targets:
         INFOPLIST_KEY_NSDesktopFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
         # Why the app uses the camera (the mirror, PRES-01; on only while the mirror is open).
         INFOPLIST_KEY_NSCameraUsageDescription: "BetterNotchOut shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded."
-        # Why the app uses the microphone (a voice track in screen recordings, CAP-05; the teleprompter following your voice, PRES-02).
+        # Why the app uses the microphone (dictation, INP-10; a voice track in screen recordings, CAP-05; the teleprompter following your voice, PRES-02).
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "BetterNotchOut types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make."
-        # Why the app recognizes speech (the teleprompter following your voice, PRES-02; on this Mac only).
+        # Why the app recognizes speech (dictation, INP-10; the teleprompter following your voice, PRES-02; on this Mac only).
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BetterNotchOut recognizes your speech on this Mac to type what you dictate and to scroll the teleprompter as you read. Nothing is sent anywhere."
         # Keys with no INFOPLIST_KEY_ setting (System Audio Recording's reason), merged in.
         INFOPLIST_FILE: App/Info.plist
