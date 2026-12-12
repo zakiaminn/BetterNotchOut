@@ -84,3 +84,29 @@ struct FocusSoundsTests {
         #expect(Self.rms(samples[0..<480]) < Self.rms(samples[52_000..<57_000]) * 0.1)
     }
 }
+
+/// The feature's lifecycle, on the main actor.
+@MainActor
+@Suite("Focus sounds feature")
+struct FocusSoundsFeatureTests {
+    /// The Home card is offered but hidden until added, and goes away when the feature stops.
+    @Test func homeCardIsOptional() async throws {
+        // Where cards go.
+        let cards = HomeCardRegistry()
+        // The context.
+        let context = FeatureContext(
+            featureID: FocusSoundsFeature.id,
+            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            permissions: PermissionsCenter(), tabs: TabRegistry(), homeCards: cards)
+        // The feature with a private focus signal.
+        let feature = FocusSoundsFeature(context: context, focusSession: FocusSession())
+        // Start.
+        try await feature.start()
+        // Offered, not shown by default.
+        #expect(cards.card(id: "focusSounds.card")?.showsByDefault == false)
+        // Stop.
+        await feature.stop()
+        // Gone, nothing held.
+        #expect(cards.card(id: "focusSounds.card") == nil && context.resources.isEmpty)
+    }
+}

@@ -77,6 +77,24 @@ final class FocusSoundsFeature: Feature {
                     self?.tapped(sound)
                 }
             })
+        // An optional Home card: the four tiles, off until the user adds it in Home's settings.
+        context.addHomeCard(
+            HomeCard(
+                id: "focusSounds.card", title: String(localized: "Focus Sounds", bundle: .module),
+                systemImage: "headphones", order: 60, showsByDefault: false, defaultSpan: .wide,
+                maximumSpan: HomeCardSpan(columns: 4, rows: 1)
+            ) { [player, weak self] _ in
+                // The tiles in a row.
+                HStack(spacing: 6) {
+                    // One per sound.
+                    ForEach(FocusSound.allCases, id: \.self) { sound in
+                        // A tile.
+                        SoundTile(sound: sound, isPlaying: player.playing == sound) { self?.tapped(sound) }
+                    }
+                }
+                // Room inside the card.
+                .padding(8)
+            })
         // Volume changes apply live.
         context.onSettingChange(FocusSoundsSettings.volume) { [weak self] volume in self?.player.volume = volume }
         // Follow focus sessions.
