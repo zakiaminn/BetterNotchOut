@@ -120,6 +120,8 @@ targets:
         INFOPLIST_KEY_NSRemindersUsageDescription: "BetterNotchOut shows reminders that are due and lets you add and complete them from the notch. Nothing leaves your Mac."
         # Why the app asks for contacts (finding who to message, HOME-11).
         INFOPLIST_KEY_NSContactsUsageDescription: "BetterNotchOut finds the person you type when you send a quick message. Nothing is copied or sent anywhere."
+        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09).
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. It only reads what nearby AirPods announce."
         # Why the app reads a chosen note in Documents (the Obsidian card, HOME-05).
         INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
         # The same for Desktop.

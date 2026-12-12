@@ -144,7 +144,8 @@ struct FocusModesTests {
         // A recording runner.
         let runner = RecordingRunner()
         // The feature.
-        let feature = FocusModesFeature(context: context, directory: directory, runner: runner)
+        let feature = FocusModesFeature(
+            context: context, directory: directory, runner: runner, focusState: SystemFocus())
         // Start (reads once).
         try await feature.start()
         // Reading is on.
@@ -177,17 +178,22 @@ struct FocusModesTests {
         let directory = try Self.makeDatabase(active: false)
         // Removed afterwards.
         defer { try? FileManager.default.removeItem(at: directory) }
+        // Where popups go.
+        let recorder = PopupRecorder()
         // A context.
         let context = FeatureContext(
             featureID: FocusModesFeature.id,
             settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
-            permissions: PermissionsCenter(), tabs: TabRegistry())
+            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: recorder.center())
+        // The shared state, private to this test.
+        let focus = SystemFocus()
         // The feature.
-        let feature = FocusModesFeature(context: context, directory: directory, runner: RecordingRunner())
+        let feature = FocusModesFeature(
+            context: context, directory: directory, runner: RecordingRunner(), focusState: focus)
         // Start.
         try await feature.start()
-        // Nothing on.
-        #expect(feature.model.snapshot.active == nil)
+        // Nothing on, and others are told so; the first read shows no popup.
+        #expect(feature.model.snapshot.active == nil && focus.isOn == false && recorder.popups.isEmpty)
         // A mode turns on (a new file in the folder).
         try Data(Self.assertionsJSON.utf8).write(
             to: directory.appendingPathComponent(FocusStore.assertionsFile), options: .atomic)
@@ -195,7 +201,11 @@ struct FocusModesTests {
         await BreakRemindersTests.waitUntil { feature.model.snapshot.active != nil }
         // Seen.
         #expect(feature.model.snapshot.active?.id == "test.mode.reading")
+        // Others are told, and a popup names it (AUD-05).
+        #expect(focus.isOn == true && focus.wantsQuiet && recorder.popups.map(\.title) == ["Reading on"])
         // Stop.
         await feature.stop()
+        // Nobody knows any more.
+        #expect(focus.isOn == nil)
     }
 }

@@ -11,6 +11,8 @@ enum FocusModesSettings {
     static let shortcuts = SettingKey<[String]>("focusModes.shortcuts", default: [])
     /// Show the active Focus's symbol beside the notch.
     static let showStatus = SettingKey<Bool>("focusModes.showStatus", default: true)
+    /// Whether a popup shows when the Focus changes.
+    static let popup = SettingKey<Bool>("focusModes.popup", default: true)
 }
 
 /// What the Focus tab shows.
@@ -78,12 +80,19 @@ final class FocusModesFeature: Feature {
     private var statusModeID: String?
     /// A pending re-read.
     private var reloadTask: Task<Void, Never>?
+    /// Where other features learn whether a Focus is on.
+    private let focusState: SystemFocus
+    /// Whether the database has been read since start, so the first read doesn't announce.
+    private var hasRead = false
+    /// The mode that was on at the last read.
+    private var lastActiveID: String?
 
     /// Stores the context; nothing starts until start().
     /// - Parameter context: The feature's services and resource ledger.
     convenience init(context: FeatureContext) {
         // The real database and Shortcuts.
-        self.init(context: context, directory: FocusDatabase.directory, runner: ShortcutsCommand())
+        self.init(
+            context: context, directory: FocusDatabase.directory, runner: ShortcutsCommand(), focusState: .shared)
     }
 
     /// Creates the feature with its folder and runner (tests pass their own).
@@ -91,13 +100,16 @@ final class FocusModesFeature: Feature {
     ///   - context: The feature's services and resource ledger.
     ///   - directory: The database folder.
     ///   - runner: Runs the user's Shortcuts.
-    init(context: FeatureContext, directory: URL, runner: any ShortcutRunning) {
+    ///   - focusState: Where to publish whether a Focus is on.
+    init(context: FeatureContext, directory: URL, runner: any ShortcutRunning, focusState: SystemFocus) {
         // Keep the context.
         self.context = context
         // The folder.
         self.directory = directory
         // The runner.
         self.runner = runner
+        // The shared state.
+        self.focusState = focusState
     }
 
     /// Reads the modes, watches the database and adds the tab.
@@ -140,6 +152,10 @@ final class FocusModesFeature: Feature {
         statusToken = nil
         // Nothing shown.
         statusModeID = nil
+        // Nobody knows any more.
+        focusState.isOn = nil
+        // The next start reads afresh.
+        hasRead = false
         // Note the stop.
         context.logger.info("focus modes feature stopped")
     }
@@ -152,8 +168,41 @@ final class FocusModesFeature: Feature {
         let snapshot = await Task.detached(priority: .utility) { FocusStore.read(from: directory) }.value
         // Only real changes reach the view.
         if model.snapshot != snapshot { model.snapshot = snapshot }
+        // Tell other features; an empty list means the database couldn't be read.
+        focusState.isOn = snapshot.modes.isEmpty ? nil : snapshot.activeID != nil
+        // A popup for a change.
+        announceChange(to: snapshot)
         // The status follows.
         updateStatus()
+    }
+
+    /// Shows a short popup when the Focus changed since the last read (AUD-05).
+    /// - Parameter snapshot: What was just read.
+    private func announceChange(to snapshot: FocusSnapshot) {
+        // The first read only sets the baseline.
+        guard hasRead else {
+            // Read once now.
+            hasRead = true
+            // The mode on at start.
+            lastActiveID = snapshot.activeID
+            // Nothing to announce.
+            return
+        }
+        // Unchanged: nothing to say.
+        guard snapshot.activeID != lastActiveID else { return }
+        // Remember the new mode.
+        lastActiveID = snapshot.activeID
+        // Popups can be turned off.
+        guard context.settings[FocusModesSettings.popup] else { return }
+        // A mode came on.
+        if let active = snapshot.active {
+            // Its symbol and name.
+            context.showPopup(
+                IslandPopup(systemImage: active.symbol, title: String(localized: "\(active.name) on", bundle: .module)))
+        } else {
+            // Focus went off.
+            context.showPopup(IslandPopup(systemImage: "moon", title: String(localized: "Focus off", bundle: .module)))
+        }
     }
 
     /// Turns a mode on, or Focus off (nil), by running the Shortcut set for it.

@@ -105,13 +105,29 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     public let title: String
     /// How long it stays, in seconds.
     public let duration: TimeInterval
+    /// A level from 0 to 1 drawn as a bar in place of the text (volume, brightness); nil for text.
+    public let level: Double?
+    /// How many segments the bar has (16, like macOS), or nil for a smooth bar.
+    public let steps: Int?
+    /// Popups in the same group replace each other in place instead of animating in again, so a
+    /// held volume key moves the bar without restarting the popup.
+    public let group: String?
+    /// Whether the bar is drawn dimmed (muted).
+    public let isDimmed: Bool
 
     /// Creates a popup.
     /// - Parameters:
     ///   - systemImage: SF Symbol name.
-    ///   - title: Short text.
+    ///   - title: Short text; with a level, it's what VoiceOver reads.
     ///   - duration: Seconds on screen.
-    public init(systemImage: String, title: String, duration: TimeInterval = 2) {
+    ///   - level: A level from 0 to 1 to draw as a bar, or nil for text.
+    ///   - steps: Segments in the bar, or nil for a smooth bar.
+    ///   - group: Popups in the same group update in place.
+    ///   - isDimmed: Draws the bar dimmed.
+    public init(
+        systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
+        group: String? = nil, isDimmed: Bool = false
+    ) {
         // A fresh identity.
         self.id = UUID()
         // Store the icon.
@@ -120,5 +136,13 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.title = title
         // Store the duration.
         self.duration = duration
+        // Keep the level within 0 to 1.
+        self.level = level.map { min(max($0, 0), 1) }
+        // At least one segment when segmented.
+        self.steps = steps.map { max($0, 1) }
+        // The group.
+        self.group = group
+        // Dimmed or not.
+        self.isDimmed = isDimmed
     }
 }

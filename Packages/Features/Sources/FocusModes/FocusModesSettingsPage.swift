@@ -44,6 +44,16 @@ extension FocusModesFeature {
                         settings: settings, key: FocusModesSettings.showStatus,
                         title: String(localized: "Show the current mode beside the notch", bundle: .module))
                 },
+                // The popup.
+                SettingsRow(
+                    id: "popup", title: String(localized: "Show a popup when the Focus changes", bundle: .module),
+                    section: display, keywords: ["popup", "focus", "change", "notification"]
+                ) {
+                    // The toggle.
+                    SettingToggleRow(
+                        settings: settings, key: FocusModesSettings.popup,
+                        title: String(localized: "Show a popup when the Focus changes", bundle: .module))
+                },
             ] + context.permissionRows(Array(requiredPermissions).sorted(), section: permission))
     }
 }
