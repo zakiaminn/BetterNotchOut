@@ -175,6 +175,9 @@ extension FeatureContext {
 /// The app's own commands: the island, its tabs, every Settings page and row, and installed apps.
 @MainActor
 public enum CoreCommands {
+    /// What an installed app's command ID starts with; its path follows.
+    nonisolated public static let appPrefix = "open."
+
     /// Adds the app's own sources.
     /// - Parameters:
     ///   - registry: Where they go.
@@ -210,7 +213,8 @@ public enum CoreCommands {
                 await InstalledApps.all().map { app in
                     // Opens it.
                     IslandCommand(
-                        id: "open.\(app.path)", title: app.name, systemImage: "app", iconPath: app.path, section: .apps
+                        id: appPrefix + app.path, title: app.name, systemImage: "app", iconPath: app.path,
+                        section: .apps
                     ) { app.open() }
                 }
             })
