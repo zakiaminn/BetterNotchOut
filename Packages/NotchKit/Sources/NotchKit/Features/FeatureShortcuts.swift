@@ -83,6 +83,13 @@ public struct FeatureShortcut: Hashable, Sendable {
         self.initial = initial
     }
 
+    /// The modifiers of the keys recorded now, or none when nothing is recorded. A shortcut that's
+    /// held (hold to show, let go to choose) needs to know what to wait for.
+    @MainActor public var heldModifiers: NSEvent.ModifierFlags {
+        // The user's keys, or the starting ones.
+        KeyboardShortcuts.getShortcut(for: libraryName)?.modifiers ?? []
+    }
+
     /// The shortcut library's name for it, which stores the starting keys the first time it's made.
     var libraryName: KeyboardShortcuts.Name {
         // The library's form of the starting keys.
