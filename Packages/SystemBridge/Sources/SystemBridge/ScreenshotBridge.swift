@@ -59,6 +59,27 @@ public protocol ScreenCapturing: Sendable {
     func capture(window: CGWindowID) async throws -> CGImage
     /// The normal windows on screen, front to back, without this app's.
     func windows() async -> [CapturableWindow]
+    /// Small pictures of several windows at once, for a switcher. Windows that can't be captured
+    /// are left out.
+    /// - Parameters:
+    ///   - windows: The windows' numbers.
+    ///   - longestSide: The longest side of each picture, in pixels.
+    func previews(of windows: [CGWindowID], longestSide: Int) async -> [CGWindowID: CGImage]
+}
+
+extension ScreenCapturing {
+    /// One capture after another; the real capturer does better.
+    /// - Parameters:
+    ///   - windows: The windows' numbers.
+    ///   - longestSide: Ignored here.
+    public func previews(of windows: [CGWindowID], longestSide: Int) async -> [CGWindowID: CGImage] {
+        // The pictures so far.
+        var pictures: [CGWindowID: CGImage] = [:]
+        // Each window that can be captured.
+        for window in windows { pictures[window] = try? await capture(window: window) }
+        // All of them.
+        return pictures
+    }
 }
 
 /// The real capturer, built on ScreenCaptureKit (macOS 14).
@@ -180,6 +201,58 @@ public struct ScreenCaptureKitCapturer: ScreenCapturing {
                     title: info[kCGWindowName as String] as? String ?? "")
             }
         }.value
+    }
+
+    /// Small pictures of several windows, asking for the window list once and capturing straight at
+    /// the small size, so a switcher never holds full-size pictures.
+    /// - Parameters:
+    ///   - windows: The windows' numbers.
+    ///   - longestSide: The longest side of each picture, in pixels.
+    public func previews(of windows: [CGWindowID], longestSide: Int) async -> [CGWindowID: CGImage] {
+        // Not allowed, or nothing to do.
+        guard isAllowed(), !windows.isEmpty, let content = try? await Self.shareableContent() else { return [:] }
+        // The ones asked for.
+        let targets = content.windows.filter { windows.contains($0.windowID) }
+        // The pictures so far.
+        var pictures: [CGWindowID: CGImage] = [:]
+        // One after another: they're small, and a burst would make the pointer stutter.
+        for target in targets {
+            // The switcher closed meanwhile.
+            guard !Task.isCancelled else { break }
+            // The size that fits.
+            let size = Self.previewSize(of: target.frame.size, longestSide: longestSide)
+            // Only the window.
+            let filter = SCContentFilter(desktopIndependentWindow: target)
+            // The picture's options.
+            let configuration = SCStreamConfiguration()
+            // Its width.
+            configuration.width = Int(size.width)
+            // Its height.
+            configuration.height = Int(size.height)
+            // Without the pointer.
+            configuration.showsCursor = false
+            // Scaled to the size above.
+            configuration.scalesToFit = true
+            // Taken; a window that just closed is skipped.
+            pictures[target.windowID] = try? await Self.take(filter, configuration)
+        }
+        // All of them.
+        return pictures
+    }
+
+    /// A window's size scaled down so its longest side fits, never up and never to nothing.
+    /// - Parameters:
+    ///   - size: The window's size.
+    ///   - longestSide: The limit.
+    static func previewSize(of size: CGSize, longestSide: Int) -> CGSize {
+        // Its longest side.
+        let longest = max(size.width, size.height)
+        // An empty window.
+        guard longest > 0 else { return CGSize(width: 1, height: 1) }
+        // Down only.
+        let scale = min(1, CGFloat(longestSide) / longest)
+        // Whole pixels.
+        return CGSize(width: max(1, (size.width * scale).rounded()), height: max(1, (size.height * scale).rounded()))
     }
 
     /// The display that should take an area: the one under its center, else the one it overlaps most.
