@@ -55,6 +55,11 @@ public final class HelperController {
         installation = await helper.installation()
         // Ask only one that listens.
         status = isInstalled ? await helper.status() : nil
+        // One from an older app that still listens, but may not understand everything.
+        if let version = status?.version, version != HelperIdentity.version {
+            // To be replaced.
+            (installation, status) = (.outdated, nil)
+        }
     }
 
     /// Installs the helper, or updates it. macOS asks for an administrator's password.

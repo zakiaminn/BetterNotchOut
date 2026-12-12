@@ -47,6 +47,14 @@ struct HelperControllerTests {
         #expect(await controller.perform(.lowPowerMode(true)) == nil)
         // Exactly once.
         #expect(await helper.commands == [.lowPowerMode(true)])
+        // One from another version of the app.
+        await helper.report(HelperStatus(version: HelperIdentity.version + 1))
+        // Looks.
+        await controller.refresh()
+        // Offered as an update.
+        #expect(controller.installation == .outdated && controller.status == nil)
+        // The right one again.
+        await helper.report(HelperStatus())
         // Refused by the hardware.
         await helper.fail(with: .refused)
         // The reason comes back.
