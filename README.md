@@ -43,12 +43,14 @@ To keep grants across builds, sign with your free Personal Team instead:
 
 ### The helper
 
-Most features need no special rights. Four do, because macOS lets only an administrator change these things: the charge limit, fan speeds, Low Power Mode and staying awake with the lid closed. They share one small helper (`Helper/`), which runs as root and understands only those few commands, only from the copy of BetterNotchOut that installed it. [ADR 0005](docs/adr/0005-privileged-helper.md) explains how it works and how it fails safely.
+Most features need no special rights. Four do, because macOS lets only an administrator change these things: the charge limit, fan speeds, Low Power Mode and staying awake with the lid closed. They share one small helper, which runs as root and understands only those few commands, only from the copy of BetterNotchOut that installed it. [ADR 0005](docs/adr/0005-privileged-helper.md) explains how it works and how it fails safely.
 
-Nothing is installed until you ask for it:
+The helper's source isn't part of this repository, so an app you build from it says "Helper not included" and leaves those four features out. The charge limit still works on Macs where macOS has one of its own. Everything else works the same.
+
+In a copy that has the helper, nothing is installed until you ask for it:
 
 - **Install:** turn one of the four features on, open its page in Settings and press **Install…** next to Helper. macOS asks for an administrator's password; BetterNotchOut never sees it.
-- **Update:** after a rebuild with an ad hoc signature, Settings says the helper needs an update, because it only listens to the exact build that installed it. With your own team's signature this happens only when the helper itself changed.
+- **Update:** when Settings says the helper needs an update, press **Update…**. With an ad hoc signature that's after every new build, because the helper only listens to the exact build that installed it.
 - **Remove:** press **Remove…** in the same place. The helper first puts charging, fans and sleep back to how macOS handles them, then it's deleted.
 
 If the app is gone already, these commands remove it by hand:

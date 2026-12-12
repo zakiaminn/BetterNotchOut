@@ -12,7 +12,18 @@ cd "$ROOT"
 # Build output stays inside the (gitignored) build folder.
 DERIVED_DATA="$ROOT/build/DerivedData"
 # The packages to test, lowest layer first.
-PACKAGES=(Packages/SystemBridge Helper Packages/NotchUI Packages/NotchKit Packages/Features)
+PACKAGES=(Packages/SystemBridge Packages/NotchUI Packages/NotchKit Packages/Features)
+# The folders whose formatting is checked.
+FORMATTED=(App Packages)
+# The privileged helper, where its source is here.
+if [[ -d Helper ]]; then
+    # Test it too.
+    PACKAGES+=(Helper)
+    # Check its formatting too.
+    FORMATTED+=(Helper)
+    # Have project.yml build it into the app.
+    export BNO_HELPER=YES
+fi
 
 # Prints a section heading so the log is easy to scan.
 step() {
@@ -38,7 +49,7 @@ swift --version
 # Formatting matches the committed .swift-format config.
 step "swift format lint"
 # --strict turns lint warnings into failures.
-swift format lint --strict --recursive App Packages Helper
+swift format lint --strict --recursive "${FORMATTED[@]}"
 
 # Each package's unit tests.
 for package in "${PACKAGES[@]}"; do
@@ -70,10 +81,21 @@ xcodebuild \
 APP="$DERIVED_DATA/Build/Products/Release/BetterNotchOut.app"
 # The privileged helper inside it, where the app looks for it when the user installs it.
 HELPER="$APP/Contents/Library/LaunchServices/io.github.zakiaminn.betternotchout.helper"
-# Check both architectures are in the app and in the helper.
+# The programs to check.
+PROGRAMS=("$APP/Contents/MacOS/BetterNotchOut")
+# What's signed on its own.
+SIGNED=("$APP")
+# The helper counts where it was built.
+if [[ -d Helper ]]; then
+    # A program of its own.
+    PROGRAMS+=("$HELPER")
+    # With a signature of its own.
+    SIGNED+=("$HELPER")
+fi
+# Check both architectures are in each program.
 step "universal binary check"
 # Each program.
-for binary in "$APP/Contents/MacOS/BetterNotchOut" "$HELPER"; do
+for binary in "${PROGRAMS[@]}"; do
     # The architectures lipo finds.
     ARCHS="$(lipo -archs "$binary")"
     # Show them.
@@ -90,7 +112,7 @@ done
 # The hardened runtime must be on.
 step "signature check"
 # The app and the helper.
-for signed in "$APP" "$HELPER"; do
+for signed in "${SIGNED[@]}"; do
     # codesign prints the flags on stderr.
     FLAGS="$(codesign -dv "$signed" 2>&1 | grep -o 'flags=[^ ]*')"
     # Show them.
@@ -104,7 +126,7 @@ for signed in "$APP" "$HELPER"; do
     fi
 done
 # The helper has a name of its own, so nothing signed as the app can pass for it or the other way round.
-if ! codesign -dv "$HELPER" 2>&1 | grep -q '^Identifier=io.github.zakiaminn.betternotchout.helper$'; then
+if [[ -d Helper ]] && ! codesign -dv "$HELPER" 2>&1 | grep -q '^Identifier=io.github.zakiaminn.betternotchout.helper$'; then
     # Explain.
     echo "error: the helper is signed with the wrong identifier" >&2
     # Fail.

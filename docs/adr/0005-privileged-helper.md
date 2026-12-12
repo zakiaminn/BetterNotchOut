@@ -8,7 +8,7 @@
 
 Four features need root: stopping the battery at a limit and holding fans (both write to the System Management Controller, which takes writes only from root), switching Low Power Mode, and staying awake with the lid closed (both are `pmset` settings). Everything else in the app runs without it.
 
-Running the app itself as root is out of the question. Asking for the password each time would make the charge limit useless, because it has to react at any hour. So a small program has to run as root in the background, and it has to be something a reader of this repository can check in one sitting.
+Running the app itself as root is out of the question. Asking for the password each time would make the charge limit useless, because it has to react at any hour. So a small program has to run as root in the background, and it has to be small enough to check in one sitting.
 
 Ways to install one:
 
@@ -18,7 +18,7 @@ Ways to install one:
 
 ## Decision
 
-`Helper/` is a Swift package of its own: a launchd daemon that links nothing of the app except `HelperInterface`, the list of commands both sides share. It's built into the app bundle and does nothing there. It gets installed only when the user presses Install in the settings of a feature that needs it.
+The helper is a Swift package of its own: a launchd daemon that links nothing of the app except `HelperInterface` (in `Packages/SystemBridge`), the list of commands both sides share. Its source isn't published with the rest, so it's an optional part of the build (`BNO_HELPER` in `project.yml`): without it the app builds and runs, and says the helper isn't included where it would be needed. With it, the helper sits in the app bundle and does nothing there. It gets installed only when the user presses Install in the settings of a feature that needs it.
 
 **What it can do.** Seven commands, each with checked numbers: set a charge limit, charge fully once, charge normally, hold a fan at a speed, release a fan, Low Power Mode on or off, stay awake with the lid closed on or off. Plus one question: what it's doing. It never takes a path, a key name or a command line from a caller, never starts a shell, and runs one other program, `/usr/bin/pmset`, with arguments written in its source.
 

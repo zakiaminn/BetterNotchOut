@@ -3,6 +3,14 @@
 # The project (and .xcodeproj) name.
 name: BetterNotchOut
 
+# The privileged helper, for builds that have its source and ask for it with BNO_HELPER=YES (which
+# Scripts/ci.sh does by itself). Without it the app says so wherever the helper would be needed.
+include:
+  - path: Helper/project.yml
+    # Paths in that file start here too.
+    relativePaths: false
+    enable: ${BNO_HELPER}
+
 # Project-wide options.
 options:
   # Bundle IDs start with the maintainer's reverse-DNS prefix.
@@ -59,9 +67,6 @@ packages:
   # Every feature, behind one umbrella library.
   Features:
     path: Packages/Features
-  # The privileged helper's code.
-  Helper:
-    path: Helper
 
 # Build targets.
 targets:
@@ -85,14 +90,6 @@ targets:
         embed: true
         copy:
           destination: frameworks
-      # The privileged helper: copied into the app, and from there into the system only when the
-      # user installs it.
-      - target: PrivilegedHelper
-        link: false
-        embed: true
-        copy:
-          destination: wrapper
-          subpath: Contents/Library/LaunchServices
       # Core services.
       - package: NotchKit
       # Motion system.
@@ -187,39 +184,6 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         # Only Foundation; MediaRemote is opened at run time.
         OTHER_LDFLAGS: "-framework Foundation"
-
-  # The privileged helper (docs/adr/0005-privileged-helper.md): a root daemon with a fixed list of
-  # commands. Building never installs it.
-  PrivilegedHelper:
-    # A command-line program.
-    type: tool
-    platform: macOS
-    # Signed the same way as the app, so local signing overrides apply to it too.
-    configFiles:
-      Debug: Config/App.xcconfig
-      Release: Config/App.xcconfig
-    # The few lines that start it.
-    sources:
-      - path: Helper/Sources/BetterNotchOutHelper
-    # Everything else is in the package.
-    dependencies:
-      - package: Helper
-        product: HelperCore
-    settings:
-      base:
-        # Its file is named like its launchd job, as macOS expects of helpers.
-        PRODUCT_NAME: io.github.zakiaminn.betternotchout.helper
-        # The module can't have dots.
-        PRODUCT_MODULE_NAME: BetterNotchOutHelper
-        # The identifier in its signature.
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.zakiaminn.betternotchout.helper
-        # Said outright: codesign would take ".helper" for a file extension and drop it, leaving the
-        # helper with the app's own identifier.
-        OTHER_CODE_SIGN_FLAGS: $(inherited) --identifier $(PRODUCT_BUNDLE_IDENTIFIER)
-        # Hardened runtime, like the app.
-        ENABLE_HARDENED_RUNTIME: YES
-        # It's only ever shipped inside the app.
-        SKIP_INSTALL: YES
 
 # The shared scheme CI and Scripts/ci.sh build.
 schemes:
