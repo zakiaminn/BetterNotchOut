@@ -15,6 +15,11 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 ///
 /// Adding a feature is adding a folder: no list to edit here, in the umbrella or in the app
 /// (see docs/adr/0001-feature-self-registration.md).
+///
+/// SwiftPM caches this manifest's result by its text, in a cache Xcode shares across projects, so
+/// a local Xcode build can miss a folder added since this text last changed. `swift build` and
+/// `swift test` take `--manifest-cache none`; for Xcode, editing any line here (this one included)
+/// makes it look again. Fresh machines, like CI's, aren't affected.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
     let entries = (try? FileManager.default.contentsOfDirectory(atPath: sourcesRoot.path)) ?? []
