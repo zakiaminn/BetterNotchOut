@@ -581,8 +581,11 @@ actor SpotifyClient {
     static func isSameSong(
         _ item: SpotifyItem, title: String, artist: String?, duration: TimeInterval?, loosely: Bool
     ) -> Bool {
-        // Lengths, when both are known, within 2 seconds.
-        let sameLength = item.duration.flatMap { length in duration.map { abs(length - $0) <= 2 } }
+        // Lengths, when both are known: the app's may be shorter by the crossfade, never much longer.
+        let sameLength = item.duration.flatMap { length in
+            // How much shorter the island's is.
+            duration.map { (-2...NowPlayingModel.spotifyTrim).contains(length - $0) }
+        }
         // Different lengths: another song or version.
         if sameLength == false { return false }
         // An artist in common, when both sides name one.

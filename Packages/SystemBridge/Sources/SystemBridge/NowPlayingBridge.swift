@@ -95,11 +95,19 @@ public struct NowPlayingInfo: Sendable, Equatable {
 
     /// Whether two reports describe the same item (title, artist, album and length), ignoring
     /// position. Content identifiers aren't used: browsers change them on every report.
-    /// - Parameter other: The other report.
-    public func isSameItem(as other: NowPlayingInfo) -> Bool {
-        // Compare the identifying fields.
-        title == other.title && artist == other.artist && album == other.album
-            && Self.roughlyEqual(duration, other.duration)
+    /// - Parameters:
+    ///   - other: The other report.
+    ///   - trim: Seconds the lengths may differ by, for apps that report a song's full length and
+    ///     then a shorter one. Zero allows only rounding.
+    public func isSameItem(as other: NowPlayingInfo, trim: TimeInterval = 0) -> Bool {
+        // The names.
+        guard title == other.title, artist == other.artist, album == other.album else { return false }
+        // The same length.
+        if Self.roughlyEqual(duration, other.duration) { return true }
+        // A trimmed one, when both are known.
+        guard let duration, let otherDuration = other.duration else { return false }
+        // Within the allowance.
+        return abs(duration - otherDuration) <= trim
     }
 
     /// Whether two optional lengths are equal to within a second (apps round differently).

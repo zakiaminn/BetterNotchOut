@@ -110,6 +110,14 @@ struct NowPlayingBridgeTests {
         #expect(!one.isSameItem(as: NowPlayingInfo(title: "Other", artist: "Band", duration: 200.2)))
         // A length only one of them has.
         #expect(!one.isSameItem(as: NowPlayingInfo(title: "Song", artist: "Band")))
+        // Three seconds shorter.
+        let trimmed = NowPlayingInfo(title: "Song", artist: "Band", duration: 197.2)
+        // Another item, unless the app is known to trim.
+        #expect(!one.isSameItem(as: trimmed))
+        // Then it's the same one.
+        #expect(one.isSameItem(as: trimmed, trim: 13))
+        // Never with another name.
+        #expect(!one.isSameItem(as: NowPlayingInfo(title: "Other", artist: "Band", duration: 197.2), trim: 13))
     }
 
     /// Commands become the adapter's words.

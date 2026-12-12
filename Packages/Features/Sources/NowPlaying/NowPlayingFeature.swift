@@ -840,8 +840,8 @@ final class NowPlayingFeature: Feature {
         }
         // Its artist and length, to tell songs with the same name apart.
         let artist = model.info?.artist
-        // The length in seconds.
-        let duration = model.info?.duration
+        // The full length in seconds.
+        let duration = model.fullDuration
         // The account.
         let account = SpotifyAccount.shared
         // In the background; the ledger cancels it on stop.
@@ -873,8 +873,13 @@ final class NowPlayingFeature: Feature {
                     break
                 }
             }
-            // Spotify never caught up: no buttons for this song.
-            guard let item else { return }
+            // Spotify never caught up, or plays something else: no buttons for this song.
+            guard let item else {
+                // Note it without the song's name.
+                self?.context.logger.info("spotify's song didn't match the island's")
+                // Done.
+                return
+            }
             // Whether it's saved.
             let saved = await account.client.isSaved(item.uri)
             // Still the same song.
