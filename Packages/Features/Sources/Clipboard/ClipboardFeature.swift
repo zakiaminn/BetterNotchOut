@@ -118,6 +118,8 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             })
         // ⌃⌥C.
         registerShortcut()
+        // Saved snippets by name, for the palette and knocks.
+        context.addCommands { [weak self] in await self?.snippetCommands() ?? [] }
         // App switches, lock and sleep.
         watchSystem()
         // Settings.
@@ -235,6 +237,21 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
         context.resources.track(.registration) {
             // Unregister.
             KeyboardShortcuts.removeHandler(for: Self.historyShortcut)
+        }
+    }
+
+    /// Saved text as commands that paste it, read from the store only when asked.
+    private func snippetCommands() async -> [IslandCommand] {
+        // The store.
+        guard let store = try? await engine?.openStore(), let items = try? await store.savedItems() else { return [] }
+        // Only text; images are picked by eye in the tab.
+        return items.filter { !$0.text.isEmpty }.map { item in
+            // Found by its title, text or abbreviation.
+            IslandCommand(
+                id: "clipboard.saved.\(item.uuid)", title: item.displayTitle,
+                subtitle: String(localized: "Paste snippet", bundle: .module), systemImage: "text.quote",
+                keywords: item.abbreviation.map { [$0] } ?? [], section: .snippets
+            ) { [weak self] in self?.pickSaved(item) }
         }
     }
 

@@ -60,6 +60,17 @@ final class SavedLinksFeature: Feature {
                     self?.open($0)
                 }
             })
+        // The same links in the palette, on knocks and in the launcher.
+        context.addCommands { [weak self, settings = context.settings] in
+            // As they are now.
+            JSONList.decode(SavedLink.self, from: settings[SavedLinksSettings.links]).map { link in
+                // Opens in the browser.
+                IslandCommand(
+                    id: "savedlinks.\(link.id.uuidString)", title: link.displayTitle, subtitle: link.address,
+                    systemImage: "link", section: .links
+                ) { self?.open(link) }
+            }
+        }
     }
 
     /// Removes the card.

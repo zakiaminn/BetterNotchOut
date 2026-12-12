@@ -62,6 +62,17 @@ final class QuickActionsFeature: Feature {
                     self?.open($0)
                 }
             })
+        // The same buttons in the palette, on knocks and in the launcher.
+        context.addCommands { [weak self, settings = context.settings] in
+            // As they are now.
+            JSONList.decode(QuickAction.self, from: settings[QuickActionsSettings.actions]).map { action in
+                // Does what the button does.
+                IslandCommand(
+                    id: "quickactions.\(action.id.uuidString)", title: action.displayTitle,
+                    subtitle: action.kind.label, systemImage: action.systemImage, section: .links
+                ) { self?.open(action) }
+            }
+        }
     }
 
     /// Removes the card.
