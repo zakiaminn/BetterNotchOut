@@ -47,6 +47,9 @@ final class NowPlayingModel {
     private(set) var app: PlayerApp?
     /// Whether it's a podcast or audiobook, which skip by 15 seconds (MUS-10).
     private(set) var isSpokenWord = false
+    /// The item's length as first reported, for looking it up: Spotify reports a song's full length
+    /// and, with crossfade, a shorter one moments later.
+    private(set) var fullDuration: TimeInterval?
     /// Synced lyrics for the item, sorted by time; empty when there are none or they're off.
     private(set) var lyrics: [LyricLine] = []
     /// The playback speed as far as we know: the app's own while it plays, or the one last set in a
@@ -121,7 +124,7 @@ final class NowPlayingModel {
         // The song.
         return LyricsQuery(
             title: info.title, artist: info.artist, album: info.album,
-            duration: info.duration.flatMap { $0 > 0 ? Int($0.rounded()) : nil })
+            duration: fullDuration.flatMap { $0 > 0 ? Int($0.rounded()) : nil })
     }
 
     /// Stores lyrics if they're still for the item playing.
@@ -203,8 +206,12 @@ final class NowPlayingModel {
             // Report it.
             return .cleared
         }
-        // Whether this is a different item.
-        let isNewItem = info.map { !$0.isSameItem(as: newInfo) } ?? true
+        // Spotify may shorten a song's length right after it starts; that's still the same song.
+        let trim = state.bundleID == Self.spotifyBundleID ? Self.spotifyTrim : 0
+        // Compared with the last report.
+        let isNewItem = info.map { !$0.isSameItem(as: newInfo, trim: trim) } ?? true
+        // Lookups use the length a song starts with, which is its full one.
+        if isNewItem { fullDuration = newInfo.duration }
         // Whether playback started or stopped.
         let playbackChanged = state.isPlaying != isPlaying
         // A new item's lyrics are looked up afresh.
@@ -264,6 +271,8 @@ final class NowPlayingModel {
         isSpokenWord = false
         // No lyrics.
         lyrics = []
+        // No length.
+        fullDuration = nil
         // Normal speed.
         speed = 1
         // No rating.
@@ -278,8 +287,17 @@ final class NowPlayingModel {
         app?.bundleID == Self.spotifyBundleID
     }
 
+    /// Whether Spotify plays a song whose details are still missing.
+    var needsSpotifyLookup: Bool {
+        // Playing there, without details.
+        isSpotify && isPlaying && spotify == nil
+    }
+
     /// Spotify's bundle ID.
     static let spotifyBundleID = "com.spotify.client"
+    /// The most Spotify shortens a song's reported length by: its longest crossfade, 12 seconds,
+    /// plus rounding.
+    nonisolated static let spotifyTrim: TimeInterval = 13
 
     /// Records the Spotify song's details.
     /// - Parameter state: Its URI and saved state, or nil.

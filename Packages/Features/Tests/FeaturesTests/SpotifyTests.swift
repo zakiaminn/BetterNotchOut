@@ -493,8 +493,14 @@ final class StubSpotify: @unchecked Sendable {
         #expect(same("Intro (Live)", "", nil))
         // The same name by someone else.
         #expect(!same("Intro (Live)", "M83"))
+        // Shortened by the app for a crossfade.
+        #expect(same("Intro (Live)", "The xx", 57))
         // Another length.
         #expect(!same("Intro (Live)", "The xx", 120))
+        // Longer than Spotify's is another version.
+        #expect(!same("Intro (Live)", "The xx", 65))
+        // So is one much shorter.
+        #expect(!same("Intro (Live)", "The xx", 40))
         // The studio version, at first.
         #expect(!same("Intro"))
         // Close enough on the last try, with the same length.
@@ -603,6 +609,72 @@ final class StubSpotify: @unchecked Sendable {
         SpotifyPlaylistRow(
             playlist: SpotifyPlaylist(
                 id: id, name: id, ownerID: "me", collaborative: false, snapshot: "s", total: 1))
+    }
+
+    /// A song playing in an app.
+    /// - Parameters:
+    ///   - duration: Its length.
+    ///   - bundleID: The app.
+    static func song(_ duration: TimeInterval, in bundleID: String = NowPlayingModel.spotifyBundleID) -> NowPlayingState
+    {
+        // Just started.
+        NowPlayingState(
+            isPlaying: true, bundleID: bundleID,
+            info: NowPlayingInfo(
+                title: "Song", artist: "Band", album: "Album", duration: duration, elapsed: 0, timestamp: Date(),
+                playbackRate: 1))
+    }
+
+    /// With crossfade on, Spotify reports a song's full length and a shorter one moments later.
+    /// That's one song: its buttons stay, and lookups keep using the full length.
+    @Test func crossfade() {
+        // The model.
+        let model = NowPlayingModel()
+        // The full length.
+        #expect(model.apply(Self.song(219.305), ignored: false, spokenWordSkips: true) == .newItem)
+        // Its buttons.
+        model.noteSpotify(SpotifyTrackState(uri: "u1", isSaved: true))
+        // Three seconds shorter: nothing new.
+        #expect(model.apply(Self.song(216.269), ignored: false, spokenWordSkips: true) == .none)
+        // The buttons stay.
+        #expect(model.spotify?.isSaved == true)
+        // The progress bar follows the shorter one.
+        #expect(model.info?.duration == 216.269)
+        // Lookups use the full one.
+        #expect(model.fullDuration == 219.305 && model.lyricsQuery?.duration == 219)
+        // A very different length is another song.
+        #expect(model.apply(Self.song(120), ignored: false, spokenWordSkips: true) == .newItem)
+        // Other apps don't do this: there it is another item.
+        let other = NowPlayingModel()
+        // In Music.
+        other.apply(Self.song(219.305, in: "com.apple.Music"), ignored: false, spokenWordSkips: true)
+        // Three seconds shorter.
+        #expect(
+            other.apply(Self.song(216.269, in: "com.apple.Music"), ignored: false, spokenWordSkips: true) == .newItem)
+    }
+
+    /// A song that was paused when it was looked up is looked up again once it plays.
+    @Test func lookupAfterPause() {
+        // The model.
+        let model = NowPlayingModel()
+        // Paused in Spotify.
+        var state = Self.song(200)
+        // Not playing.
+        state.isPlaying = false
+        // Shown.
+        model.apply(state, ignored: false, spokenWordSkips: true)
+        // Nothing to ask while paused.
+        #expect(!model.needsSpotifyLookup)
+        // Play.
+        state.isPlaying = true
+        // A playback change, not a new song.
+        #expect(model.apply(state, ignored: false, spokenWordSkips: true) == .playback)
+        // Asked now.
+        #expect(model.needsSpotifyLookup)
+        // Answered.
+        model.noteSpotify(SpotifyTrackState(uri: "u1", isSaved: false))
+        // Not again.
+        #expect(!model.needsSpotifyLookup)
     }
 
     /// Another song forgets the last one's details; another answer for the same song doesn't.
