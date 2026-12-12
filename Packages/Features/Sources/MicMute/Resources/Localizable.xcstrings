@@ -1,7 +1,33 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Controls" : {
 
+    },
+    "Mic Mute" : {
+
+    },
+    "Microphone muted" : {
+
+    },
+    "Microphone on" : {
+
+    },
+    "Mute every microphone with a shortcut or a button on the notch." : {
+
+    },
+    "Mute Microphone" : {
+
+    },
+    "Mute or unmute" : {
+
+    },
+    "Mutes every microphone, including ones plugged in while muted. The header button lights up while they're muted." : {
+
+    },
+    "Show a red microphone beside the notch while muted" : {
+
+    }
   },
   "version" : "1.0"
 }

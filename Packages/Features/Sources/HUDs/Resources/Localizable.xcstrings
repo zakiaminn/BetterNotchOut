@@ -1,7 +1,75 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "16 steps" : {
 
+    },
+    "Brightness %lld%%" : {
+
+    },
+    "Caps Lock" : {
+
+    },
+    "Caps Lock off" : {
+
+    },
+    "Caps Lock on" : {
+
+    },
+    "Display brightness" : {
+
+    },
+    "HUDs" : {
+
+    },
+    "Keyboard backlight" : {
+
+    },
+    "Keyboard brightness %lld%%" : {
+
+    },
+    "Keys that can't be handled here, like volume on a display's speakers, still show the macOS overlay." : {
+
+    },
+    "Level" : {
+
+    },
+    "Look" : {
+
+    },
+    "Muted" : {
+
+    },
+    "Needs the Focus Modes feature to know when a Focus is on." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Play feedback when the volume changes" : {
+
+    },
+    "Quiet while a Focus is on" : {
+
+    },
+    "Replace" : {
+
+    },
+    "Show volume, brightness and keyboard backlight on the notch instead of the macOS overlay." : {
+
+    },
+    "Single bar" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Volume" : {
+
+    },
+    "Volume %lld%%" : {
+
+    }
   },
   "version" : "1.0"
 }

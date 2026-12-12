@@ -1,7 +1,111 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A key is saved in your Keychain." : {
 
+    },
+    "AcoustID" : {
+
+    },
+    "AcoustID didn't answer" : {
+
+    },
+    "AcoustID key" : {
+
+    },
+    "Ask AcoustID when the Shortcut finds nothing" : {
+
+    },
+    "Bookmark" : {
+
+    },
+    "Bookmarks" : {
+
+    },
+    "Choose a Shortcut for Song ID in Settings" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Find out what's playing and keep a history of songs you looked up." : {
+
+    },
+    "Get a free application key at acoustid.org. It's kept in your Keychain." : {
+
+    },
+    "History" : {
+
+    },
+    "Identify" : {
+
+    },
+    "Identify Song" : {
+
+    },
+    "Identify the song" : {
+
+    },
+    "Install Chromaprint's fpcalc to use AcoustID" : {
+
+    },
+    "Listening…" : {
+
+    },
+    "Make a Shortcut with Recognize Music, then output its Title and Artist on two lines. Song ID runs it when you ask." : {
+
+    },
+    "No match found" : {
+
+    },
+    "None" : {
+
+    },
+    "Nothing was heard. Is System Audio Recording on?" : {
+
+    },
+    "Paste your key" : {
+
+    },
+    "Recognition" : {
+
+    },
+    "Records 12 seconds of what your Mac plays (never the microphone), makes a fingerprint with Chromaprint's fpcalc and sends only the fingerprint to acoustid.org. The recording is deleted straight away. Needs fpcalc, a free AcoustID key and System Audio Recording." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove bookmark" : {
+
+    },
+    "Save" : {
+
+    },
+    "Shortcut" : {
+
+    },
+    "Show" : {
+
+    },
+    "Song ID" : {
+
+    },
+    "Songs" : {
+
+    },
+    "Songs you identify show up here. They stay on this Mac." : {
+
+    },
+    "Star a song in the history to keep it here." : {
+
+    },
+    "The Shortcut didn't finish" : {
+
+    },
+    "Up to 500 songs you identified. Bookmarks stay. It all stays on this Mac." : {
+
+    }
   },
   "version" : "1.0"
 }
