@@ -13,13 +13,13 @@ extension Permission {
 
 /// How the app explains those permissions on the Permissions page.
 extension PermissionsCenter {
-    /// Input Monitoring: activity counts and typing sounds (TIME-10, TIME-12), later media keys.
+    /// Input Monitoring: activity counts, typing sounds (TIME-10, TIME-12) and brightness keys for other displays (DISP-03).
     static let inputMonitoringDescriptor = PermissionDescriptor(
         permission: .inputMonitoring,
         title: String(localized: "Input Monitoring", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks and the dictation key. What you type is never recorded or sent.",
+                "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks, the dictation key and brightness keys for other displays. What you type is never recorded or sent.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
@@ -33,13 +33,13 @@ extension PermissionsCenter {
             _ = CGRequestListenEventAccess()
         })
 
-    /// Full Disk Access: the Focus mode list (TIME-09), later notification history.
+    /// Full Disk Access: the Focus mode list (TIME-09) and the uninstaller (SYS-12), later notification history.
     static let fullDiskAccessDescriptor = PermissionDescriptor(
         permission: .fullDiskAccess,
         title: String(localized: "Full Disk Access", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut read which Focus modes you have and which one is on. Nothing else is read.",
+                "Lets BetterNotchOut read which Focus modes you have and which one is on, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
