@@ -68,6 +68,7 @@ public final class DeadlineAlarm {
     }
 }
 
+/// Conversion for APIs that take seconds.
 extension Duration {
     /// The duration in seconds, as a `TimeInterval`.
     public var timeInterval: TimeInterval {

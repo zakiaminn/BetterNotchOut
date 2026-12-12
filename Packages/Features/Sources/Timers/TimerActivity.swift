@@ -15,6 +15,7 @@ enum ShownTimer: Equatable, Sendable {
     case stopwatch
 }
 
+/// What the island's timer activity needs from the timers.
 extension TimersModel {
     /// The timer the island shows, most urgent first: the countdown, then Pomodoro, then the stopwatch.
     var shownTimer: ShownTimer? {

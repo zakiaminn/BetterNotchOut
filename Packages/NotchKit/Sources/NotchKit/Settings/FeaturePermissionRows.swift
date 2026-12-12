@@ -1,6 +1,7 @@
 // SwiftUI provides the row views.
 import SwiftUI
 
+/// Rows a feature's own page can show for the permissions it needs.
 extension FeatureSettingsContext {
     /// One row per permission a feature needs: its state, why it's needed, and buttons to ask
     /// macOS, open the right System Settings pane and restart when the grant needs it.

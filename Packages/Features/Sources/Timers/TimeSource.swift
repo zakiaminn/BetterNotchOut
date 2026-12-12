@@ -60,6 +60,7 @@ enum ClockBridge {
     }
 }
 
+/// Minute-based helpers for timer lengths.
 extension Duration {
     /// A duration of a whole number of minutes.
     /// - Parameter minutes: The number of minutes.

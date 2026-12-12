@@ -3,6 +3,7 @@ import CoreGraphics
 // Foundation provides FileManager and URL.
 import Foundation
 
+/// The permissions keyboard, mouse and Focus features need.
 extension Permission {
     /// Privacy & Security → Input Monitoring: needed to see key presses.
     public static let inputMonitoring = Permission("inputMonitoring")
@@ -10,6 +11,7 @@ extension Permission {
     public static let fullDiskAccess = Permission("fullDiskAccess")
 }
 
+/// How the app explains those permissions on the Permissions page.
 extension PermissionsCenter {
     /// Input Monitoring: activity counts and typing sounds (TIME-10, TIME-12), later media keys.
     static let inputMonitoringDescriptor = PermissionDescriptor(

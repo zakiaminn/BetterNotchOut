@@ -158,6 +158,7 @@ struct TimerEngineTests {
             guard let deadline = pomodoro.countdown.deadline else {
                 // Should never happen.
                 Issue.record("no deadline")
+                // Nothing more to check.
                 return
             }
             // Notice the end 300 ms late.

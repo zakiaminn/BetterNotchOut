@@ -520,6 +520,7 @@ public final class EventTapCenter {
     }
 }
 
+/// Event-tap subscriptions that the feature's ledger releases.
 extension FeatureContext {
     /// Subscribes to the shared event tap until the feature stops.
     /// - Parameters:
