@@ -126,7 +126,8 @@ for signed in "${SIGNED[@]}"; do
     fi
 done
 # The helper has a name of its own, so nothing signed as the app can pass for it or the other way round.
-if [[ -d Helper ]] && ! codesign -dv "$HELPER" 2>&1 | grep -q '^Identifier=io.github.zakiaminn.betternotchout.helper$'; then
+# Read to the end (no grep -q), or codesign could fail on the closed pipe.
+if [[ -d Helper && "$(codesign -dv "$HELPER" 2>&1 | sed -n 's/^Identifier=//p')" != "$(basename "$HELPER")" ]]; then
     # Explain.
     echo "error: the helper is signed with the wrong identifier" >&2
     # Fail.
