@@ -24,7 +24,7 @@ extension PermissionDescriptor {
         title: String(localized: "Screen Recording", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut take the screenshots and recordings you ask for, and read QR codes and text from the area you pick. Nothing leaves your Mac unless you ask.",
+                "Lets BetterNotchOut take the screenshots and recordings you ask for, read QR codes and text from the area you pick, and show pictures of your windows when you switch between them. Nothing leaves your Mac unless you ask.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
             ?? settingsApp,
@@ -66,7 +66,7 @@ extension PermissionDescriptor {
         title: String(localized: "Microphone", bundle: .module),
         reason: String(
             localized:
-                "Adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make.",
+                "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
             ?? settingsApp,
@@ -88,7 +88,7 @@ extension PermissionDescriptor {
         title: String(localized: "Speech Recognition", bundle: .module),
         reason: String(
             localized:
-                "Lets the teleprompter scroll as you read. Speech is recognized on this Mac and never sent anywhere.",
+                "Types what you dictate and scrolls the teleprompter as you read. Speech is recognized on this Mac and never sent anywhere.",
             bundle: .module),
         settingsURL: URL(
             string: "x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition")
