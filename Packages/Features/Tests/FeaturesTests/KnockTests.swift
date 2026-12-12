@@ -62,16 +62,22 @@ struct KnockTests {
         for step in 0..<Int(length * 200) {
             // Now.
             let time = Double(step) / 200
-            // Pushes that are over.
-            while first < pushes.count, time - pushes[first].time > 0.6 { first += 1 }
-            // One g down, and the sensor's noise.
-            var z = -1 + Double.random(in: -0.002...0.002, using: &dice)
-            // Those ringing now.
-            for push in pushes[first...].prefix(while: { $0.time <= time }) {
+            // Pushes that are over: after ten time constants nothing is left of them.
+            while first < pushes.count, time - pushes[first].time > pushes[first].decay * 10 { first += 1 }
+            // One g down, and the sensor's noise: up to two thousandths of a g either way.
+            var z = -1 + (Double(dice.next() >> 11) / 0x1p53 - 0.5) * 0.004
+            // Those ringing now, from the oldest.
+            var ringing = first
+            // Until the first that's still to come.
+            while ringing < pushes.count, pushes[ringing].time <= time {
+                // This one.
+                let push = pushes[ringing]
                 // Since it began.
                 let age = time - push.time
                 // Ringing.
                 z += push.strength * exp(-age / push.decay) * cos(2 * .pi * 60 * age)
+                // The next.
+                ringing += 1
             }
             // One sample.
             if let knock = detector.feed(MotionSample(time: time, x: 0, y: 0, z: z)) { knocks.append(knock) }

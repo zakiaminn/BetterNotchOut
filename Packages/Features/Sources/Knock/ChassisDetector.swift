@@ -69,8 +69,8 @@ struct ChassisDetector: Sendable {
         strongest = max(strongest, strength)
         // What's too old to matter.
         let oldest = sample.time - Self.stillness
-        // Dropped from the front.
-        recent.removeAll { $0.time < oldest }
+        // Dropped from the front, where the oldest are: looking at all of them 200 times a second costs more.
+        while let first = recent.first, first.time < oldest { recent.removeFirst() }
         // Kept for the next ones.
         defer { recent.append((sample.time, strength)) }
         // A push being looked at.
