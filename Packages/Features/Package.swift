@@ -62,7 +62,11 @@ let featureExtras: [String: [Target.Dependency]] = [
     "Clipboard": [
         .product(name: "GRDB", package: "GRDB.swift"),
         .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
-    ]
+    ],
+    // The palette answers sums, searches the web and translates with the rules those features have.
+    "Palette": ["Calculator", "QuickSearch", "Translate"],
+    // Selected text is searched and translated the same way.
+    "TextActions": ["QuickSearch", "Translate"],
 ]
 
 /// The Features package: one target per feature, plus a `Features` umbrella the app links.
