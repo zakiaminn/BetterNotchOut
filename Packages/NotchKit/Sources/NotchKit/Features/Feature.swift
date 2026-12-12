@@ -128,6 +128,8 @@ public final class FeatureContext {
     /// The cards running features offer to the Home tab (HOME-02). Add cards with
     /// `addHomeCard(_:)`; the Home feature reads the registry to lay them out.
     public let homeCards: HomeCardRegistry
+    /// Every command the palette, knocks and the wheel can run. Offer your own with `addCommands(_:)`.
+    public let commands: CommandRegistry
 
     /// Creates a context.
     /// - Parameters:
@@ -139,6 +141,7 @@ public final class FeatureContext {
     ///   - status: The shared status registry.
     ///   - activities: The shared activity center.
     ///   - homeCards: The shared Home card registry.
+    ///   - commands: The shared command registry.
     public init(
         featureID: FeatureID,
         settings: SettingsStore,
@@ -147,7 +150,8 @@ public final class FeatureContext {
         buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
         status: StatusRegistry = StatusRegistry(),
         activities: ActivityCenter = ActivityCenter(),
-        homeCards: HomeCardRegistry = HomeCardRegistry()
+        homeCards: HomeCardRegistry = HomeCardRegistry(),
+        commands: CommandRegistry = CommandRegistry()
     ) {
         // Remember the owner.
         self.featureID = featureID
@@ -169,6 +173,8 @@ public final class FeatureContext {
         self.activities = activities
         // Share the Home card registry.
         self.homeCards = homeCards
+        // Share the command registry.
+        self.commands = commands
     }
 
     /// Adds a tab to the open island; it's removed automatically when the feature stops.
@@ -279,10 +285,25 @@ public final class FeatureContext {
 
     /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,
     /// a file dragged onto the island). Unlike the tab's shortcut it never closes the island.
-    /// - Parameter tabID: The tab.
-    public func openTab(_ tabID: String) {
+    /// - Parameters:
+    ///   - tabID: The tab.
+    ///   - takesTyping: Give the tab the keyboard at once, for tabs that are a text field.
+    public func openTab(_ tabID: String, takesTyping: Bool = false) {
         // Hand it to the displays.
         activities.requestOpenTab(tabID)
+        // Then the keyboard.
+        if takesTyping { activities.requestTyping() }
+    }
+
+    /// Makes ⌘K run something while the island is open; removed when the feature stops.
+    /// - Parameter handler: What ⌘K does.
+    /// - Returns: A ledger token, to give ⌘K back early.
+    @discardableResult
+    public func onPaletteKey(_ handler: @escaping @MainActor () -> Void) -> ResourceLedger.Token {
+        // Install it.
+        activities.paletteKeyHandler = handler
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.paletteKeyHandler = nil }
     }
 
     /// Closes the island under the pointer, e.g. after pasting from it so the result shows.
