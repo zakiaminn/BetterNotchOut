@@ -1,3 +1,5 @@
+// NotchUI provides the island's notes.
+import NotchUI
 // Observation provides the @Observable macro.
 import Observation
 // SwiftUI provides the settings row.
@@ -29,6 +31,8 @@ public final class HelperController {
     @ObservationIgnored private let helper: any PrivilegedHelping
     /// Who wants to hear that the helper let go of everything.
     @ObservationIgnored private var lossHandlers: [UUID: @MainActor () -> Void] = [:]
+    /// Who wants to hear that the helper was installed.
+    @ObservationIgnored private var installHandlers: [UUID: @MainActor () -> Void] = [:]
     /// Listens for losses, while anyone wants to hear.
     @ObservationIgnored private var lossTask: Task<Void, Never>?
 
@@ -64,6 +68,23 @@ public final class HelperController {
                         "BetterNotchOut wants to install its helper, which sets the charge limit, fans and Low Power Mode.",
                     bundle: .module))
         }
+        // It didn't happen, or the prompt was closed.
+        guard isInstalled, problem == nil else { return }
+        // Everyone who waited for it.
+        for handler in installHandlers.values { handler() }
+    }
+
+    /// Runs `handler` each time the helper was installed or updated, so settings made before can be
+    /// sent to it.
+    /// - Parameter handler: What to do then.
+    /// - Returns: Cancel it to stop listening.
+    public func onInstall(perform handler: @escaping @MainActor () -> Void) -> ChangeSubscription {
+        // A key for this listener.
+        let id = UUID()
+        // Added.
+        installHandlers[id] = handler
+        // Cancelling removes it.
+        return ChangeSubscription { [weak self] in self?.installHandlers[id] = nil }
     }
 
     /// Removes the helper and puts back everything it changed. macOS asks for the password.
@@ -203,6 +224,42 @@ extension FeatureSettingsContext {
     }
 }
 
+/// What a feature's tab shows while the helper isn't there: what's missing, and a button for it.
+public struct HelperNotice: View {
+    /// The helper.
+    private let controller: HelperController
+
+    /// Creates the notice.
+    /// - Parameter controller: The helper.
+    public init(controller: HelperController) {
+        // Kept.
+        self.controller = controller
+    }
+
+    /// The words and the button.
+    public var body: some View {
+        // Under each other.
+        VStack(alignment: .leading, spacing: 8) {
+            // Why nothing works yet.
+            IslandNote(
+                Text(
+                    "This needs the helper, a small program that runs as administrator. You can remove it in Settings at any time.",
+                    bundle: .module))
+            // Side by side.
+            HStack(spacing: 8) {
+                // macOS asks for the password next.
+                Button(HelperRow.installTitle(for: controller.installation)) { Task { await controller.install() } }
+                    // Compact.
+                    .controlSize(.small).disabled(controller.isWorking)
+                // Waiting for the password.
+                if controller.isWorking { ProgressView().controlSize(.small) }
+            }
+            // What went wrong.
+            if let problem = controller.problem { IslandNote(Text(problem)) }
+        }
+    }
+}
+
 /// The helper's state, why it's needed, and its buttons.
 struct HelperRow: View {
     /// The helper.
@@ -221,7 +278,7 @@ struct HelperRow: View {
                 // Install or update.
                 if controller.installation != .installed {
                     // macOS asks for the password next.
-                    Button(installTitle) { Task { await controller.install() } }
+                    Button(Self.installTitle(for: controller.installation)) { Task { await controller.install() } }
                 }
                 // Remove.
                 if controller.installation != .missing {
@@ -261,9 +318,10 @@ struct HelperRow: View {
     }
 
     /// Install, or update one from another build.
-    private var installTitle: String {
+    /// - Parameter installation: What's there.
+    static func installTitle(for installation: HelperInstallation) -> String {
         // By state.
-        controller.installation == .outdated
+        installation == .outdated
             ? String(localized: "Update…", bundle: .module) : String(localized: "Install…", bundle: .module)
     }
 

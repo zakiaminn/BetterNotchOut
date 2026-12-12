@@ -21,12 +21,28 @@ struct HelperControllerTests {
         await controller.refresh()
         // Nothing to talk to.
         #expect(!controller.isInstalled && controller.status == nil)
+        // How often an installation was announced.
+        var installations = 0
+        // Listen.
+        let subscription = controller.onInstall { installations += 1 }
+        // Stops at the end.
+        defer { subscription.cancel() }
+        // A password nobody typed.
+        await helper.fail(with: .refused)
+        // Asked.
+        await controller.install()
+        // Not there, with the reason.
+        #expect(!controller.isInstalled && controller.problem != nil && installations == 0)
+        // Typed this time.
+        await helper.fail(with: nil)
         // A command says why it can't.
         #expect(await controller.perform(.chargeFully) == .notInstalled)
         // Installed.
         await controller.install()
         // There, and answering.
         #expect(controller.isInstalled && controller.status != nil && controller.problem == nil)
+        // Announced.
+        #expect(installations == 1)
         // A command arrives.
         #expect(await controller.perform(.lowPowerMode(true)) == nil)
         // Exactly once.
