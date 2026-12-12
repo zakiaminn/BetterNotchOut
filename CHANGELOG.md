@@ -1,0 +1,13 @@
+# Changelog
+
+What changed in each release. `Scripts/release.sh` copies a version's part onto its release page.
+
+## 0.1.0
+
+The first beta. Expect rough edges, and please [open an issue](https://github.com/zakiaminn/BetterNotchOut/issues) when you find one.
+
+- An island around the notch that opens into a panel of tools. Displays without a notch get a floating pill.
+- Home, Now Playing and Calendar are on from the start. Everything else is off until you turn it on in Settings → Features: timers, clipboard history, a file shelf, volume and brightness popups, window snapping, screenshots, a system monitor and more.
+- Many features have only been tried on one Mac, a 14-inch MacBook Pro with an M1 Pro on macOS 26. Intel Macs and external displays haven't been tested yet.
+- The charge limit, fan speeds, Low Power Mode and staying awake with the lid closed need a helper that isn't part of this release.
+- There's no automatic updating yet. To update, download the new version and replace the app. Your settings and permissions stay.
