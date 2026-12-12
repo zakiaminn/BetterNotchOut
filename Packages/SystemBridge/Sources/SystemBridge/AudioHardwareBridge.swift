@@ -328,6 +328,21 @@ public final class CoreAudioHardware: AudioHardware {
             // A device's mute.
             case .mute(let id, let direction): (id, kAudioDevicePropertyMute, direction.scope)
             }
+        // Listen on the main queue.
+        return Self.listen(object, selector: selector, scope: scope, handler: handler)
+    }
+
+    /// Calls `handler` on the main actor whenever a property changes, until the observation is
+    /// cancelled.
+    /// - Parameters:
+    ///   - object: The object.
+    ///   - selector: The property.
+    ///   - scope: Its scope.
+    ///   - handler: Runs on the main actor.
+    static func listen(
+        _ object: AudioObjectID, selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope,
+        handler: @escaping @MainActor () -> Void
+    ) -> AudioObservation {
         // The address.
         var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
         // The block Core Audio calls, on the main queue.
@@ -404,7 +419,7 @@ public final class CoreAudioHardware: AudioHardware {
     ///   - id: The object.
     ///   - selector: The property.
     ///   - scope: Its scope.
-    private static func value<Value: BitwiseCopyable>(
+    nonisolated static func value<Value: BitwiseCopyable>(
         _ id: AudioObjectID, selector: AudioObjectPropertySelector,
         scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
     ) -> Value? {
@@ -428,7 +443,7 @@ public final class CoreAudioHardware: AudioHardware {
     /// - Parameters:
     ///   - id: The object.
     ///   - selector: The property.
-    private static func array<Element: BitwiseCopyable>(_ id: AudioObjectID, selector: AudioObjectPropertySelector) -> [Element] {
+    nonisolated static func array<Element: BitwiseCopyable>(_ id: AudioObjectID, selector: AudioObjectPropertySelector) -> [Element] {
         // The property.
         var address = AudioObjectPropertyAddress(
             mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
@@ -460,7 +475,7 @@ public final class CoreAudioHardware: AudioHardware {
     /// - Parameters:
     ///   - id: The object.
     ///   - selector: The property.
-    private static func string(_ id: AudioObjectID, selector: AudioObjectPropertySelector) -> String? {
+    nonisolated static func string(_ id: AudioObjectID, selector: AudioObjectPropertySelector) -> String? {
         // The property.
         var address = AudioObjectPropertyAddress(
             mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
