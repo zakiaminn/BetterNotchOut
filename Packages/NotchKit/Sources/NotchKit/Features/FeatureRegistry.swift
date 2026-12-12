@@ -170,6 +170,8 @@ public final class FeatureRegistry {
         await reconcileTask?.value
         // Stop each running feature.
         for id in active.keys.sorted() {
+            // Not switched off, just leaving.
+            active[id]?.context.isQuitting = true
             // Stop and check its ledger.
             await stopFeature(id)
         }

@@ -115,6 +115,10 @@ public final class FeatureContext {
     public let permissions: PermissionsCenter
     /// The feature's own log category.
     public let logger: Logger
+    /// Whether `stop()` is called because the app quits rather than because the feature was switched
+    /// off. Only for the rare thing that should outlive the app, like a charge limit; everything else
+    /// stops the same way either time. The registry sets it.
+    public var isQuitting = false
     /// Where tabs are registered.
     private let tabs: TabRegistry
     /// Where header buttons are registered.
