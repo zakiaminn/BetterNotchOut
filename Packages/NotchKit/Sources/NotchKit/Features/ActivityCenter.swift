@@ -197,6 +197,10 @@ public final class ActivityCenter {
     @ObservationIgnored public var popupHandler: (@MainActor (IslandPopup) -> Void)?
     /// Opens the island under the pointer on a tab; set by the app, nil in tests.
     @ObservationIgnored public var openTabHandler: (@MainActor (String) -> Void)?
+    /// What ⌘K does while the island is open; set by the palette while it's on, nil otherwise.
+    @ObservationIgnored public var paletteKeyHandler: (@MainActor () -> Void)?
+    /// Gives the open island under the pointer the keyboard; set by the app, nil in tests.
+    @ObservationIgnored public var typingHandler: (@MainActor () -> Void)?
     /// Closes the island under the pointer; set by the app, nil in tests.
     @ObservationIgnored public var closeIslandHandler: (@MainActor () -> Void)?
     /// Where files dragged onto the island go (FILE-01), or nil when no feature takes them.

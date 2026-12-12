@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Apps" : {
+
+    },
+    "Bring the window to the front" : {
+
+    },
+    "Hold" : {
+
+    },
+    "Hold ⌃⌥ and drag anywhere in a window to move it, or right-drag to resize it." : {
+
+    },
+    "Keys" : {
+
+    },
+    "Leave these apps alone" : {
+
+    },
+    "Move Windows Anywhere" : {
+
+    },
+    "Move without clicking" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Resize with the right button" : {
+
+    },
+    "The corner nearest the pointer follows it; the opposite one stays." : {
+
+    },
+    "The window under the pointer follows it while the keys are held." : {
+
+    },
+    "Then drag anywhere in a window, without aiming for its title bar." : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -84,6 +84,8 @@ public final class IslandController {
     /// Called when something the layout depends on changed (selected tab, a corner drag); the
     /// owner recomputes the layout and hands it back through `applyLayout`.
     @ObservationIgnored public var onNeedsLayout: ((_ animated: Bool) -> Void)?
+    /// What ⌘K does while open, asked each time the island opens; nil leaves ⌘K to the front app.
+    @ObservationIgnored public var onPaletteKey: (() -> (@MainActor () -> Void)?)?
     /// Picks the tab to open on (CORE-06); nil keeps the current one.
     @ObservationIgnored public var tabOnOpen: (() -> String?)?
     /// The tab IDs keyboard and swipe navigation steps through, in order (CORE-07).
@@ -767,6 +769,12 @@ public final class IslandController {
         }
     }
 
+    /// A text field in the island took the keyboard: ← and → move its cursor instead of the tabs.
+    public func typingBegan() {
+        // Given back until the island opens again.
+        input.releaseArrows()
+    }
+
     /// Installs open-only machinery: input monitors and the idle countdown.
     /// - Parameter intentional: Opened by a click, shortcut or swipe rather than by hovering, so
     ///   the tab keys are wanted.
@@ -796,6 +804,8 @@ public final class IslandController {
                     self?.stepTab(offset)
                 }
             }
+            // ⌘K opens the palette, when it's on and the island was opened on purpose.
+            if intentional { handlers.onPalette = onPaletteKey?() }
             // Start watching.
             input.start(handlers)
             // Remember they're installed.

@@ -42,6 +42,8 @@ public final class IslandServices {
     public let activities: ActivityCenter
     /// Cards running features offer to the Home tab (HOME-02).
     public let homeCards: HomeCardRegistry
+    /// Commands the palette, knocks and the wheel can run.
+    public let commands: CommandRegistry
     /// App-level actions.
     public let actions: IslandActions
 
@@ -54,6 +56,7 @@ public final class IslandServices {
     ///   - status: The status registry.
     ///   - activities: The activity center.
     ///   - homeCards: The Home card registry.
+    ///   - commands: The command registry.
     ///   - actions: App-level actions.
     public init(
         settings: SettingsStore,
@@ -63,6 +66,7 @@ public final class IslandServices {
         status: StatusRegistry,
         activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry(),
+        commands: CommandRegistry = CommandRegistry(),
         actions: IslandActions
     ) {
         // Store the settings.
@@ -79,6 +83,8 @@ public final class IslandServices {
         self.activities = activities
         // Store the Home cards.
         self.homeCards = homeCards
+        // Store the commands.
+        self.commands = commands
         // Store the actions.
         self.actions = actions
         // The core's own header buttons.

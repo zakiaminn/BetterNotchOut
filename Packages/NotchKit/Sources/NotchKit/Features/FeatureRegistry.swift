@@ -58,6 +58,8 @@ public final class FeatureRegistry {
     @ObservationIgnored private let activities: ActivityCenter
     /// The shared Home card registry.
     @ObservationIgnored private let homeCards: HomeCardRegistry
+    /// The shared command registry.
+    @ObservationIgnored private let commands: CommandRegistry
     /// The reconcile pass in flight, so passes never interleave.
     @ObservationIgnored private var reconcileTask: Task<Void, Never>?
     /// Re-reconciles when permissions change.
@@ -73,6 +75,7 @@ public final class FeatureRegistry {
     ///   - status: The shared status registry handed to each feature's context.
     ///   - activities: The shared activity center handed to each feature's context.
     ///   - homeCards: The shared Home card registry handed to each feature's context.
+    ///   - commands: The shared command registry handed to each feature's context.
     public init(
         featureTypes: [any Feature.Type],
         settings: SettingsStore,
@@ -81,7 +84,8 @@ public final class FeatureRegistry {
         buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
         status: StatusRegistry = StatusRegistry(),
         activities: ActivityCenter = ActivityCenter(),
-        homeCards: HomeCardRegistry = HomeCardRegistry()
+        homeCards: HomeCardRegistry = HomeCardRegistry(),
+        commands: CommandRegistry = CommandRegistry()
     ) {
         // Keep a stable order for Settings.
         self.featureTypes = featureTypes.sorted { $0.id < $1.id }
@@ -99,6 +103,8 @@ public final class FeatureRegistry {
         self.activities = activities
         // Keep the Home card registry.
         self.homeCards = homeCards
+        // Store the commands.
+        self.commands = commands
     }
 
     /// The on/off setting for a feature: `feature.<id>.enabled`.
@@ -224,7 +230,7 @@ public final class FeatureRegistry {
         // A fresh context with an empty ledger.
         let context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions, tabs: tabs, buttons: buttons, status: status,
-            activities: activities, homeCards: homeCards)
+            activities: activities, homeCards: homeCards, commands: commands)
         // Construct the instance (cheap by contract).
         let feature = type.init(context: context)
         // Show progress in Settings.

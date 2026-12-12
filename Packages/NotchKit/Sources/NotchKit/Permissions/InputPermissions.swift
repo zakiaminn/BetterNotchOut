@@ -19,7 +19,7 @@ extension PermissionsCenter {
         title: String(localized: "Input Monitoring", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut notice key presses for typing sounds and activity counts. It only counts them and never records what you type.",
+                "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks and the dictation key. What you type is never recorded or sent.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),

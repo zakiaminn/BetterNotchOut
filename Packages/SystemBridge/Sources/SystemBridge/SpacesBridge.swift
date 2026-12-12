@@ -4,15 +4,98 @@ import ColorSync
 import CoreGraphics
 // Foundation provides OperatingSystemVersion and UserDefaults.
 import Foundation
+// os provides the test double's lock.
+import os
 
-/// Asks the window server which displays are showing a full-screen Space (BEH-03).
+/// One Space: a desktop, or a full-screen app's.
+public struct DesktopSpace: Equatable, Sendable, Identifiable {
+    /// The window server's number; changes when the Mac restarts.
+    public let id: UInt64
+    /// Its permanent name in the window server's preferences; the very first desktop may have none.
+    public let uuid: String
+    /// Whether a full-screen app fills it.
+    public let isFullScreen: Bool
+
+    /// Describes a Space.
+    /// - Parameters:
+    ///   - id: The window server's number.
+    ///   - uuid: Its permanent name.
+    ///   - isFullScreen: Whether a full-screen app fills it.
+    public init(id: UInt64, uuid: String, isFullScreen: Bool = false) {
+        // The number.
+        self.id = id
+        // The name.
+        self.uuid = uuid
+        // The kind.
+        self.isFullScreen = isFullScreen
+    }
+}
+
+/// A display's Spaces, left to right as Mission Control shows them.
+public struct DisplaySpaces: Equatable, Sendable {
+    /// The display's UUID, or "Main" when displays share Spaces.
+    public let display: String
+    /// Its Spaces.
+    public let spaces: [DesktopSpace]
+    /// The one on screen.
+    public let current: UInt64
+
+    /// Describes a display's Spaces.
+    /// - Parameters:
+    ///   - display: The display's UUID.
+    ///   - spaces: Its Spaces.
+    ///   - current: The one on screen.
+    public init(display: String, spaces: [DesktopSpace], current: UInt64) {
+        // The display.
+        self.display = display
+        // Its Spaces.
+        self.spaces = spaces
+        // The one shown.
+        self.current = current
+    }
+}
+
+/// Lists the Spaces.
+public protocol SpaceListing: Sendable {
+    /// Every display's Spaces, or nil when they can't be read on this macOS.
+    func displays() async -> [DisplaySpaces]?
+}
+
+/// Spaces that exist only in a test.
+public final class MemorySpaces: SpaceListing {
+    /// The Spaces, guarded by a lock.
+    private let state: OSAllocatedUnfairLock<[DisplaySpaces]?>
+
+    /// Creates the double.
+    /// - Parameter displays: The Spaces; nil acts like an unavailable bridge.
+    public init(_ displays: [DisplaySpaces]?) {
+        // Kept.
+        state = OSAllocatedUnfairLock(initialState: displays)
+    }
+
+    /// Changes the Spaces.
+    /// - Parameter displays: The new ones.
+    public func set(_ displays: [DisplaySpaces]?) {
+        // Replaced.
+        state.withLock { $0 = displays }
+    }
+
+    /// The Spaces as set.
+    public func displays() async -> [DisplaySpaces]? {
+        // Read safely.
+        state.withLock { $0 }
+    }
+}
+
+/// Asks the window server which Spaces exist, which is on screen, and which displays are showing a
+/// full-screen Space (WIN-05, BEH-03). It only reads: switching is done with the user's own shortcuts.
 ///
 /// Window frames alone can't tell: on a notched Mac a full-screen app's window stops below the
 /// camera housing, exactly where a zoomed window with a hidden Dock would. SkyLight's
 /// `SLSCopyManagedDisplaySpaces` reports each display's current Space and its type, where 4 means
 /// full screen. Like every private bridge it's an actor, checks its kill switch, the macOS version
 /// and the symbols, and reports why it's unavailable instead of crashing.
-public actor SpacesBridge {
+public actor SpacesBridge: SpaceListing {
     /// The shared instance.
     public static let shared = SpacesBridge()
 
@@ -22,6 +105,8 @@ public actor SpacesBridge {
     /// The oldest macOS this bridge has been checked on.
     public static let minimumSystem = OperatingSystemVersion(majorVersion: 14, minorVersion: 0, patchVersion: 0)
 
+    /// The Space type SkyLight uses for ordinary desktops.
+    static let desktopSpaceType = 0
     /// The Space type SkyLight uses for full-screen Spaces.
     static let fullScreenSpaceType = 4
 
@@ -78,6 +163,44 @@ public actor SpacesBridge {
         guard copySpaces != nil else { return .symbolMissing(name: "SLSCopyManagedDisplaySpaces") }
         // Everything checked out.
         return .available
+    }
+
+    /// Every display's Spaces; nil when the bridge is unavailable or the answer has changed shape.
+    public func displays() -> [DisplaySpaces]? {
+        // Run every check first; they also load and cache the functions.
+        guard availability().isAvailable, let mainConnection, let copySpaces else { return nil }
+        // One entry per display (or a single "Main" entry when displays share Spaces).
+        guard let array = copySpaces(mainConnection())?.takeRetainedValue() as? [[String: Any]] else { return nil }
+        // Hand the parsing to the pure helper.
+        return Self.parse(array)
+    }
+
+    /// Reads SkyLight's answer. Pure, so it's unit-tested.
+    /// - Parameter entries: SkyLight's array of per-display dictionaries.
+    /// - Returns: The Spaces, or nil when no entry has the expected shape.
+    static func parse(_ entries: [[String: Any]]) -> [DisplaySpaces]? {
+        // Each display we understand.
+        let displays = entries.compactMap { entry -> DisplaySpaces? in
+            // Its name, its Spaces and the one on screen.
+            guard let display = entry["Display Identifier"] as? String,
+                let list = entry["Spaces"] as? [[String: Any]],
+                let current = (entry["Current Space"] as? [String: Any])?["id64"] as? UInt64
+            else { return nil }
+            // Desktops and full-screen apps; anything else isn't something a person switches to.
+            let spaces = list.compactMap { space -> DesktopSpace? in
+                // Its number and kind.
+                guard let id = space["id64"] as? UInt64, let type = space["type"] as? Int,
+                    type == desktopSpaceType || type == fullScreenSpaceType
+                else { return nil }
+                // Described.
+                return DesktopSpace(
+                    id: id, uuid: space["uuid"] as? String ?? "", isFullScreen: type == fullScreenSpaceType)
+            }
+            // Put together.
+            return DisplaySpaces(display: display, spaces: spaces, current: current)
+        }
+        // Nothing recognizable means the format changed.
+        return displays.isEmpty ? nil : displays
     }
 
     /// The displays, out of those given, whose current Space is a full-screen app's; nil when the

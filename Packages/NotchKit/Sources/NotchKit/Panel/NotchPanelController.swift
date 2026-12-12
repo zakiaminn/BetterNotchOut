@@ -34,6 +34,8 @@ final class NotchPanelController {
         hostingView = IslandHostingView(rootView: IslandRootView(island: island, services: services))
         // Put the host in the window.
         panel.contentView = hostingView
+        // Typing in the island takes the arrows back from tab switching.
+        panel.onBecomeKey = { [weak island] in island?.typingBegan() }
         // The pose moves on the refreshes of whichever display shows this window.
         island.pose.frameSource = DisplayLinkFrameSource(view: hostingView)
         // Enter/exit events trigger a geometry check rather than being trusted as they are.
@@ -126,6 +128,17 @@ final class NotchPanelController {
             // Show without activating the app.
             panel.orderFrontRegardless()
         }
+    }
+
+    /// Takes the keyboard now instead of waiting for a click in a text field. The front app stays
+    /// active (the panel doesn't activate ours) and gets typing back when the island closes.
+    func takeKeyFocus() {
+        // Only while open.
+        guard island.state == .open else { return }
+        // Allowed.
+        panel.allowsKeyFocus = true
+        // Taken.
+        panel.makeKey()
     }
 
     /// Lets text fields take typing only while the island is open, and hands typing back to the

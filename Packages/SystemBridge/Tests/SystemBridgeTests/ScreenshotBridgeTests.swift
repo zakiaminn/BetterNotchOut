@@ -40,4 +40,36 @@ struct ScreenshotBridgeTests {
         // Refuses.
         await #expect(throws: ScreenshotError.notAllowed) { try await refused.capture(area: .zero) }
     }
+
+    /// Small pictures keep their shape, never grow, and windows that can't be captured are left out.
+    @Test func previews() async throws {
+        // A wide window.
+        #expect(
+            ScreenCaptureKitCapturer.previewSize(of: CGSize(width: 1600, height: 900), longestSide: 400)
+                == CGSize(width: 400, height: 225))
+        // A small one stays.
+        #expect(
+            ScreenCaptureKitCapturer.previewSize(of: CGSize(width: 200, height: 100), longestSide: 400)
+                == CGSize(width: 200, height: 100))
+        // Nothing at all.
+        #expect(
+            ScreenCaptureKitCapturer.previewSize(of: .zero, longestSide: 400) == CGSize(width: 1, height: 1))
+        // A one-pixel picture.
+        let context = CGContext(
+            data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        // Its image.
+        let image = try #require(context?.makeImage())
+        // Window 3 is gone.
+        let capturer = MemoryScreenCapturer(
+            areaImage: { _ in image },
+            windowImage: { window in
+                // Gone.
+                guard window != 3 else { throw ScreenshotError.nothingToCapture }
+                // There.
+                return image
+            })
+        // Only the others.
+        #expect(await capturer.previews(of: [1, 3, 2], longestSide: 100).keys.sorted() == [1, 2])
+    }
 }

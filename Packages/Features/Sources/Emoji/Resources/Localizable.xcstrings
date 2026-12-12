@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Clear" : {
+
+    },
+    "Clear recent emoji" : {
+
+    },
+    "Copied %@" : {
+
+    },
+    "Emoji" : {
+
+    },
+    "Find an emoji by name and type it into any app." : {
+
+    },
+    "No emoji called “%@”." : {
+
+    },
+    "Open the emoji picker" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Picker" : {
+
+    },
+    "Search emoji" : {
+
+    },
+    "Skin tone" : {
+
+    }
+  },
+  "version" : "1.0"
+}
