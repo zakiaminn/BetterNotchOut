@@ -4,6 +4,8 @@ import AppKit
 import EventKit
 // Foundation provides dates.
 import Foundation
+// NotchKit provides the calendars and reminders access check.
+import NotchKit
 
 /// The user's macOS calendars and reminders (accounts from System Settings → Internet Accounts:
 /// iCloud, Google, Outlook/Exchange, and local calendars).
@@ -62,8 +64,8 @@ enum CalendarStoreError: Error, LocalizedError {
 actor SystemCalendarStore: CalendarStoring {
     /// EventKit's database; replaced after access is first granted so it sees the calendars.
     private var store = EKEventStore()
-    /// Whether the current store was made after access was granted.
-    private var storeHasAccess = false
+    /// What was already granted when the current store was made.
+    private var storeAccess: Set<EKEntityType> = []
 
     /// Creates the store; nothing is read and nothing is asked until a method runs.
     init() {}
@@ -82,29 +84,34 @@ actor SystemCalendarStore: CalendarStoring {
         }
     }
 
-    /// The store to read from, remade once after access is granted.
-    private func readyStore() -> EKEventStore {
-        // A store made before the grant doesn't see calendars.
-        if !storeHasAccess && EKEventStore.authorizationStatus(for: .event) == .fullAccess {
-            // A fresh store.
-            store = EKEventStore()
-            // Remember it.
-            storeHasAccess = true
+    /// Reads the current access, and remakes the store when something was just granted.
+    /// - Parameter entity: Events or reminders.
+    private func access(to entity: EKEntityType) async -> CalendarAccess {
+        // The shared check knows about answers given while the app runs.
+        let access = Self.access(await EventKitAccess.shared.status(for: entity))
+        // Not allowed.
+        guard access == .granted else {
+            // A later grant needs a new store again.
+            storeAccess.remove(entity)
+            // Done.
+            return access
         }
-        // Use it.
-        return store
+        // A store made before the grant doesn't see what it covers.
+        if storeAccess.insert(entity).inserted { store = EKEventStore() }
+        // Allowed.
+        return access
     }
 
     /// Whether events may be read.
     func eventAccess() async -> CalendarAccess {
-        // Ask EventKit; this never prompts.
-        Self.access(EKEventStore.authorizationStatus(for: .event))
+        // Calendars.
+        await access(to: .event)
     }
 
     /// Whether reminders may be read.
     func reminderAccess() async -> CalendarAccess {
-        // Ask EventKit; this never prompts.
-        Self.access(EKEventStore.authorizationStatus(for: .reminder))
+        // Reminders.
+        await access(to: .reminder)
     }
 
     /// "#RRGGBB" for a calendar's color.
@@ -123,7 +130,7 @@ actor SystemCalendarStore: CalendarStoring {
         // Nothing without access.
         guard await eventAccess() == .granted else { return [] }
         // The store.
-        let store = readyStore()
+        let store = self.store
         // Each calendar.
         return store.calendars(for: .event).map { calendar in
             // Ours.
@@ -139,7 +146,7 @@ actor SystemCalendarStore: CalendarStoring {
         // Nothing without access.
         guard await eventAccess() == .granted else { return nil }
         // EventKit's default.
-        return readyStore().defaultCalendarForNewEvents?.calendarIdentifier
+        return store.defaultCalendarForNewEvents?.calendarIdentifier
     }
 
     /// Event occurrences overlapping an interval.
@@ -148,7 +155,7 @@ actor SystemCalendarStore: CalendarStoring {
         // Nothing without access.
         guard await eventAccess() == .granted else { return [] }
         // The store.
-        let store = readyStore()
+        let store = self.store
         // All calendars over the window.
         let predicate = store.predicateForEvents(withStart: interval.start, end: interval.end, calendars: nil)
         // Finds Join links.
@@ -181,7 +188,7 @@ actor SystemCalendarStore: CalendarStoring {
         // Nothing without access.
         guard await reminderAccess() == .granted else { return [] }
         // The store.
-        let store = readyStore()
+        let store = self.store
         // Incomplete reminders due by then, from every list.
         let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: date, calendars: nil)
         // EventKit answers through a callback.
@@ -208,7 +215,7 @@ actor SystemCalendarStore: CalendarStoring {
     /// - Parameter draft: The event.
     func save(_ draft: EventDraft) async throws -> String {
         // The store.
-        let store = readyStore()
+        let store = self.store
         // The event to change, or a new one.
         let event: EKEvent
         // Editing an existing event.
@@ -251,7 +258,7 @@ actor SystemCalendarStore: CalendarStoring {
     /// - Parameter systemIdentifier: Its EventKit identifier.
     func deleteEvent(systemIdentifier: String) async throws {
         // The store.
-        let store = readyStore()
+        let store = self.store
         // It must exist.
         guard let event = store.event(withIdentifier: systemIdentifier) else { throw CalendarStoreError.notFound }
         // Repeating events are deleted in Calendar.
@@ -264,7 +271,7 @@ actor SystemCalendarStore: CalendarStoring {
     /// - Parameter id: Its EventKit identifier.
     func completeReminder(id: String) async throws {
         // The store.
-        let store = readyStore()
+        let store = self.store
         // It must exist and be a reminder.
         guard let reminder = store.calendarItem(withIdentifier: id) as? EKReminder else {
             // Gone.
