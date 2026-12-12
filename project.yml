@@ -132,6 +132,8 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "BetterNotchOut types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make."
         # Why the app recognizes speech (dictation, INP-10; the teleprompter following your voice, PRES-02; on this Mac only).
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BetterNotchOut recognizes your speech on this Mac to type what you dictate and to scroll the teleprompter as you read. Nothing is sent anywhere."
+        # Why the app asks for location (the Wi-Fi network's name, which macOS hides otherwise, SYS-06).
+        INFOPLIST_KEY_NSLocationUsageDescription: "BetterNotchOut shows the name of the Wi-Fi network you're on. macOS only gives it to apps with Location access; your position is never read."
         # Keys with no INFOPLIST_KEY_ setting (System Audio Recording's reason), merged in.
         INFOPLIST_FILE: App/Info.plist
         # Hardened runtime, as for any distributed Mac app.
