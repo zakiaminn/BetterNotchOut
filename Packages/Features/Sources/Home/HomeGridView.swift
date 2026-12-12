@@ -141,6 +141,11 @@ struct HomeGridView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     // Cards placed by offset from the top-left corner.
                     ZStack(alignment: .topLeading) {
+                        // Where the card in hand will land.
+                        if let slot = placements.first(where: { $0.id == dragging?.id }) {
+                            // An empty outline that moves as the others make room.
+                            HomeDropSlot(frame: metrics.frame(of: slot))
+                        }
                         // One view per placed card.
                         ForEach(placements, id: \.id) { placement in
                             // The card, if it's still registered.
@@ -221,7 +226,7 @@ struct HomeGridView: View {
         // At its place, or under the pointer.
         .offset(x: origin.x, y: origin.y)
         // The card in hand floats above the others, also while it settles.
-        .zIndex(raisedID == card.id ? 1 : 0)
+        .zIndex(raisedID == card.id || heldID == card.id ? 1 : 0)
         // The dragged card follows the pointer without lag.
         .transaction { transaction in
             // No animation for the card in hand.
@@ -416,8 +421,19 @@ struct HomeCardChrome<ResizeGesture: Gesture>: View {
             .padding(8)
             // Fill the cells.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // A faint panel behind the content.
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.07)))
+            // A faint panel behind the content, a little brighter in hand.
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(isLifted ? 0.13 : 0.07))
+            )
+            // Solid while in hand, so the cards underneath don't show through.
+            .background {
+                // The island's own black.
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(IslandPalette.background)
+                    // Only in hand: a resting card shows the island's own fill.
+                    .opacity(isLifted ? 1 : 0)
+                    // There at once, and gone only after the card has glided into its place.
+                    .animation(isLifted || reduceMotion ? nil : .easeOut(duration: 0.15).delay(0.3), value: isLifted)
+            }
             // A hairline edge.
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.subtle, lineWidth: 0.5))
             // Keep content inside the rounded shape.
@@ -463,6 +479,35 @@ struct HomeCardChrome<ResizeGesture: Gesture>: View {
             .accessibilityElement(children: .contain)
             // The name.
             .accessibilityLabel(Text(card.title))
+    }
+}
+
+/// The empty outline where a dragged card will land.
+struct HomeDropSlot: View {
+    /// The slot's place in the grid.
+    let frame: CGRect
+
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// A dashed, faintly filled card shape.
+    var body: some View {
+        // The same corners as a card.
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            // Soft dashes set it apart from real cards.
+            .strokeBorder(theme.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+            // Barely there.
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.04)))
+            // Exactly the card's cells.
+            .frame(width: frame.width, height: frame.height)
+            // At its place.
+            .offset(x: frame.minX, y: frame.minY)
+            // Fades in and out with the drag.
+            .transition(.opacity)
+            // Never in the way of the pointer.
+            .allowsHitTesting(false)
+            // VoiceOver has nothing to say about it.
+            .accessibilityHidden(true)
     }
 }
 
