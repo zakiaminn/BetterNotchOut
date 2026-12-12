@@ -155,6 +155,10 @@ public final class DisplayCoordinator {
             self?.islandUnderPointer()?.showTab(tabID)
         }
         // And to close it again (after a paste).
+        services.activities.typingHandler = { [weak self] in
+            // The panel under the pointer takes the keyboard.
+            self?.giveTypingToIslandUnderPointer()
+        }
         services.activities.closeIslandHandler = { [weak self] in
             // The island under the pointer.
             self?.islandUnderPointer()?.send(.close)
@@ -195,6 +199,8 @@ public final class DisplayCoordinator {
         services.activities.popupHandler = nil
         // Nor their tab requests.
         services.activities.openTabHandler = nil
+        // Nor their typing requests.
+        services.activities.typingHandler = nil
         // Nor their close requests.
         services.activities.closeIslandHandler = nil
         // Stop the visibility rules.
@@ -220,6 +226,15 @@ public final class DisplayCoordinator {
         let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
         // That screen's island, or any island if that display doesn't show one.
         return screen?.displayID.flatMap { panels[$0]?.island } ?? islands.first
+    }
+
+    /// Gives the island under the pointer the keyboard, if it's open, so a tab that is a text field
+    /// is ready to type in.
+    func giveTypingToIslandUnderPointer() {
+        // The island.
+        guard let island = islandUnderPointer() else { return }
+        // Its panel decides.
+        panels.values.first { $0.island === island }?.takeKeyFocus()
     }
 
     /// Opens or closes the island under the pointer (the ⌃⌥N shortcut and the menu item).
@@ -358,6 +373,9 @@ public final class DisplayCoordinator {
             island.map { services.arrangement(for: $0.layout).navigableIDs } ?? []
         }
         // Sideways swipes over the closed island go to the top activity (next or previous track).
+        // ⌘K goes to the palette while it's on.
+        island.onPaletteKey = { services.activities.paletteKeyHandler }
+        // Swipes over the closed island go to the top activity.
         island.onClosedSwipe = { swipe in
             // Hand it over.
             services.activities.handleSwipe(swipe)

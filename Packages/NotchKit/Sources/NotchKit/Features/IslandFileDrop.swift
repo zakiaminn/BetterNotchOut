@@ -31,6 +31,12 @@ extension ActivityCenter {
         openTabHandler?(tabID)
     }
 
+    /// Asks the displays to give the open island the keyboard (the palette opens ready to type).
+    public func requestTyping() {
+        // Forward to the app's handler, when there is one.
+        typingHandler?()
+    }
+
     /// Asks the displays to close the island under the pointer (after pasting from it).
     public func requestCloseIsland() {
         // Forward.

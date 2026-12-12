@@ -11,6 +11,8 @@ import AppKit
 final class NotchPanel: NSPanel {
     /// Whether a text field may take typing; the controller sets it while the island is open.
     var allowsKeyFocus = false
+    /// Called when the panel takes the keyboard.
+    var onBecomeKey: (() -> Void)?
 
     /// Creates an empty, hidden panel; the panel controller sets its frame and content.
     init() {
@@ -62,6 +64,14 @@ final class NotchPanel: NSPanel {
     override var canBecomeKey: Bool {
         // Set by the controller.
         allowsKeyFocus
+    }
+
+    /// Tells the controller when a text field takes the keyboard.
+    override func becomeKey() {
+        // As usual.
+        super.becomeKey()
+        // Told.
+        onBecomeKey?()
     }
 
     /// Never becomes main.
