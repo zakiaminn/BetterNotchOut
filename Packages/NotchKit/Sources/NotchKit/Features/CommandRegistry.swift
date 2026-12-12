@@ -172,7 +172,7 @@ extension FeatureContext {
     }
 }
 
-/// The app's own commands: the island, its tabs and every Settings page and row.
+/// The app's own commands: the island, its tabs, every Settings page and row, and installed apps.
 @MainActor
 public enum CoreCommands {
     /// Adds the app's own sources.
@@ -203,6 +203,17 @@ public enum CoreCommands {
             })
         // Settings pages and rows.
         registry.add(CommandSource(id: "core.settings") { settingsCommands(catalog, services.actions) })
+        // Every installed app, looked up only when asked.
+        registry.add(
+            CommandSource(id: "core.apps") {
+                // Off the main thread, then as commands.
+                await InstalledApps.all().map { app in
+                    // Opens it.
+                    IslandCommand(
+                        id: "open.\(app.path)", title: app.name, systemImage: "app", iconPath: app.path, section: .apps
+                    ) { app.open() }
+                }
+            })
     }
 
     /// Hide the island, open Settings and restart the app.
