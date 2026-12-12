@@ -1,0 +1,7 @@
+<!-- The tab's icon: a screen with the notch in its top edge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The screen, in the site's green. -->
+  <rect x="2" y="8" width="60" height="48" rx="12" fill="#2f8782"/>
+  <!-- The island hanging from its top edge. -->
+  <path d="M12 8h40v12a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z" fill="#000"/>
+</svg>
