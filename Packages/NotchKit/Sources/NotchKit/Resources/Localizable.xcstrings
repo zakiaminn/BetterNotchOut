@@ -337,6 +337,9 @@
     "Helper needs an update" : {
 
     },
+    "Helper not included" : {
+
+    },
     "Helper not installed" : {
 
     },
@@ -800,6 +803,9 @@
 
     },
     "This build doesn't include any features yet." : {
+
+    },
+    "This copy of BetterNotchOut was built without its helper. It can't change fan speeds, Low Power Mode or staying awake with the lid closed, and sets only the charge limits macOS offers itself." : {
 
     },
     "This Mac can't do that." : {

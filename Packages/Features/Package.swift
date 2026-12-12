@@ -97,7 +97,7 @@ let package = Package(
         // Global shortcuts; the same pinned version NotchKit uses.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
-    // One target for each feature folder, then the umbrella and the tests.
+    // One target per feature folder, then the umbrella and the tests.
     targets: featureNames.map { name in
         // A feature target named after its folder, with its resources if it has any.
         .target(
