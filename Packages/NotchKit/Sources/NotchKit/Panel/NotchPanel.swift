@@ -21,7 +21,7 @@ final class NotchPanel: NSPanel {
             contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         // A floating panel stays above normal windows.
         isFloatingPanel = true
-        // Status-bar level sits above the menu bar (PRD §8.3).
+        // Status-bar level sits above the menu bar.
         level = .statusBar
         // Every Space, faded out by Mission Control, allowed over full-screen apps, skipped by ⌘`.
         collectionBehavior = Self.collectionBehavior(hiddenInExpose: true)

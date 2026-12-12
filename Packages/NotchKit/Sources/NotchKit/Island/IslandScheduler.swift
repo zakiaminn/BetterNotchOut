@@ -48,7 +48,7 @@ public final class TaskIslandScheduler: IslandScheduler {
     public func schedule(after delay: TimeInterval, _ action: @escaping @MainActor () -> Void) -> any ScheduledWork {
         // Start the sleeping task.
         let task = Task { @MainActor in
-            // 10% tolerance lets macOS coalesce the wakeup with others (PRD rule 2).
+            // 10% tolerance lets macOS coalesce the wakeup with others.
             try? await Task.sleep(for: .seconds(delay), tolerance: .seconds(delay * 0.1))
             // Cancelled while sleeping: do nothing.
             guard !Task.isCancelled else { return }

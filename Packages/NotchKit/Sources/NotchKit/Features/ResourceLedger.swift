@@ -3,7 +3,7 @@ import AppKit
 
 /// Everything a running feature holds on to, so stopping it can release all of it.
 ///
-/// PRD goal 4: turning a feature off tears down its timers, observers, taps and windows. Features
+/// Turning a feature off tears down all its timers, observers, taps and windows. Features
 /// acquire those through their ledger instead of directly; the registry then checks the ledger is
 /// empty after `stop()`, and the lifecycle tests assert the same for every feature.
 @MainActor
@@ -174,7 +174,7 @@ public final class ResourceLedger {
 
     /// Runs `handler` every `interval` seconds on the main run loop until released.
     ///
-    /// PRD rule 2: timers get at least 10% leeway so macOS can batch wakeups.
+    /// Timers get at least 10% leeway so macOS can batch wakeups.
     /// - Parameters:
     ///   - interval: Seconds between firings.
     ///   - leeway: Fraction of the interval macOS may shift a firing by; values below 0.1 are raised to 0.1.
