@@ -136,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Starts everything, in the order that gets the island on screen soonest.
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Measure launch-to-pill (PRD §6 budget: ≤ 400 ms warm).
+        // Measure launch-to-pill (budget: ≤ 400 ms warm).
         let launch = Log.signposter.beginInterval("launch")
         // A second copy would draw a second island on every notch.
         if AppLifecycle.isAnotherInstanceRunning() {

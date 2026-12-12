@@ -33,7 +33,7 @@ public protocol FrameSource: AnyObject {
 /// Moves a value toward a target, one screen refresh at a time.
 ///
 /// SwiftUI's own animations sample a spring at uneven moments, so the island's steps zig-zag
-/// from frame to frame (see `docs/perf/transitions.md`). Here every frame evaluates the curve at the
+/// from frame to frame. Here every frame evaluates the curve at the
 /// time that frame will reach the screen, so the steps are even. A new target picks up from the
 /// current position and velocity, so an interrupted movement carries its momentum. Frames are
 /// requested only while something moves: a resting island costs nothing.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measures dropped frames during island open/close transitions against the PRD §6 budget
+# Measures dropped frames during island open/close transitions against the budget
 # (at most 2 per transition).
 #
 # Launches a build that listens for Terminal commands (Debug, or Release built with

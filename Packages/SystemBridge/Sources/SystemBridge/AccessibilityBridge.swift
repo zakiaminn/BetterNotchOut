@@ -3,7 +3,7 @@ import ApplicationServices
 
 /// The one place the app talks to the Accessibility API.
 ///
-/// PRD rule: Accessibility calls never run synchronously on the main thread, because one slow
+/// Accessibility calls never run synchronously on the main thread, because one slow
 /// app can block an AX call for seconds. Being an actor puts every call on a background executor,
 /// and `messagingTimeout` caps how long any element call may wait.
 public actor AccessibilityBridge {

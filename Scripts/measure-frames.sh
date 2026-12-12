@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Measures missed and uneven frames during island open/close transitions, as the display shows
-# them, against the PRD §6 budget (at most 2 dropped frames per transition).
+# them, against the budget (at most 2 dropped frames per transition).
 #
 # Launches a build that listens for Terminal commands (Debug, or Release built with
 # SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG), records the app's own windows at the top of the main

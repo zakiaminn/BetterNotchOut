@@ -8,7 +8,7 @@ import IOKit.pwr_mgt
 /// Window-server and power queries the island uses to decide whether to step aside (BEH-03).
 ///
 /// `CGWindowListCopyWindowInfo` asks the window server for every window, which can take a while
-/// on a busy Mac, so these run on this actor's executor and never on the main thread (PRD rule 3).
+/// on a busy Mac, so these run on this actor's executor and never on the main thread.
 /// Only public API is used; window titles aren't read, so no Screen Recording permission is needed.
 public actor WindowListBridge {
     /// The shared instance.

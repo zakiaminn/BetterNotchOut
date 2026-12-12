@@ -300,7 +300,7 @@ public final class VisibilityMonitor {
                     // Tell the owner.
                     self.onChange?()
                 }
-                // Wait, with generous leeway so macOS can batch the wakeup (PRD rule 2).
+                // Wait, with generous leeway so macOS can batch the wakeup.
                 try? await Task.sleep(for: .seconds(Self.captureCheckInterval), tolerance: .seconds(0.5))
             }
         }

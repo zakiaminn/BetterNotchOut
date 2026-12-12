@@ -7,7 +7,7 @@ signposts mark when each transition starts and settles. A hitch belongs to the t
 interval (plus a short tail for the frame that was already late) contains it. The app's frame
 updates show whether Instruments actually saw the app draw: after a recording is cut short,
 frame tracing can stay broken until the Mac restarts, and every hitch count then reads zero.
-Exits 1 when the median transition drops more frames than the PRD §6 budget allows, and 2 when
+Exits 1 when the median transition drops more frames than the budget of 2 allows, and 2 when
 the recording can't be trusted.
 
 Usage: hitch-report.py <hitches.xml> <signposts.xml> <updates.xml>
@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ElementTree
 # Medians for the summary.
 from statistics import median
 
-# The budget: dropped frames per transition (PRD §6).
+# The budget: at most this many dropped frames per transition.
 FRAME_BUDGET = 2
 # One frame at 120 Hz, in nanoseconds.
 FRAME_NS = 8_333_333

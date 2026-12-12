@@ -355,7 +355,7 @@ Task.detached {
             String(
                 format: "median: %g missed, %g uneven, %.1f ms to start (%d transitions)", missedMedian, unevenMedian,
                 latencyMedian, results.count))
-        // PRD §6 allows at most 2 dropped frames per transition.
+        // The budget allows at most 2 dropped frames per transition.
         if missedMedian > 2 || results.isEmpty { status = 1 }
     } catch {
         // Report the failure.
