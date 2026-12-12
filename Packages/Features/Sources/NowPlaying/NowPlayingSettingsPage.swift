@@ -314,6 +314,15 @@ extension NowPlayingFeature {
                             .foregroundStyle(.secondary)
                     }
                 },
+                // Spotify's library and playlists.
+                SettingsRow(
+                    id: "spotify", title: String(localized: "Spotify library and playlists", bundle: .module),
+                    section: String(localized: "Spotify", bundle: .module),
+                    keywords: ["spotify", "like", "save", "heart", "playlist", "client id", "sign in", "connect"]
+                ) {
+                    // Client ID, connect, status.
+                    SpotifyAccountRow(account: .shared)
+                },
             ])
     }
 

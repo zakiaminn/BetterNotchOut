@@ -10,13 +10,43 @@
     "%lld percent" : {
 
     },
+    "1. Create an app on Spotify's developer site (needs Spotify Premium)." : {
+
+    },
+    "2. Tick Web API and add this redirect URI: %@" : {
+
+    },
+    "3. Paste the app's client ID here, then connect. The client secret isn't needed." : {
+
+    },
+    "A client ID is 32 letters and digits." : {
+
+    },
     "A line of lyrics floats above your windows while a song plays. Drag it anywhere. It hides while paused, locked or mirroring, and never shows in screenshots or recordings." : {
 
     },
     "A small player stays above your windows while something plays. Drag it anywhere." : {
 
     },
+    "Add %@ to…" : {
+
+    },
+    "Add to a Spotify playlist" : {
+
+    },
+    "Added to %@" : {
+
+    },
+    "Adding" : {
+
+    },
+    "Adds a heart and an Add to playlist button while Spotify plays. Playing, pausing and skipping work without it." : {
+
+    },
     "Adds a thumbs-up button and exact seeking for the YouTube Music desktop app. Turn on its API Server plugin first; the app asks once to allow BetterNotchOut." : {
+
+    },
+    "Already has this song" : {
 
     },
     "Always, beside the artwork" : {
@@ -28,13 +58,49 @@
     "Back 15 Seconds" : {
 
     },
+    "Back to the player" : {
+
+    },
     "Bars" : {
 
     },
     "Call and meeting apps are always left out." : {
 
     },
+    "Cancel" : {
+
+    },
+    "Checking" : {
+
+    },
+    "Client ID" : {
+
+    },
     "Color from artwork" : {
+
+    },
+    "Connect" : {
+
+    },
+    "Connected" : {
+
+    },
+    "Connected as %@" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Couldn't add to %@" : {
+
+    },
+    "Couldn't change your Spotify library" : {
+
+    },
+    "Couldn't read your Spotify playlists" : {
+
+    },
+    "Disconnect" : {
 
     },
     "Floating player" : {
@@ -74,6 +140,9 @@
 
     },
     "Live audio follows what the Mac plays. macOS asks once for System Audio Recording; nothing is recorded or kept, and the bars stop listening when playback pauses or Low Power Mode is on." : {
+
+    },
+    "Loading playlists" : {
 
     },
     "LRCLIB" : {
@@ -121,6 +190,9 @@
     "Next" : {
 
     },
+    "No playlists you can add to" : {
+
+    },
     "No supported browser is installed." : {
 
     },
@@ -154,6 +226,12 @@
     "On time" : {
 
     },
+    "Open" : {
+
+    },
+    "Paste your Spotify app's client ID first." : {
+
+    },
     "Pause" : {
 
     },
@@ -184,7 +262,16 @@
     "Previous" : {
 
     },
+    "Remove" : {
+
+    },
+    "Remove from your Spotify library" : {
+
+    },
     "Repeat" : {
+
+    },
+    "Save to your Spotify library" : {
 
     },
     "Show the song title" : {
@@ -202,7 +289,31 @@
     "Shuffle" : {
 
     },
+    "Sign-in was cancelled." : {
+
+    },
+    "Signed in, but Spotify didn't answer. If the buttons don't appear, check that Web API is turned on for your Spotify app." : {
+
+    },
     "Skip 15 seconds in podcasts" : {
+
+    },
+    "Spotify" : {
+
+    },
+    "Spotify client ID" : {
+
+    },
+    "Spotify didn't finish the sign-in (%@). Try again." : {
+
+    },
+    "Spotify library and playlists" : {
+
+    },
+    "Spotify refused the sign-in (%@). Check the client ID and that the redirect URI is added to your Spotify app." : {
+
+    },
+    "Spotify's answer didn't match this sign-in. Try again." : {
 
     },
     "Square artwork" : {
@@ -227,6 +338,9 @@
 
     },
     "The speed button changes video in these browsers by running a line of JavaScript in their tabs. Each needs \"Allow JavaScript from Apple Events\" turned on (Safari: Develop menu; Chrome-based browsers: View → Developer), and macOS asks once to let BetterNotchOut control it." : {
+
+    },
+    "The Spotify sign-in page couldn't open. Try again." : {
 
     },
     "Translations" : {

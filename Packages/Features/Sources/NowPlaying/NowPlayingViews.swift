@@ -538,6 +538,8 @@ struct NowPlayingTabView: View {
     var showsLyrics = false
     /// Seconds to show lines early.
     var lyricsOffset: TimeInterval = 0
+    /// Whether the Spotify playlist list covers the player (MUS-08).
+    @State private var showsPlaylists = false
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
@@ -547,6 +549,13 @@ struct NowPlayingTabView: View {
         if let reason = model.unavailableReason {
             // A centered message.
             message(systemImage: "exclamationmark.triangle", text: reason)
+        } else if showsPlaylists, let spotify = model.spotify {
+            // The song's playlists, over the player; a menu would close the island under it.
+            SpotifyPlaylistList(model: model) { showsPlaylists = false }
+                // A different song: back to the player.
+                .onChange(of: spotify.uri) { showsPlaylists = false }
+                // The details went away with the song: the same.
+                .onDisappear { showsPlaylists = false }
         } else if model.hasItem {
             // The player.
             player
@@ -619,6 +628,25 @@ struct NowPlayingTabView: View {
                             systemImage: like == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
                             label: String(localized: "Like", bundle: .module), size: 12, isActive: like == .like
                         ) { model.toggleLike() }
+                    }
+                    // Saving and playlists in Spotify, once its API knows the song (MUS-08).
+                    if let spotify = model.spotify {
+                        // The heart, when Spotify said whether it's saved.
+                        if let isSaved = spotify.isSaved {
+                            // Filled when saved.
+                            TransportButton(
+                                systemImage: isSaved ? "heart.fill" : "heart",
+                                label: isSaved
+                                    ? String(localized: "Remove from your Spotify library", bundle: .module)
+                                    : String(localized: "Save to your Spotify library", bundle: .module),
+                                size: 12, isActive: isSaved
+                            ) { model.toggleSpotifySave() }
+                        }
+                        // The playlist list.
+                        TransportButton(
+                            systemImage: "text.badge.plus",
+                            label: String(localized: "Add to a Spotify playlist", bundle: .module), size: 12
+                        ) { showsPlaylists = true }
                     }
                     // Playback speed, where it can change (MUS-11).
                     if model.canChangeSpeed {
