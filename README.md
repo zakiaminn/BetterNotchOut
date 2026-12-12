@@ -1,3 +1,5 @@
+<img src="App/Assets.xcassets/AppIcon.appiconset/icon-256.png" alt="" width="128" height="128">
+
 # BetterNotchOut
 
 A free, open-source Dynamic Island for your Mac's notch.
