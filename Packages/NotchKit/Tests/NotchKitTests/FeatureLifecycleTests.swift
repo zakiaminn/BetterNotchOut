@@ -212,6 +212,34 @@ struct FeatureLifecycleTests {
         #expect(pages.first?.rows.first?.id == "enabled")
     }
 
+    /// A feature page's permission rows list only permissions the app knows how to explain.
+    @Test func permissionRowsSkipUnknownPermissions() throws {
+        // Shared services over a private defaults suite.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // A center that knows Accessibility, Input Monitoring and Full Disk Access.
+        let permissions = PermissionsCenter()
+        // Register them.
+        permissions.registerCoreDescriptors()
+        // A registry for the context.
+        let registry = FeatureRegistry(
+            featureTypes: [CleanTestFeature.self], settings: settings, permissions: permissions, tabs: TabRegistry())
+        // Island services for the context.
+        let island = IslandServices(
+            settings: settings, motion: MotionSystem(readSystemReduceMotion: { false }), tabs: TabRegistry(),
+            buttons: HeaderButtonRegistry(), status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+        // The page context.
+        let context = FeatureSettingsContext(
+            settings: settings, permissions: permissions, island: island, registry: registry,
+            type: CleanTestFeature.self)
+        // Two known permissions and one nobody registered.
+        let rows = context.permissionRows(
+            [.accessibility, Permission("inputMonitoring"), Permission("test.unknown")], section: "Permission")
+        // One row per known permission, in order.
+        #expect(rows.map(\.id) == ["permission.accessibility", "permission.inputMonitoring"])
+        // All under the given heading.
+        #expect(rows.allSatisfy { $0.section == "Permission" })
+    }
+
     /// A clean feature holds resources while running and none after the registry stops it.
     @Test func registryStartsAndStopsCleanly() async throws {
         // Shared services over a private defaults suite.

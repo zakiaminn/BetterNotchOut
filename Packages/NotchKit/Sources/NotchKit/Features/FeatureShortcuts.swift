@@ -59,3 +59,47 @@ public struct FeatureShortcutRow: View {
         }
     }
 }
+
+/// A typed name for a feature's recordable shortcut, such as "start or pause Pomodoro".
+///
+/// The name is prefixed with the feature's ID so names never collide. It works with the
+/// string-based `onShortcut` and `FeatureShortcutRow` through the overloads below.
+public struct FeatureShortcut: Hashable, Sendable {
+    /// The stored name: `feature.<feature id>.<name>`.
+    public let rawValue: String
+
+    /// Names a feature's shortcut. It has no keys until the user records some.
+    /// - Parameters:
+    ///   - feature: The feature it belongs to.
+    ///   - name: A key unique within the feature, e.g. "togglePomodoro".
+    public init(_ feature: FeatureID, _ name: String) {
+        // Prefix with the feature so names never collide.
+        rawValue = "feature.\(feature.rawValue).\(name)"
+    }
+}
+
+extension FeatureContext {
+    /// Runs `handler` each time the user presses a typed feature shortcut, until the feature stops.
+    /// - Parameters:
+    ///   - shortcut: The shortcut.
+    ///   - handler: Runs on the main actor.
+    /// - Returns: A ledger token, to stop listening early.
+    @discardableResult
+    public func onShortcut(
+        _ shortcut: FeatureShortcut, perform handler: @escaping @MainActor () -> Void
+    ) -> ResourceLedger.Token {
+        // The same as the string-based version.
+        onShortcut(shortcut.rawValue, perform: handler)
+    }
+}
+
+extension FeatureShortcutRow {
+    /// Creates a row for a typed feature shortcut.
+    /// - Parameters:
+    ///   - shortcut: The shortcut to record.
+    ///   - title: The label.
+    public init(_ shortcut: FeatureShortcut, title: String) {
+        // The same as the string-based row.
+        self.init(name: shortcut.rawValue, title: title)
+    }
+}

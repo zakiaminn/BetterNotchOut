@@ -49,6 +49,8 @@ public struct IslandHeaderButton: Identifiable {
     public let isActive: @MainActor (IslandButtonContext) -> Bool
     /// What a click does.
     public let action: @MainActor (IslandButtonContext) -> Void
+    /// What holding the button down does (e.g. Keep Awake shows its durations), or nil.
+    public let holdAction: (@MainActor (IslandButtonContext) -> Void)?
 
     /// Creates a button.
     /// - Parameters:
@@ -58,12 +60,14 @@ public struct IslandHeaderButton: Identifiable {
     ///   - activeSystemImage: SF Symbol name while active.
     ///   - isActive: Whether it shows as active.
     ///   - action: What a click does.
+    ///   - holdAction: What holding the button down does, or nil.
     public init(
         id: String,
         title: String,
         systemImage: String,
         activeSystemImage: String? = nil,
         isActive: @escaping @MainActor (IslandButtonContext) -> Bool = { _ in false },
+        holdAction: (@MainActor (IslandButtonContext) -> Void)? = nil,
         action: @escaping @MainActor (IslandButtonContext) -> Void
     ) {
         // Store the key.
@@ -78,6 +82,8 @@ public struct IslandHeaderButton: Identifiable {
         self.isActive = isActive
         // Store the action.
         self.action = action
+        // Store the hold action.
+        self.holdAction = holdAction
     }
 }
 

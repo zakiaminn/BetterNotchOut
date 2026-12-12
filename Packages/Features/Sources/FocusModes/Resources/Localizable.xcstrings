@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ is on" : {
+
+    },
+    "Allow Full Disk Access in Settings to see your Focus modes." : {
+
+    },
+    "Focus" : {
+
+    },
+    "Focus Modes" : {
+
+    },
+    "macOS doesn't let apps turn Focus modes on. Make a shortcut in Shortcuts with “Set Focus”, then type its name here." : {
+
+    },
+    "No Focus modes found. Allow Full Disk Access below to read them." : {
+
+    },
+    "Off" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Pick a Shortcut for this in Settings → Focus Modes." : {
+
+    },
+    "See which Focus is on and switch modes from the notch with your Shortcuts." : {
+
+    },
+    "Shortcut for each mode" : {
+
+    },
+    "Shortcut name" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show the current mode beside the notch" : {
+
+    },
+    "Switching" : {
+
+    },
+    "The Shortcut “%@” didn't finish." : {
+
+    }
+  },
+  "version" : "1.0"
+}

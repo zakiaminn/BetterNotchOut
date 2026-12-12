@@ -124,6 +124,18 @@
     "Choose hugging the notch or a floating pill for each display in Behavior → Displays." : {
 
     },
+    "Clear history" : {
+
+    },
+    "Clear…" : {
+
+    },
+    "Cleared." : {
+
+    },
+    "Click again to clear" : {
+
+    },
     "Clock" : {
 
     },
@@ -241,6 +253,9 @@
     "Free and open source under GPL-3.0" : {
 
     },
+    "Full Disk Access" : {
+
+    },
     "General" : {
 
     },
@@ -322,6 +337,9 @@
     "In the menu bar" : {
 
     },
+    "Input Monitoring" : {
+
+    },
     "Invisible until hovered" : {
 
     },
@@ -344,6 +362,12 @@
 
     },
     "Last used tab" : {
+
+    },
+    "Lets BetterNotchOut notice key presses for typing sounds and activity counts. It only counts them and never records what you type." : {
+
+    },
+    "Lets BetterNotchOut read which Focus modes you have and which one is on. Nothing else is read." : {
 
     },
     "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
