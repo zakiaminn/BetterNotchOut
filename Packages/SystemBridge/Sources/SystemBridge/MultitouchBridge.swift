@@ -41,8 +41,9 @@ public protocol TouchSourcing: Sendable {
     func stop() async
 }
 
-/// The C callback can't capture anything, so it reaches the handler through this.
-private let touchHandler = OSAllocatedUnfairLock<(@Sendable ([TouchPoint]) -> Void)?>(initialState: nil)
+/// The C callback can't capture anything, so it reaches the handlers through this: one per client,
+/// since edge sliders and knocks may both want the trackpad.
+private let touchHandlers = OSAllocatedUnfairLock<[UUID: @Sendable ([TouchPoint]) -> Void]>(initialState: [:])
 
 /// The size of one touch record in MultitouchSupport's frames.
 private let touchStride = 96
@@ -58,7 +59,9 @@ private let contactCallback:
     @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32, Double, Int32) -> Int32 = {
         _, touches, count, _, _ in
         // Who wants them.
-        guard let handler = touchHandler.withLock({ $0 }) else { return 0 }
+        let handlers = touchHandlers.withLock { $0 }
+        // Stopped in the meantime.
+        guard !handlers.isEmpty else { return 0 }
         // The fingers down.
         var points: [TouchPoint] = []
         // Each record.
@@ -81,8 +84,8 @@ private let contactCallback:
                         y: record.loadUnaligned(fromByteOffset: positionOffset + 4, as: Float.self)))
             }
         }
-        // Delivered on this (MultitouchSupport's) thread.
-        handler(points)
+        // Delivered to every client on this (MultitouchSupport's) thread.
+        for handler in handlers.values { handler(points) }
         // Handled.
         return 0
     }
@@ -188,13 +191,43 @@ public actor MultitouchBridge: TouchSourcing {
         return .available
     }
 
-    /// Starts the built-in trackpad's frames.
+    /// Starts the built-in trackpad's frames for the bridge's first client.
     /// - Parameter handler: Receives each frame's fingers on MultitouchSupport's thread.
     /// - Returns: Whether a built-in trackpad was started.
     @discardableResult
     public func start(_ handler: @escaping @Sendable ([TouchPoint]) -> Void) -> Bool {
-        // Not twice.
-        guard started.isEmpty else { return true }
+        // Its own ID.
+        start(for: Self.firstClient, handler)
+    }
+
+    /// Stops the frames of the bridge's first client.
+    public func stop() {
+        // Its own ID.
+        stop(for: Self.firstClient)
+    }
+
+    /// The client that uses the bridge directly.
+    private static let firstClient = UUID()
+
+    /// Another client of the same trackpad, started and stopped on its own.
+    public nonisolated func client() -> any TouchSourcing {
+        // With an ID of its own.
+        TouchClient(bridge: self)
+    }
+
+    /// Starts the trackpad if nobody has yet, and delivers its frames to a client.
+    /// - Parameters:
+    ///   - client: The client's ID.
+    ///   - handler: Receives each frame's fingers on MultitouchSupport's thread.
+    /// - Returns: Whether a built-in trackpad is running.
+    fileprivate func start(for client: UUID, _ handler: @escaping @Sendable ([TouchPoint]) -> Void) -> Bool {
+        // Already running for another client.
+        guard started.isEmpty else {
+            // One more.
+            touchHandlers.withLock { $0[client] = handler }
+            // Running.
+            return true
+        }
         // Checked and resolved.
         guard availability().isAvailable, let createList, let register, let startDevice, let isBuiltIn else {
             return false
@@ -202,7 +235,7 @@ public actor MultitouchBridge: TouchSourcing {
         // Every device.
         guard let list = createList()?.takeRetainedValue() else { return false }
         // The handler, for the callback.
-        touchHandler.withLock { $0 = handler }
+        touchHandlers.withLock { $0[client] = handler }
         // Each built-in trackpad.
         for index in 0..<CFArrayGetCount(list) {
             // The device.
@@ -221,13 +254,23 @@ public actor MultitouchBridge: TouchSourcing {
         // Kept while started.
         deviceList = started.isEmpty ? nil : list
         // No trackpad: nothing to deliver.
-        if started.isEmpty { touchHandler.withLock { $0 = nil } }
+        if started.isEmpty { touchHandlers.withLock { $0[client] = nil } }
         // Started if any.
         return !started.isEmpty
     }
 
-    /// Stops the frames and forgets the handler.
-    public func stop() {
+    /// Stops delivering frames to a client, and stops the trackpad after the last one.
+    /// - Parameter client: The client's ID.
+    fileprivate func stop(for client: UUID) {
+        // Forgotten.
+        let isLast = touchHandlers.withLock { handlers in
+            // This one.
+            handlers[client] = nil
+            // Whether anyone is left.
+            return handlers.isEmpty
+        }
+        // Somebody else still wants them.
+        guard isLast else { return }
         // Each started device.
         for device in started {
             // No more frames to us.
@@ -239,8 +282,40 @@ public actor MultitouchBridge: TouchSourcing {
         started = []
         // Released.
         deviceList = nil
-        // Forgotten.
-        touchHandler.withLock { $0 = nil }
+    }
+}
+
+/// One of several clients of the trackpad.
+private final class TouchClient: TouchSourcing {
+    /// Its key among the handlers.
+    private let id = UUID()
+    /// The trackpad.
+    private let bridge: MultitouchBridge
+
+    /// Creates a client.
+    /// - Parameter bridge: The trackpad.
+    init(bridge: MultitouchBridge) {
+        // Kept.
+        self.bridge = bridge
+    }
+
+    /// The trackpad's answer.
+    func availability() async -> BridgeAvailability {
+        // Asked of the bridge.
+        await bridge.availability()
+    }
+
+    /// Starts delivering frames to this client.
+    /// - Parameter handler: Receives each frame's fingers on a private thread.
+    func start(_ handler: @escaping @Sendable ([TouchPoint]) -> Void) async -> Bool {
+        // Under its own key.
+        await bridge.start(for: id, handler)
+    }
+
+    /// Stops delivering frames to this client.
+    func stop() async {
+        // Under its own key.
+        await bridge.stop(for: id)
     }
 }
 
