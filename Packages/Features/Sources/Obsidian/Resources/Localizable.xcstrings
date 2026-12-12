@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld of %lld done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "A Home card with the checkboxes from one of your Obsidian notes." : {
+
+    },
+    "Choose a Markdown (.md) note." : {
+
+    },
+    "Choose a vault and a note in Settings → Obsidian." : {
+
+    },
+    "Choose a vault first." : {
+
+    },
+    "Choose the folder of your Obsidian vault." : {
+
+    },
+    "Choose Vault" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Done" : {
+
+    },
+    "Looking for notes…" : {
+
+    },
+    "No vault chosen." : {
+
+    },
+    "None" : {
+
+    },
+    "Not done" : {
+
+    },
+    "Note" : {
+
+    },
+    "Obsidian" : {
+
+    },
+    "Showing the first %lld notes." : {
+
+    },
+    "That line changed in the meantime, so it was left alone. Try again." : {
+
+    },
+    "The card shows this note's - [ ] and - [x] lines; ticking one saves the note." : {
+
+    },
+    "The note couldn't be read." : {
+
+    },
+    "The note couldn't be saved." : {
+
+    },
+    "The note is too large for a card." : {
+
+    },
+    "The note isn't inside the vault." : {
+
+    },
+    "The note isn't there any more." : {
+
+    },
+    "This folder has no Markdown notes." : {
+
+    },
+    "This note has no checkboxes." : {
+
+    },
+    "Vault" : {
+
+    }
+  },
+  "version" : "1.0"
+}

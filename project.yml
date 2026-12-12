@@ -108,13 +108,35 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         # Copyright line.
         INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3."
-        # Why the app asks to control browsers (the speed button, MUS-11).
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut changes the speed of video playing in this browser when you use the speed button."
+        # Why the app asks to control other apps (the speed button, MUS-11; quick notes, CAL-09; quick message, HOME-11).
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut controls this app only when you ask: it changes video speed in browsers, saves quick notes to Notes and sends quick messages through Messages."
+        # Why the app asks for calendars (the Calendar tab, countdown and alert, CAL-01…06), macOS 14 and later.
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "BetterNotchOut shows your upcoming events beside the notch, counts down to meetings and lets you add or change events from the Calendar tab. Nothing leaves your Mac."
+        # The same reason for the older calendar key.
+        INFOPLIST_KEY_NSCalendarsUsageDescription: "BetterNotchOut shows your upcoming events beside the notch, counts down to meetings and lets you add or change events from the Calendar tab. Nothing leaves your Mac."
+        # Why the app asks for reminders (due reminders in the agenda, the Reminders tab, CAL-01, CAL-07), macOS 14 and later.
+        INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: "BetterNotchOut shows reminders that are due and lets you add and complete them from the notch. Nothing leaves your Mac."
+        # The same reason for the older reminders key.
+        INFOPLIST_KEY_NSRemindersUsageDescription: "BetterNotchOut shows reminders that are due and lets you add and complete them from the notch. Nothing leaves your Mac."
+        # Why the app asks for contacts (finding who to message, HOME-11).
+        INFOPLIST_KEY_NSContactsUsageDescription: "BetterNotchOut finds the person you type when you send a quick message. Nothing is copied or sent anywhere."
+        # Why the app uses Bluetooth (AirPods case-open popups, batteries and connecting, AUD-09).
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "BetterNotchOut shows your AirPods' battery when you open the case and connects them when you ask. It only reads what nearby AirPods announce."
+        # Why the app reads a chosen note in Documents (the Obsidian card, HOME-05).
+        INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
+        # The same for Desktop.
+        INFOPLIST_KEY_NSDesktopFolderUsageDescription: "BetterNotchOut reads and updates the Obsidian note you choose for its Home card."
+        # Why the app uses the camera (the mirror, PRES-01; on only while the mirror is open).
+        INFOPLIST_KEY_NSCameraUsageDescription: "BetterNotchOut shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded."
+        # Why the app uses the microphone (dictation, INP-10; a voice track in screen recordings, CAP-05; the teleprompter following your voice, PRES-02).
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "BetterNotchOut types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make."
+        # Why the app recognizes speech (dictation, INP-10; the teleprompter following your voice, PRES-02; on this Mac only).
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "BetterNotchOut recognizes your speech on this Mac to type what you dictate and to scroll the teleprompter as you read. Nothing is sent anywhere."
         # Keys with no INFOPLIST_KEY_ setting (System Audio Recording's reason), merged in.
         INFOPLIST_FILE: App/Info.plist
         # Hardened runtime, as for any distributed Mac app.
         ENABLE_HARDENED_RUNTIME: YES
-        # The hardened runtime's exceptions: Apple Events only.
+        # The hardened runtime's exceptions: Apple Events, calendars and reminders, contacts.
         CODE_SIGN_ENTITLEMENTS: App/BetterNotchOut.entitlements
         # Not sandboxed (Accessibility, event taps and private frameworks need it).
         ENABLE_APP_SANDBOX: NO

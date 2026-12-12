@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ battery low: %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ battery low: %2$lld%%"
+          }
+        }
+      }
+    },
+    "%@ is fully charged" : {
+
+    },
+    "Alerts" : {
+
+    },
+    "Batteries" : {
+
+    },
+    "Covers Bluetooth accessories that report their battery, like Magic Keyboard, Mouse and Trackpad. Levels are read every ten minutes." : {
+
+    },
+    "Device Batteries" : {
+
+    },
+    "Low at" : {
+
+    },
+    "No accessories with a battery are connected." : {
+
+    },
+    "Say when charging is done" : {
+
+    },
+    "See your keyboard, mouse and trackpad batteries, and get a warning when one runs low." : {
+
+    },
+    "Warn when a battery is low" : {
+
+    }
+  },
+  "version" : "1.0"
+}

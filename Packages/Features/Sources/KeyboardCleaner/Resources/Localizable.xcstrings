@@ -1,0 +1,51 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld" : {
+
+    },
+    "%lld seconds" : {
+
+    },
+    "Clean Keyboard" : {
+
+    },
+    "Click Clean Keyboard in the island's header to lock the keyboard; hold it to black out the screens too. Press ⌃⌥⌘⎋ or click Unlock to end early." : {
+
+    },
+    "Keyboard and screen locked for cleaning" : {
+
+    },
+    "Keyboard Cleaner" : {
+
+    },
+    "Keyboard locked" : {
+
+    },
+    "Keyboard locked for cleaning" : {
+
+    },
+    "Lock" : {
+
+    },
+    "Lock for" : {
+
+    },
+    "Locks the keyboard for a minute so you can wipe it; hold to black out the screen too." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Press ⌃⌥⌘⎋ to unlock now" : {
+
+    },
+    "Unlock" : {
+
+    },
+    "Unlocks in %lld s" : {
+
+    }
+  },
+  "version" : "1.0"
+}

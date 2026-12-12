@@ -15,17 +15,22 @@ public struct IslandInputHandlers {
     /// ← (-1) or → (+1) was pressed; nil when tab keys aren't wanted (CORE-07).
     public var onArrow: (@MainActor (Int) -> Void)?
 
+    /// ⌘K was pressed; nil when nothing wants it.
+    public var onPalette: (@MainActor () -> Void)?
+
     /// Bundles the handlers.
     /// - Parameters:
     ///   - onEscape: Esc was pressed.
     ///   - onClickOutside: The user clicked elsewhere.
     ///   - onTabNumber: ⌘1…⌘9, or nil to leave those keys to the front app.
     ///   - onArrow: ← or →, or nil to leave those keys to the front app.
+    ///   - onPalette: ⌘K, or nil to leave it to the front app.
     public init(
         onEscape: @escaping @MainActor () -> Void,
         onClickOutside: @escaping @MainActor () -> Void,
         onTabNumber: (@MainActor (Int) -> Void)? = nil,
-        onArrow: (@MainActor (Int) -> Void)? = nil
+        onArrow: (@MainActor (Int) -> Void)? = nil,
+        onPalette: (@MainActor () -> Void)? = nil
     ) {
         // Store Esc.
         self.onEscape = onEscape
@@ -35,6 +40,8 @@ public struct IslandInputHandlers {
         self.onTabNumber = onTabNumber
         // Store the arrows.
         self.onArrow = onArrow
+        // Store the palette handler.
+        self.onPalette = onPalette
     }
 }
 
@@ -48,6 +55,14 @@ public protocol IslandInputMonitoring: AnyObject {
     func start(_ handlers: IslandInputHandlers)
     /// Stops watching. Called when the island closes.
     func stop()
+    /// Gives ← and → back, because a text field in the island needs them to move its cursor.
+    func releaseArrows()
+}
+
+/// Monitors that never take the arrows have nothing to give back.
+extension IslandInputMonitoring {
+    /// Nothing by default.
+    public func releaseArrows() {}
 }
 
 /// The real monitor.
@@ -64,6 +79,8 @@ public protocol IslandInputMonitoring: AnyObject {
 public final class SystemIslandInputMonitor: IslandInputMonitoring {
     /// The tasks listening to hotkeys; cancelling one unregisters its hotkey.
     private var hotkeyTasks: [Task<Void, Never>] = []
+    /// The two arrow tasks among them, so they can be given back while typing.
+    private var arrowTasks: [Task<Void, Never>] = []
     /// The global mouse monitor token.
     private var clickMonitor: Any?
 
@@ -95,11 +112,16 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
             }
         }
         // ← and → step through tabs, when wanted.
+        if let onPalette = handlers.onPalette {
+            // The palette's usual key.
+            listen(to: KeyboardShortcuts.Shortcut(.k, modifiers: [.command]), onPalette)
+        }
+        // The arrows.
         if let onArrow = handlers.onArrow {
             // Left steps back.
-            listen(to: KeyboardShortcuts.Shortcut(.leftArrow)) { onArrow(-1) }
+            arrowTasks.append(listen(to: KeyboardShortcuts.Shortcut(.leftArrow)) { onArrow(-1) })
             // Right steps forward.
-            listen(to: KeyboardShortcuts.Shortcut(.rightArrow)) { onArrow(1) }
+            arrowTasks.append(listen(to: KeyboardShortcuts.Shortcut(.rightArrow)) { onArrow(1) })
         }
         // The click-outside handler, captured for the monitor.
         let onClickOutside = handlers.onClickOutside
@@ -123,6 +145,8 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         }
         // Forget them.
         hotkeyTasks.removeAll()
+        // The arrows were among them.
+        arrowTasks.removeAll()
         // Remove the mouse monitor if installed.
         if let clickMonitor {
             // Hand the token back to AppKit.
@@ -132,11 +156,23 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         clickMonitor = nil
     }
 
+    /// Unregisters ← and → while the rest stay.
+    public func releaseArrows() {
+        // Ending a task unregisters its hotkey.
+        for task in arrowTasks { task.cancel() }
+        // Forget them.
+        arrowTasks.removeAll()
+    }
+
     /// Registers one hotkey for as long as its listening task runs.
     /// - Parameters:
     ///   - shortcut: The key combination.
     ///   - action: What a key-down does.
-    private func listen(to shortcut: KeyboardShortcuts.Shortcut, _ action: @escaping @MainActor () -> Void) {
+    /// - Returns: The task that keeps it registered.
+    @discardableResult
+    private func listen(
+        to shortcut: KeyboardShortcuts.Shortcut, _ action: @escaping @MainActor () -> Void
+    ) -> Task<Void, Never> {
         // The hotkey is registered while this loop runs.
         let task = Task { @MainActor in
             // Each key-down runs the action.
@@ -147,5 +183,7 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         }
         // Keep the task so stop() can end it.
         hotkeyTasks.append(task)
+        // For the arrows.
+        return task
     }
 }

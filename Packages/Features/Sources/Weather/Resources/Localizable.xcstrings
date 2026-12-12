@@ -1,0 +1,161 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "°C" : {
+
+    },
+    "°F" : {
+
+    },
+    "AQI %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AQI %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Choose a city in Settings → Weather." : {
+
+    },
+    "City" : {
+
+    },
+    "City name" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Cloudy" : {
+
+    },
+    "Conditions, forecast and air quality for a city you choose, on a Home card." : {
+
+    },
+    "Couldn't load the weather." : {
+
+    },
+    "Display" : {
+
+    },
+    "Drizzle" : {
+
+    },
+    "Find a city" : {
+
+    },
+    "Fog" : {
+
+    },
+    "Good" : {
+
+    },
+    "H %@  L %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "H %1$@  L %2$@"
+          }
+        }
+      }
+    },
+    "Hazardous" : {
+
+    },
+    "Icy drizzle" : {
+
+    },
+    "Icy rain" : {
+
+    },
+    "Moderate" : {
+
+    },
+    "Mostly clear" : {
+
+    },
+    "No city chosen yet." : {
+
+    },
+    "No places found." : {
+
+    },
+    "Place" : {
+
+    },
+    "Poor for some" : {
+
+    },
+    "Rain" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Search" : {
+
+    },
+    "Showers" : {
+
+    },
+    "Snow" : {
+
+    },
+    "Snow grains" : {
+
+    },
+    "Snow showers" : {
+
+    },
+    "Some clouds" : {
+
+    },
+    "Storms" : {
+
+    },
+    "Storms and hail" : {
+
+    },
+    "Sunrise %@" : {
+
+    },
+    "Sunset %@" : {
+
+    },
+    "System" : {
+
+    },
+    "Temperature unit" : {
+
+    },
+    "The search didn't work: %@" : {
+
+    },
+    "Turn Weather on to search." : {
+
+    },
+    "Unhealthy" : {
+
+    },
+    "Unknown" : {
+
+    },
+    "Use" : {
+
+    },
+    "Very unhealthy" : {
+
+    },
+    "Weather" : {
+
+    },
+    "Weather comes from Open-Meteo, which is sent the city's coordinates (and, when you search, the name you type). It updates at most every 30 minutes, and only while the card is on screen." : {
+
+    }
+  },
+  "version" : "1.0"
+}

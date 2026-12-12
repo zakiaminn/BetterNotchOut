@@ -1,0 +1,85 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · ECB rate of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · ECB rate of %2$@"
+          }
+        }
+      }
+    },
+    "⌘K opens it while the island is open. Try “15% of 80”, “90 f to c”, “50 usd in eur”, “yt lofi”, or “good morning to french”." : {
+
+    },
+    "Asks this Mac's Spotlight index for names in your home folder." : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear what it remembers" : {
+
+    },
+    "Command Palette" : {
+
+    },
+    "Convert currencies" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Fetches the European Central Bank's daily rates from frankfurter.dev when you convert money. What you type isn't sent." : {
+
+    },
+    "Find actions, apps and files, do sums, convert, search and translate from one field." : {
+
+    },
+    "Kept on this Mac only." : {
+
+    },
+    "Keyboard" : {
+
+    },
+    "Open the palette" : {
+
+    },
+    "Results" : {
+
+    },
+    "Return copies it. Escape goes back." : {
+
+    },
+    "Search" : {
+
+    },
+    "Search %@" : {
+
+    },
+    "Search files" : {
+
+    },
+    "Search, calculate, convert, translate…" : {
+
+    },
+    "Show what I use most first" : {
+
+    },
+    "Things to try" : {
+
+    },
+    "translate" : {
+
+    },
+    "Translate" : {
+
+    },
+    "Translate to %@" : {
+
+    }
+  },
+  "version" : "1.0"
+}

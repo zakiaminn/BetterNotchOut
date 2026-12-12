@@ -125,6 +125,11 @@ public final class FeatureContext {
     private let activities: ActivityCenter
     /// Ledger tokens for posted activities, by activity ID, so hiding one releases its token.
     private var activityTokens: [String: ResourceLedger.Token] = [:]
+    /// The cards running features offer to the Home tab (HOME-02). Add cards with
+    /// `addHomeCard(_:)`; the Home feature reads the registry to lay them out.
+    public let homeCards: HomeCardRegistry
+    /// Every command the palette, knocks and the wheel can run. Offer your own with `addCommands(_:)`.
+    public let commands: CommandRegistry
 
     /// Creates a context.
     /// - Parameters:
@@ -135,6 +140,8 @@ public final class FeatureContext {
     ///   - buttons: The shared header-button registry.
     ///   - status: The shared status registry.
     ///   - activities: The shared activity center.
+    ///   - homeCards: The shared Home card registry.
+    ///   - commands: The shared command registry.
     public init(
         featureID: FeatureID,
         settings: SettingsStore,
@@ -142,7 +149,9 @@ public final class FeatureContext {
         tabs: TabRegistry,
         buttons: HeaderButtonRegistry = HeaderButtonRegistry(),
         status: StatusRegistry = StatusRegistry(),
-        activities: ActivityCenter = ActivityCenter()
+        activities: ActivityCenter = ActivityCenter(),
+        homeCards: HomeCardRegistry = HomeCardRegistry(),
+        commands: CommandRegistry = CommandRegistry()
     ) {
         // Remember the owner.
         self.featureID = featureID
@@ -162,6 +171,10 @@ public final class FeatureContext {
         self.status = status
         // Share the activity center.
         self.activities = activities
+        // Share the Home card registry.
+        self.homeCards = homeCards
+        // Share the command registry.
+        self.commands = commands
     }
 
     /// Adds a tab to the open island; it's removed automatically when the feature stops.
@@ -209,6 +222,21 @@ public final class FeatureContext {
         }
     }
 
+    /// Offers a card to the Home tab (HOME-02); removed automatically when the feature stops.
+    /// The user still decides where it sits, how big it is and whether it shows.
+    /// - Parameter card: The card.
+    /// - Returns: A ledger token, to remove the card early.
+    @discardableResult
+    public func addHomeCard(_ card: HomeCard) -> ResourceLedger.Token {
+        // Offer the card.
+        homeCards.add(card)
+        // Removing it is the release.
+        return resources.track(.registration) { [homeCards] in
+            // Take the card away again.
+            homeCards.remove(id: card.id)
+        }
+    }
+
     /// Changes a status item already posted with `showStatus(_:)`.
     /// - Parameter item: The new version, with the same ID.
     public func updateStatus(_ item: IslandStatusItem) {
@@ -253,6 +281,50 @@ public final class FeatureContext {
     public func showPopup(_ popup: IslandPopup) {
         // Hand it to the displays.
         activities.post(popup)
+    }
+
+    /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,
+    /// a file dragged onto the island). Unlike the tab's shortcut it never closes the island.
+    /// - Parameters:
+    ///   - tabID: The tab.
+    ///   - takesTyping: Give the tab the keyboard at once, for tabs that are a text field.
+    public func openTab(_ tabID: String, takesTyping: Bool = false) {
+        // Hand it to the displays.
+        activities.requestOpenTab(tabID)
+        // Then the keyboard.
+        if takesTyping { activities.requestTyping() }
+    }
+
+    /// Makes ⌘K run something while the island is open; removed when the feature stops.
+    /// - Parameter handler: What ⌘K does.
+    /// - Returns: A ledger token, to give ⌘K back early.
+    @discardableResult
+    public func onPaletteKey(_ handler: @escaping @MainActor () -> Void) -> ResourceLedger.Token {
+        // Install it.
+        activities.paletteKeyHandler = handler
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.paletteKeyHandler = nil }
+    }
+
+    /// Closes the island under the pointer, e.g. after pasting from it so the result shows.
+    public func closeIsland() {
+        // Hand it to the displays.
+        activities.requestCloseIsland()
+    }
+
+    /// Makes files dragged onto the island land in this feature (FILE-01); removed automatically
+    /// when the feature stops.
+    /// - Parameter target: The tab to open while dragging and what to do with dropped files.
+    /// - Returns: A ledger token, to remove the target early.
+    @discardableResult
+    public func setFileDropTarget(_ target: IslandFileDropTarget) -> ResourceLedger.Token {
+        // Install it.
+        activities.setFileDropTarget(target)
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in
+            // Only if it's still ours.
+            activities.removeFileDropTarget(tabID: target.tabID)
+        }
     }
 
     /// Marks one of this feature's tabs as the current activity, or clears it (CORE-06).

@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Actions" : {
+
+    },
+    "Appear after selecting text" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy translation" : {
+
+    },
+    "Look Up" : {
+
+    },
+    "Never appear in" : {
+
+    },
+    "No text selected" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Search" : {
+
+    },
+    "Select text anywhere to copy, search, look up or translate it." : {
+
+    },
+    "Show for the selected text" : {
+
+    },
+    "Showing" : {
+
+    },
+    "Text Actions" : {
+
+    },
+    "Text actions need Accessibility" : {
+
+    },
+    "The text stays on this Mac until you pick Search. Password fields are never read." : {
+
+    },
+    "Translate" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,124 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "A token is saved in the Keychain." : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a task, like “Call the bank tomorrow at 10”" : {
+
+    },
+    "Add your Todoist API token in Settings → Reminders to see your tasks." : {
+
+    },
+    "Allow access" : {
+
+    },
+    "API token" : {
+
+    },
+    "Apple Reminders" : {
+
+    },
+    "BetterNotchOut needs access to show your reminders." : {
+
+    },
+    "Complete" : {
+
+    },
+    "Complete %@" : {
+
+    },
+    "Default" : {
+
+    },
+    "Default list" : {
+
+    },
+    "Due %@" : {
+
+    },
+    "Due reminders from Apple Reminders or Todoist, with quick add and complete." : {
+
+    },
+    "Find your token in Todoist" : {
+
+    },
+    "Inbox" : {
+
+    },
+    "No token saved." : {
+
+    },
+    "Nothing due today." : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Pick the list or project new tasks go to from the menu beside the field in the Reminders tab." : {
+
+    },
+    "Reminders" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Save" : {
+
+    },
+    "Tasks from" : {
+
+    },
+    "That reminder is no longer there." : {
+
+    },
+    "That Todoist task can't be changed from here." : {
+
+    },
+    "The Todoist request couldn't be made." : {
+
+    },
+    "There's no Reminders list to add to." : {
+
+    },
+    "Today" : {
+
+    },
+    "Todoist" : {
+
+    },
+    "Todoist didn't accept the API token. Check it in Settings → Reminders." : {
+
+    },
+    "Tomorrow" : {
+
+    },
+    "Try again" : {
+
+    },
+    "Where new tasks go" : {
+
+    },
+    "With Todoist picked, the tab sends this token to Todoist to read, add and complete your tasks." : {
+
+    },
+    "Yesterday" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -6,5 +6,17 @@
 	<!-- Why the app asks for System Audio Recording (the live visualizer, MUS-07). -->
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>BetterNotchOut listens to what your Mac plays to move the bars beside the notch. Nothing is recorded or kept.</string>
+	<!-- Why the app asks for the local network (receiving files with LocalSend, FILE-03; off until turned on). -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>BetterNotchOut lets phones and computers running LocalSend on your network find this Mac and send it files. You accept each transfer first.</string>
+	<!-- Why the app asks for the Downloads folder (download progress and AirDrop arrivals, FILE-11). -->
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>BetterNotchOut shows downloads in progress beside the notch and can put files you receive with AirDrop on the shelf.</string>
+	<!-- Why the app asks for the Desktop folder (new screenshots on the shelf, FILE-04). -->
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>BetterNotchOut puts new screenshots saved to your Desktop on the shelf, when you turn that on.</string>
+	<!-- Why the app asks for removable volumes (drive activities and installing apps from disk images, FILE-12). -->
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>BetterNotchOut shows connected drives beside the notch and can copy apps from disk images into Applications.</string>
 </dict>
 </plist>

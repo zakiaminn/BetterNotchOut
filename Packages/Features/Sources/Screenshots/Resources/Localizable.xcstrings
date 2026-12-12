@@ -1,0 +1,264 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ didn't respond. Check it's installed and its URL scheme is turned on." : {
+
+    },
+    "Allow" : {
+
+    },
+    "Allow Screen Recording for BetterNotchOut in System Settings, then try again." : {
+
+    },
+    "Also copy to the clipboard" : {
+
+    },
+    "Area" : {
+
+    },
+    "Arrow" : {
+
+    },
+    "Background" : {
+
+    },
+    "BetterNotchOut" : {
+
+    },
+    "Bottom" : {
+
+    },
+    "Bottom left" : {
+
+    },
+    "Bottom right" : {
+
+    },
+    "Box" : {
+
+    },
+    "Capture" : {
+
+    },
+    "Capture a window" : {
+
+    },
+    "Capture an area" : {
+
+    },
+    "Capture an area, a window or the screen, then mark it up, frame it and save it." : {
+
+    },
+    "Capture the screen" : {
+
+    },
+    "Center" : {
+
+    },
+    "Choose Image…" : {
+
+    },
+    "Clear recent screenshots" : {
+
+    },
+    "Close" : {
+
+    },
+    "Copied" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Corner" : {
+
+    },
+    "Corners" : {
+
+    },
+    "Don't show" : {
+
+    },
+    "Dusk" : {
+
+    },
+    "Edit" : {
+
+    },
+    "Empties the list in the Capture tab. The files stay where they are." : {
+
+    },
+    "File name" : {
+
+    },
+    "Format" : {
+
+    },
+    "Frame" : {
+
+    },
+    "From the notch" : {
+
+    },
+    "Highlighter" : {
+
+    },
+    "In a corner" : {
+
+    },
+    "Left" : {
+
+    },
+    "Line" : {
+
+    },
+    "Mist" : {
+
+    },
+    "Move to Trash" : {
+
+    },
+    "None" : {
+
+    },
+    "Opacity" : {
+
+    },
+    "Padding" : {
+
+    },
+    "Position" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Preview stays for" : {
+
+    },
+    "Redact" : {
+
+    },
+    "Redaction replaces the pixels with solid black when saved; nothing underneath is kept." : {
+
+    },
+    "Redo" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Right" : {
+
+    },
+    "Rotation" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save to" : {
+
+    },
+    "Saved" : {
+
+    },
+    "Saving" : {
+
+    },
+    "Screen" : {
+
+    },
+    "Screen Recording is off for BetterNotchOut." : {
+
+    },
+    "Screenshot from %@" : {
+
+    },
+    "Screenshot saved" : {
+
+    },
+    "Screenshots" : {
+
+    },
+    "Screenshots you take appear here." : {
+
+    },
+    "Scrolling" : {
+
+    },
+    "Scrolling capture" : {
+
+    },
+    "Scrolling captures need Accessibility for BetterNotchOut in System Settings." : {
+
+    },
+    "Scrolling: %lld px" : {
+
+    },
+    "Shadow" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Shottr and CleanShot X are asked through their URL schemes; in Shottr, turn on its URL scheme in Settings → Advanced first. Their own settings then decide where files go." : {
+
+    },
+    "Show a preview" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "Size" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Sunset" : {
+
+    },
+    "Take screenshots with" : {
+
+    },
+    "Text" : {
+
+    },
+    "The capture failed: %@" : {
+
+    },
+    "There was nothing to capture there." : {
+
+    },
+    "Tool" : {
+
+    },
+    "Top" : {
+
+    },
+    "Top left" : {
+
+    },
+    "Top right" : {
+
+    },
+    "Undo" : {
+
+    },
+    "Watermark" : {
+
+    },
+    "Watermark text" : {
+
+    },
+    "White" : {
+
+    },
+    "Window" : {
+
+    }
+  },
+  "version" : "1.0"
+}

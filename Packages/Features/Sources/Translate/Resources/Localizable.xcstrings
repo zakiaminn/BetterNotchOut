@@ -1,0 +1,48 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Automatic" : {
+
+    },
+    "Automatic uses your Mac's language. The tab remembers the last language you chose." : {
+
+    },
+    "Copy Translation" : {
+
+    },
+    "Downloaded languages" : {
+
+    },
+    "From %@" : {
+
+    },
+    "Into" : {
+
+    },
+    "Languages" : {
+
+    },
+    "Press Return to translate. Translation happens on this Mac." : {
+
+    },
+    "Translate" : {
+
+    },
+    "Translate into" : {
+
+    },
+    "Translates text on this Mac, without sending it anywhere. Needs macOS 15." : {
+
+    },
+    "Translation needs macOS 15 or later." : {
+
+    },
+    "Translation runs on this Mac and nothing is sent anywhere. The first time you translate between two languages, macOS asks to download them. Manage them in System Settings → General → Language & Region → Translation Languages." : {
+
+    },
+    "Type or paste text to translate" : {
+
+    }
+  },
+  "version" : "1.0"
+}

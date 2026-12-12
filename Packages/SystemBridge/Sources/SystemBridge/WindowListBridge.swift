@@ -99,6 +99,32 @@ public actor WindowListBridge {
         return owners
     }
 
+    /// Whether a process shows a window on any screen, whatever its level.
+    /// - Parameter processID: The process.
+    public func isShowingWindow(processID: pid_t) -> Bool {
+        // Every window on screen, with public keys only.
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        // One of the process's that can be seen.
+        return (list as? [[String: Any]] ?? []).contains { Self.isVisible($0, processID: processID) }
+    }
+
+    /// Whether a window belongs to a process and can be seen. Pure, so it's unit-tested.
+    /// - Parameters:
+    ///   - window: The window, as the window server describes it.
+    ///   - processID: The process.
+    static func isVisible(_ window: [String: Any], processID: pid_t) -> Bool {
+        // The process's.
+        guard window[kCGWindowOwnerPID as String] as? pid_t == processID else { return false }
+        // Faded out windows stay in the list.
+        guard (window[kCGWindowAlpha as String] as? Double ?? 1) > 0.05 else { return false }
+        // Its place.
+        guard let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+            let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary)
+        else { return false }
+        // Helper windows are a few points large.
+        return frame.width >= 40 && frame.height >= 40
+    }
+
     /// Processes that are keeping the display awake, which video players do while playing.
     public func processesPreventingDisplaySleep() -> Set<pid_t> {
         // The assertions grouped by owning process.

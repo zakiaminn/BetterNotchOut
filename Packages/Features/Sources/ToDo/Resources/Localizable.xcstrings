@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A checklist on the notch that clears ticked items by itself." : {
+
+    },
+    "Add" : {
+
+    },
+    "Add a to-do" : {
+
+    },
+    "After an hour" : {
+
+    },
+    "At the start of the next day" : {
+
+    },
+    "Clear ticked items" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Mark as done" : {
+
+    },
+    "Mark as not done" : {
+
+    },
+    "Never" : {
+
+    },
+    "Nothing to do." : {
+
+    },
+    "Nothing to do. Type above and press Return." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove ticked items now" : {
+
+    },
+    "Ticked items leave the list by themselves. The list stays on this Mac." : {
+
+    },
+    "To-Do" : {
+
+    }
+  },
+  "version" : "1.0"
+}

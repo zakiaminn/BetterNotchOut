@@ -1,0 +1,69 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld" : {
+
+    },
+    "A grid of cards from your other features that you can drag and resize." : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Cards" : {
+
+    },
+    "Cards appear here when you turn on features such as Calendar, Weather or World Clock. Choose them in Settings → Home." : {
+
+    },
+    "Cards on Home" : {
+
+    },
+    "Columns" : {
+
+    },
+    "Fixed" : {
+
+    },
+    "Grid" : {
+
+    },
+    "Home" : {
+
+    },
+    "Minimum card width" : {
+
+    },
+    "Nothing on Home yet" : {
+
+    },
+    "Number of columns" : {
+
+    },
+    "Puts every card back in its default place and size." : {
+
+    },
+    "Remove from Home" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Reset layout" : {
+
+    },
+    "Resize %@" : {
+
+    },
+    "Row height" : {
+
+    },
+    "Size %@" : {
+
+    },
+    "Turn on features such as Calendar, Weather or World Clock to get their cards." : {
+
+    }
+  },
+  "version" : "1.0"
+}

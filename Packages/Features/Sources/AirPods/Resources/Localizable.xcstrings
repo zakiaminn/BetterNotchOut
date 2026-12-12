@@ -1,0 +1,51 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ connected" : {
+
+    },
+    "%@ disconnected" : {
+
+    },
+    "AirPods" : {
+
+    },
+    "Allow Bluetooth for BetterNotchOut in System Settings → Privacy & Security." : {
+
+    },
+    "Case %lld%%" : {
+
+    },
+    "Connect %@" : {
+
+    },
+    "Connecting %@…" : {
+
+    },
+    "Couldn't connect %@" : {
+
+    },
+    "Listens for what nearby AirPods announce over Bluetooth, only while AirPods or Beats are paired with this Mac. macOS asks for Bluetooth access the first time." : {
+
+    },
+    "Open the case near your Mac to see the batteries." : {
+
+    },
+    "Pair AirPods with this Mac to see them here." : {
+
+    },
+    "Popups" : {
+
+    },
+    "Say when AirPods connect or disconnect" : {
+
+    },
+    "See AirPods batteries when you open the case, and connect them in one click." : {
+
+    },
+    "Show batteries when the case opens" : {
+
+    }
+  },
+  "version" : "1.0"
+}
