@@ -238,4 +238,57 @@ struct TimerFeatureTests {
         // The session ended, the activity cleared, the ledger is empty.
         #expect(!focus.isFocusing && tabs.activityTabID == nil && context.resources.isEmpty)
     }
+
+    /// The closed island shows the running timer, ranks it above music only in its last minute
+    /// and while ringing, and takes it down when the timer stops.
+    @Test func timerActivityFollowsTheCountdown() async throws {
+        // Where activities are posted.
+        let activities = ActivityCenter()
+        // Settings with a three-minute timer (the feature applies the saved length on start).
+        let settings = makeSettings()
+        // Three minutes.
+        settings[TimerSettings.length] = 180
+        // The context.
+        let context = FeatureContext(
+            featureID: TimerFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry(),
+            activities: activities)
+        // A hand-moved clock.
+        let clock = ManualClock()
+        // A three-minute timer.
+        let model = TimersModel(clock: clock, idle: FixedIdle(secondsSinceLastInput: 0), length: .seconds(180))
+        // The feature.
+        let feature = TimerFeature(context: context, model: model, focusSession: FocusSession())
+        // Start.
+        try await feature.start()
+        // Nothing running, nothing shown.
+        #expect(activities.activity(id: TimerActivity.id) == nil)
+        // Start the timer.
+        model.startTimer()
+        // Shown at the running rank.
+        #expect(activities.activity(id: TimerActivity.id)?.priority == TimerActivity.runningPriority)
+        // Into the last minute.
+        clock.advance(.seconds(130))
+        // The feature re-ranks (the alarm would call this at the minute mark).
+        feature.updateActivity()
+        // Now it outranks music.
+        #expect(activities.activity(id: TimerActivity.id)?.priority == .timerEnding)
+        // Past the end: it rings.
+        clock.advance(.seconds(60))
+        // Handle the deadline.
+        model.checkDeadlines()
+        // Still at the ending rank while ringing.
+        #expect(model.countdown.isFinished && activities.activity(id: TimerActivity.id)?.priority == .timerEnding)
+        // Stop it.
+        model.stopTimer()
+        // Gone.
+        #expect(activities.activity(id: TimerActivity.id) == nil)
+        // A stopwatch shows instead when it runs.
+        model.toggleStopwatch()
+        // Shown at the running rank.
+        #expect(model.shownTimer == .stopwatch && activities.activity(id: TimerActivity.id) != nil)
+        // Stop the feature.
+        await feature.stop()
+        // Gone, nothing held.
+        #expect(activities.activity(id: TimerActivity.id) == nil && context.resources.isEmpty)
+    }
 }

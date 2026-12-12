@@ -44,6 +44,8 @@ final class TimerFeature: Feature {
     private(set) lazy var blocker = DistractionBlocker(resources: context.resources)
     /// The focus signal other features follow.
     private let focusSession: FocusSession
+    /// Wakes when the shown countdown enters its last minute, to raise its rank.
+    private let endingAlarm = DeadlineAlarm()
 
     /// Stores the context; nothing starts until start().
     /// - Parameter context: The feature's services and resource ledger.
@@ -128,8 +130,10 @@ final class TimerFeature: Feature {
         blocker.update(active: false, blocked: [])
         // The focus session ends with the feature.
         focusSession.set(false, from: Self.id)
-        // The tab no longer marks an activity.
-        context.setActivityTab(nil)
+        // No rank change pending.
+        endingAlarm.cancel()
+        // The tab no longer marks an activity (unless another feature's mark replaced it).
+        context.clearActivityTab(Self.tabID)
         // Drop the callbacks.
         model.onEvent = nil
         // And the change callback.
@@ -251,6 +255,10 @@ final class TimerFeature: Feature {
             alarm.play(
                 settings[TimerSettings.alarmSound], repeat: settings[TimerSettings.alarmRepeat],
                 volume: settings[TimerSettings.alarmVolume])
+            // Say so on the island.
+            context.showPopup(
+                IslandPopup(
+                    systemImage: "bell.fill", title: String(localized: "Time's up", bundle: .module), duration: 3))
             // Log it (no user data).
             context.logger.info("timer ended")
         case .timerRepeated:
@@ -261,6 +269,13 @@ final class TimerFeature: Feature {
             if transition.focusedTime > .zero { settings[TimerSettings.stats] = model.stats.encoded }
             // One round of the alarm marks every phase change.
             alarm.play(settings[TimerSettings.alarmSound], repeat: .once, volume: settings[TimerSettings.alarmVolume])
+            // Say what's next on the island.
+            context.showPopup(
+                IslandPopup(
+                    systemImage: transition.next == .focus ? "leaf.fill" : "cup.and.saucer.fill",
+                    title: transition.next == .focus
+                        ? String(localized: "Back to focus", bundle: .module)
+                        : String(localized: "Time for a break", bundle: .module), duration: 3))
             // Log it (no user data).
             context.logger.info("pomodoro \(transition.ended.rawValue, privacy: .public) ended")
         }
@@ -271,11 +286,40 @@ final class TimerFeature: Feature {
         // Silence the alarm once nothing rings any more.
         if !model.countdown.isFinished && !model.pomodoroAwaitingStart { alarm.stop() }
         // "Open on current activity" jumps to the tab while anything runs (CORE-06).
-        context.setActivityTab(model.isAnythingActive ? Self.tabID : nil)
+        if model.isAnythingActive { context.setActivityTab(Self.tabID) } else { context.clearActivityTab(Self.tabID) }
+        // The closed island's activity.
+        updateActivity()
         // Report focus sessions to the features that follow them.
         focusSession.set(model.pomodoro.isFocusing, from: Self.id)
         // Block or unblock apps.
         updateBlocking()
+    }
+
+    /// Shows, updates or removes the timer's live activity, ranked higher in its last minute.
+    func updateActivity() {
+        // Nothing active: take it down.
+        guard let shown = model.shownTimer else {
+            // Remove it.
+            context.hideActivity(id: TimerActivity.id)
+            // No rank change pending.
+            endingAlarm.cancel()
+            // Done.
+            return
+        }
+        // Now.
+        let now = model.now
+        // Ringing or in its last minute.
+        let ending = model.isEnding(at: now)
+        // Post or update it.
+        context.showActivity(TimerActivity.make(model: model, shown: shown, ending: ending, tabID: Self.tabID))
+        // Raise its rank when the last minute starts.
+        if !ending, let start = model.endingStarts(after: now) {
+            // Wake then.
+            endingAlarm.arm(at: start) { [weak self] in self?.updateActivity() }
+        } else {
+            // Nothing to wait for.
+            endingAlarm.cancel()
+        }
     }
 
     /// Starts or stops hiding distracting apps.
