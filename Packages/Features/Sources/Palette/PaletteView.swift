@@ -1,5 +1,5 @@
-// AppKit provides file icons.
-import AppKit
+// NotchKit provides the rows' pictures.
+import NotchKit
 // NotchUI provides the island's look.
 import NotchUI
 // SwiftUI provides the views.
@@ -153,7 +153,9 @@ struct PaletteRowView: View {
         // Side by side.
         HStack(spacing: 8) {
             // Its icon.
-            PaletteIcon(systemImage: row.systemImage, path: row.iconPath)
+            CommandIcon(systemImage: row.systemImage, path: row.iconPath, size: 18)
+                // Symbols are quiet.
+                .foregroundStyle(theme.secondary)
             // What it is.
             Text(verbatim: row.title)
                 // Readable.
@@ -201,62 +203,6 @@ struct PaletteRowView: View {
         .accessibilityElement(children: .combine)
         // Pressable, and maybe the chosen one.
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-/// A symbol, or a file's own icon, loaded off the main thread because icons come from disk.
-struct PaletteIcon: View {
-    /// The symbol.
-    let systemImage: String
-    /// The file, or nil.
-    let path: String?
-    /// The file's icon once loaded.
-    @State private var icon: NSImage?
-    /// The island's look.
-    @Environment(\.islandTheme) private var theme
-
-    /// The icon, or the symbol until it's there.
-    var body: some View {
-        // In one place.
-        Group {
-            // The file's.
-            if let icon {
-                // As it is.
-                Image(nsImage: icon).resizable()
-            } else {
-                // The symbol.
-                Image(systemName: systemImage)
-                    // Small.
-                    .font(theme.font(.body))
-                    // Quiet.
-                    .foregroundStyle(theme.secondary)
-            }
-        }
-        // Every icon the same size.
-        .frame(width: 18, height: 18)
-        // The title says it.
-        .accessibilityHidden(true)
-        // Again for another file.
-        .task(id: path) {
-            // Nothing to load.
-            guard let path else {
-                icon = nil
-                return
-            }
-            // From disk.
-            icon = await Self.load(path)
-        }
-    }
-
-    /// Loads a file's icon.
-    /// - Parameter path: The file's path.
-    private nonisolated static func load(_ path: String) async -> NSImage? {
-        // Made for this size only.
-        let image = NSWorkspace.shared.icon(forFile: path)
-        // Small.
-        image.size = NSSize(width: 18, height: 18)
-        // Loaded.
-        return image
     }
 }
 
