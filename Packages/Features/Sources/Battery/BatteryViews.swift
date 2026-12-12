@@ -39,8 +39,8 @@ struct BatteryCard: View {
                     if span != .small {
                         // Under each other.
                         VStack(spacing: 3) {
-                            // Four per row of card height.
-                            ForEach(rows.prefix(span.rows * 4), id: \.title) {
+                            // Three per row of card height, less what the level above them takes.
+                            ForEach(rows.prefix(span.rows * 3 - (span.columns > 1 ? 0 : 2)), id: \.title) {
                                 IslandValueRow($0.title, value: $0.value)
                             }
                         }

@@ -24,7 +24,7 @@ struct SystemMonitorTab: View {
         // Side by side.
         HStack(alignment: .top, spacing: 16) {
             // The numbers.
-            SystemNumbers(model: model, showsCharts: true)
+            SystemNumbers(model: model, span: nil)
                 // Half each.
                 .frame(maxWidth: .infinity)
             // The programs.
@@ -115,8 +115,8 @@ struct SystemMonitorCard: View {
 
     /// The numbers.
     var body: some View {
-        // Charts only where they fit.
-        SystemNumbers(model: model, showsCharts: span.rows > 1)
+        // As many as fit.
+        SystemNumbers(model: model, span: span)
             // Only while open.
             .whileVisible(every: .seconds(settings[SystemMonitorSettings.interval])) { await model.update() }
     }
@@ -126,15 +126,22 @@ struct SystemMonitorCard: View {
 struct SystemNumbers: View {
     /// The readings.
     let model: SystemMonitorModel
+    /// The card's size, or nil in the tab, where everything fits.
+    let span: HomeCardSpan?
+
     /// Whether to draw the little charts.
-    let showsCharts: Bool
+    private var showsCharts: Bool { span.map { $0.rows > 2 } ?? true }
+    /// Whether there's only room for short values.
+    private var isNarrow: Bool { span?.columns == 1 }
+    /// Whether there's only room for the first three numbers.
+    private var isLow: Bool { span?.rows == 1 }
 
     /// A row per number.
     var body: some View {
         // Until the first reading.
         if let reading = model.reading {
             // Under each other.
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: isLow ? 3 : 4) {
                 // The processor.
                 IslandValueRow(
                     String(localized: "CPU", bundle: .module), value: ReadingText.percent(reading.processor))
@@ -149,24 +156,47 @@ struct SystemNumbers: View {
                 }
                 // The memory.
                 if let memory = reading.memory {
-                    // Used of all.
-                    IslandValueRow(String(localized: "Memory", bundle: .module), value: Self.text(for: memory))
+                    // Used of all, or just how full.
+                    IslandValueRow(
+                        String(localized: "Memory", bundle: .module),
+                        value: isNarrow ? ReadingText.percent(memory.usedShare) : Self.text(for: memory))
                     // How full.
-                    IslandMeter(level: memory.usedShare)
+                    if !isLow { IslandMeter(level: memory.usedShare) }
                 }
-                // The network.
-                IslandValueRow(
-                    String(localized: "Network", bundle: .module),
-                    value: "↓ \(ReadingText.speed(reading.download))  ↑ \(ReadingText.speed(reading.upload))")
-                // The temperatures.
-                if let text = Self.text(for: reading.temperatures) {
-                    // The chip, battery and storage.
-                    IslandValueRow(String(localized: "Temperature", bundle: .module), value: text)
+                // The rest needs a second row of card height.
+                if !isLow {
+                    // The network.
+                    network(reading)
+                    // The temperatures, or only the first one that answers.
+                    if let text = Self.text(for: reading.temperatures, limit: isNarrow ? 1 : 3) {
+                        // The chip, battery and storage.
+                        IslandValueRow(String(localized: "Temperature", bundle: .module), value: text)
+                    }
                 }
             }
         } else {
             // A moment.
             ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+        }
+    }
+
+    /// The network, in one line or a line per direction.
+    /// - Parameter reading: The readings.
+    @ViewBuilder
+    private func network(_ reading: SystemReading) -> some View {
+        // What comes in.
+        let download = ReadingText.speed(reading.download)
+        // What goes out.
+        let upload = ReadingText.speed(reading.upload)
+        // Both don't fit beside their name.
+        if isNarrow {
+            // In.
+            IslandValueRow(String(localized: "Download", bundle: .module), value: download)
+            // Out.
+            IslandValueRow(String(localized: "Upload", bundle: .module), value: upload)
+        } else {
+            // Together.
+            IslandValueRow(String(localized: "Network", bundle: .module), value: "↓ \(download)  ↑ \(upload)")
         }
     }
 
@@ -189,8 +219,10 @@ struct SystemNumbers: View {
     }
 
     /// The temperatures as text, or nil when no sensor answers.
-    /// - Parameter temperatures: The temperatures.
-    static func text(for temperatures: TemperatureSummary) -> String? {
+    /// - Parameters:
+    ///   - temperatures: The temperatures.
+    ///   - limit: How many to name.
+    static func text(for temperatures: TemperatureSummary, limit: Int = 3) -> String? {
         // Each part that has a sensor.
         let parts = [
             temperatures.chip.map { String(localized: "Chip \(ReadingText.temperature($0))", bundle: .module) },
@@ -198,6 +230,6 @@ struct SystemNumbers: View {
             temperatures.storage.map { String(localized: "SSD \(ReadingText.temperature($0))", bundle: .module) },
         ].compactMap { $0 }
         // One line, or nothing.
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.prefix(limit).joined(separator: " · ")
     }
 }

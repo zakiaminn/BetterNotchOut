@@ -79,6 +79,35 @@ struct NetworkHistoryTab: View {
     }
 }
 
+/// The Home card: today, this month and this year, by kind of connection where that fits.
+struct NetworkHistoryCard: View {
+    /// The history.
+    let model: NetworkHistoryModel
+    /// The card's size.
+    let span: HomeCardSpan
+
+    /// The table, or a line for each span.
+    var body: some View {
+        // The table needs three columns and two rows.
+        if span.columns > 2, span.rows > 1 {
+            // All of it.
+            NetworkTotals(log: model.log)
+        } else {
+            // Under each other.
+            VStack(spacing: 3) {
+                // Each span.
+                ForEach(NetworkTotals.spans, id: \.0) { title, component in
+                    // Everything that went over any connection.
+                    let totals = model.log.total(of: component, containing: Date(), calendar: .current).all
+                    // Both directions, or their sum where only that fits.
+                    IslandValueRow(
+                        title, value: span.columns > 1 ? NetworkTotals.text(for: totals) : ReadingText.data(totals.all))
+                }
+            }
+        }
+    }
+}
+
 /// Today, this month and this year, by kind of connection.
 struct NetworkTotals: View {
     /// The history.
@@ -86,14 +115,18 @@ struct NetworkTotals: View {
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
-    /// A small table.
-    var body: some View {
-        // The spans.
-        let rows: [(String, Calendar.Component)] = [
+    /// The spans and their names.
+    static var spans: [(String, Calendar.Component)] {
+        // From short to long.
+        [
             (String(localized: "Today", bundle: .module), .day),
             (String(localized: "This month", bundle: .module), .month),
             (String(localized: "This year", bundle: .module), .year),
         ]
+    }
+
+    /// A small table.
+    var body: some View {
         // Aligned in columns.
         Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
             // The headings.
@@ -108,7 +141,7 @@ struct NetworkTotals: View {
             // Dim.
             .foregroundStyle(theme.secondary)
             // Each span.
-            ForEach(rows, id: \.0) { title, span in
+            ForEach(Self.spans, id: \.0) { title, span in
                 // Its traffic.
                 let traffic = log.total(of: span, containing: Date(), calendar: .current)
                 // One line.

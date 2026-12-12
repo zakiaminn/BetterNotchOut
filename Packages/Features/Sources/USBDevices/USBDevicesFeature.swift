@@ -214,7 +214,7 @@ struct USBDevicesCard: View {
             IslandNote(Text("Nothing is plugged into USB.", bundle: .module))
         } else {
             // Under each other.
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 // As many as fit.
                 ForEach(model.devices.prefix(span.rows * 3)) { device in
                     // Name, maker, speed.

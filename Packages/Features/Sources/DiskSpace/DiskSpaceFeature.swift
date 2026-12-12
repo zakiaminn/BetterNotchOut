@@ -188,10 +188,13 @@ struct DiskSpaceCard: View {
                 VStack(spacing: 3) {
                     // Name, free space, eject.
                     HStack(spacing: 6) {
-                        // Inside or outside.
-                        Image(systemName: volume.isBoot ? "internaldrive" : "externaldrive").frame(width: 16)
-                        // Its name.
-                        Text(volume.name).lineLimit(1)
+                        // A narrow card has only room for the words.
+                        if span.columns > 1 {
+                            // Inside or outside.
+                            Image(systemName: volume.isBoot ? "internaldrive" : "externaldrive").frame(width: 16)
+                        }
+                        // Its name, shortened first.
+                        Text(volume.name).layoutPriority(-1)
                         // Apart.
                         Spacer(minLength: 4)
                         // What's left.
@@ -216,6 +219,8 @@ struct DiskSpaceCard: View {
                             .accessibilityLabel(Text("Eject \(volume.name)", bundle: .module))
                         }
                     }
+                    // One line.
+                    .lineLimit(1)
                     // How full.
                     IslandMeter(level: volume.usedShare)
                 }

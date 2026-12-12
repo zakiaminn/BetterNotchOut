@@ -69,9 +69,9 @@ final class NetworkHistoryFeature: Feature {
             HomeCard(
                 id: "networkHistory.card", title: String(localized: "Data", bundle: .module),
                 systemImage: "arrow.up.arrow.down", order: 102, showsByDefault: false, defaultSpan: .wide
-            ) { [weak self, model] _ in
+            ) { [weak self, model] span in
                 // Only the totals.
-                NetworkTotals(log: model.log).whileVisible(every: .seconds(10)) { await self?.count() }
+                NetworkHistoryCard(model: model, span: span).whileVisible(every: .seconds(10)) { await self?.count() }
             })
         // Every few minutes.
         context.resources.repeating(every: Self.interval, leeway: 0.3) { [weak self] in self?.countSoon() }
