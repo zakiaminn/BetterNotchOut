@@ -1,7 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A short audio file; pick “Your own sound” above to use it." : {
 
+    },
+    "Bubble" : {
+
+    },
+    "Choose…" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clicky" : {
+
+    },
+    "Key clicks as you type, always silent in password fields." : {
+
+    },
+    "Key sounds are always silent in password fields." : {
+
+    },
+    "Linear" : {
+
+    },
+    "Only in these apps" : {
+
+    },
+    "Only in these apps (empty: every app)" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Quiet while other audio plays" : {
+
+    },
+    "Retro" : {
+
+    },
+    "Soft dome" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Tactile" : {
+
+    },
+    "Typewriter" : {
+
+    },
+    "Typing Sounds" : {
+
+    },
+    "Volume" : {
+
+    },
+    "Where" : {
+
+    },
+    "Wooden" : {
+
+    },
+    "Your own sound" : {
+
+    }
   },
   "version" : "1.0"
 }

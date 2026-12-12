@@ -1,7 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld min" : {
 
+    },
+    "%lldh %@m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$@m"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear All?" : {
+
+    },
+    "Clear history" : {
+
+    },
+    "Counting" : {
+
+    },
+    "Counting also pauses while the screen is locked or the Mac sleeps." : {
+
+    },
+    "History" : {
+
+    },
+    "How long you spend in each app, today and this week. Kept on this Mac." : {
+
+    },
+    "Nothing counted yet." : {
+
+    },
+    "Pause after no input for" : {
+
+    },
+    "Screen Time" : {
+
+    },
+    "Span" : {
+
+    },
+    "This Week" : {
+
+    },
+    "Time per app for the last 35 days. It stays on this Mac." : {
+
+    },
+    "Today" : {
+
+    }
   },
   "version" : "1.0"
 }

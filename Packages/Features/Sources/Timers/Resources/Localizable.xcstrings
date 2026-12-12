@@ -1,7 +1,172 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld min" : {
 
+    },
+    "%lldm" : {
+
+    },
+    "A timer, a stopwatch and Pomodoro, live in the notch." : {
+
+    },
+    "Add 1 Minute" : {
+
+    },
+    "Add a minute" : {
+
+    },
+    "Alarm" : {
+
+    },
+    "Apps on the list are hidden when they come forward during a focus session. They are never quit." : {
+
+    },
+    "Apps to hide" : {
+
+    },
+    "Back to focus" : {
+
+    },
+    "Bell" : {
+
+    },
+    "Chime" : {
+
+    },
+    "Digital" : {
+
+    },
+    "Distraction blocking" : {
+
+    },
+    "Focus" : {
+
+    },
+    "Hide distracting apps during focus" : {
+
+    },
+    "Lap" : {
+
+    },
+    "Lap %lld" : {
+
+    },
+    "Long break" : {
+
+    },
+    "Long Break" : {
+
+    },
+    "Marimba" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "Once" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Pomodoro" : {
+
+    },
+    "Repeat" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Resume" : {
+
+    },
+    "Ring" : {
+
+    },
+    "Seconds" : {
+
+    },
+    "Sessions before a long break" : {
+
+    },
+    "Short break" : {
+
+    },
+    "Short Break" : {
+
+    },
+    "Show only Pomodoro in the tab" : {
+
+    },
+    "Show the sprout" : {
+
+    },
+    "Silent" : {
+
+    },
+    "Skip" : {
+
+    },
+    "Soft" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Start" : {
+
+    },
+    "Start breaks by themselves" : {
+
+    },
+    "Start focus by itself after a break" : {
+
+    },
+    "Start or pause Pomodoro" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stopwatch" : {
+
+    },
+    "Three times" : {
+
+    },
+    "Time for a break" : {
+
+    },
+    "Time's up" : {
+
+    },
+    "Timer" : {
+
+    },
+    "Timers" : {
+
+    },
+    "Today %lld · Streak %lld · Total %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today %1$lld · Streak %2$lld · Total %3$lld"
+          }
+        }
+      }
+    },
+    "Tool" : {
+
+    },
+    "Until stopped" : {
+
+    },
+    "Volume" : {
+
+    }
   },
   "version" : "1.0"
 }
