@@ -171,7 +171,31 @@ struct HomeTests {
         #expect(HomeGrid.dropIndex(of: a, at: .zero, among: [], current: 0, metrics: dragMetrics) == 0)
     }
 
-    /// Slow drags with a wobbling hand never make the cards swap back and forth, whatever their sizes.
+    /// Holding a card right between two places, with a wobbling hand, leaves the others alone.
+    @Test func wobbleBetweenPlacesChangesNothing() {
+        // Two wide cards side by side.
+        let a = (id: "a", span: HomeCardSpan.wide)
+        // The one it could trade places with.
+        let others = [(id: "b", span: HomeCardSpan.wide)]
+        // Halfway between the two slots' middles.
+        let middle = CGPoint(x: 263, y: 32)
+        // From either place.
+        for start in [0, 1] {
+            // Its place so far.
+            var place = start
+            // A hand moving two points to each side.
+            for offset in [-2.0, 2, -2, 2, -2, 2] {
+                // Its place there.
+                place = HomeGrid.dropIndex(
+                    of: a, at: CGPoint(x: middle.x + offset, y: middle.y), among: others, current: place,
+                    metrics: dragMetrics)
+                // It never moved.
+                #expect(place == start)
+            }
+        }
+    }
+
+    /// Straight drags never make the cards swap back and forth, whatever their sizes.
     /// Off the main actor, so the arithmetic doesn't hold up other suites' timing tests.
     @Test nonisolated func dragNeverFlickers() {
         // Equal cards, then mixed sizes, which used to swap hundreds of times in one drag.
