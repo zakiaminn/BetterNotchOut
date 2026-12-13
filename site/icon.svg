@@ -1,5 +1,5 @@
-<!-- The tab's icon: the app's mark on its white tile, with every edge on an even number so it stays
-     sharp at 16 pixels. -->
+<!-- The tab's icon: the app's mark on its white tile, with the notch and the Dock on whole pixels so
+     they stay sharp at 32. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
     <!-- The tile, a little darker toward the bottom. -->
@@ -7,11 +7,16 @@
       <stop offset="0" stop-color="#fff"/>
       <stop offset="1" stop-color="#e4e6e5"/>
     </linearGradient>
+    <!-- The tile's shape, which the mark runs to the edge of. -->
+    <clipPath id="edge"><rect width="32" height="32" rx="7.5"/></clipPath>
   </defs>
-  <!-- The tile. -->
-  <rect width="32" height="32" rx="7.5" fill="url(#tile)"/>
-  <!-- The island shut. -->
-  <rect x="8" y="4" width="16" height="6" rx="3"/>
-  <!-- The island open: a line around a hole the size of the shut one. -->
-  <rect x="6" y="14" width="20" height="10" rx="5" fill="none" stroke="#000" stroke-width="4"/>
+  <!-- Everything inside the tile. -->
+  <g clip-path="url(#edge)">
+    <!-- The tile. -->
+    <rect width="32" height="32" fill="url(#tile)"/>
+    <!-- The notch, hanging from the top edge. -->
+    <path d="M9,0A1,1 0 0 1 10,1V3A3,3 0 0 0 13,6H19A3,3 0 0 0 22,3V1A1,1 0 0 1 23,0Z"/>
+    <!-- The island, down to the bottom edge, with the Dock left white in front of it. -->
+    <path fill-rule="evenodd" d="M-2,27C4.6,27 6.6,16 16,16S27.4,27 34,27V32H-2Z M10.5,25A1.5,1.5 0 0 0 10.5,28H21.500A1.5,1.5 0 0 0 21.5,25Z"/>
+  </g>
 </svg>
