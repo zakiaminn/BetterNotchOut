@@ -58,7 +58,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         guard statusItem == nil else { return }
         // A square item sized for an icon.
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        // The app's mark: the island shut, and open below it.
+        // The app's mark: a screen with the notch, an island and the Dock.
         let image = NSImage(named: "MenuBarIcon")
         // Template images follow the menu bar's light/dark appearance.
         image?.isTemplate = true
