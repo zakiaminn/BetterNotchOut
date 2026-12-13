@@ -103,7 +103,7 @@ targets:
         # The app's name.
         PRODUCT_NAME: BetterNotchOut
         # Version shown in About.
-        MARKETING_VERSION: 0.1.0
+        MARKETING_VERSION: 0.1.1
         # Build number.
         CURRENT_PROJECT_VERSION: 1
         # Xcode writes Info.plist from the INFOPLIST_KEY_ settings below.
