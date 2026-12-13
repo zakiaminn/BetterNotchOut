@@ -269,10 +269,12 @@ func icon(pixels: Int) -> CGImage {
     context.addPath(canvas)
     context.addPath(tile)
     context.fillPath(using: .evenOdd)
-    // Behind it all, the tile's own shadow lifts it off what's there.
+    // Behind it all, the tile's own shadow lifts it off what's there. It never gets thinner than a
+    // pixel or so, or the white tile disappears on a white background at the smallest sizes.
     context.setBlendMode(.destinationOver)
     shadow(
-        tile, drop: 10 * unit, blur: 26 * unit, color: color(0, 0, 0, 0.3 * max(layout.depth, 0.6)), in: context)
+        tile, drop: max(10 * unit, 0.3), blur: max(26 * unit, 2), color: color(0, 0, 0, size < 64 ? 0.5 : 0.3),
+        in: context)
     // The finished picture.
     return need(context.makeImage(), "the picture")
 }
