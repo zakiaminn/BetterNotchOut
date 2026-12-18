@@ -205,6 +205,9 @@
     "Contacts" : {
 
     },
+    "Copy" : {
+
+    },
     "Corner radius" : {
 
     },
@@ -212,6 +215,9 @@
 
     },
     "Cross-fades instead of springs. Also on when Reduce Motion is on in System Settings." : {
+
+    },
+    "Cut" : {
 
     },
     "Date" : {
@@ -236,6 +242,9 @@
 
     },
     "Dynamic fits each tab, up to the maximum." : {
+
+    },
+    "Edit" : {
 
     },
     "Emergency quit" : {
@@ -586,6 +595,9 @@
     "Otherwise the closed island stays black, like the notch." : {
 
     },
+    "Paste" : {
+
+    },
     "Permissions" : {
 
     },
@@ -608,6 +620,9 @@
 
     },
     "Recovery" : {
+
+    },
+    "Redo" : {
 
     },
     "Reduce motion" : {
@@ -674,6 +689,9 @@
 
     },
     "Second color" : {
+
+    },
+    "Select All" : {
 
     },
     "Serif" : {
@@ -839,6 +857,9 @@
 
     },
     "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make." : {
+
+    },
+    "Undo" : {
 
     },
     "Update…" : {

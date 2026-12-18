@@ -147,6 +147,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Bring old preferences up to date.
         settings.migrate(CoreSettings.migrations)
+        // ⌘A, ⌘C, ⌘V and friends in text fields.
+        EditMenu.install()
         // Follow Reduce Motion.
         motion.start()
         // Islands on every display.
