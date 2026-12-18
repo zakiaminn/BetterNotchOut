@@ -385,6 +385,44 @@ struct IslandTests {
         #expect(fixture.island.state == .closed)
     }
 
+    /// Typing in an island opened with the shortcut keeps it open; the countdown starts over.
+    @Test func typingRestartsIdleTimeout() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // A key while closed starts nothing.
+        fixture.island.keyPressed()
+        // No countdown.
+        #expect(fixture.scheduler.pendingDelays.isEmpty)
+        // Press the shortcut.
+        fixture.island.send(.toggle)
+        // The first countdown.
+        let first = try #require(fixture.scheduler.items.last { $0.delay == 8 })
+        // Type.
+        fixture.island.keyPressed()
+        // The first countdown no longer closes it.
+        #expect(first.isCancelled)
+        // A new one runs.
+        #expect(fixture.scheduler.pendingDelays == [8])
+        // Nothing typed for 8 s.
+        fixture.scheduler.fire(8)
+        // Closed.
+        #expect(fixture.island.state == .closed)
+    }
+
+    /// Typing with the pointer inside, or pinned, starts no countdown.
+    @Test func typingStartsNoTimeoutWithPointerInside() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // Open with the shortcut.
+        fixture.island.send(.toggle)
+        // The pointer comes in.
+        fixture.island.pointerMoved(inside: true)
+        // Type.
+        fixture.island.keyPressed()
+        // Still no countdown.
+        #expect(fixture.scheduler.pendingDelays.isEmpty)
+    }
+
     /// The shortcut toggles: pressing it again closes.
     @Test func shortcutToggles() throws {
         // A fresh closed island.

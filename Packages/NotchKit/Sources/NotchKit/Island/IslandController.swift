@@ -775,6 +775,14 @@ public final class IslandController {
         input.releaseArrows()
     }
 
+    /// A key was pressed in the island: it's being used, so the idle countdown starts over.
+    public func keyPressed() {
+        // Nothing to restart while the pointer is inside, or with no timeout.
+        guard idleWork != nil else { return }
+        // From the top.
+        scheduleIdle()
+    }
+
     /// Installs open-only machinery: input monitors and the idle countdown.
     /// - Parameter intentional: Opened by a click, shortcut or swipe rather than by hovering, so
     ///   the tab keys are wanted.
