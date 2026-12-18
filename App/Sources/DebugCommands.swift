@@ -100,6 +100,8 @@
             case "set": setValue(argument)
             // Open Settings on a page.
             case "settings": services.actions.openSettings(argument.isEmpty ? nil : argument)
+            // Clicks, drags and typing in the app's own windows.
+            case _ where DebugPointer.run(verb, argument): break
             // Unknown.
             default: Log.app.error("unknown debug command \(verb, privacy: .public)")
             }
