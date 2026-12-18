@@ -100,6 +100,8 @@
             case "set": setValue(argument)
             // Open Settings on a page.
             case "settings": services.actions.openSettings(argument.isEmpty ? nil : argument)
+            // Act on one display from now on: `on <display number>`, or `on pointer`.
+            case "on": displays.debugDisplay = UInt32(argument)
             // Clicks, drags and typing in the app's own windows.
             case _ where DebugPointer.run(verb, argument): break
             // Unknown.

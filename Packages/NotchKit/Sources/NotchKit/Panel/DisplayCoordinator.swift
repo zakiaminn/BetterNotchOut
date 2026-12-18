@@ -218,8 +218,18 @@ public final class DisplayCoordinator {
 
     // MARK: Actions
 
+    #if DEBUG
+        /// The display debug commands act on instead of the one under the pointer, so a check can run on
+        /// one display while someone uses the other.
+        public var debugDisplay: DisplayID?
+    #endif
+
     /// The island on the display under the pointer, or on the main display, or any island.
     public func islandUnderPointer() -> IslandController? {
+        #if DEBUG
+            // The display a check asked for, while it shows an island.
+            if let debugDisplay, let island = panels[debugDisplay]?.island { return island }
+        #endif
         // Where the pointer is, in screen coordinates.
         let pointer = NSEvent.mouseLocation
         // The screen containing it, or the main screen as a fallback.

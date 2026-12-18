@@ -3,7 +3,7 @@
 # Usage: Scripts/island-command.sh toggle | hide | tab <id> | select <n> | step <±1> | pin
 #        | hover <0|1> | click <n> | swipe <up|down|left|right> [header] | popup <text>
 #        | status <leading|trailing|off> | set <key>=<value> | settings [page]
-#        | windows | press <x> <y> [right|double|hold] | drag <x1> <y1> <x2> <y2>
+#        | on <display number|pointer> | windows | press <x> <y> [right|double|hold] | drag <x1> <y1> <x2> <y2>
 #        | type <text> | key <return|escape|tab|delete|left|right|up|down|cmd+x>
 # Points are from the main display's top left, like `screencapture -R`; `windows` logs where each window is.
 # Release builds ignore these; see App/Sources/DebugCommands.swift.
