@@ -15,7 +15,7 @@ final class NotchPanelController {
     /// The shared services (for the right-click menu).
     private let services: IslandServices
     /// The window.
-    private let panel: NotchPanel
+    let panel: NotchPanel
     /// The SwiftUI host and event bridge.
     private let hostingView: IslandHostingView
 

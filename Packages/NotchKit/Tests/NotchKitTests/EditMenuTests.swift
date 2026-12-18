@@ -34,4 +34,27 @@ struct EditMenuTests {
         // ⌘Q must not quit the island.
         #expect(actions["q"] == nil)
     }
+
+    /// A text field's editor answers every action, and Select All really selects.
+    @Test func textFieldsAnswerTheShortcuts() throws {
+        // What edits the text in a text field.
+        let editor = NSTextView(frame: CGRect(x: 0, y: 0, width: 200, height: 20))
+        // Some text.
+        editor.string = "keep awake"
+        // Edit's items.
+        let items = try #require(EditMenu.make().items.last?.submenu?.items)
+        // Undo and redo go to the window instead.
+        for item in items where !["z", "Z"].contains(item.keyEquivalent) {
+            // It knows the action.
+            #expect(editor.responds(to: item.action))
+        }
+        // ⌘A.
+        let selectAll = try #require(items.first { $0.keyEquivalent == "a" })
+        // Nothing is selected yet.
+        editor.setSelectedRange(NSRange(location: 0, length: 0))
+        // As the menu sends it.
+        #expect(NSApplication.shared.sendAction(try #require(selectAll.action), to: editor, from: selectAll))
+        // All of it.
+        #expect(editor.selectedRange() == NSRange(location: 0, length: 10))
+    }
 }
