@@ -35,6 +35,8 @@ struct ListedIcon: Identifiable, Equatable {
 final class NotchIconsModel {
     /// The icons; nil until they were looked for.
     var icons: [ListedIcon]?
+    /// Whether macOS lets the app see them.
+    var isAllowed = false
 }
 
 /// One running app.
@@ -135,6 +137,21 @@ final class NotchIconsFeature: Feature {
             })
         // The icons of the last look, and looking again.
         context.addCommands { [weak self] in self?.commands() ?? [] }
+        // Without Accessibility no icon is found, which isn't the same as none being hidden.
+        context.whileGranted(
+            [.accessibility],
+            begin: { [model] in
+                // The tab looks again.
+                model.isAllowed = true
+                // Nothing to hold.
+                return []
+            },
+            end: { [model] in
+                // The tab says what's missing.
+                model.isAllowed = false
+                // Forgotten.
+                model.icons = nil
+            })
         // Wanted differently.
         context.onSettingChange(NotchIconsSettings.showsAll) { [weak self] _ in self?.model.icons = nil }
         // Note the start.
