@@ -1,0 +1,21 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "How it works" : {
+
+    },
+    "Keep Windows Below" : {
+
+    },
+    "Keeps windows from going under the island on displays where the menu bar is hidden." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Windows move down when you let go of them. Full-screen windows still fill the display. If you'd rather see the menu bar there, set macOS to hide it in full screen only." : {
+
+    }
+  },
+  "version" : "1.0"
+}

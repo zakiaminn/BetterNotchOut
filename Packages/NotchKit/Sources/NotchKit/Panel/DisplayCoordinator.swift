@@ -440,23 +440,9 @@ public final class DisplayCoordinator {
         let settings = services.settings
         // The minimal layout's scale (1 when off).
         let scale = services.minimalScale
-        // The user's shape for this display.
-        let choice = settings[AppearanceSettings.shape(forDisplay: displayKey)]
-        // Automatic hugs real notches and floats elsewhere.
-        let style: IslandShapeStyle =
-            switch choice {
-            // Follow the hardware.
-            case .automatic: geometry.hasHardwareNotch ? .notch : .pill
-            // Always hug.
-            case .notch: .notch
-            // Always float.
-            case .pill: .pill
-            }
-        // The pill size, clamped.
-        let pillScale = Self.clamp(settings[AppearanceSettings.pillScale], AppearanceSettings.pillScaleRange)
-        // The extra height, clamped.
-        let extraHeight = Self.clamp(
-            settings[AppearanceSettings.pillExtraHeight], AppearanceSettings.pillExtraHeightRange)
+        // The closed island's shape and size.
+        let resting = IslandLayout.resting(
+            geometry: geometry, displayKey: displayKey, settings: settings, metrics: metrics)
         // The panel size from the settings, scaled for the minimal layout.
         var width = Self.clamp(settings[AppearanceSettings.panelWidth], AppearanceSettings.panelWidthRange) * scale
         // The content height in fixed mode.
@@ -510,8 +496,9 @@ public final class DisplayCoordinator {
         let expanded = settings[ActivitySettings.hoverShowsDetails] ? activities.expandedSize : nil
         // Put it together.
         return IslandLayout(
-            geometry: geometry, metrics: metrics, style: style, closedScale: pillScale * scale,
-            closedExtraHeight: extraHeight, openWidth: width, openContentHeight: height, tabBarRowHeight: rowHeight,
+            geometry: geometry, metrics: metrics, style: resting.style, closedScale: resting.closedScale,
+            closedExtraHeight: resting.closedExtraHeight, openWidth: width, openContentHeight: height,
+            tabBarRowHeight: rowHeight,
             statusWingWidth: wing,
             expandedPeek: expanded.map {
                 CGSize(width: ($0.width * scale).rounded(), height: ($0.height * scale).rounded())

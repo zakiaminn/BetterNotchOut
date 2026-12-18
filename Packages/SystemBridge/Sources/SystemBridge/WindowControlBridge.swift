@@ -83,6 +83,10 @@ public protocol WindowControlling: Sendable {
     /// Brings a window to the front (out of the Dock if needed) and activates its app.
     /// - Parameter id: The window.
     @discardableResult func focus(_ id: Int) async -> Bool
+    /// Whether a window has a close button. Games and players that fill the screen without using
+    /// macOS's full screen don't.
+    /// - Parameter id: The window.
+    func hasCloseButton(_ id: Int) async -> Bool
 }
 
 /// Other apps' windows through the Accessibility API.
@@ -241,6 +245,13 @@ public actor WindowControlBridge: WindowControlling {
         let fronted = AXUIElementSetAttributeValue(application(owner), "AXFrontmost" as CFString, kCFBooleanTrue)
         // Either helped.
         return raised || fronted == .success
+    }
+
+    /// Whether a window has a close button.
+    /// - Parameter id: The window.
+    public func hasCloseButton(_ id: Int) -> Bool {
+        // Asked again.
+        elements[id].flatMap { element($0, "AXCloseButton") } != nil
     }
 
     // MARK: Reading
@@ -486,6 +497,8 @@ public final class MemoryWindowController: WindowControlling {
         var focused: [Int] = []
         /// How many moves and resizes were asked for.
         var changes = 0
+        /// Windows without a title bar.
+        var borderless: Set<Int> = []
     }
 
     /// The state, guarded by a lock.
@@ -495,9 +508,18 @@ public final class MemoryWindowController: WindowControlling {
     /// - Parameters:
     ///   - windows: The windows, front to back.
     ///   - minimums: The smallest size some windows accept.
-    public init(windows: [ControlledWindow] = [], minimums: [Int: CGSize] = [:]) {
+    ///   - borderless: The windows without a title bar.
+    public init(windows: [ControlledWindow] = [], minimums: [Int: CGSize] = [:], borderless: Set<Int> = []) {
         // Kept.
-        state = OSAllocatedUnfairLock(initialState: State(windows: windows, minimums: minimums))
+        state = OSAllocatedUnfairLock(
+            initialState: State(windows: windows, minimums: minimums, borderless: borderless))
+    }
+
+    /// Whether a window has a close button.
+    /// - Parameter id: The window.
+    public func hasCloseButton(_ id: Int) async -> Bool {
+        // Unless the test says otherwise.
+        state.withLock { !$0.borderless.contains(id) }
     }
 
     /// The windows as they are now, front to back.
