@@ -62,11 +62,6 @@ final class NotchIconsFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Find and click menu bar icons that don't fit beside the notch.", bundle: .module)
     }
-    /// Icons are only visible to Accessibility.
-    static var requiredPermissions: [Permission] {
-        // Reading and clicking them.
-        [.accessibility]
-    }
     /// The tab's ID.
     static let tabID = "notchIcons"
 
