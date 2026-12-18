@@ -164,10 +164,8 @@ struct TimerTabView: View {
         }
         // The island's text color.
         .foregroundStyle(theme.primary)
-        // Small padding.
+        // Small padding; the panel already keeps space below.
         .padding(.horizontal, 12)
-        // And at the bottom.
-        .padding(.bottom, 8)
     }
 }
 
@@ -228,15 +226,22 @@ struct CountdownPane: View {
         let countdown = model.countdown
         // Stacked.
         VStack(spacing: 8) {
-            // The time, large.
-            CountdownText(countdown: countdown, clock: model.clock)
-                // Big rounded digits.
-                .font(.system(size: 34, weight: .semibold, design: .rounded))
-                // Digits don't jiggle.
-                .monospacedDigit()
-                // Red while ringing.
-                .foregroundStyle(countdown.isFinished ? Color.red : theme.primary)
-            // Presets and fine adjustment while idle.
+            // The time between its steppers, so everything fits the default panel height.
+            HStack(spacing: 20) {
+                // Minutes, until it runs.
+                if !countdown.isActive { minutesStepper(countdown) }
+                // The time, large.
+                CountdownText(countdown: countdown, clock: model.clock)
+                    // Big rounded digits.
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    // Digits don't jiggle.
+                    .monospacedDigit()
+                    // Red while ringing.
+                    .foregroundStyle(countdown.isFinished ? Color.red : theme.primary)
+                // Seconds, until it runs.
+                if !countdown.isActive { secondsStepper(countdown) }
+            }
+            // Presets while idle.
             if !countdown.isActive {
                 // Preset chips.
                 HStack(spacing: 4) {
@@ -262,32 +267,6 @@ struct CountdownPane: View {
                         }
                         // No default chrome.
                         .buttonStyle(.plain)
-                    }
-                }
-                // Minute and second steppers for a custom length.
-                HStack(spacing: 12) {
-                    // Minutes.
-                    Stepper(
-                        value: Binding(
-                            get: { Int(countdown.length.timeInterval) / 60 },
-                            set: { onLengthChange(.seconds($0 * 60 + Int(countdown.length.timeInterval) % 60)) }),
-                        in: 0...600
-                    ) {
-                        // The label.
-                        Text("Minutes", bundle: .module).font(theme.font(.caption))
-                    }
-                    // Seconds, in steps of five.
-                    Stepper(
-                        value: Binding(
-                            get: { Int(countdown.length.timeInterval) % 60 },
-                            set: {
-                                onLengthChange(
-                                    .seconds(Int(countdown.length.timeInterval) / 60 * 60 + max(0, min(59, $0))))
-                            }),
-                        in: 0...55, step: 5
-                    ) {
-                        // The label.
-                        Text("Seconds", bundle: .module).font(theme.font(.caption))
                     }
                 }
             }
@@ -325,6 +304,43 @@ struct CountdownPane: View {
                 .disabled(!countdown.isActive)
             }
         }
+    }
+
+    /// Sets the minutes of a custom length.
+    /// - Parameter countdown: The countdown being set.
+    private func minutesStepper(_ countdown: Countdown) -> some View {
+        // One minute at a time; the seconds stay.
+        Stepper(
+            value: Binding(
+                get: { Int(countdown.length.timeInterval) / 60 },
+                set: { onLengthChange(.seconds($0 * 60 + Int(countdown.length.timeInterval) % 60)) }),
+            in: 0...600
+        ) {
+            // The label.
+            Text("Minutes", bundle: .module).font(theme.font(.caption))
+        }
+        // No wider than it needs.
+        .fixedSize()
+    }
+
+    /// Sets the seconds of a custom length.
+    /// - Parameter countdown: The countdown being set.
+    private func secondsStepper(_ countdown: Countdown) -> some View {
+        // Five seconds at a time; the minutes stay.
+        Stepper(
+            value: Binding(
+                get: { Int(countdown.length.timeInterval) % 60 },
+                set: {
+                    onLengthChange(
+                        .seconds(Int(countdown.length.timeInterval) / 60 * 60 + max(0, min(59, $0))))
+                }),
+            in: 0...55, step: 5
+        ) {
+            // The label.
+            Text("Seconds", bundle: .module).font(theme.font(.caption))
+        }
+        // No wider than it needs.
+        .fixedSize()
     }
 }
 
