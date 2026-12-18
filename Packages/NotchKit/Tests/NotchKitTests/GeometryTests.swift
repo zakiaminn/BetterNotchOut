@@ -2,6 +2,8 @@
 import CoreGraphics
 // NotchUI provides IslandMetrics.
 import NotchUI
+// SwiftUI provides Path.
+import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -85,6 +87,41 @@ struct GeometryTests {
             #expect(frame.maxY == 1169)
             // The window includes both flares.
             #expect(frame.width == layout.bodySize(for: presentation).width + 2 * layout.topRadius(for: presentation))
+        }
+    }
+
+    /// The resize corner takes clicks in the margins only, never over a tab's bottom-right button.
+    @Test func resizeCornerLeavesTheContentAlone() throws {
+        // The square in the panel's corner.
+        let square = CGRect(x: 0, y: 0, width: 44, height: 44)
+        // Below a tab, and below the dock.
+        for bottom in [TabBarGeometry.bottomPadding, TabBarGeometry.dockPadding] {
+            // The margins.
+            let margin = CGSize(width: TabBarGeometry.sidePadding, height: bottom)
+            // What takes clicks.
+            let path = CornerMargin(margin: margin).path(in: square)
+            // The tab's content in that square.
+            let content = CGRect(x: 0, y: 0, width: 44 - margin.width, height: 44 - margin.height)
+            // Its last point before the corner is free.
+            #expect(!path.contains(CGPoint(x: content.maxX - 0.5, y: content.maxY - 0.5)))
+            // So are its other edges.
+            #expect(!path.contains(CGPoint(x: 1, y: content.maxY - 0.5)))
+            // Along the right too.
+            #expect(!path.contains(CGPoint(x: content.maxX - 0.5, y: 1)))
+            // Past the content, the corner can be grabbed.
+            #expect(path.contains(CGPoint(x: content.maxX + 1, y: content.maxY + 1)))
+            // Along the bottom as well.
+            #expect(path.contains(CGPoint(x: 1, y: 43)))
+        }
+        // The drawn curve.
+        let curve = GripShape(cornerRadius: 28).path(in: square)
+        // Points along it.
+        for step in 1...20 {
+            // This far along.
+            let point = try #require(curve.trimmedPath(from: 0, to: Double(step) / 20).currentPoint)
+            // Right of the tab's content or below it, half the line's thickness included.
+            #expect(
+                point.x - 1 >= 44 - TabBarGeometry.sidePadding || point.y - 1 >= 44 - TabBarGeometry.bottomPadding)
         }
     }
 }

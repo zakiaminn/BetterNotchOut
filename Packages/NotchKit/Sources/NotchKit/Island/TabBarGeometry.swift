@@ -9,6 +9,10 @@ public struct TabBarGeometry: Equatable, Sendable {
     public static let spacing: CGFloat = 4
     /// Inner padding on both sides of the panel body.
     public static let sidePadding: CGFloat = 18
+    /// The space below a tab's content, above the panel's bottom edge.
+    public static let bottomPadding: CGFloat = 14
+    /// The space below the dock, when the tabs sit along the bottom.
+    static let dockPadding: CGFloat = 6
     /// A tab button's width with an icon only, at 100 %.
     public static let iconButtonWidth: CGFloat = 30
     /// A tab button's width with an icon and a label, at 100 %.
