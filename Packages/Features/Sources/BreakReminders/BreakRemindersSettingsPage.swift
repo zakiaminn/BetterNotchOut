@@ -98,20 +98,39 @@ struct BreakKindRow: View {
                 settings[minutesKey] = min(
                     max($0, BreakSettings.minutesRange.lowerBound), BreakSettings.minutesRange.upperBound)
             })
-        // In a row.
+        // Whether this kind is on.
+        let isOn = settings[BreakSettings.enabled(kind)]
+        // The name, then the controls. Their own labels are hidden: Settings gives each label half
+        // the row, which left the name a few letters wide.
         HStack {
-            // On or off.
-            SettingToggleRow(
-                settings: settings, key: BreakSettings.enabled(kind), title: BreakRemindersFeature.kindName(kind))
+            // The name.
+            Text(BreakRemindersFeature.kindName(kind))
+            // Controls on the right.
+            Spacer()
+            // Every n minutes.
+            Text("Every \(minutes.wrappedValue) min", bundle: .module)
+                // Digits don't jiggle.
+                .monospacedDigit()
+                // Dimmed while off.
+                .foregroundStyle(isOn ? .primary : .secondary)
+                // The stepper says it.
+                .accessibilityHidden(true)
             // The interval.
             Stepper(value: minutes, in: BreakSettings.minutesRange, step: 5) {
-                // Every n minutes.
-                Text("Every \(minutes.wrappedValue) min", bundle: .module).monospacedDigit()
+                // Read aloud only.
+                Text("Every \(minutes.wrappedValue) min", bundle: .module)
             }
-            // Fixed width.
-            .fixedSize()
+            // Just the arrows.
+            .labelsHidden()
             // Only while that kind is on.
-            .disabled(!settings[BreakSettings.enabled(kind)])
+            .disabled(!isOn)
+            // On or off.
+            Toggle(isOn: settings.binding(BreakSettings.enabled(kind))) {
+                // Read aloud only.
+                Text(BreakRemindersFeature.kindName(kind))
+            }
+            // Just the switch.
+            .labelsHidden()
         }
     }
 }

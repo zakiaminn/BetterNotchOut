@@ -15,7 +15,7 @@ final class NotchPanelController {
     /// The shared services (for the right-click menu).
     private let services: IslandServices
     /// The window.
-    private let panel: NotchPanel
+    let panel: NotchPanel
     /// The SwiftUI host and event bridge.
     private let hostingView: IslandHostingView
 
@@ -36,6 +36,8 @@ final class NotchPanelController {
         panel.contentView = hostingView
         // Typing in the island takes the arrows back from tab switching.
         panel.onBecomeKey = { [weak island] in island?.typingBegan() }
+        // Every key pressed keeps the island open for another while.
+        panel.onKeyPress = { [weak island] in island?.keyPressed() }
         // The pose moves on the refreshes of whichever display shows this window.
         island.pose.frameSource = DisplayLinkFrameSource(view: hostingView)
         // Enter/exit events trigger a geometry check rather than being trusted as they are.

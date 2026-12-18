@@ -13,6 +13,8 @@ final class NotchPanel: NSPanel {
     var allowsKeyFocus = false
     /// Called when the panel takes the keyboard.
     var onBecomeKey: (() -> Void)?
+    /// Called for every key pressed in the panel.
+    var onKeyPress: (() -> Void)?
 
     /// Creates an empty, hidden panel; the panel controller sets its frame and content.
     init() {
@@ -72,6 +74,22 @@ final class NotchPanel: NSPanel {
         super.becomeKey()
         // Told.
         onBecomeKey?()
+    }
+
+    /// Reports typing before the text field gets it.
+    override func sendEvent(_ event: NSEvent) {
+        // Only keys going down.
+        if event.type == .keyDown { onKeyPress?() }
+        // As usual.
+        super.sendEvent(event)
+    }
+
+    /// Reports ⌘ shortcuts such as ⌘V, which don't come through `sendEvent`.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Told.
+        onKeyPress?()
+        // As usual.
+        return super.performKeyEquivalent(with: event)
     }
 
     /// Never becomes main.

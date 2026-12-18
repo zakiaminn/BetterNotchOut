@@ -18,10 +18,17 @@ struct NotchIconsTab: View {
 
     /// The icons, or why there are none.
     var body: some View {
-        // One of three.
+        // One of four.
         Group {
-            // Looked already.
-            if let icons = model.icons {
+            // Can't look.
+            if !model.isAllowed {
+                // Where to fix it.
+                IslandNote(
+                    Text(
+                        "Allow Accessibility in Settings → Icons Behind the Notch to find menu bar icons.",
+                        bundle: .module))
+            } else if let icons = model.icons {
+                // Looked already.
                 // None.
                 if icons.isEmpty {
                     // Good news.
@@ -43,8 +50,8 @@ struct NotchIconsTab: View {
         }
         // As every tab.
         .islandTabLayout()
-        // Look when it opens.
-        .task { await onOpen() }
+        // Look when it opens, and again once allowed.
+        .task(id: model.isAllowed) { if model.isAllowed { await onOpen() } }
     }
 
     /// One icon's button.

@@ -4,6 +4,8 @@ import AppKit
 import Foundation
 // NotchKit provides the context, registries and settings.
 import NotchKit
+// SwiftUI provides the hosting view that measures the tab.
+import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides the lock behind the manual clock.
@@ -69,6 +71,27 @@ struct TimerFeatureTests {
         defaults.removePersistentDomain(forName: name)
         // Wrap it.
         return SettingsStore(defaults: defaults)
+    }
+
+    /// Every tool fits the default panel, so its buttons aren't cut off at the bottom.
+    @Test(arguments: [TimerMode.timer, .stopwatch, .pomodoro])
+    func fitsTheDefaultPanel(mode: TimerMode) {
+        // An idle model shows the most controls.
+        let model = TimersModel(
+            clock: ManualClock(), idle: FixedIdle(secondsSinceLastInput: 0), length: .seconds(300))
+        // The tool.
+        model.mode = mode
+        // The tab as the panel shows it, without saving anything.
+        let host = NSHostingView(
+            rootView: TimerTabView(
+                model: model, pomodoroOnly: false, showsMascot: true, onModeChange: { _ in }, onLengthChange: { _ in }))
+        // The panel keeps some space free below a tab.
+        let available = AppearanceSettings.panelHeight.defaultValue - TabBarGeometry.bottomPadding
+        // Everything shows.
+        #expect(host.fittingSize.height <= available)
+        // Also in the narrowest panel, which keeps some free on each side.
+        #expect(
+            host.fittingSize.width <= AppearanceSettings.panelWidthRange.lowerBound - 2 * TabBarGeometry.sidePadding)
     }
 
     /// A countdown that reaches its deadline rings once and stops waking.

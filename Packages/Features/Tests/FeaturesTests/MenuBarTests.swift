@@ -179,16 +179,20 @@ struct MenuBarTests {
         let icons = MemoryMenuBarIcons([
             icon(0, -40, ""), icon(1, 700, "App"), icon(2, 835, "Sync"), icon(3, 900, "Seen"), icon(4, 2000, "Seen"),
         ])
+        // Accessibility is granted at first.
+        let answers = TestPermissions(granted: [.accessibility])
+        // The center that asks.
+        let permissions = await answers.center(knowing: [.accessibility])
         // Fresh services.
-        let harness = FeatureHarness(NotchIconsFeature.id)
+        let harness = FeatureHarness(NotchIconsFeature.id, permissions: permissions)
         // The feature.
         let feature = NotchIconsFeature(
             context: harness.context, bridge: icons, owners: { [IconOwner(processID: 7, name: "App")] },
             visible: { visible })
         // Started: nobody looked.
         try await feature.start()
-        // Not yet.
-        #expect(feature.model.icons == nil)
+        // Not yet, but it may.
+        #expect(feature.model.icons == nil && feature.model.isAllowed)
         // The tab opens.
         await feature.refresh()
         // Three are covered; a name that adds nothing isn't repeated.
@@ -203,6 +207,12 @@ struct MenuBarTests {
         feature.press(try #require(feature.model.icons?[2]))
         // Clicked.
         #expect(await harness.eventually { await icons.pressed == ["7:2"] })
+        // Accessibility is taken away.
+        answers.set(.accessibility, granted: false)
+        // Noticed.
+        await permissions.refresh()
+        // The tab says so instead of claiming every icon is visible.
+        #expect(!feature.model.isAllowed && feature.model.icons == nil)
         // Stopped.
         await feature.stop()
         // Nothing left.

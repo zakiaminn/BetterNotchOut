@@ -77,7 +77,7 @@ struct OpenPanelView: View {
                 // Inner padding.
                 .padding(.horizontal, TabBarGeometry.sidePadding)
                 // Breathing room above the rounded bottom, less when the dock is below.
-                .padding(.bottom, bar.placement == .dock ? 2 : 14)
+                .padding(.bottom, bar.placement == .dock ? 2 : TabBarGeometry.bottomPadding)
             // The dock along the bottom.
             if bar.placement == .dock {
                 // Centered tabs.
@@ -85,7 +85,7 @@ struct OpenPanelView: View {
                     // The row's height.
                     .frame(height: layout.tabBarRowHeight)
                     // Clear the rounded bottom.
-                    .padding(.bottom, 6)
+                    .padding(.bottom, TabBarGeometry.dockPadding)
             }
         }
         // Always the full open body size, so nothing reflows while the shape animates.
@@ -93,7 +93,12 @@ struct OpenPanelView: View {
         // The corner handle for sizing this tab (CORE-07).
         .overlay(alignment: .bottomTrailing) {
             // Drag to resize; double-click to reset.
-            PanelResizeHandle(island: island, services: services, layout: layout, tabID: selectedID)
+            PanelResizeHandle(
+                island: island, services: services, layout: layout, tabID: selectedID,
+                // Only the space no tab uses.
+                margin: CGSize(
+                    width: TabBarGeometry.sidePadding,
+                    height: bar.placement == .dock ? TabBarGeometry.dockPadding : TabBarGeometry.bottomPadding))
         }
         // Clear the flares.
         .padding(.horizontal, flare)
@@ -471,7 +476,8 @@ struct AllToolsView: View {
 /// The corner handle that sizes the panel for the current tab (CORE-07).
 ///
 /// It follows the pointer's screen position rather than the gesture's own translation, because the
-/// window grows around the handle while it's dragged.
+/// window grows around the handle while it's dragged. It only takes clicks in the margin around the
+/// tab's content, so it never covers a button in the tab's corner.
 struct PanelResizeHandle: View {
     /// The island being resized.
     let island: IslandController
@@ -481,6 +487,8 @@ struct PanelResizeHandle: View {
     let layout: IslandLayout
     /// The tab whose size is saved.
     let tabID: String?
+    /// The space between a tab's content and the panel's right and bottom edges.
+    let margin: CGSize
     /// The pointer position and panel size when the drag began.
     @State private var dragStart: (pointer: CGPoint, size: CGSize)?
     /// Whether the pointer is over the handle.
@@ -488,22 +496,19 @@ struct PanelResizeHandle: View {
     /// The theme.
     @Environment(\.islandTheme) private var theme
 
-    /// Two short diagonal strokes in the corner.
+    /// A short curve along the rounded corner.
     var body: some View {
         // The grip.
-        GripShape()
-            // Thin strokes.
-            .stroke(isHovering ? theme.primary : theme.secondary.opacity(0.6), lineWidth: 1.5)
-            // Its size.
-            .frame(width: 10, height: 10)
-            // A bigger hit target.
-            .padding(8)
-            // The whole square is draggable.
-            .contentShape(Rectangle())
-            // Inset from the rounded corner.
-            .padding(.trailing, layout.bottomRadius(for: .open) * 0.35)
-            // Inset from the rounded corner.
-            .padding(.bottom, layout.bottomRadius(for: .open) * 0.35)
+        GripShape(cornerRadius: layout.bottomRadius(for: .open))
+            // A thin, round-ended stroke.
+            .stroke(
+                isHovering ? theme.primary : theme.secondary.opacity(0.6),
+                style: StrokeStyle(lineWidth: 2, lineCap: .round)
+            )
+            // Far enough along both edges to grab easily.
+            .frame(width: 44, height: 44)
+            // Only the margin is draggable.
+            .contentShape(CornerMargin(margin: margin))
             // Track the pointer.
             .onHover { isHovering = $0 }
             // A double-click goes back to the default size.
@@ -562,21 +567,46 @@ struct PanelResizeHandle: View {
     }
 }
 
-/// Two short diagonal strokes, like a window's resize corner.
+/// A short curve just inside the panel's rounded bottom-right corner.
 struct GripShape: Shape {
-    /// The strokes in a square.
-    /// - Parameter rect: The square.
+    /// The panel's corner radius.
+    let cornerRadius: CGFloat
+    /// How far inside the panel's edge the curve runs.
+    static let inset: CGFloat = 5
+
+    /// The middle of the corner's curve, moved inward.
+    /// - Parameter rect: The square in the panel's corner.
+    func path(in rect: CGRect) -> Path {
+        // The same center as the panel's corner, so the gap to the edge is even.
+        let radius = max(4, cornerRadius - Self.inset)
+        // How far that center is from both edges.
+        let distance = Self.inset + radius
+        // An empty path.
+        var path = Path()
+        // From near the right edge around to near the bottom edge.
+        path.addArc(
+            center: CGPoint(x: rect.maxX - distance, y: rect.maxY - distance), radius: radius,
+            startAngle: .degrees(20), endAngle: .degrees(70), clockwise: false)
+        // Hand it back.
+        return path
+    }
+}
+
+/// The margins along the right and bottom edges, without the tab's content between them.
+struct CornerMargin: Shape {
+    /// The right margin's width and the bottom margin's height.
+    let margin: CGSize
+
+    /// Two strips that meet in the corner.
+    /// - Parameter rect: The square in the panel's corner.
     func path(in rect: CGRect) -> Path {
         // An empty path.
         var path = Path()
-        // The long stroke from the bottom-left to the top-right.
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        // Draw it.
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        // The short stroke closer to the corner.
-        path.move(to: CGPoint(x: rect.midX, y: rect.maxY))
-        // Draw it.
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        // The strip along the right edge.
+        path.addRect(CGRect(x: rect.maxX - margin.width, y: rect.minY, width: margin.width, height: rect.height))
+        // The strip along the bottom, up to the first.
+        path.addRect(
+            CGRect(x: rect.minX, y: rect.maxY - margin.height, width: rect.width - margin.width, height: margin.height))
         // Hand it back.
         return path
     }
