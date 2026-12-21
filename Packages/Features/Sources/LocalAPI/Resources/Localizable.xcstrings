@@ -1,0 +1,66 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Can't listen on this port. Try another one." : {
+
+    },
+    "Connection" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Create a token first" : {
+
+    },
+    "Create token" : {
+
+    },
+    "Every request needs it. It's kept in the Keychain. Only programs that have it can show messages, and that's all they can do." : {
+
+    },
+    "Example" : {
+
+    },
+    "How to use it" : {
+
+    },
+    "Lets scripts and programs on this Mac show messages on the island." : {
+
+    },
+    "Local API" : {
+
+    },
+    "New token…" : {
+
+    },
+    "Off" : {
+
+    },
+    "One JSON object per line. Commands: status, show (title, message, symbol, seconds, progress, id) and hide (id)." : {
+
+    },
+    "Port" : {
+
+    },
+    "Replace" : {
+
+    },
+    "Replace the token?" : {
+
+    },
+    "Scripts that use the old one stop working until you change them." : {
+
+    },
+    "Status" : {
+
+    },
+    "The Keychain didn't take the token." : {
+
+    },
+    "Token" : {
+
+    }
+  },
+  "version" : "1.0"
+}
