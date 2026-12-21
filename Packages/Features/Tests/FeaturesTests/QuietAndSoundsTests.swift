@@ -211,7 +211,7 @@ struct QuietAndSoundsTests {
     /// Sounds survive being stored, and nonsense doesn't.
     @Test func storesSounds() {
         // Each kind.
-        for sound in [AlertSound.none, .system("Glass"), .file("/Users/me/My Sound.aiff")] {
+        for sound in [AlertSound.none, .system("Glass"), .file("/Library/Audio/My Sound.aiff")] {
             // There and back.
             #expect(AlertSound(text: sound.text) == sound)
         }

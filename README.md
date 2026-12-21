@@ -86,6 +86,22 @@ sudo rm -rf /Library/PrivilegedHelperTools/io.github.zakiaminn.betternotchout.he
 
 Tests never touch the hardware: the controller, the power settings and the battery all have in-memory versions.
 
+## Messages from scripts
+
+Links, Shortcuts and programs can put a message on the island. This is off until you turn it on in Settings → Features (Links and Shortcuts, Local API), and a message can only show words: it can't run anything or open files. [ADR 0006](docs/adr/0006-messages-from-outside.md) has the details and the security rules.
+
+**Links and Shortcuts:** open a link like this one, or add the action "Show Message on the Island" to a shortcut.
+
+```bash
+open 'betternotchout://show?title=Build%20finished&message=No%20warnings&symbol=hammer.fill&seconds=4'
+```
+
+**Local API:** create a token on its page in Settings, then send one line of JSON to 127.0.0.1. The answer says whether it worked.
+
+```bash
+printf '{"token":"%s","command":"show","title":"Build finished"}\n' "$TOKEN" | nc -w 1 127.0.0.1 27182
+```
+
 ## License
 
 [GPL-3.0](LICENSE)

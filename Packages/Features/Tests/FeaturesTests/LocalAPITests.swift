@@ -99,7 +99,7 @@ private struct Client: Sendable {
 @Suite(.serialized)
 struct LocalAPITests {
     /// The right one, for every test.
-    private static let key = String(repeating: "ab", count: 32)
+    private nonisolated static let key = String(repeating: "ab", count: 32)
 
     /// Everything a test looks at.
     @MainActor private struct Rig {
@@ -226,6 +226,37 @@ struct LocalAPITests {
         await rig.feature.stop()
         // Nobody answers any more.
         #expect(await ask(Self.request(#""command":"status""#), port: port) == ["refused"])
+    }
+
+    /// The command that Settings shows works as it is, pasted into a shell.
+    @Test func runsTheExample() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // With the port of now.
+        let command = LocalAPIExampleRow.command(port: try #require(rig.port))
+        // What it prints.
+        let answer = try await Task.detached {
+            // A shell.
+            let shell = Process()
+            // The one every Mac has.
+            shell.executableURL = URL(filePath: "/bin/zsh")
+            // Without the user's own setup.
+            shell.arguments = ["-f", "-c", command]
+            // As the user would set it.
+            shell.environment = ["TOKEN": Self.key, "PATH": "/usr/bin:/bin"]
+            // Its output.
+            let output = Pipe()
+            // Read here.
+            shell.standardOutput = output
+            // Go.
+            try shell.run()
+            // Until it ends.
+            return try output.fileHandleForReading.readToEnd().map { String(decoding: $0, as: UTF8.self) }
+        }.value
+        // Shown, and said so.
+        #expect(answer == #"{"ok":true}"# + "\n" && rig.harness.said == ["Build finished"])
+        // Stopped.
+        await rig.feature.stop()
     }
 
     /// Without the right token there is no answer worth having, and the connection ends.
