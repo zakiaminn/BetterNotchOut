@@ -20,7 +20,7 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 /// a local Xcode build can miss a folder added since this text last changed. `swift build` and
 /// `swift test` take `--manifest-cache none`; for Xcode, editing any line of this file (this one too)
 /// makes it look again. Fresh machines, like CI's, aren't affected. So name the newest folder here
-/// when you add one: CameraGuard.
+/// when you add one: MessageReply.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
     let entries = (try? FileManager.default.contentsOfDirectory(atPath: sourcesRoot.path)) ?? []
@@ -68,6 +68,8 @@ let featureExtras: [String: [Target.Dependency]] = [
     "Palette": ["Calculator", "QuickSearch", "Translate"],
     // Selected text is searched and translated the same way.
     "TextActions": ["QuickSearch", "Translate"],
+    // Replies go out the way quick messages do.
+    "MessageReply": ["QuickMessage"],
     // Updates for apps that came from Homebrew are found and installed the way that feature does.
     "AppUpdates": ["Homebrew"],
 ]

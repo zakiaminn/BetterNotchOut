@@ -68,16 +68,17 @@ public actor MessagesStoreBridge: MessagesStoreReading {
     private static let limit: Int64 = 20
     /// The conversation style Messages gives to groups.
     private static let groupStyle: Int64 = 43
-    /// New messages from others; reactions and notices like "named the conversation" are left out.
+    /// New messages from others. Reactions, notices like "named the conversation", junk, and what was
+    /// read on another device already are left out.
     private static let query = """
         SELECT message.ROWID, handle.id, message.text, message.attributedBody, message.cache_has_attachments,
-            chat.guid, chat.style, chat.display_name, message.service, message.date
+            chat.guid, chat.style, chat.display_name, message.service, message.date, chat.properties
         FROM message
         LEFT JOIN handle ON handle.ROWID = message.handle_id
         LEFT JOIN chat_message_join ON chat_message_join.message_id = message.ROWID
         LEFT JOIN chat ON chat.ROWID = chat_message_join.chat_id
         WHERE message.ROWID > ? AND message.is_from_me = 0 AND message.item_type = 0
-            AND message.associated_message_type = 0
+            AND message.associated_message_type = 0 AND message.is_read = 0 AND IFNULL(chat.is_filtered, 0) < 2
         ORDER BY message.ROWID DESC LIMIT ?
         """
 
@@ -127,7 +128,7 @@ public actor MessagesStoreBridge: MessagesStoreReading {
     /// - Parameter row: The columns of `query`.
     static func parse(_ row: [SQLiteValue]) -> IncomingMessage? {
         // A message has a number, a sender and a conversation.
-        guard row.count == 10, let id = row[0].number, let handle = row[1].string, let chatID = row[5].string
+        guard row.count == 11, let id = row[0].number, let handle = row[1].string, let chatID = row[5].string
         else { return nil }
         // Newer versions of macOS often leave the plain text out.
         let raw = row[2].string ?? row[3].data.flatMap(AttributedBody.text) ?? ""
@@ -135,6 +136,8 @@ public actor MessagesStoreBridge: MessagesStoreReading {
         let text = raw.replacingOccurrences(of: "\u{FFFC}", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
         // Whether there's a file.
         let hasAttachment = (row[4].number ?? 0) != 0
+        // A conversation with "Hide Alerts" stays quiet here too.
+        guard !hidesAlerts(row[10].data) else { return nil }
         // Nothing to show.
         guard !text.isEmpty || hasAttachment else { return nil }
         // Nanoseconds since macOS's reference date; seconds in databases from before macOS 10.13.
@@ -146,6 +149,15 @@ public actor MessagesStoreBridge: MessagesStoreReading {
             id: id, handle: handle, text: text, hasAttachment: hasAttachment, chatID: chatID,
             groupName: row[6].number == groupStyle ? row[7].string ?? "" : nil, service: row[8].string ?? "iMessage",
             date: Date(timeIntervalSinceReferenceDate: seconds))
+    }
+
+    /// Whether a conversation has its alerts turned off.
+    /// - Parameter properties: What Messages remembers about it, a property list.
+    private static func hidesAlerts(_ properties: Data?) -> Bool {
+        // A dictionary.
+        let list = properties.flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) }
+        // The switch, stored as a number.
+        return ((list as? [String: Any])?["ignoreAlertsFlag"] as? NSNumber)?.boolValue ?? false
     }
 }
 

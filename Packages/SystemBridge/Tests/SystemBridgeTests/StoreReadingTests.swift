@@ -111,30 +111,40 @@ struct StoreReadingTests {
         let archive =
             Data([0x04, 0x0B]) + Data("streamtyped".utf8) + Data("NSString".utf8)
             + Data([0x01, 0x94, 0x84, 0x01, 0x2B, 0x05]) + Data("Hello".utf8) + Data([0x86])
+        // A conversation whose alerts are hidden.
+        let muted = try PropertyListSerialization.data(
+            fromPropertyList: ["ignoreAlertsFlag": 1], format: .binary, options: 0)
         // A made-up copy.
         let file = try makeDatabase(
             """
             CREATE TABLE message (ROWID INTEGER PRIMARY KEY, text TEXT, attributedBody BLOB, handle_id INTEGER,
                 cache_has_attachments INTEGER, service TEXT, date INTEGER, is_from_me INTEGER, item_type INTEGER,
-                associated_message_type INTEGER);
+                associated_message_type INTEGER, is_read INTEGER);
             CREATE TABLE handle (ROWID INTEGER PRIMARY KEY, id TEXT);
-            CREATE TABLE chat (ROWID INTEGER PRIMARY KEY, guid TEXT, style INTEGER, display_name TEXT);
+            CREATE TABLE chat (ROWID INTEGER PRIMARY KEY, guid TEXT, style INTEGER, display_name TEXT, properties BLOB,
+                is_filtered INTEGER);
             CREATE TABLE chat_message_join (chat_id INTEGER, message_id INTEGER);
             INSERT INTO handle VALUES (1, 'anna@example.com');
-            INSERT INTO chat VALUES (1, 'any;-;anna@example.com', 45, NULL), (2, 'any;+;chat1', 43, 'Team');
-            INSERT INTO message VALUES (10, 'Old', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0);
-            INSERT INTO message VALUES (11, NULL, \(hex(archive)), 1, 0, 'iMessage', 5000000000000, 0, 0, 0);
-            INSERT INTO message VALUES (12, 'Mine', NULL, 1, 0, 'iMessage', 5000000000000, 1, 0, 0);
-            INSERT INTO message VALUES (13, 'Loved', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 2000);
-            INSERT INTO message VALUES (14, char(65532), NULL, 1, 1, 'SMS', 5000000000000, 0, 0, 0);
-            INSERT INTO chat_message_join VALUES (1, 10), (1, 11), (1, 12), (1, 13), (2, 14);
+            INSERT INTO chat VALUES (1, 'any;-;anna@example.com', 45, NULL, NULL, 0),
+                (2, 'any;+;chat1', 43, 'Team', NULL, 1), (3, 'any;+;chat2', 43, 'Muted', \(hex(muted)), 0),
+                (4, 'any;-;junk', 45, NULL, NULL, 2);
+            INSERT INTO message VALUES (10, 'Old', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO message VALUES (11, NULL, \(hex(archive)), 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO message VALUES (12, 'Mine', NULL, 1, 0, 'iMessage', 5000000000000, 1, 0, 0, 0);
+            INSERT INTO message VALUES (13, 'Loved', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 2000, 0);
+            INSERT INTO message VALUES (14, char(65532), NULL, 1, 1, 'SMS', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO message VALUES (15, 'Muted', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO message VALUES (16, 'Read', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 1);
+            INSERT INTO message VALUES (17, 'Junk', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO chat_message_join VALUES (1, 10), (1, 11), (1, 12), (1, 13), (2, 14), (3, 15), (1, 16),
+                (4, 17);
             """)
         // Removed afterwards.
         defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
         // The bridge on it.
         let store = MessagesStoreBridge(database: file, defaultsSuiteName: "test.\(UUID().uuidString)")
         // The newest.
-        #expect(await store.latestID() == 14)
+        #expect(await store.latestID() == 17)
         // After the first.
         let list = try #require(await store.messages(after: 10))
         // The archived text, then the picture.

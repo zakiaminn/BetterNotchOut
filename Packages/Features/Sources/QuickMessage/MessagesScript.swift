@@ -4,7 +4,7 @@ import Foundation
 import NotchKit
 
 /// How a quick message is sent (HOME-11).
-enum MessageService: String, CaseIterable, Sendable, SettingValue {
+package enum MessageService: String, CaseIterable, Sendable, SettingValue {
     /// Apple's own messaging, to a phone number or an Apple Account email.
     case iMessage = "imessage"
     /// A text message relayed through the user's iPhone (Text Message Forwarding); phone numbers only.
@@ -26,13 +26,13 @@ enum MessageService: String, CaseIterable, Sendable, SettingValue {
 ///
 /// The recipient and the text are escaped for AppleScript strings, so nothing typed can end a
 /// string or change the script.
-enum MessagesScript {
+package enum MessagesScript {
     /// The script that sends `text` to `handle` over `service`.
     /// - Parameters:
     ///   - text: The message; surrounding blank lines are dropped.
     ///   - handle: A phone number or email address.
     ///   - service: iMessage or SMS.
-    static func make(text: String, handle: String, service: MessageService) -> String {
+    package static func make(text: String, handle: String, service: MessageService) -> String {
         // The recipient as a literal.
         let handleLiteral = quoted(handle)
         // The message as a literal.
@@ -51,7 +51,7 @@ enum MessagesScript {
     /// are escaped, and line breaks and tabs become `\n`, `\r` and `\t`, so the literal is always
     /// one line.
     /// - Parameter text: Any text.
-    static func quoted(_ text: String) -> String {
+    package static func quoted(_ text: String) -> String {
         // The escaped characters so far.
         var result = "\""
         // One character at a time.
