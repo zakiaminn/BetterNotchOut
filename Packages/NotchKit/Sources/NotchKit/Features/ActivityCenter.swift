@@ -207,6 +207,8 @@ public final class ActivityCenter {
     /// Decides whether a popup shows now; returning false means the filter keeps it (or drops it).
     /// Set by the feature that holds popups while a Focus is on, nil otherwise.
     @ObservationIgnored public var popupFilter: (@MainActor (IslandPopup) -> Bool)?
+    /// Plays the sound for a kind of news; set by the feature that has the sounds, nil otherwise.
+    @ObservationIgnored public var alertSoundHandler: (@MainActor (AlertKind) -> Void)?
     /// Opens the island under the pointer on a tab; set by the app, nil in tests.
     @ObservationIgnored public var openTabHandler: (@MainActor (String) -> Void)?
     /// What ⌘K does while the island is open; set by the palette while it's on, nil otherwise.
@@ -304,6 +306,8 @@ public final class ActivityCenter {
         if let popupFilter, !popupFilter(popup) { return }
         // Forward to the app's handler, when there is one.
         popupHandler?(popup)
+        // News can be heard too.
+        if let kind = popup.alert { alertSoundHandler?(kind) }
     }
 
     /// Takes a popup down before its time, wherever it's up or waiting.

@@ -116,6 +116,8 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     public let isDimmed: Bool
     /// How much it matters, for a feature that holds popups back while a Focus is on.
     public let importance: PopupImportance
+    /// What kind of news it is; nil when it answers something the user just did.
+    public let alert: AlertKind?
     /// Its own view with buttons in place of the text; nil for a plain popup.
     public let card: IslandPopupCard?
 
@@ -128,12 +130,13 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     ///   - steps: Segments in the bar, or nil for a smooth bar.
     ///   - group: Popups in the same group update in place.
     ///   - isDimmed: Draws the bar dimmed.
-    ///   - importance: How much it matters.
+    ///   - alert: What kind of news it is, for its sound; nil for an answer.
+    ///   - importance: How much it matters; nil goes by the kind of news.
     ///   - card: Its own view, for more than a line of text.
     ///   - id: Its identity; pass one to be able to take the popup down early.
     public init(
         systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
-        group: String? = nil, isDimmed: Bool = false, importance: PopupImportance = .response,
+        group: String? = nil, isDimmed: Bool = false, alert: AlertKind? = nil, importance: PopupImportance? = nil,
         card: IslandPopupCard? = nil, id: UUID = UUID()
     ) {
         // Its identity.
@@ -152,8 +155,10 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.group = group
         // Dimmed or not.
         self.isDimmed = isDimmed
-        // How much it matters.
-        self.importance = importance
+        // Store the kind of news.
+        self.alert = alert
+        // Its kind decides, unless told otherwise; answers are answers.
+        self.importance = importance ?? alert?.importance ?? .response
         // Its own view.
         self.card = card
     }

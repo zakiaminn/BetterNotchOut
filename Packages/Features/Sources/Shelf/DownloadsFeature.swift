@@ -179,7 +179,8 @@ final class DownloadsFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "checkmark.circle.fill",
-                    title: String(localized: "Downloaded \(finished)", bundle: .module), duration: 2.5))
+                    title: String(localized: "Downloaded \(finished)", bundle: .module), duration: 2.5,
+                    alert: .files))
         }
         // Nothing left.
         guard !model.entries.isEmpty else {

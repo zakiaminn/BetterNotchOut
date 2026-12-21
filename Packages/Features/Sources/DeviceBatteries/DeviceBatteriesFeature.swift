@@ -199,14 +199,15 @@ final class DeviceBatteriesFeature: Feature {
                     IslandPopup(
                         systemImage: "battery.25percent",
                         title: String(localized: "\(battery.name) battery low: \(battery.percent)%", bundle: .module),
-                        duration: 4))
+                        duration: 4, alert: .battery))
             // Full.
             case .full(let battery):
                 // Name.
                 context.showPopup(
                     IslandPopup(
                         systemImage: "battery.100percent.bolt",
-                        title: String(localized: "\(battery.name) is fully charged", bundle: .module), duration: 3))
+                        title: String(localized: "\(battery.name) is fully charged", bundle: .module), duration: 3,
+                        alert: .battery))
             }
         }
     }

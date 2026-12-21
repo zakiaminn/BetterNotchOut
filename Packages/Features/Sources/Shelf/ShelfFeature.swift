@@ -737,7 +737,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         context.showPopup(
             IslandPopup(
                 systemImage: "tray.and.arrow.down",
-                title: String(localized: "Received from \(alias)", bundle: .module)))
+                title: String(localized: "Received from \(alias)", bundle: .module), alert: .files))
     }
 
     // MARK: Messages

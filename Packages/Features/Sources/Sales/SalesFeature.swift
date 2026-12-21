@@ -276,7 +276,8 @@ final class SalesFeature: Feature {
         // Announce new orders, when wanted.
         if !fresh.isEmpty, context.settings[SalesSettings.announceOrders] {
             // A short popup over the closed island.
-            context.showPopup(IslandPopup(systemImage: "cart.fill", title: announcement(for: fresh), duration: 4))
+            context.showPopup(
+                IslandPopup(systemImage: "cart.fill", title: announcement(for: fresh), duration: 4, alert: .money))
         }
         // Errors are logged without the key or order details.
         for (store, error) in result.errors {

@@ -195,7 +195,7 @@ final class KeepAwakeFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: "cup.and.saucer.fill",
-                title: String(localized: "Keep Awake is still on", bundle: .module), duration: 4))
+                title: String(localized: "Keep Awake is still on", bundle: .module), duration: 4, alert: .other))
         // Logged too.
         context.logger.info("keep awake still on")
     }

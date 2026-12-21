@@ -294,6 +294,25 @@ public final class FeatureContext {
         activities.dismissPopup(id: id)
     }
 
+    /// Plays the user's sound for a kind of news, for news that isn't a popup (a ringing call).
+    /// Popups with an `alert` kind play theirs by themselves.
+    /// - Parameter kind: The kind.
+    public func playAlertSound(_ kind: AlertKind) {
+        // To whoever has the sounds.
+        activities.alertSoundHandler?(kind)
+    }
+
+    /// Receives every request for an alert sound; removed when the feature stops.
+    /// - Parameter play: Plays the sound for a kind of news.
+    /// - Returns: A ledger token, to stop early.
+    @discardableResult
+    public func onAlertSound(_ play: @escaping @MainActor (AlertKind) -> Void) -> ResourceLedger.Token {
+        // Install it.
+        activities.alertSoundHandler = play
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.alertSoundHandler = nil }
+    }
+
     /// Decides for every popup whether it shows now; removed when the feature stops. One feature
     /// at a time: popups held during a Focus use this.
     /// - Parameter filter: Returns false to keep a popup off the island; the filter holds on to it.

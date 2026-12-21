@@ -13,6 +13,43 @@ public enum PopupImportance: String, Sendable, CaseIterable {
     case urgent
 }
 
+/// What a piece of news is about, so each kind can have its own sound (NOTI-07).
+public enum AlertKind: String, Sendable, CaseIterable {
+    /// Someone calls.
+    case calls
+    /// A message came in.
+    case messages
+    /// A break is due.
+    case breaks
+    /// An accessory's battery is low or full.
+    case battery
+    /// A download finished, or a file arrived.
+    case files
+    /// Something was plugged in or pulled out.
+    case devices
+    /// Updates are there.
+    case updates
+    /// A sale, or a stock price.
+    case money
+    /// A camera turned on.
+    case camera
+    /// A link, a Shortcut or a program on this Mac has something to say.
+    case links
+    /// Everything else.
+    case other
+
+    /// How much news of this kind matters.
+    var importance: PopupImportance {
+        // Someone waits, or watches; the rest can wait.
+        switch self {
+        // Now.
+        case .calls, .camera: .urgent
+        // Later is fine.
+        default: .notice
+        }
+    }
+}
+
 /// A popup's own view: a notification with its text and buttons, a message with a reply field.
 ///
 /// It hangs under the notch row like a plain popup but brings its own size and content. While the

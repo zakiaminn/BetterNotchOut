@@ -1194,7 +1194,7 @@ final class NowPlayingFeature: Feature {
         // "Title — Artist".
         let text = artist.isEmpty ? model.displayTitle : "\(model.displayTitle) — \(artist)"
         // A short popup.
-        context.showPopup(IslandPopup(systemImage: "music.note", title: text, duration: 3))
+        context.showPopup(IslandPopup(systemImage: "music.note", title: text, duration: 3, importance: .notice))
     }
 
     /// Changes track for a sideways swipe over the closed island.
