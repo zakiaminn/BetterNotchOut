@@ -94,7 +94,9 @@ private struct Client: Sendable {
 }
 
 /// NOTI-09 and APP-10: programs, links and Shortcuts show messages, and can't do anything else.
+/// One test at a time: a port that one gives up could otherwise be the next one's.
 @MainActor
+@Suite(.serialized)
 struct LocalAPITests {
     /// The right one, for every test.
     private static let key = String(repeating: "ab", count: 32)

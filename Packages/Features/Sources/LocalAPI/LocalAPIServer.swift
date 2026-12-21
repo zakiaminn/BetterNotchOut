@@ -88,7 +88,10 @@ actor LocalAPIServer {
         // The listener.
         let listener = try NWListener(using: parameters)
         // Each program.
-        listener.newConnectionHandler = { [weak self] connection in Task { await self?.accept(connection) } }
+        listener.newConnectionHandler = { [weak self] connection in
+            // On the actor, or dropped when the server is gone: nobody else would close it.
+            Task { if let self { await self.accept(connection) } else { connection.cancel() } }
+        }
         // Its states, one after the other.
         let (states, report) = AsyncStream.makeStream(of: NWListener.State.self)
         // Told.
@@ -111,7 +114,7 @@ actor LocalAPIServer {
             // Most likely the port is taken.
             case .failed(let error), .waiting(let error):
                 // Nothing left behind.
-                stop()
+                await stop()
                 // Why.
                 throw error
             // Stopped meanwhile.
@@ -124,16 +127,37 @@ actor LocalAPIServer {
         throw CancellationError()
     }
 
-    /// Stops listening and drops every connection.
-    func stop() {
-        // Nobody new.
-        listener?.cancel()
-        // Forgotten.
-        listener = nil
+    /// Stops listening and drops every connection. The port is closed when this returns, so nothing
+    /// can still get in with a token that was just replaced.
+    func stop() async {
         // Nobody old.
         for connection in connections.values { connection.cancel() }
         // Forgotten.
         connections = [:]
+        // Once.
+        guard let listener else { return }
+        // From here on, connections that are on their way are dropped too.
+        self.listener = nil
+        // macOS closes the port a moment later and then says so.
+        let (closing, report) = AsyncStream.makeStream(of: Void.self)
+        // Told.
+        listener.stateUpdateHandler = { state in
+            // Closed.
+            if case .cancelled = state { report.finish() }
+        }
+        // Nobody new.
+        listener.cancel()
+        // Quitting must not hang on it.
+        let patience = Task {
+            // Far longer than it takes.
+            try await Task.sleep(for: .seconds(2))
+            // Enough.
+            report.finish()
+        }
+        // Until then.
+        for await _ in closing {}
+        // It was quicker.
+        patience.cancel()
     }
 
     /// How many programs are connected.
