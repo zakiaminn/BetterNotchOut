@@ -89,6 +89,9 @@ public struct LiveActivity: Identifiable {
     public var belowHeight: CGFloat
     /// The strip's view, if any.
     public let below: (@MainActor () -> AnyView)?
+    /// The closed views have buttons of their own (answer, decline): while this activity is on top,
+    /// clicks on the closed island go to them and resting the pointer there doesn't open the panel.
+    public let takesClicks: Bool
 
     /// Creates an activity.
     /// - Parameters:
@@ -105,6 +108,7 @@ public struct LiveActivity: Identifiable {
     ///   - onSwipe: Handles sideways swipes, if wanted.
     ///   - belowHeight: The strip's height under the notch row, if it has one.
     ///   - below: The strip's view, if any.
+    ///   - takesClicks: Whether the closed views have buttons.
     public init(
         id: String,
         priority: ActivityPriority,
@@ -118,7 +122,8 @@ public struct LiveActivity: Identifiable {
         expanded: (@MainActor () -> AnyView)? = nil,
         onSwipe: (@MainActor (IslandSwipe) -> Void)? = nil,
         belowHeight: CGFloat = 0,
-        below: (@MainActor () -> AnyView)? = nil
+        below: (@MainActor () -> AnyView)? = nil,
+        takesClicks: Bool = false
     ) {
         // Store the key.
         self.id = id
@@ -146,6 +151,8 @@ public struct LiveActivity: Identifiable {
         self.belowHeight = below == nil ? 0 : max(0, belowHeight)
         // Store the strip.
         self.below = below
+        // Store whether it has buttons.
+        self.takesClicks = takesClicks
     }
 }
 
@@ -195,6 +202,11 @@ public final class ActivityCenter {
 
     /// Delivers popups to the displays; set by the app, nil in tests.
     @ObservationIgnored public var popupHandler: (@MainActor (IslandPopup) -> Void)?
+    /// Takes a popup down early on every display; set by the app, nil in tests.
+    @ObservationIgnored public var dismissPopupHandler: (@MainActor (UUID) -> Void)?
+    /// Decides whether a popup shows now; returning false means the filter keeps it (or drops it).
+    /// Set by the feature that holds popups while a Focus is on, nil otherwise.
+    @ObservationIgnored public var popupFilter: (@MainActor (IslandPopup) -> Bool)?
     /// Opens the island under the pointer on a tab; set by the app, nil in tests.
     @ObservationIgnored public var openTabHandler: (@MainActor (String) -> Void)?
     /// What ⌘K does while the island is open; set by the palette while it's on, nil otherwise.
@@ -288,7 +300,16 @@ public final class ActivityCenter {
     /// Shows a popup on the displays (the one with the pointer, by default).
     /// - Parameter popup: What to show.
     public func post(_ popup: IslandPopup) {
+        // Held back for now.
+        if let popupFilter, !popupFilter(popup) { return }
         // Forward to the app's handler, when there is one.
         popupHandler?(popup)
+    }
+
+    /// Takes a popup down before its time, wherever it's up or waiting.
+    /// - Parameter id: The popup.
+    public func dismissPopup(id: UUID) {
+        // Forward to the app's handler, when there is one.
+        dismissPopupHandler?(id)
     }
 }

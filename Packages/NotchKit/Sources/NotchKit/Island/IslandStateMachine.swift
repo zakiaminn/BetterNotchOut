@@ -114,6 +114,10 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     public let group: String?
     /// Whether the bar is drawn dimmed (muted).
     public let isDimmed: Bool
+    /// How much it matters, for a feature that holds popups back while a Focus is on.
+    public let importance: PopupImportance
+    /// Its own view with buttons in place of the text; nil for a plain popup.
+    public let card: IslandPopupCard?
 
     /// Creates a popup.
     /// - Parameters:
@@ -124,12 +128,16 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     ///   - steps: Segments in the bar, or nil for a smooth bar.
     ///   - group: Popups in the same group update in place.
     ///   - isDimmed: Draws the bar dimmed.
+    ///   - importance: How much it matters.
+    ///   - card: Its own view, for more than a line of text.
+    ///   - id: Its identity; pass one to be able to take the popup down early.
     public init(
         systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
-        group: String? = nil, isDimmed: Bool = false
+        group: String? = nil, isDimmed: Bool = false, importance: PopupImportance = .response,
+        card: IslandPopupCard? = nil, id: UUID = UUID()
     ) {
-        // A fresh identity.
-        self.id = UUID()
+        // Its identity.
+        self.id = id
         // Store the icon.
         self.systemImage = systemImage
         // Store the text.
@@ -144,5 +152,15 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.group = group
         // Dimmed or not.
         self.isDimmed = isDimmed
+        // How much it matters.
+        self.importance = importance
+        // Its own view.
+        self.card = card
+    }
+
+    /// Two popups are the same when they're the same post; a card's view can't be compared.
+    public static func == (lhs: IslandPopup, rhs: IslandPopup) -> Bool {
+        // Every popup has its own identity.
+        lhs.id == rhs.id
     }
 }

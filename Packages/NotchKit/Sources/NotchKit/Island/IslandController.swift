@@ -97,6 +97,9 @@ public final class IslandController {
     /// Whether a peek shows an activity's hover view and stays a peek instead of opening after the
     /// hover delay (CORE-09, MUS-02); a click still opens. Nil means never.
     @ObservationIgnored public var holdsPeek: (() -> Bool)?
+    /// Whether the closed island shows an activity with buttons of its own (a call), which then take
+    /// the clicks. Nil means never.
+    @ObservationIgnored public var closedTakesClicks: (() -> Bool)?
 
     /// Typed preferences (hover delay, exit delay, idle timeout…).
     @ObservationIgnored private let settings: SettingsStore
@@ -114,6 +117,14 @@ public final class IslandController {
     @ObservationIgnored private var idleWork: (any ScheduledWork)?
     /// Pending "remove the popup".
     @ObservationIgnored private var popupWork: (any ScheduledWork)?
+    /// Whether a text field on the popup card has the keyboard; the card stays up meanwhile.
+    public private(set) var isTypingInCard = false
+    /// A card a plain popup (a volume key) is covering for a moment.
+    @ObservationIgnored private var coveredCard: IslandPopup?
+    /// Cards that arrived while another was being read or typed in, oldest first.
+    @ObservationIgnored private var waitingCards: [IslandPopup] = []
+    /// The most cards that wait; older ones are dropped, since their feature keeps a list anyway.
+    static let waitingCardLimit = 5
     /// Pending fallback settle for the latest transition.
     @ObservationIgnored private var settleWork: (any ScheduledWork)?
     /// Set when the island was closed on purpose with the pointer on it, so it doesn't peek
@@ -204,6 +215,15 @@ public final class IslandController {
             isPointerInside = true
             // Coming back cancels a pending exit or idle close.
             cancelExitAndIdle()
+            // A popup card stays while the pointer is on it, and the panel doesn't open over it.
+            if state != .open && popup?.card != nil {
+                // Full size, no countdown.
+                holdCard()
+                // Not a peek.
+                return
+            }
+            // An activity with buttons keeps the closed island as it is.
+            if state == .closed && takesClicksWhileClosed { return }
             // After an intentional close, wait for the pointer to leave before peeking again.
             if hoverSuppressedUntilExit { return }
             // In notifications-only mode a closed island ignores hovering.
@@ -217,6 +237,8 @@ public final class IslandController {
             hoverSuppressedUntilExit = false
             // An open island starts its exit and idle countdowns.
             if state == .open { scheduleExitAndIdle() }
+            // A popup card counts down again.
+            if state != .open && popup?.card != nil { scheduleDismissal() }
         case .click:
             // Notifications-only mode never opens on a click (LOOK-11).
             if opensOnlyOnRequest { return }
@@ -259,6 +281,10 @@ public final class IslandController {
     public func handleClick(count clickCount: Int) -> Bool {
         // Inside the open panel, clicks belong to its buttons.
         guard state != .open else { return false }
+        // So they do on a popup card.
+        if popup?.card != nil { return false }
+        // And on an activity with buttons.
+        if state == .closed && takesClicksWhileClosed { return false }
         // An activity's hover view has its own buttons; the view opens the island on other clicks.
         if state == .peek && peekIsHeld { return false }
         // Notifications-only mode never opens on a click (LOOK-11).
@@ -294,6 +320,15 @@ public final class IslandController {
     public func handleSwipe(_ swipe: IslandSwipe, inHeader: Bool) -> Bool {
         // The switch in Settings.
         guard settings[BehaviorSettings.swipeGestures] else { return false }
+        // Pushing a popup card up puts it away.
+        if swipe == .up, state != .open, popup?.card != nil {
+            // Typing in it is over too.
+            isTypingInCard = false
+            // Away.
+            dismissPopup()
+            // Done.
+            return true
+        }
         // Each state reacts to different directions.
         switch (state, swipe) {
         case (.closed, .down), (.peek, .down):
@@ -462,6 +497,10 @@ public final class IslandController {
     ///   - newLayout: The new layout.
     ///   - animated: Whether to animate (false while dragging the corner).
     public func applyLayout(_ newLayout: IslandLayout, animated: Bool) {
+        // Settings don't know about the popup card on screen.
+        var newLayout = newLayout
+        // So its size carries over.
+        newLayout.popupCard = layout.popupCard
         // Skip no-op updates.
         guard newLayout != layout else { return }
         // A hidden island just takes it.
@@ -535,21 +574,71 @@ public final class IslandController {
     // MARK: Popups
 
     /// Shows a transient popup over the closed island, replacing any popup already up.
+    ///
+    /// A card that's being read (pointer on it) or typed in isn't replaced by another card: that one
+    /// waits. A plain popup covers a card only for its own short time.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing.
         guard state != .hidden else { return }
+        // A card is up, and this isn't a newer version of it.
+        if let current = self.popup, current.card != nil, popup.group == nil || popup.group != current.group {
+            // Another card.
+            if popup.card != nil {
+                // The one on screen is in use.
+                if cardIsHeld {
+                    // Wait for it.
+                    waitingCards.append(popup)
+                    // Only the newest few.
+                    waitingCards = Array(waitingCards.suffix(Self.waitingCardLimit))
+                    // Later.
+                    return
+                }
+            } else if isTypingInCard {
+                // Never take a text field away for a volume bar.
+                return
+            } else {
+                // Back once the plain one is done.
+                coveredCard = current
+            }
+        }
+        // Show it.
+        present(popup)
+    }
+
+    /// Puts a popup in the slot and starts its countdown.
+    /// - Parameter popup: What to show.
+    private func present(_ popup: IslandPopup) {
         // Cancel the previous popup's timer.
         popupWork?.cancel()
         // A popup of the same group is up: swap its content in place, with no new transition.
-        if let group = popup.group, self.popup?.group == group {
+        if let group = popup.group, self.popup?.group == group, self.popup?.card == nil, popup.card == nil {
             // The slot.
             self.popup = popup
             // What's drawn.
             shownPopup = popup
         } else {
+            // Room for its card, unless that waits for the pointer.
+            var newLayout = layout
+            // The pointer may be there already.
+            newLayout.popupCard = popup.card.flatMap { $0.expandsOnHover && !isPointerInside ? nil : cardSize($0) }
             // Animate it in.
-            commit(state: state, popup: popup, layout: layout, motion: .popup)
+            commit(state: state, popup: popup, layout: newLayout, motion: .popup)
+        }
+        // Remove it after its duration.
+        scheduleDismissal()
+    }
+
+    /// Starts the countdown of the popup on screen, unless its card is in use.
+    private func scheduleDismissal() {
+        // Replace an older countdown.
+        popupWork?.cancel()
+        // Nothing up, or something being read.
+        guard let popup, !cardIsHeld else {
+            // No countdown.
+            popupWork = nil
+            // Later.
+            return
         }
         // Remove it after its duration.
         popupWork = scheduler.schedule(after: popup.duration) { [weak self] in
@@ -558,17 +647,91 @@ public final class IslandController {
         }
     }
 
-    /// Removes the popup.
+    /// Removes the popup, or shows the card that waited for it.
     /// - Parameter id: Only remove this popup; nil removes whatever is up.
     public func dismissPopup(id: UUID? = nil) {
+        // One that's waiting or covered simply never comes back.
+        if let id {
+            // Not in the line any more.
+            waitingCards.removeAll { $0.id == id }
+            // Nor under a plain popup.
+            if coveredCard?.id == id { coveredCard = nil }
+        }
         // Nothing up, or a different popup is up.
         guard let popup, id == nil || popup.id == id else { return }
         // Cancel its timer.
         popupWork?.cancel()
         // Forget the timer.
         popupWork = nil
+        // Nobody types in it any more.
+        isTypingInCard = false
+        // The card it covered, or the next one in line.
+        if let next = coveredCard ?? waitingCards.first {
+            // Taken from under the popup.
+            if coveredCard != nil { coveredCard = nil } else { waitingCards.removeFirst() }
+            // Straight on to it.
+            present(next)
+            // Done.
+            return
+        }
         // Animate it out.
         commit(state: state, popup: nil, layout: layout, motion: .popup)
+    }
+
+    /// Whether the card on screen is in use: the pointer is on it, or its text field has the keyboard.
+    private var cardIsHeld: Bool {
+        // A card, being read or typed in.
+        popup?.card != nil && (isPointerInside || isTypingInCard)
+    }
+
+    /// Whether clicks on the closed island belong to an activity's own buttons.
+    private var takesClicksWhileClosed: Bool {
+        // Ask the owner; no hook means never.
+        closedTakesClicks?() ?? false
+    }
+
+    /// Whether a text field on the island may take the keyboard: in the open panel, or on a card with one.
+    public var allowsTyping: Bool {
+        // The panel, or the card on screen.
+        state == .open || (presentation == .popup && popup?.card?.takesTyping == true)
+    }
+
+    /// The pointer reached a card: stop its countdown and show all of it.
+    private func holdCard() {
+        // No countdown while it's read.
+        popupWork?.cancel()
+        // Forget it.
+        popupWork = nil
+        // Only a card that started small has to grow.
+        guard let card = popup?.card, layout.popupCard == nil else { return }
+        // Room for it.
+        var newLayout = layout
+        // All of it.
+        newLayout.popupCard = cardSize(card)
+        // Grow.
+        commit(state: state, popup: popup, layout: newLayout, motion: .popup)
+    }
+
+    /// The keyboard went to a card's text field, or away from it.
+    /// - Parameter isTyping: Whether it has the keyboard.
+    public func setTypingInCard(_ isTyping: Bool) {
+        // Only a card on screen can take it.
+        let newValue = isTyping && state != .open && popup?.card != nil
+        // Skip no-op changes.
+        guard newValue != isTypingInCard else { return }
+        // Remember it.
+        isTypingInCard = newValue
+        // Count down again, or stop.
+        scheduleDismissal()
+    }
+
+    /// A card's size with the minimal layout's scale.
+    /// - Parameter card: The card.
+    private func cardSize(_ card: IslandPopupCard) -> CGSize {
+        // The scale from the settings.
+        let scale = IslandServices.minimalScale(in: settings)
+        // Whole points.
+        return CGSize(width: (card.size.width * scale).rounded(), height: (card.size.height * scale).rounded())
     }
 
     // MARK: Transitions
@@ -613,6 +776,8 @@ public final class IslandController {
             // Wait for the pointer to leave first.
             hoverSuppressedUntilExit = true
         }
+        // Opening covers a card, so nobody types in it.
+        if next == .open { isTypingInCard = false }
         // Opening picks its tab before the panel draws.
         if next == .open && previous != .open {
             // A requested tab wins, then the default-tab rule, then the current tab.

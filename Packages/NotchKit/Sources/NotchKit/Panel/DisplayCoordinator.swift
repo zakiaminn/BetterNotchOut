@@ -149,6 +149,11 @@ public final class DisplayCoordinator {
             // The display with the pointer, or every display.
             self?.showPopup(popup)
         }
+        // And away again when their feature is done with them.
+        services.activities.dismissPopupHandler = { [weak self] id in
+            // Wherever it's up or waiting.
+            for island in self?.islands ?? [] { island.dismissPopup(id: id) }
+        }
         // Features ask for their tab (copy twice to open, files dragged onto the island).
         services.activities.openTabHandler = { [weak self] tabID in
             // The island under the pointer, without closing it if it's already there.
@@ -197,6 +202,8 @@ public final class DisplayCoordinator {
         activityWatcher?.cancel()
         // Features' popups have nowhere to go now.
         services.activities.popupHandler = nil
+        // Nor their dismissals.
+        services.activities.dismissPopupHandler = nil
         // Nor their tab requests.
         services.activities.openTabHandler = nil
         // Nor their typing requests.
@@ -394,6 +401,11 @@ public final class DisplayCoordinator {
         island.holdsPeek = {
             // Only while the layout has room for it.
             services.activityHoldsPeek
+        }
+        // A call's buttons take the clicks on the closed island.
+        island.closedTakesClicks = {
+            // Only the activity on top.
+            services.activities.arrangement.primary?.takesClicks == true
         }
         // Remember the last tab used.
         island.onTabSelected = { tabID in

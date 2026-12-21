@@ -287,6 +287,25 @@ public final class FeatureContext {
         activities.post(popup)
     }
 
+    /// Takes a popup down before its time, e.g. after a button on its card was used.
+    /// - Parameter id: The popup's identity.
+    public func dismissPopup(id: UUID) {
+        // Hand it to the displays.
+        activities.dismissPopup(id: id)
+    }
+
+    /// Decides for every popup whether it shows now; removed when the feature stops. One feature
+    /// at a time: popups held during a Focus use this.
+    /// - Parameter filter: Returns false to keep a popup off the island; the filter holds on to it.
+    /// - Returns: A ledger token, to let popups through again early.
+    @discardableResult
+    public func filterPopups(_ filter: @escaping @MainActor (IslandPopup) -> Bool) -> ResourceLedger.Token {
+        // Install it.
+        activities.popupFilter = filter
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.popupFilter = nil }
+    }
+
     /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,
     /// a file dragged onto the island). Unlike the tab's shortcut it never closes the island.
     /// - Parameters:
