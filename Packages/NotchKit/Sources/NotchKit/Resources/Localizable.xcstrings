@@ -28,6 +28,9 @@
     "A light tap when the island opens or changes tab." : {
 
     },
+    "A message can show for 1 to 10 seconds." : {
+
+    },
     "A popup over an activity shows a short line in the activity's color." : {
 
     },
@@ -274,7 +277,7 @@
     "Fill opacity" : {
 
     },
-    "Finds the person you type when sending a quick message. Nothing is copied or sent anywhere." : {
+    "Finds the person you type when sending a quick message, and shows the name and picture of who calls or writes to you. Nothing is copied or sent anywhere." : {
 
     },
     "Fixed" : {
@@ -296,6 +299,15 @@
 
     },
     "Free and open source under GPL-3.0" : {
+
+    },
+    "From a link" : {
+
+    },
+    "From a program on this Mac" : {
+
+    },
+    "From Shortcuts" : {
 
     },
     "Full Disk Access" : {
@@ -439,13 +451,13 @@
     "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks, the dictation key and brightness keys for other displays. What you type is never recorded or sent." : {
 
     },
-    "Lets BetterNotchOut read which Focus modes you have and which one is on, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere." : {
+    "Lets BetterNotchOut read which Focus modes you have and which one is on, list notifications you missed, show new messages with a reply field, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere." : {
 
     },
     "Lets BetterNotchOut take the screenshots and recordings you ask for, read QR codes and text from the area you pick, and show pictures of your windows when you switch between them. Nothing leaves your Mac unless you ask." : {
 
     },
-    "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it." : {
+    "Lets BetterNotchOut work with other apps' windows: snapping windows, showing and moving notification banners, answering calls and pasting from clipboard history. The island itself works without it." : {
 
     },
     "License" : {
@@ -826,10 +838,19 @@
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
 
     },
+    "The message can have at most %lld characters." : {
+
+    },
+    "The message needs a title." : {
+
+    },
     "The server answered with error %lld." : {
 
     },
     "The server didn't answer." : {
+
+    },
+    "The title can have at most %lld characters." : {
 
     },
     "This build doesn't include any features yet." : {
@@ -847,6 +868,9 @@
     "Time format" : {
 
     },
+    "Too many messages. Try again in a moment." : {
+
+    },
     "Trackpad haptics" : {
 
     },
@@ -862,13 +886,16 @@
     "Turn on features to add their tabs." : {
 
     },
+    "Turn on Links and Shortcuts in BetterNotchOut's settings to show messages." : {
+
+    },
     "Two-finger swipes" : {
 
     },
     "Types what you dictate and scrolls the teleprompter as you read. Speech is recognized on this Mac and never sent anywhere." : {
 
     },
-    "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make." : {
+    "Types what you dictate, adds your voice to screen recordings when you turn that on, lets the teleprompter follow your voice, and shows how loud you are in a meeting if you want. Nothing is kept except the recordings you make." : {
 
     },
     "Undo" : {

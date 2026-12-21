@@ -39,7 +39,7 @@ extension PermissionsCenter {
         title: String(localized: "Full Disk Access", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut read which Focus modes you have and which one is on, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere.",
+                "Lets BetterNotchOut read which Focus modes you have and which one is on, list notifications you missed, show new messages with a reply field, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),

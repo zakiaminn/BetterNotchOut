@@ -3,6 +3,20 @@
 <!-- Keys Xcode has no INFOPLIST_KEY_ setting for; merged into the generated Info.plist. -->
 <plist version="1.0">
 <dict>
+	<!-- betternotchout://show?title=… links, which show a message and do nothing else (NOTI-08; off until turned on). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.zakiaminn.betternotchout.link</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>betternotchout</string>
+			</array>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+		</dict>
+	</array>
 	<!-- Why the app asks for System Audio Recording (the live visualizer, MUS-07). -->
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>BetterNotchOut listens to what your Mac plays to move the bars beside the notch. Nothing is recorded or kept.</string>

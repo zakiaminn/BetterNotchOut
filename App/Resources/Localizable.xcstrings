@@ -1,6 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {
+
+    },
+    "At most 120 characters." : {
+
+    },
+    "At most 500 characters." : {
+
+    },
     "BetterNotchOut" : {
 
     },
@@ -8,6 +17,12 @@
 
     },
     "Hide Island" : {
+
+    },
+    "How long it shows." : {
+
+    },
+    "Message" : {
 
     },
     "Open at Login" : {
@@ -22,10 +37,31 @@
     "Restart BetterNotchOut" : {
 
     },
+    "Seconds" : {
+
+    },
     "Settings…" : {
 
     },
+    "Show ${messageTitle} with ${text} on the island" : {
+
+    },
     "Show Island" : {
+
+    },
+    "Show Message on the Island" : {
+
+    },
+    "Shows a title and a message beside the notch for a few seconds. Turn on Links and Shortcuts in BetterNotchOut's settings first." : {
+
+    },
+    "Symbol" : {
+
+    },
+    "The name of an SF Symbol, like “star.fill”." : {
+
+    },
+    "Title" : {
 
     }
   },

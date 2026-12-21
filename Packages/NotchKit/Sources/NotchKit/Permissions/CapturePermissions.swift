@@ -66,7 +66,7 @@ extension PermissionDescriptor {
         title: String(localized: "Microphone", bundle: .module),
         reason: String(
             localized:
-                "Types what you dictate, adds your voice to screen recordings when you turn that on, and lets the teleprompter follow your voice. Nothing is kept except the recordings you make.",
+                "Types what you dictate, adds your voice to screen recordings when you turn that on, lets the teleprompter follow your voice, and shows how loud you are in a meeting if you want. Nothing is kept except the recordings you make.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
             ?? settingsApp,
