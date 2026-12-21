@@ -152,8 +152,8 @@ final class FocusModesFeature: Feature {
         statusToken = nil
         // Nothing shown.
         statusModeID = nil
-        // Nobody knows any more.
-        focusState.isOn = nil
+        // Nobody knows any more, unless another feature follows the database.
+        focusState.clearUnlessFollowed()
         // The next start reads afresh.
         hasRead = false
         // Note the stop.

@@ -79,7 +79,7 @@ struct FocusModesTests {
         // The active mode, if wanted.
         if active {
             // Write it.
-            try Data(assertionsJSON.utf8).write(to: directory.appendingPathComponent(FocusStore.assertionsFile))
+            try Data(assertionsJSON.utf8).write(to: directory.appendingPathComponent(FocusDatabase.assertionsFile))
         }
         // The folder.
         return directory
@@ -106,9 +106,9 @@ struct FocusModesTests {
         // Not JSON.
         #expect(FocusStore.parseModes(Data("nope".utf8)).isEmpty)
         // The wrong shape.
-        #expect(FocusStore.parseActive(Data(#"{"data":"x"}"#.utf8)) == nil)
+        #expect(FocusDatabase.activeModeID(in: Data(#"{"data":"x"}"#.utf8)) == nil)
         // No assertions: nothing on.
-        #expect(FocusStore.parseActive(Data(#"{"data":[{"storeAssertionRecords":[]}]}"#.utf8)) == nil)
+        #expect(FocusDatabase.activeModeID(in: Data(#"{"data":[{"storeAssertionRecords":[]}]}"#.utf8)) == nil)
         // A folder that doesn't exist.
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         // Empty.
@@ -196,7 +196,7 @@ struct FocusModesTests {
         #expect(feature.model.snapshot.active == nil && focus.isOn == false && recorder.popups.isEmpty)
         // A mode turns on (a new file in the folder).
         try Data(Self.assertionsJSON.utf8).write(
-            to: directory.appendingPathComponent(FocusStore.assertionsFile), options: .atomic)
+            to: directory.appendingPathComponent(FocusDatabase.assertionsFile), options: .atomic)
         // Wait for the watcher and the settle delay (up to 2 s on a busy machine).
         await BreakRemindersTests.waitUntil { feature.model.snapshot.active != nil }
         // Seen.
