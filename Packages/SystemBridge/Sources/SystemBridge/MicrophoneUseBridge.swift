@@ -126,13 +126,16 @@ public final class CoreAudioMicrophoneUse: MicrophoneUseWatching {
     }
 }
 
-/// Watches each process's "recording" flag.
+/// Watches each process's "recording" flag, and for the few that record also whether they play:
+/// a call plays, dictation doesn't. Watching everyone's playing would wake us for every sound.
 @MainActor
 private final class RecordingWatch {
     /// Called on each change.
     let handler: @MainActor () -> Void
-    /// The current watches, by process object.
-    var observations: [AudioObjectID: AudioObservation] = [:]
+    /// The watches on recording, by process object.
+    var recording: [AudioObjectID: AudioObservation] = [:]
+    /// The watches on playing, by process object.
+    var playing: [AudioObjectID: AudioObservation] = [:]
 
     /// Creates a watch.
     /// - Parameter handler: Called on each change.
@@ -147,27 +150,61 @@ private final class RecordingWatch {
         let ids: [AudioObjectID] = CoreAudioHardware.array(
             AudioObjectID(kAudioObjectSystemObject), selector: kAudioHardwarePropertyProcessObjectList)
         // Gone ones.
-        for (id, observation) in observations where !ids.contains(id) {
-            // Stopped.
-            observation.cancel()
-            // Forgotten.
-            observations[id] = nil
+        for id in recording.keys where !ids.contains(id) {
+            // Stopped and forgotten.
+            recording.removeValue(forKey: id)?.cancel()
+            // Both.
+            playing.removeValue(forKey: id)?.cancel()
         }
         // New ones.
-        for id in ids where observations[id] == nil {
-            // Their recording flag; playing alone is no news here.
-            observations[id] = CoreAudioHardware.listen(
-                id, selector: kAudioProcessPropertyIsRunningInput, scope: kAudioObjectPropertyScopeGlobal
-            ) { [weak self] in self?.handler() }
+        for id in ids where recording[id] == nil {
+            // Their recording flag.
+            recording[id] = listen(id, kAudioProcessPropertyIsRunningInput) { [weak self] in self?.followPlaying(id) }
+            // It may record already.
+            followPlaying(id)
+        }
+    }
+
+    /// Watches whether a process plays, but only while it records.
+    /// - Parameter id: The process object.
+    private func followPlaying(_ id: AudioObjectID) {
+        // Records now.
+        let records: UInt32 = CoreAudioHardware.value(id, selector: kAudioProcessPropertyIsRunningInput) ?? 0
+        // No longer.
+        if records == 0 {
+            // Stopped and forgotten.
+            playing.removeValue(forKey: id)?.cancel()
+        } else if playing[id] == nil {
+            // From now on.
+            playing[id] = listen(id, kAudioProcessPropertyIsRunningOutput) {}
+        }
+    }
+
+    /// Watches one flag.
+    /// - Parameters:
+    ///   - id: The process object.
+    ///   - flag: The flag.
+    ///   - first: Runs before the handler.
+    private func listen(
+        _ id: AudioObjectID, _ flag: AudioObjectPropertySelector, first: @escaping @MainActor () -> Void
+    ) -> AudioObservation {
+        // On every change.
+        CoreAudioHardware.listen(id, selector: flag, scope: kAudioObjectPropertyScopeGlobal) { [weak self] in
+            // Ours first.
+            first()
+            // Then told.
+            self?.handler()
         }
     }
 
     /// Stops watching.
     func cancel() {
         // Each one.
-        for observation in observations.values { observation.cancel() }
-        // Forget them.
-        observations = [:]
+        for observation in Array(recording.values) + Array(playing.values) { observation.cancel() }
+        // Forgotten.
+        recording = [:]
+        // Both.
+        playing = [:]
     }
 }
 

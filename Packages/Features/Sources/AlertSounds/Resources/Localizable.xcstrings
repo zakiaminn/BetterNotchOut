@@ -1,1 +1,69 @@
-{ "sourceLanguage" : "en", "strings" : { }, "version" : "1.0" }
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A different sound for each kind of news on the island." : {
+
+    },
+    "Accessory batteries" : {
+
+    },
+    "Alert Sounds" : {
+
+    },
+    "App updates" : {
+
+    },
+    "Break reminders" : {
+
+    },
+    "Calls" : {
+
+    },
+    "Camera turned on" : {
+
+    },
+    "Choose a file…" : {
+
+    },
+    "Downloads and received files" : {
+
+    },
+    "Everything else" : {
+
+    },
+    "Links, Shortcuts and programs" : {
+
+    },
+    "Messages" : {
+
+    },
+    "Needs Full Disk Access to know when one is on." : {
+
+    },
+    "None" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Playing" : {
+
+    },
+    "Quiet while a Focus is on" : {
+
+    },
+    "Sales and stock alerts" : {
+
+    },
+    "Sounds" : {
+
+    },
+    "USB devices and drives" : {
+
+    },
+    "Volume" : {
+
+    }
+  },
+  "version" : "1.0"
+}

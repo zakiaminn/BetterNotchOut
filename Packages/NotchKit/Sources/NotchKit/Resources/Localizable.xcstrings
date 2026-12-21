@@ -4,9 +4,6 @@
     "\"Hidden everywhere\" also takes the island off your own screen while something is capturing it." : {
 
     },
-    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
-
-    },
     "%@ (the system's screenshot folder)" : {
 
     },
@@ -157,10 +154,10 @@
     "Clear history" : {
 
     },
-    "Clear…" : {
+    "Cleared." : {
 
     },
-    "Cleared." : {
+    "Clear…" : {
 
     },
     "Click a display to capture it · Esc to cancel" : {
@@ -325,6 +322,9 @@
     "Gradient angle" : {
 
     },
+    "Hang up" : {
+
+    },
     "Has a notch" : {
 
     },
@@ -481,6 +481,12 @@
     "Microphone" : {
 
     },
+    "Microphone muted" : {
+
+    },
+    "Microphone on" : {
+
+    },
     "Minimal layout" : {
 
     },
@@ -512,6 +518,9 @@
 
     },
     "Move up" : {
+
+    },
+    "Mute" : {
 
     },
     "Never" : {
@@ -551,6 +560,9 @@
 
     },
     "On displays without a notch." : {
+
+    },
+    "Open %@" : {
 
     },
     "Open at login" : {
@@ -862,6 +874,9 @@
     "Undo" : {
 
     },
+    "Unmute" : {
+
+    },
     "Update…" : {
 
     },
@@ -905,6 +920,9 @@
 
     },
     "You can always click the island or press the shortcut to open it." : {
+
+    },
+    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
 
     }
   },

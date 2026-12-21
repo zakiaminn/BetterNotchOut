@@ -1,1 +1,30 @@
-{ "sourceLanguage" : "en", "strings" : { }, "version" : "1.0" }
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld alerts during your Focus" : {
+
+    },
+    "Afterwards" : {
+
+    },
+    "Calls, timers, warnings and volume or brightness levels always show." : {
+
+    },
+    "Holds popups that can wait while a Focus is on." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Quiet Popups" : {
+
+    },
+    "Say what was held when the Focus ends" : {
+
+    },
+    "While your Focus was on" : {
+
+    }
+  },
+  "version" : "1.0"
+}

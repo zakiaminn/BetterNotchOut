@@ -75,6 +75,8 @@ final class SystemMirrorCamera: MirrorCamera {
             // Used.
             session = fresh
         }
+        // The camera guard doesn't warn about us.
+        OwnCameraUse.shared.begin()
         // Started off the main thread (it blocks).
         let box = SessionBox(session: session)
         // In order with stops.
@@ -91,6 +93,8 @@ final class SystemMirrorCamera: MirrorCamera {
         let box = SessionBox(session: session)
         // Stopped off the main thread, in order with starts.
         queue.async { box.session.stopRunning() }
+        // Somebody else's from now on.
+        OwnCameraUse.shared.end()
     }
 }
 

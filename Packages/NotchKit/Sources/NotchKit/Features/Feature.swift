@@ -279,6 +279,13 @@ public final class FeatureContext {
         activityTokens[id] != nil
     }
 
+    /// Whether an activity is posted by any feature.
+    /// - Parameter id: The activity's ID.
+    public func isActivityPosted(id: String) -> Bool {
+        // Everyone's.
+        activities.activity(id: id) != nil
+    }
+
     /// Shows a short popup over the closed island (a track change, a HUD), on the display with the
     /// pointer unless the user chose every display.
     /// - Parameter popup: What to show.

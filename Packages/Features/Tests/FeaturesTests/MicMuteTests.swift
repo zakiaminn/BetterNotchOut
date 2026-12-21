@@ -52,7 +52,7 @@ struct MicMuteTests {
         // The built-in mic is muted, the USB one at zero with its level saved.
         #expect(audio.isMuted(20, .input) == true && audio.volume(of: 21, .input) == 0)
         // Saved.
-        #expect(context.settings[MicMuteSettings.savedVolumes] == ["mic.usb\t0.6"])
+        #expect(context.settings[MicMuter.savedVolumes] == ["mic.usb\t0.6"])
         // Lit, with the red icon and a popup.
         #expect(feature.model.isMuted && status.items.map(\.id) == [MicMuteFeature.statusID])
         // Said.
@@ -71,7 +71,7 @@ struct MicMuteTests {
         // Everything back, the USB level restored and forgotten.
         #expect(audio.isMuted(20, .input) == false && audio.isMuted(22, .input) == false)
         // Restored.
-        #expect(audio.volume(of: 21, .input) == 0.6 && context.settings[MicMuteSettings.savedVolumes].isEmpty)
+        #expect(audio.volume(of: 21, .input) == 0.6 && context.settings[MicMuter.savedVolumes].isEmpty)
         // The speakers were never written.
         #expect(!audio.writes.contains { $0.contains("output") })
         // The icon is gone.

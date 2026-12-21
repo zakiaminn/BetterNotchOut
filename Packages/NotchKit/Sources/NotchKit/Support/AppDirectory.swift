@@ -18,6 +18,9 @@ public protocol AppDirectory: AnyObject {
     /// Opens an app or brings it to the front.
     /// - Parameter bundleID: The app.
     func open(_ bundleID: String)
+    /// An app's process, or nil when it doesn't run.
+    /// - Parameter bundleID: The app.
+    func processID(of bundleID: String) -> pid_t?
 }
 
 /// The apps on this Mac.
@@ -102,6 +105,13 @@ public final class SystemAppDirectory: AppDirectory {
         // Through the workspace, like Finder.
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
+
+    /// An app's process.
+    /// - Parameter bundleID: The app.
+    public func processID(of bundleID: String) -> pid_t? {
+        // The first copy that runs.
+        NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.processIdentifier
+    }
 }
 
 /// Apps a test makes up.
@@ -109,6 +119,8 @@ public final class SystemAppDirectory: AppDirectory {
 public final class MemoryAppDirectory: AppDirectory {
     /// Names by bundle ID.
     private let names: [String: String]
+    /// Processes by bundle ID; an app without one doesn't run.
+    public var processes: [String: pid_t] = [:]
     /// The apps opened.
     public private(set) var opened: [String] = []
 
@@ -144,5 +156,11 @@ public final class MemoryAppDirectory: AppDirectory {
     public func open(_ bundleID: String) {
         // Noted.
         opened.append(bundleID)
+    }
+
+    /// By bundle ID.
+    public func processID(of bundleID: String) -> pid_t? {
+        // As the test set it.
+        processes[bundleID]
     }
 }
