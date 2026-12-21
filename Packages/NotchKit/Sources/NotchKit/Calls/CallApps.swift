@@ -47,6 +47,20 @@ public enum CallApps {
     /// Every app that can call.
     public static let all = apple.union(meetings).union(messengers)
 
+    /// What the usual meeting apps are called, for lists that name one that isn't installed.
+    static let names = [
+        // Zoom.
+        "us.zoom.xos": "Zoom",
+        // Teams.
+        "com.microsoft.teams2": "Microsoft Teams",
+        // Slack.
+        "com.tinyspeck.slackmacgap": "Slack",
+        // Discord.
+        "com.hnc.Discord": "Discord",
+        // Webex.
+        "Cisco-Systems.Spark": "Webex",
+    ]
+
     /// Web browsers, where meetings run in a page.
     public static let browsers: Set<String> = [
         // Safari and its web content processes.

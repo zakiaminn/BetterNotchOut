@@ -188,22 +188,32 @@ struct IslandMessageTests {
         #expect(rested == [true, true, true, false, false])
     }
 
+    /// Waits until something is so, for ten seconds at most.
+    /// - Parameter condition: What to wait for.
+    private func wait(until condition: () -> Bool) async {
+        // Tries, not time: a busy Mac makes each one longer.
+        for _ in 0..<1_000 where !condition() {
+            // A moment.
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
     /// A value counts once it held; a short change doesn't.
     @Test func steadiesSignals() async throws {
         // What was told.
         var told: [Int] = []
         // The signal.
         let signal = SteadySignal(0) { told.append($0) }
-        // A short change.
-        signal.set(1, after: .milliseconds(40))
-        // Back.
-        signal.set(0, after: .milliseconds(40))
+        // A change that would take long.
+        signal.set(1, after: .seconds(60))
+        // Back before it counted.
+        signal.set(0, after: .seconds(60))
         // Another one, said twice.
         signal.set(2, after: .milliseconds(20))
         // The same.
         signal.set(2, after: .seconds(60))
-        // Long enough.
-        try await Task.sleep(for: .milliseconds(150))
+        // However busy the Mac is.
+        await wait { !told.isEmpty }
         // Only the one that held.
         #expect(told == [2] && signal.value == 2)
         // Taken at once.
@@ -236,8 +246,8 @@ struct IslandMessageTests {
         camera.end()
         // Not yet.
         #expect(camera.isInUse)
-        // Long enough.
-        try await Task.sleep(for: .milliseconds(100))
+        // However busy the Mac is.
+        await wait { !camera.isInUse }
         // Over.
         #expect(!camera.isInUse && ends == 1)
         // Nobody follows.

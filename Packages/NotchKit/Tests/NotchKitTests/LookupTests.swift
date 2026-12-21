@@ -78,4 +78,15 @@ struct LookupTests {
         // Free.
         #expect(!claims.isClaimed(banner))
     }
+
+    /// Lists show a name for the usual meeting apps, installed or not, and the bundle ID for unknown ones.
+    @Test func namesAppsThatAreMissing() {
+        // Each usual one.
+        for id in CallApps.names.keys {
+            // Never the bundle ID, and a kind of app that can call.
+            #expect(AppListRow.name(for: id) != id && CallApps.all.contains(id))
+        }
+        // Unknown.
+        #expect(AppListRow.name(for: "com.example.nothing") == "com.example.nothing")
+    }
 }
