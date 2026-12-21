@@ -20,6 +20,8 @@ struct FeatureHarness {
     let status = StatusRegistry()
     /// The popups shown.
     let popups = PopupRecorder()
+    /// The activities on the island.
+    let activities: ActivityCenter
     /// The feature's services.
     let context: FeatureContext
 
@@ -30,10 +32,12 @@ struct FeatureHarness {
     init(_ id: FeatureID, permissions: PermissionsCenter? = nil) {
         // A defaults domain nothing else uses.
         settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        // Its popups are recorded.
+        activities = popups.center()
         // Everything wired together.
         context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions ?? PermissionsCenter(), tabs: tabs,
-            buttons: buttons, status: status, activities: popups.center(), homeCards: cards, commands: commands)
+            buttons: buttons, status: status, activities: activities, homeCards: cards, commands: commands)
     }
 
     /// The titles of the popups shown, oldest first.

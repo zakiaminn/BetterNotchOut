@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Answer" : {
+
+    },
+    "Answer, mute and hang up calls from the island." : {
+
+    },
+    "Calls" : {
+
+    },
+    "Decline" : {
+
+    },
+    "During a call" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Show calls while they last" : {
+
+    },
+    "With its time, and buttons to mute and hang up. Muting turns off every microphone until the call ends. Needs macOS 14.4 or later." : {
+
+    }
+  },
+  "version" : "1.0"
+}
