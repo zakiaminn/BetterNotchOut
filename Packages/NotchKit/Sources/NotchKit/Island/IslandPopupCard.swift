@@ -35,6 +35,10 @@ public enum AlertKind: String, Sendable, CaseIterable {
     case camera
     /// A link, a Shortcut or a program on this Mac has something to say.
     case links
+    /// A coding agent waits, is done or is about to run out.
+    case agents
+    /// A command or a build has finished.
+    case builds
     /// Everything else.
     case other
 

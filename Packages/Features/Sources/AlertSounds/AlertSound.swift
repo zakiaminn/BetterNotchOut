@@ -109,6 +109,10 @@ enum AlertSoundsSettings {
         case .camera: .system("Funk")
         // From a link or program.
         case .links: .system("Pop")
+        // An agent wants something.
+        case .agents: .system("Blow")
+        // Work is done.
+        case .builds: .system("Hero")
         // The rest.
         case .other: .system("Pop")
         }
@@ -139,6 +143,10 @@ enum AlertSoundsSettings {
         case .camera: String(localized: "Camera turned on", bundle: .module)
         // Links.
         case .links: String(localized: "Links, Shortcuts and programs", bundle: .module)
+        // Agents.
+        case .agents: String(localized: "Coding agents and their limits", bundle: .module)
+        // Commands and builds.
+        case .builds: String(localized: "Finished commands and builds", bundle: .module)
         // The rest.
         case .other: String(localized: "Everything else", bundle: .module)
         }

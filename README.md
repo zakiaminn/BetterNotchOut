@@ -48,6 +48,10 @@ open BetterNotchOut.xcodeproj
 
 Pick the **BetterNotchOut** scheme and run. The Xcode project is generated from `project.yml` and isn't committed, so run `xcodegen generate` again after pulling changes that add files or features.
 
+The first time, Xcode asks whether to trust the plugin `SwiftTermBuildInfoPlugin`. It belongs to [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), the terminal in the island, and only writes that package's version into a source file. Click **Trust & Enable**, or pass `-skipPackagePluginValidation` to `xcodebuild`.
+
+SwiftTerm also brings a Metal shader, so Xcode asks for its Metal Toolchain if you don't have it. Download it in Xcode → Settings → Components, or do without: BetterNotchOut doesn't use the shader, and `xcodebuild` leaves it out with `EXCLUDED_SOURCE_FILE_NAMES=Shaders.metal`.
+
 `Scripts/ci.sh` runs the same checks as CI: format lint, every package's tests and a universal Release build. `Scripts/measure-idle.sh` measures the running app's idle CPU, wakeups and memory against its budgets (with the island closed: at most 0.3 % CPU, 1 wakeup a second and 50 MB).
 
 ### Signing
@@ -103,6 +107,15 @@ open 'betternotchout://show?title=Build%20finished&message=No%20warnings&symbol=
 ```bash
 printf '{"token":"%s","command":"show","title":"Build finished"}\n' "$TOKEN" | nc -w 1 127.0.0.1 27182
 ```
+
+## Changes to other programs' settings
+
+Two features add something of theirs to files that belong to you. Both are off until you turn them on in Settings → Features:
+
+- **Agent Approvals** adds a hook to `~/.claude/settings.json` and `~/.codex/hooks.json`, so Claude Code and Codex can ask on the island whether they may run something. Without an answer in two minutes, they ask in the terminal as always.
+- **Long Commands** adds four lines to the end of `~/.zshrc`, so the island knows when a command begins and ends.
+
+Everything else in these files stays as it was, a copy is kept from before the first change, and turning the feature off takes the additions out again. So turn both off before you delete the app. If it's gone already, what's left does nothing: it looks for a script that isn't there any more. You can delete the entries that mention BetterNotchOut by hand. [ADR 0007](docs/adr/0007-agent-hooks-and-approvals.md) has the details and the security rules.
 
 ## License
 

@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "A key is saved in your Keychain." : {
-
-    },
     "Accurate recognition" : {
 
     },
@@ -19,23 +16,7 @@
     "Allow Screen Recording for BetterNotchOut in System Settings, then try again." : {
 
     },
-    "Anthropic answered with error %lld: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Anthropic answered with error %1$lld: %2$@"
-          }
-        }
-      }
-    },
-    "Anthropic answered with error %lld." : {
-
-    },
     "Anthropic API key" : {
-
-    },
-    "Anthropic didn't accept the API key. Check it in Settings → Screen Text." : {
 
     },
     "Ask" : {
@@ -54,15 +35,6 @@
 
     },
     "Asking sends this picture and your question to Anthropic." : {
-
-    },
-    "Claude declined to answer that." : {
-
-    },
-    "Claude is busy right now. Try again in a moment." : {
-
-    },
-    "Claude's answer couldn't be read." : {
 
     },
     "Code copied" : {
@@ -86,9 +58,6 @@
     "Copy text or codes from anywhere on screen, and ask Claude about what you see." : {
 
     },
-    "Create a key in the Claude Console at platform.claude.com. It's kept in your Keychain." : {
-
-    },
     "Links are never opened until you click Open." : {
 
     },
@@ -107,19 +76,10 @@
     "Open" : {
 
     },
-    "Paste your key" : {
-
-    },
     "Pick an area to copy its text, scan the codes on this screen, or ask Claude about an area." : {
 
     },
     "Reading" : {
-
-    },
-    "Remove" : {
-
-    },
-    "Save" : {
 
     },
     "Scan Code" : {
@@ -144,12 +104,6 @@
 
     },
     "Text copied" : {
-
-    },
-    "The answer ran out of room. Try a narrower question." : {
-
-    },
-    "The picture couldn't be prepared." : {
 
     },
     "The picture couldn't be taken: %@" : {

@@ -392,6 +392,8 @@ public final class DisplayCoordinator {
         // Sideways swipes over the closed island go to the top activity (next or previous track).
         // ⌘K goes to the palette while it's on.
         island.onPaletteKey = { services.activities.paletteKeyHandler }
+        // A terminal has all keys while it's used.
+        island.tabTakesAllKeys = { services.tabs.tab(id: $0)?.takesAllKeys ?? false }
         // Swipes over the closed island go to the top activity.
         island.onClosedSwipe = { swipe in
             // Hand it over.

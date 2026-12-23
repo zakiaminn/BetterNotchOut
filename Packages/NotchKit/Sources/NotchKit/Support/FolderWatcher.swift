@@ -4,41 +4,55 @@ import CoreServices
 import Foundation
 
 /// One file-system change.
-struct FileEvent: Sendable, Equatable {
+public struct FileEvent: Sendable, Equatable {
     /// The path.
-    var path: String
+    public var path: String
     /// The raw FSEvents flags.
-    var flags: UInt32
+    public var flags: UInt32
+
+    /// Describes a change.
+    /// - Parameters:
+    ///   - path: The path.
+    ///   - flags: The raw FSEvents flags.
+    public init(path: String, flags: UInt32) {
+        // Kept.
+        self.path = path
+        // Kept.
+        self.flags = flags
+    }
 
     /// Whether the item is a file (not a folder or link).
-    var isFile: Bool {
+    public var isFile: Bool {
         // The file flag.
         flags & UInt32(kFSEventStreamEventFlagItemIsFile) != 0
     }
 
     /// Whether it was created or renamed into place (how downloads and screenshots arrive).
-    var isNewOrRenamed: Bool {
+    public var isNewOrRenamed: Bool {
         // Created or renamed.
         flags & UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemRenamed) != 0
     }
 
     /// Whether it was removed.
-    var isRemoved: Bool {
+    public var isRemoved: Bool {
         // The removed flag.
         flags & UInt32(kFSEventStreamEventFlagItemRemoved) != 0
     }
 }
 
 /// Watches folders with FSEvents (never polling): the kernel batches changes and wakes us at most
-/// once per `latency` (FILE-01, FILE-04, FILE-11).
-final class FolderWatcher: @unchecked Sendable {
+/// once per `latency`.
+public final class FolderWatcher: @unchecked Sendable {
     /// The folders.
-    let paths: [String]
+    public let paths: [String]
     /// The batching delay in seconds.
-    let latency: TimeInterval
+    public let latency: TimeInterval
     /// Whether to skip changes this app made (so a tool's output saved into a watched folder
     /// doesn't come back onto the shelf).
-    let ignoresOwnChanges: Bool
+    public let ignoresOwnChanges: Bool
+    /// Whether to name only the folders something changed in. Far fewer events where a program writes
+    /// thousands of files.
+    public let namesFoldersOnly: Bool
     /// Receives batches on the watcher's queue.
     private let handler: @Sendable ([FileEvent]) -> Void
     /// The queue events arrive on.
@@ -50,14 +64,40 @@ final class FolderWatcher: @unchecked Sendable {
     /// Guards `stream`.
     private let lock = NSLock()
 
+    /// A folder's path without links, the way the system reports changes in it.
+    /// - Parameter folder: The folder; it may not be there yet.
+    public static func realPath(_ folder: URL) -> String {
+        // The part that isn't there.
+        var missing: [String] = []
+        // The part that is.
+        var existing = folder.standardizedFileURL
+        // Up to a folder that's there; the top one always is.
+        while existing.path != "/", !FileManager.default.fileExists(atPath: existing.path) {
+            // One less.
+            missing.insert(existing.lastPathComponent, at: 0)
+            // One up.
+            existing.deleteLastPathComponent()
+        }
+        // Its real name, every link followed.
+        let name = realpath(existing.path, nil)
+        // The system made room for it.
+        defer { free(name) }
+        // As it is, if there's none.
+        let real = name.map { String(cString: $0) } ?? existing.path
+        // Together again.
+        return missing.reduce(real) { ($0 as NSString).appendingPathComponent($1) }
+    }
+
     /// Creates a watcher; nothing happens until `start()`.
     /// - Parameters:
     ///   - paths: The folders.
     ///   - latency: Seconds to batch changes for.
     ///   - ignoresOwnChanges: Skip changes this app made (off in tests, which make the changes).
+    ///   - namesFoldersOnly: Name the folders something changed in instead of each file.
     ///   - handler: Receives each batch.
-    init(
+    public init(
         paths: [String], latency: TimeInterval = 1, ignoresOwnChanges: Bool = true,
+        namesFoldersOnly: Bool = false,
         handler: @escaping @Sendable ([FileEvent]) -> Void
     ) {
         // Keep everything.
@@ -66,6 +106,8 @@ final class FolderWatcher: @unchecked Sendable {
         self.latency = latency
         // The switch.
         self.ignoresOwnChanges = ignoresOwnChanges
+        // The detail.
+        self.namesFoldersOnly = namesFoldersOnly
         // The callback.
         self.handler = handler
         // Mark the queue.
@@ -75,7 +117,7 @@ final class FolderWatcher: @unchecked Sendable {
     /// Starts watching.
     /// - Returns: Whether the stream started.
     @discardableResult
-    func start() -> Bool {
+    public func start() -> Bool {
         // Under the lock.
         lock.lock()
         // Released on return.
@@ -88,8 +130,10 @@ final class FolderWatcher: @unchecked Sendable {
         var context = FSEventStreamContext(
             version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil,
             copyDescription: nil)
-        // File-level events with paths as CF strings.
-        var flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes)
+        // Paths as CF strings.
+        var flags = UInt32(kFSEventStreamCreateFlagUseCFTypes)
+        // Each file, unless only the folders matter.
+        if !namesFoldersOnly { flags |= UInt32(kFSEventStreamCreateFlagFileEvents) }
         // And not our own writes, unless asked.
         if ignoresOwnChanges { flags |= UInt32(kFSEventStreamCreateFlagIgnoreSelf) }
         // Create.
@@ -116,7 +160,7 @@ final class FolderWatcher: @unchecked Sendable {
     }
 
     /// Stops watching. Safe to call twice.
-    func stop() {
+    public func stop() {
         // Under the lock.
         lock.lock()
         // The stream.

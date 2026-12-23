@@ -41,8 +41,13 @@ final class NotchPanelController {
             // Or a popup card's text field, which keeps the card up.
             island?.setTypingInCard(true)
         }
-        // The keyboard went elsewhere: a popup card counts down again.
-        panel.onResignKey = { [weak island] in island?.setTypingInCard(false) }
+        // The keyboard went elsewhere.
+        panel.onResignKey = { [weak island] in
+            // The island's own keys work again.
+            island?.typingEnded()
+            // A popup card counts down again.
+            island?.setTypingInCard(false)
+        }
         // Every key pressed keeps the island open for another while.
         panel.onKeyPress = { [weak island] in island?.keyPressed() }
         // The pose moves on the refreshes of whichever display shows this window.

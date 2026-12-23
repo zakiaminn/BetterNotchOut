@@ -128,7 +128,10 @@ build() {
     # A universal archive: unlike a plain build, it's stripped and keeps its debug symbols apart.
     step "xcodebuild archive (arm64 + x86_64)"
     # Signed ad hoc for now, whatever this Mac's own settings say; the real signature comes next.
+    # SwiftTerm's build plugin is allowed here, since nobody is there to click, and its Metal shader is
+    # left out, since we don't use it (docs/adr/0008).
     xcodebuild \
+        -skipPackagePluginValidation \
         -project BetterNotchOut.xcodeproj \
         -scheme BetterNotchOut \
         -configuration Release \
@@ -136,6 +139,7 @@ build() {
         -destination 'generic/platform=macOS' \
         -archivePath "$WORK/BetterNotchOut.xcarchive" \
         -quiet \
+        EXCLUDED_SOURCE_FILE_NAMES=Shaders.metal \
         CODE_SIGN_IDENTITY=- \
         CODE_SIGN_STYLE=Manual \
         DEVELOPMENT_TEAM= \

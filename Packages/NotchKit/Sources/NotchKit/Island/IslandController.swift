@@ -86,6 +86,8 @@ public final class IslandController {
     @ObservationIgnored public var onNeedsLayout: ((_ animated: Bool) -> Void)?
     /// What ⌘K does while open, asked each time the island opens; nil leaves ⌘K to the front app.
     @ObservationIgnored public var onPaletteKey: (() -> (@MainActor () -> Void)?)?
+    /// Whether every key belongs to a tab while it has the keyboard; asked with the tab's ID.
+    @ObservationIgnored public var tabTakesAllKeys: ((String) -> Bool)?
     /// Picks the tab to open on (CORE-06); nil keeps the current one.
     @ObservationIgnored public var tabOnOpen: (() -> String?)?
     /// The tab IDs keyboard and swipe navigation steps through, in order (CORE-07).
@@ -132,6 +134,12 @@ public final class IslandController {
     @ObservationIgnored private var hoverSuppressedUntilExit = false
     /// Whether the input monitors are installed.
     @ObservationIgnored private var monitorsActive = false
+    /// Whether the island was opened on purpose, for watching the keys again.
+    @ObservationIgnored private var openedIntentionally = false
+    /// Whether the island has the keyboard.
+    @ObservationIgnored private var hasKeyboard = false
+    /// Whether the selected tab has every key now.
+    @ObservationIgnored private var tabHasAllKeys = false
     /// Increases with every transition, so stale completions are ignored.
     @ObservationIgnored private var generation = 0
     /// The Instruments interval for the transition in flight.
@@ -379,6 +387,8 @@ public final class IslandController {
             // Switch.
             selectedTabID = id
         }
+        // The next tab may want other keys.
+        updateKeys()
         // A small tick on the trackpad.
         motion.playHaptic(.step)
         // Remember it as the last used tab.
@@ -936,8 +946,48 @@ public final class IslandController {
 
     /// A text field in the island took the keyboard: ← and → move its cursor instead of the tabs.
     public func typingBegan() {
+        // Noted.
+        hasKeyboard = true
         // Given back until the island opens again.
         input.releaseArrows()
+        // A terminal gets the rest as well.
+        updateKeys()
+    }
+
+    /// The keyboard went elsewhere.
+    public func typingEnded() {
+        // Noted.
+        hasKeyboard = false
+        // The island's own keys work again.
+        updateKeys()
+    }
+
+    /// Gives every key to a tab that wants them while it has the keyboard, and takes them back afterwards.
+    /// The island stays open in between: reading a build's output isn't idling.
+    private func updateKeys() {
+        // Open, with the keyboard, on such a tab.
+        let wantsKeys = monitorsActive && hasKeyboard && selectedTabID.map { tabTakesAllKeys?($0) ?? false } ?? false
+        // No change.
+        guard wantsKeys != tabHasAllKeys else { return }
+        // Noted.
+        tabHasAllKeys = wantsKeys
+        // The tab's now.
+        if wantsKeys {
+            // Esc, ⌘K and the arrows.
+            input.releaseKeys()
+            // No countdown.
+            return cancelExitAndIdle()
+        }
+        // Closed: the next opening starts afresh.
+        guard monitorsActive else { return }
+        // Watched again, from the start.
+        monitorsActive = false
+        // The same as when it opened.
+        startOpenMode(intentional: openedIntentionally)
+        // Another tab's text field still needs its arrows.
+        if hasKeyboard { input.releaseArrows() }
+        // The pointer left in the meantime.
+        if !isPointerInside { scheduleExitAndIdle() }
     }
 
     /// A key was pressed in the island: it's being used, so the idle countdown starts over.
@@ -983,6 +1033,10 @@ public final class IslandController {
             input.start(handlers)
             // Remember they're installed.
             monitorsActive = true
+            // And how.
+            openedIntentionally = intentional
+            // A terminal may have the keyboard already.
+            updateKeys()
         }
         // Opened with the pointer elsewhere (shortcut, menu): only the idle timeout can close it.
         if !isPointerInside {
@@ -1000,6 +1054,8 @@ public final class IslandController {
             // Remember they're gone.
             monitorsActive = false
         }
+        // Nobody has the keys.
+        tabHasAllKeys = false
         // Cancel the countdowns.
         cancelExitAndIdle()
     }
@@ -1008,8 +1064,8 @@ public final class IslandController {
     private func scheduleExitAndIdle() {
         // Replace older countdowns.
         cancelExitAndIdle()
-        // A pinned panel never closes on its own.
-        guard !isPinned else { return }
+        // A pinned panel never closes on its own, nor does a terminal that's being used.
+        guard !isPinned, !tabHasAllKeys else { return }
         // Closing on pointer exit is a setting.
         if settings[CoreSettings.closeOnPointerExit] {
             // The configured delay, clamped.
@@ -1032,8 +1088,8 @@ public final class IslandController {
         idleWork?.cancel()
         // The configured timeout; 0 means never.
         let timeout = settings[CoreSettings.idleCloseTimeout]
-        // Never, or pinned: no timer at all.
-        guard timeout > 0, !isPinned else {
+        // Never, pinned or a terminal in use: no timer at all.
+        guard timeout > 0, !isPinned, !tabHasAllKeys else {
             // Forget any old one.
             idleWork = nil
             // Done.

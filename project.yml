@@ -116,8 +116,8 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         # Copyright line.
         INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3."
-        # Why the app asks to control other apps (the speed button, MUS-11; quick notes, CAL-09; quick message, HOME-11; answering messages, NOTI-04).
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut controls this app only when you ask: it changes video speed in browsers, saves quick notes to Notes, and sends the messages and replies you write through Messages."
+        # Why the app asks to control other apps (the speed button, MUS-11; quick notes, CAL-09; quick message, HOME-11; answering messages, NOTI-04; going to an agent's terminal, DEV-04).
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "BetterNotchOut controls this app only when you ask: it changes video speed in browsers, saves quick notes to Notes, sends the messages and replies you write through Messages, and brings an agent's terminal tab to the front."
         # Why the app asks for calendars (the Calendar tab, countdown and alert, CAL-01…06), macOS 14 and later.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "BetterNotchOut shows your upcoming events beside the notch, counts down to meetings and lets you add or change events from the Calendar tab. Nothing leaves your Mac."
         # The same reason for the older calendar key.

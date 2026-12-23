@@ -138,7 +138,7 @@ final class ScreenTextFeature: Feature {
     /// Looks at an area, ready to ask about it.
     static let askShortcut = FeatureShortcut(id, "askScreen")
     /// Where the Anthropic API key is kept in the Keychain.
-    static let keyAccount = "screenText.anthropic"
+    static let keyAccount = ClaudeAPI.keyAccount
     /// The tab's identifier.
     static let tabID = "screenText"
 
@@ -491,36 +491,7 @@ final class ScreenTextFeature: Feature {
             return String(localized: "The text couldn't be read: \(reason)", bundle: .module)
         }
         // Claude errors.
-        if let error = error as? ClaudeAskError {
-            // Each case.
-            switch error {
-            // No key.
-            case .noKey:
-                return String(
-                    localized: "Add your Anthropic API key in Settings → Screen Text to ask Claude.", bundle: .module)
-            // Bad key.
-            case .keyRejected:
-                return String(
-                    localized: "Anthropic didn't accept the API key. Check it in Settings → Screen Text.",
-                    bundle: .module)
-            // Busy.
-            case .busy: return String(localized: "Claude is busy right now. Try again in a moment.", bundle: .module)
-            // Declined.
-            case .declined: return String(localized: "Claude declined to answer that.", bundle: .module)
-            // Cut off.
-            case .cutOff:
-                return String(localized: "The answer ran out of room. Try a narrower question.", bundle: .module)
-            // Picture.
-            case .badImage: return String(localized: "The picture couldn't be prepared.", bundle: .module)
-            // Other service errors.
-            case .service(let status, let message):
-                return message.isEmpty
-                    ? String(localized: "Anthropic answered with error \(status).", bundle: .module)
-                    : String(localized: "Anthropic answered with error \(status): \(message)", bundle: .module)
-            // Unreadable.
-            case .unreadable: return String(localized: "Claude's answer couldn't be read.", bundle: .module)
-            }
-        }
+        if let error = error as? ClaudeError { return error.message(page: Self.displayName) }
         // Anything else.
         return error.localizedDescription
     }

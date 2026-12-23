@@ -89,6 +89,8 @@ final class FakeInputMonitor: IslandInputMonitoring {
     func start(_ handlers: IslandInputHandlers) {
         // Running now.
         isRunning = true
+        // With all keys.
+        released = []
         // Keep the handlers.
         self.handlers = handlers
     }
@@ -99,6 +101,21 @@ final class FakeInputMonitor: IslandInputMonitoring {
         isRunning = false
         // Forget the handlers.
         handlers = nil
+    }
+
+    /// What was given back since the last start.
+    private(set) var released: Set<String> = []
+
+    /// Records that the arrows were given back.
+    func releaseArrows() {
+        // Only these.
+        released.insert("arrows")
+    }
+
+    /// Records that all keys were given back.
+    func releaseKeys() {
+        // Esc, ⌘K and the arrows.
+        released.insert("keys")
     }
 
     /// Whether the tab keys (⌘1–9, arrows) are registered.
@@ -251,6 +268,46 @@ struct IslandTests {
         #expect(fixture.input.isRunning)
         // The pointer is inside, so no idle countdown runs.
         #expect(fixture.scheduler.pendingDelays.isEmpty)
+    }
+
+    /// A terminal has every key while it's used, and nothing closes the island meanwhile.
+    @Test func terminalTakesAllKeys() throws {
+        // A fresh closed island.
+        let fixture = try IslandFixture()
+        // One of two tabs wants all keys.
+        fixture.island.tabTakesAllKeys = { $0 == "terminal" }
+        // Opened there by a shortcut, with the pointer elsewhere.
+        fixture.island.openTab("terminal")
+        // The island's own keys work, and it closes by itself.
+        #expect(fixture.input.released.isEmpty && !fixture.scheduler.pendingDelays.isEmpty)
+        // A click into the terminal.
+        fixture.island.typingBegan()
+        // All keys are the terminal's, and nothing counts down.
+        #expect(fixture.input.released.contains("keys") && fixture.scheduler.pendingDelays.isEmpty)
+        // Typing and moving the pointer change nothing about that.
+        fixture.island.keyPressed()
+        // In.
+        fixture.island.pointerMoved(inside: true)
+        // And out.
+        fixture.island.pointerMoved(inside: false)
+        // Still open, without a countdown.
+        #expect(fixture.island.state == .open && fixture.scheduler.pendingDelays.isEmpty)
+        // Another tab with a text field.
+        fixture.island.selectTab("notes")
+        // Esc works again; the arrows stay with the text field.
+        #expect(fixture.input.isRunning && fixture.input.released == ["arrows"])
+        // Back.
+        fixture.island.selectTab("terminal")
+        // All keys again.
+        #expect(fixture.input.released.contains("keys"))
+        // The keyboard goes to another app.
+        fixture.island.typingEnded()
+        // The island's own keys work, and it closes by itself again.
+        #expect(fixture.input.released.isEmpty && !fixture.scheduler.pendingDelays.isEmpty)
+        // Esc.
+        fixture.input.handlers?.onEscape()
+        // Closed, and nobody watches any more.
+        #expect(fixture.island.state == .closed && !fixture.input.isRunning)
     }
 
     /// Leaving before the delay cancels the open.

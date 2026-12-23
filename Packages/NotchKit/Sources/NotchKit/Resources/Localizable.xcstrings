@@ -4,7 +4,19 @@
     "\"Hidden everywhere\" also takes the island off your own screen while something is capturing it." : {
 
     },
+    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
+
+    },
     "%@ (the system's screenshot folder)" : {
+
+    },
+    "%@ can't be changed: it's read-only." : {
+
+    },
+    "%@ can't be read, so nothing was changed." : {
+
+    },
+    "%@ has a mistake in it, so nothing was changed. Fix it and try again." : {
 
     },
     "%@/s" : {
@@ -23,6 +35,9 @@
 
     },
     "24-hour" : {
+
+    },
+    "A key is saved in your Keychain." : {
 
     },
     "A light tap when the island opens or changes tab." : {
@@ -55,6 +70,9 @@
     "Add to Favorites" : {
 
     },
+    "Add your Anthropic API key in Settings → %@ to ask Claude." : {
+
+    },
     "Add…" : {
 
     },
@@ -74,6 +92,28 @@
 
     },
     "Animation style" : {
+
+    },
+    "Another program is changing %@. Try again." : {
+
+    },
+    "Anthropic answered with error %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anthropic answered with error %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Anthropic answered with error %lld." : {
+
+    },
+    "Anthropic API key" : {
+
+    },
+    "Anthropic didn't accept the API key. Check it in Settings → %@." : {
 
     },
     "Appearance" : {
@@ -154,13 +194,22 @@
     "Choose…" : {
 
     },
+    "Claude declined to answer that." : {
+
+    },
+    "Claude is busy right now. Try again in a moment." : {
+
+    },
+    "Claude's answer couldn't be read." : {
+
+    },
     "Clear history" : {
 
     },
-    "Cleared." : {
+    "Clear…" : {
 
     },
-    "Clear…" : {
+    "Cleared." : {
 
     },
     "Click a display to capture it · Esc to cancel" : {
@@ -212,6 +261,9 @@
 
     },
     "Couldn't start: %@" : {
+
+    },
+    "Create a key in the Claude Console at platform.claude.com. It's kept in your Keychain." : {
 
     },
     "Cross-fades instead of springs. Also on when Reduce Motion is on in System Settings." : {
@@ -622,6 +674,9 @@
     "Paste" : {
 
     },
+    "Paste your key" : {
+
+    },
     "Permissions" : {
 
     },
@@ -692,6 +747,9 @@
 
     },
     "Rounded" : {
+
+    },
+    "Save" : {
 
     },
     "Save to" : {
@@ -829,6 +887,9 @@
     "The answer couldn't be read: %@" : {
 
     },
+    "The answer ran out of room. Try a narrower question." : {
+
+    },
     "The helper doesn't answer. Installing it again usually helps." : {
 
     },
@@ -842,6 +903,9 @@
 
     },
     "The message needs a title." : {
+
+    },
+    "The picture couldn't be prepared." : {
 
     },
     "The server answered with error %lld." : {
@@ -947,9 +1011,6 @@
 
     },
     "You can always click the island or press the shortcut to open it." : {
-
-    },
-    "{date}, {time}, {app} and {n} are filled in. Example: %@" : {
 
     }
   },

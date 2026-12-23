@@ -1,0 +1,191 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ for this reply, %@ in all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ for this reply, %2$@ in all"
+          }
+        }
+      }
+    },
+    "%@ is done" : {
+
+    },
+    "%@ is done · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is done · %2$@"
+          }
+        }
+      }
+    },
+    "%@ needs you" : {
+
+    },
+    "%@ wants to change this in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to change this in %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants to look this up in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to look this up in %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants to read this in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to read this in %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants to run this in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to run this in %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants to use this in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wants to use this in %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ in %@, used %lld times" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@ in %3$@, used %4$lld times"
+          }
+        }
+      }
+    },
+    "1 of %lld" : {
+
+    },
+    "A popup with what the reply cost, at API prices. Its sound is on the Alert Sounds page." : {
+
+    },
+    "After this the question goes back to the terminal" : {
+
+    },
+    "Agent Approvals" : {
+
+    },
+    "Agents" : {
+
+    },
+    "Allow" : {
+
+    },
+    "Always Allow Changes to This File" : {
+
+    },
+    "Always Allow Exactly This" : {
+
+    },
+    "Always allowed" : {
+
+    },
+    "another copy of BetterNotchOut does this already" : {
+
+    },
+    "Codex runs a new hook only after you trust it: type /hooks in Codex once and allow it." : {
+
+    },
+    "Deny" : {
+
+    },
+    "Each agent runs a small script that shows its question in the island. If you don't answer within two minutes, or the app isn't running, the agent asks in the terminal as always. Turning this off removes the lines from the agent's settings again." : {
+
+    },
+    "Go to Terminal" : {
+
+    },
+    "How it works" : {
+
+    },
+    "No hooks in %@. They are added once the agent has been used here." : {
+
+    },
+    "Not while its terminal is in front" : {
+
+    },
+    "Nothing yet. “Always Allow” in the Agents tab adds exactly one command or file, for one folder." : {
+
+    },
+    "Only exactly this, only in this folder. You can take it back in Settings → Agent Approvals." : {
+
+    },
+    "Questions of Claude Code and Codex in the island: allow or deny without looking for the terminal, and see when a reply is done." : {
+
+    },
+    "Questions of Claude Code and Codex show up here, and so do their last replies. Each agent's switch is in Settings." : {
+
+    },
+    "Questions you can answer in the island always show up." : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove All" : {
+
+    },
+    "Replies" : {
+
+    },
+    "Review…" : {
+
+    },
+    "Say when a reply is done" : {
+
+    },
+    "Scroll to the end to allow it" : {
+
+    },
+    "Shown while the feature is on." : {
+
+    },
+    "The hooks are in %@." : {
+
+    },
+    "the hooks can't reach the app" : {
+
+    },
+    "The plan is ready." : {
+
+    },
+    "Uses hooks in %@." : {
+
+    }
+  },
+  "version" : "1.0"
+}

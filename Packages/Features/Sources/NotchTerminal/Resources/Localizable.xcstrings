@@ -1,0 +1,90 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "⌘K clears, ⌘C copies, ⌘V pastes, ⌘F finds, ⌘+ and ⌘− change the text size, and ⌘W closes the island. While you type in the terminal, Esc goes to the shell and the island stays open until you click elsewhere." : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Automatic uses %@, which has the icons that many prompts need." : {
+
+    },
+    "Colors" : {
+
+    },
+    "Done" : {
+
+    },
+    "Find" : {
+
+    },
+    "Find (⌘F)" : {
+
+    },
+    "Font" : {
+
+    },
+    "For Emacs and similar programs. Characters that need ⌥, such as @ or [ on some keyboards, can't be typed then." : {
+
+    },
+    "Island" : {
+
+    },
+    "Keys" : {
+
+    },
+    "Looks" : {
+
+    },
+    "Next (⌘G)" : {
+
+    },
+    "Open Terminal" : {
+
+    },
+    "Open this folder in your terminal app" : {
+
+    },
+    "Opens the folder you're in when you click the window button in the tab." : {
+
+    },
+    "Previous (⇧⌘G)" : {
+
+    },
+    "Prompts like Powerlevel10k need the icons of a Nerd Font. None is installed; once one is, Automatic uses it." : {
+
+    },
+    "Start Again" : {
+
+    },
+    "Terminal" : {
+
+    },
+    "Text size" : {
+
+    },
+    "The shell" : {
+
+    },
+    "The shell has ended." : {
+
+    },
+    "The shell starts when you first open the tab and keeps running while the island is closed. It ends when you quit the app or turn this off, and so does everything that still runs in it." : {
+
+    },
+    "Use" : {
+
+    },
+    "Use ⌥ as the Meta key" : {
+
+    },
+    "Your shell in the island. It keeps running while the island is closed." : {
+
+    },
+    "Your terminal app" : {
+
+    }
+  },
+  "version" : "1.0"
+}

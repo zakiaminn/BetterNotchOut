@@ -6,6 +6,8 @@ import DiskArbitration
 import Foundation
 // ImageIO reads results back.
 import ImageIO
+// NotchKit provides the folder watcher.
+import NotchKit
 // OSLog provides Logger.
 import OSLog
 // Swift Testing provides @Test and #expect.

@@ -67,14 +67,18 @@ xcodegen generate --quiet
 # Universal Release build, signed ad hoc.
 step "xcodebuild release (arm64 + x86_64)"
 # The generic destination builds every architecture (a "My Mac" destination builds only this
-# Mac's); -quiet keeps the log to warnings and errors.
+# Mac's); -quiet keeps the log to warnings and errors. SwiftTerm brings a small build plugin, which
+# Xcode wants a person to allow, and a Metal shader that we don't use and that needs an extra download
+# to compile, so it's left out; docs/adr/0008 has both.
 xcodebuild \
+    -skipPackagePluginValidation \
     -project BetterNotchOut.xcodeproj \
     -scheme BetterNotchOut \
     -configuration Release \
     -derivedDataPath "$DERIVED_DATA" \
     -destination 'generic/platform=macOS' \
     -quiet \
+    EXCLUDED_SOURCE_FILE_NAMES=Shaders.metal \
     build
 
 # The built app.

@@ -1,0 +1,69 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A tab for chatting with Claude, using your own Anthropic API key." : {
+
+    },
+    "Anthropic API key" : {
+
+    },
+    "Ask AI" : {
+
+    },
+    "Ask Claude" : {
+
+    },
+    "Ask Claude anything. Only what you type here is sent, with your own API key." : {
+
+    },
+    "Better answers to hard questions, but slower and more expensive." : {
+
+    },
+    "Claude" : {
+
+    },
+    "Copy" : {
+
+    },
+    "Copy Code" : {
+
+    },
+    "Model" : {
+
+    },
+    "New Chat" : {
+
+    },
+    "Screen Text uses the same key. Anthropic bills your account for each question." : {
+
+    },
+    "Send" : {
+
+    },
+    "Stop" : {
+
+    },
+    "Stopped." : {
+
+    },
+    "The answer got too long and was cut off." : {
+
+    },
+    "The connection to Anthropic failed." : {
+
+    },
+    "The whole chat is sent with each question, and nothing else. It isn't saved on this Mac. Opus 5.6 only works if your organization lets Anthropic keep requests for 30 days." : {
+
+    },
+    "Think longer" : {
+
+    },
+    "Thinking…" : {
+
+    },
+    "Try Again" : {
+
+    }
+  },
+  "version" : "1.0"
+}

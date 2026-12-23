@@ -10,9 +10,17 @@ import Testing
 
 /// Checks that apply to every feature in the app, so a new feature is tested the moment its
 /// folder exists.
+///
+/// One test at a time: both start the real features, and some of those listen at a fixed place.
 @MainActor
-@Suite("Built-in features")
+@Suite("Built-in features", .serialized)
 struct FeaturesTests {
+    /// Makes the empty home folder that features get outside the app; everyone's Mac has one.
+    init() throws {
+        // Temporary, never the real one.
+        try FileManager.default.createDirectory(at: UserHome.directory, withIntermediateDirectories: true)
+    }
+
     /// A throwaway defaults domain, so tests never touch real settings.
     /// - Parameter name: A per-test suffix.
     func makeDefaults(_ name: String) -> UserDefaults {

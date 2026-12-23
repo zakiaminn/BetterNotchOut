@@ -20,7 +20,7 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 /// a local Xcode build can miss a folder added since this text last changed. `swift build` and
 /// `swift test` take `--manifest-cache none`; for Xcode, editing any line of this file (this one too)
 /// makes it look again. Fresh machines, like CI's, aren't affected. So name the newest folder here
-/// when you add one: LocalAPI.
+/// when you add one: AskAI.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
     let entries = (try? FileManager.default.contentsOfDirectory(atPath: sourcesRoot.path)) ?? []
@@ -70,6 +70,12 @@ let featureExtras: [String: [Target.Dependency]] = [
     "TextActions": ["QuickSearch", "Translate"],
     // Replies go out the way quick messages do.
     "MessageReply": ["QuickMessage"],
+    // The terminal itself: a screen, a parser and a PTY.
+    "NotchTerminal": [.product(name: "SwiftTerm", package: "SwiftTerm")],
+    // What a reply cost comes from the logs the AI Usage tab reads; a terminal's tab is found with a script.
+    "AgentApprovals": ["AIUsage", "QuickMessage"],
+    // A command's terminal is found the way an agent's is.
+    "LongCommands": ["AgentApprovals"],
     // Updates for apps that came from Homebrew are found and installed the way that feature does.
     "AppUpdates": ["Homebrew"],
 ]
@@ -97,6 +103,8 @@ let package = Package(
         .package(path: "../SystemBridge"),
         // SQLite stores (MIT; docs/adr/0004-grdb-for-local-stores.md).
         .package(url: "https://github.com/groue/GRDB.swift", exact: "7.9.0"),
+        // The terminal (MIT; docs/adr/0008-swiftterm-for-the-notch-terminal.md).
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.21.0"),
         // Global shortcuts; the same pinned version NotchKit uses.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
