@@ -12,10 +12,10 @@ struct AgentSymbol: View {
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
-    /// A prompt in a circle.
+    /// A shield with a check mark.
     var body: some View {
         // The same for both; the name is below.
-        Image(systemName: "terminal.fill").font(theme.font(.pill)).foregroundStyle(theme.accent)
+        Image(systemName: "checkmark.shield.fill").font(theme.font(.pill)).foregroundStyle(theme.accent)
             .accessibilityLabel(Text(verbatim: agent.displayName))
     }
 }

@@ -168,7 +168,8 @@ final class AgentApprovalsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Agents", bundle: .module), systemImage: "terminal", order: 92,
+                id: Self.tabID, title: String(localized: "Agents", bundle: .module), systemImage: "checkmark.shield",
+                order: 92,
                 preferredHeight: 230
             ) { [weak self, model] in
                 // Its view.

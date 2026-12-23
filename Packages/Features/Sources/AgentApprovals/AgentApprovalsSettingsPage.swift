@@ -80,7 +80,7 @@ extension AgentApprovalsFeature {
         ]
         // The page.
         return SettingsPage(
-            id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "terminal",
+            id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "checkmark.shield",
             order: FeatureSettingsPages.order, rows: rows)
     }
 }
