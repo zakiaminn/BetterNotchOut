@@ -134,6 +134,11 @@ public final class FeatureContext {
     public let homeCards: HomeCardRegistry
     /// Every command the palette, knocks and the wheel can run. Offer your own with `addCommands(_:)`.
     public let commands: CommandRegistry
+    /// Whether the screen is locked, and the way onto the lock screen.
+    public let screenLock: ScreenLock
+    /// What running features let the lock screen, the desktop widgets and the pet show. Offer your own
+    /// with `offerGlance(_:_:)`.
+    public let glances: GlanceCenter
 
     /// Creates a context.
     /// - Parameters:
@@ -146,6 +151,8 @@ public final class FeatureContext {
     ///   - activities: The shared activity center.
     ///   - homeCards: The shared Home card registry.
     ///   - commands: The shared command registry.
+    ///   - screenLock: Whether the screen is locked.
+    ///   - glances: What features let the widgets show.
     public init(
         featureID: FeatureID,
         settings: SettingsStore,
@@ -155,7 +162,9 @@ public final class FeatureContext {
         status: StatusRegistry = StatusRegistry(),
         activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry(),
-        commands: CommandRegistry = CommandRegistry()
+        commands: CommandRegistry = CommandRegistry(),
+        screenLock: ScreenLock = .inert(),
+        glances: GlanceCenter = GlanceCenter()
     ) {
         // Remember the owner.
         self.featureID = featureID
@@ -179,6 +188,10 @@ public final class FeatureContext {
         self.homeCards = homeCards
         // Share the command registry.
         self.commands = commands
+        // Share the lock state.
+        self.screenLock = screenLock
+        // Share what the widgets show.
+        self.glances = glances
     }
 
     /// Adds a tab to the open island; it's removed automatically when the feature stops.

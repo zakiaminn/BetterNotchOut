@@ -76,7 +76,7 @@ struct IslandRootView: View {
                 .allowsHitTesting(presentation == .peek)
             }
             // The open panel, while open or still fading.
-            if presentation == .open || IslandPose.isPresent(pose.open) {
+            if !island.isLocked, presentation == .open || IslandPose.isPresent(pose.open) {
                 // Laid out at full open size and revealed by the clip as the shape grows.
                 OpenPanelView(island: island, services: services, layout: layout)
                     // Fades with the pose.

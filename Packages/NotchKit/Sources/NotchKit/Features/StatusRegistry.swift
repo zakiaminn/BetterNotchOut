@@ -71,6 +71,8 @@ public struct IslandStatusItem: Identifiable, Equatable, Sendable {
 public final class StatusRegistry {
     /// Every posted item.
     public private(set) var items: [IslandStatusItem] = []
+    /// Whether the island is on the lock screen, where the icons and their counts aren't shown.
+    public internal(set) var isLocked = false
 
     /// Creates an empty registry.
     public init() {}
@@ -98,6 +100,8 @@ public final class StatusRegistry {
     /// The item shown on one side: the highest priority, then the earliest posted.
     /// - Parameter side: Which side.
     public func shown(on side: StatusSide) -> IslandStatusItem? {
+        // Not on the lock screen.
+        guard !isLocked else { return nil }
         // Items on that side.
         let candidates = items.filter { $0.side == side }
         // Walk them keeping the best so far, so the first of equal priorities stays.
@@ -109,9 +113,9 @@ public final class StatusRegistry {
         }
     }
 
-    /// Whether anything is posted at all; the closed island grows wings only then.
+    /// Whether anything is posted that may be shown; the closed island grows wings only then.
     public var hasItems: Bool {
-        // Any item counts.
-        !items.isEmpty
+        // Any item counts, except on the lock screen.
+        !items.isEmpty && !isLocked
     }
 }

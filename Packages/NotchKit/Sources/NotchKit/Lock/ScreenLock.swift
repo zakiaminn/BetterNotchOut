@@ -1,0 +1,358 @@
+// AppKit provides the workspace's display notifications.
+import AppKit
+// Observation provides the @Observable macro.
+import Observation
+// SystemBridge reads the login session.
+import SystemBridge
+
+/// Something that happened to the screen.
+public enum ScreenLockEvent: Sendable, Equatable, CaseIterable {
+    /// The screen was locked.
+    case locked
+    /// The screen was unlocked.
+    case unlocked
+    /// The screen saver began.
+    case saverStarted
+    /// The screen saver ended.
+    case saverStopped
+    /// The displays went to sleep.
+    case displaysSlept
+    /// The displays woke up.
+    case displaysWoke
+}
+
+/// Whether the screen is locked, shows the screen saver or is asleep.
+///
+/// One object for the whole app, so the island and the features agree. The system announces all of it;
+/// nothing is polled. Any program can post those announcements, so an "unlocked" one counts only once
+/// the window server says the same: until then everything that's careful on a locked screen stays careful.
+@MainActor
+@Observable
+public final class ScreenLock {
+    /// How often the window server is asked whether it agrees with an announcement.
+    private static let checks = 20
+
+    /// Whether the screen is locked.
+    public private(set) var isLocked = false
+    /// Whether the screen saver is on.
+    public private(set) var isSaverOn = false
+    /// Whether the displays are asleep.
+    public private(set) var isDisplayAsleep = false
+    /// Whether some feature wants the island on the lock screen right now.
+    public private(set) var wantsIsland = false
+
+    /// Whether ordinary windows are covered by the lock screen or the screen saver.
+    public var isCovered: Bool {
+        // Either one covers them.
+        isLocked || isSaverOn
+    }
+
+    /// Who follows, in the order they came. The islands come first: they have to be safe to show before a
+    /// feature puts anything on them.
+    @ObservationIgnored private var followers: [(id: UUID, onEvent: @MainActor (ScreenLockEvent) -> Void)] = []
+    /// Who wants the island on the lock screen.
+    @ObservationIgnored private var islandRequests: Set<UUID> = []
+    /// Tells the display coordinator that `wantsIsland` changed.
+    @ObservationIgnored var onIslandRequest: (@MainActor () -> Void)?
+    /// Reads the login session.
+    @ObservationIgnored private let session: any LoginSessionReading
+    /// Shows windows above the lock screen.
+    @ObservationIgnored private let space: any LockSpacing
+    /// The window moves so far; the next one waits for them, so a window never ends up where the move
+    /// before the last one put it.
+    @ObservationIgnored private var moves: Task<Void, Never>?
+    /// The time between two checks.
+    @ObservationIgnored private let checkInterval: Duration
+    /// Hears the system's announcements, while someone follows.
+    @ObservationIgnored private var listener: ScreenLockListener?
+    /// Whether the real announcements are heard; tests send their own.
+    @ObservationIgnored private let listensToSystem: Bool
+    /// Asks the window server whether an announcement was true.
+    @ObservationIgnored private var check: Task<Void, Never>?
+
+    /// Creates a state.
+    /// - Parameters:
+    ///   - session: Reads the login session.
+    ///   - space: Shows windows above the lock screen.
+    ///   - listensToSystem: Whether the system's announcements are heard.
+    ///   - checkInterval: The time between two checks.
+    public init(
+        session: any LoginSessionReading = LoginSessionBridge(), space: any LockSpacing = LockSpaceBridge.shared,
+        listensToSystem: Bool = true, checkInterval: Duration = .milliseconds(100)
+    ) {
+        // The session.
+        self.session = session
+        // The windows.
+        self.space = space
+        // The announcements.
+        self.listensToSystem = listensToSystem
+        // The pace.
+        self.checkInterval = checkInterval
+    }
+
+    /// A state that knows nothing of the real screen, for tests and for features that run without the app.
+    public static func inert() -> ScreenLock {
+        // An unlocked session, no window server and no announcements.
+        ScreenLock(session: MemoryLoginSession(), space: MemoryLockSpace(), listensToSystem: false)
+    }
+
+    /// Hears everything that happens to the screen until the subscription is cancelled.
+    /// - Parameter onEvent: Called after the state changed.
+    /// - Returns: The subscription; own it in the feature's ledger.
+    public func follow(_ onEvent: @escaping @MainActor (ScreenLockEvent) -> Void) -> ChangeSubscription {
+        // A unique ID for this follower.
+        let id = UUID()
+        // The first one starts the listener.
+        if followers.isEmpty { listen() }
+        // Remember it.
+        followers.append((id, onEvent))
+        // Cancelling removes exactly this one.
+        return ChangeSubscription { [weak self] in
+            // Gone.
+            self?.followers.removeAll { $0.id == id }
+            // The last one stops the listener.
+            if self?.followers.isEmpty == true { self?.stopListening() }
+        }
+    }
+
+    /// Asks for the island on the lock screen (and over the screen saver) until the subscription is
+    /// cancelled. It shows only what's meant for a locked screen there, and takes no clicks.
+    /// - Returns: The subscription; own it in the feature's ledger.
+    public func requestIsland() -> ChangeSubscription {
+        // A unique ID for this request.
+        let id = UUID()
+        // Remembered.
+        islandRequests.insert(id)
+        // Told.
+        updateRequest()
+        // Cancelling removes exactly this one.
+        return ChangeSubscription { [weak self] in
+            // Gone.
+            self?.islandRequests.remove(id)
+            // Told.
+            self?.updateRequest()
+        }
+    }
+
+    /// Whether windows can be shown above the lock screen on this Mac, and if not, why.
+    public func spaceAvailability() async -> BridgeAvailability {
+        // As the bridge says.
+        await space.availability()
+    }
+
+    /// Shows a window above the lock screen, or puts it back. Moves happen in the order they're asked
+    /// for. The caller makes sure the window holds nothing private and takes no clicks it shouldn't.
+    /// - Parameters:
+    ///   - window: The window's number.
+    ///   - raised: Whether it goes above the lock screen.
+    ///   - done: Called when it's done.
+    public func move(window: Int, raised: Bool, then done: (@MainActor () -> Void)? = nil) {
+        // Behind the ones before.
+        let before = moves
+        // One after another.
+        moves = Task { @MainActor [space] in
+            // The ones before.
+            await before?.value
+            // Up or down.
+            if raised { await space.raise([window]) } else { await space.lower([window]) }
+            // Done.
+            done?()
+        }
+    }
+
+    /// Waits until every window is where it was last asked to go.
+    public func finishMoves() async {
+        // The last one waits for all others.
+        await moves?.value
+    }
+
+    /// Whether the window server says the real lock screen has the keyboard, asked right now.
+    public func takesPasswordNow() -> Bool {
+        // Never remembered: it can change at any moment.
+        session.state().takesPassword
+    }
+
+    /// Takes in an announcement.
+    /// - Parameter event: What happened.
+    public func receive(_ event: ScreenLockEvent) {
+        // Each one changes one thing.
+        switch event {
+        case .locked:
+            // Careful at once.
+            setLocked(true)
+            // An announcement that wasn't true is taken back.
+            confirm(locked: true)
+        case .unlocked:
+            // The window server agrees.
+            if !session.state().isLocked { return setLocked(false) }
+            // Not yet, or not true.
+            confirm(locked: false)
+        case .saverStarted, .saverStopped:
+            // On or off.
+            let isOn = event == .saverStarted
+            // Said twice.
+            guard isOn != isSaverOn else { return }
+            // Kept.
+            isSaverOn = isOn
+            // Told.
+            tellFollowers(event)
+        case .displaysSlept, .displaysWoke:
+            // Asleep or awake.
+            let isAsleep = event == .displaysSlept
+            // Said twice.
+            guard isAsleep != isDisplayAsleep else { return }
+            // Kept.
+            isDisplayAsleep = isAsleep
+            // Told.
+            tellFollowers(event)
+        }
+    }
+
+    /// Changes the lock and tells everybody.
+    /// - Parameter locked: Whether the screen is locked.
+    private func setLocked(_ locked: Bool) {
+        // No open question.
+        check?.cancel()
+        // Said twice.
+        guard locked != isLocked else { return }
+        // Kept.
+        isLocked = locked
+        // Told.
+        tellFollowers(locked ? .locked : .unlocked)
+    }
+
+    /// Asks the window server until it agrees with an announcement, for a moment. What it says in the
+    /// end counts.
+    /// - Parameter locked: What was announced.
+    private func confirm(locked: Bool) {
+        // Only the newest question.
+        check?.cancel()
+        // Without holding the state.
+        check = Task { @MainActor [weak self, session, checkInterval] in
+            // A few times.
+            for _ in 0..<Self.checks {
+                // It agrees.
+                if session.state().isLocked == locked { break }
+                // A moment later.
+                try? await Task.sleep(for: checkInterval)
+                // Something newer happened.
+                guard !Task.isCancelled else { return }
+            }
+            // The window server's word.
+            let answer = session.state().isLocked
+            // Taken over.
+            if self?.isLocked != answer { self?.setLocked(answer) }
+        }
+    }
+
+    /// Tells every follower.
+    /// - Parameter event: What happened.
+    private func tellFollowers(_ event: ScreenLockEvent) {
+        // One by one.
+        for follower in followers { follower.onEvent(event) }
+    }
+
+    /// Updates `wantsIsland` when it changed.
+    private func updateRequest() {
+        // Anybody at all.
+        let wanted = !islandRequests.isEmpty
+        // The same as before.
+        guard wanted != wantsIsland else { return }
+        // Kept.
+        wantsIsland = wanted
+        // Told.
+        onIslandRequest?()
+    }
+
+    /// Starts hearing the system, from how things stand now.
+    private func listen() {
+        // How it is.
+        isLocked = session.state().isLocked
+        // Tests send their own events.
+        guard listensToSystem else { return }
+        // Hear it from now on.
+        listener = ScreenLockListener { [weak self] in self?.receive($0) }
+    }
+
+    /// Stops hearing the system.
+    private func stopListening() {
+        // No open question.
+        check?.cancel()
+        // Forget it.
+        check = nil
+        // Not hearing.
+        listener?.stop()
+        // Forget it.
+        listener = nil
+        // Nobody would hear the ends of these.
+        isSaverOn = false
+        // Awake as far as we know.
+        isDisplayAsleep = false
+    }
+}
+
+/// Hears the system's announcements about the screen.
+///
+/// The lock and the screen saver are announced to every program (distributed notifications), and those
+/// are normally held back while an app isn't in front. This app never is, so it asks for them at once,
+/// which only the older selector-based call can do.
+@MainActor
+private final class ScreenLockListener: NSObject {
+    /// The announcements and what they mean.
+    private static let announcements: [String: ScreenLockEvent] = [
+        // The lock.
+        "com.apple.screenIsLocked": .locked, "com.apple.screenIsUnlocked": .unlocked,
+        // The screen saver.
+        "com.apple.screensaver.didstart": .saverStarted, "com.apple.screensaver.didstop": .saverStopped,
+    ]
+    /// The displays' sleep, and what it means.
+    private static let displays: [Notification.Name: ScreenLockEvent] = [
+        // Down and up.
+        NSWorkspace.screensDidSleepNotification: .displaysSlept,
+        NSWorkspace.screensDidWakeNotification: .displaysWoke,
+    ]
+    /// Takes what was heard.
+    private let onEvent: @MainActor (ScreenLockEvent) -> Void
+
+    /// Starts hearing.
+    /// - Parameter onEvent: Takes what was heard.
+    init(onEvent: @escaping @MainActor (ScreenLockEvent) -> Void) {
+        // Kept.
+        self.onEvent = onEvent
+        // Ready to be an observer.
+        super.init()
+        // Every announcement.
+        for name in Self.announcements.keys {
+            // Even while the app isn't in front.
+            DistributedNotificationCenter.default().addObserver(
+                self, selector: #selector(heard(_:)), name: Notification.Name(name), object: nil,
+                suspensionBehavior: .deliverImmediately)
+        }
+        // The displays.
+        for name in Self.displays.keys {
+            // From the workspace.
+            NSWorkspace.shared.notificationCenter.addObserver(
+                self, selector: #selector(heard(_:)), name: name, object: nil)
+        }
+    }
+
+    /// Stops hearing.
+    func stop() {
+        // The announcements.
+        DistributedNotificationCenter.default().removeObserver(self)
+        // The displays.
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+    }
+
+    /// Hears one; both centers call on the main thread.
+    /// - Parameter notification: The announcement.
+    @objc private func heard(_ notification: Notification) {
+        // What it means.
+        guard let event = Self.announcements[notification.name.rawValue] ?? Self.displays[notification.name] else {
+            // Not ours.
+            return
+        }
+        // Taken in.
+        onEvent(event)
+    }
+}

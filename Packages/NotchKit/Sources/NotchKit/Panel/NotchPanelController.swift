@@ -18,6 +18,8 @@ final class NotchPanelController {
     let panel: NotchPanel
     /// The SwiftUI host and event bridge.
     private let hostingView: IslandHostingView
+    /// Whether the window is above the lock screen.
+    private(set) var isRaised = false
 
     /// Creates the panel for an island.
     /// - Parameters:
@@ -112,6 +114,53 @@ final class NotchPanelController {
         if panel.collectionBehavior != behavior { panel.collectionBehavior = behavior }
     }
 
+    /// Shows the island above the lock screen or the screen saver, or puts it back on the desktop.
+    /// - Parameter raised: Whether it goes above the lock screen.
+    func setRaised(_ raised: Bool) {
+        // Only on change.
+        guard raised != isRaised else { return }
+        // Kept.
+        isRaised = raised
+        // Nobody clicks it on the lock screen; the login window gets every click.
+        panel.ignoresMouseEvents = raised
+        // Going up.
+        if raised {
+            // Whatever was open is put away first.
+            island.setLocked(true)
+            // Laid out without it.
+            hostingView.layoutSubtreeIfNeeded()
+            // Drawn without it.
+            panel.displayIfNeeded()
+            // On its way to the window server before the window goes up.
+            CATransaction.flush()
+            // Up, when it's on screen at all.
+            if panel.isVisible { moveAboveLock() }
+            // Done.
+            return
+        }
+        // Down; then AppKit puts it on every desktop again.
+        services.screenLock.move(window: panel.windowNumber, raised: false) { [weak self] in
+            // Still here, and not up again.
+            guard let self, !isRaised else { return }
+            // What it should have.
+            let behavior = panel.collectionBehavior
+            // Something else first, or setting it changes nothing.
+            panel.collectionBehavior = []
+            // On every desktop.
+            panel.collectionBehavior = behavior
+            // In front again.
+            if island.currentFrame != nil { panel.orderFrontRegardless() }
+        }
+        // Usable again.
+        island.setLocked(false)
+    }
+
+    /// Moves the window above the lock screen.
+    private func moveAboveLock() {
+        // By its number.
+        services.screenLock.move(window: panel.windowNumber, raised: true)
+    }
+
     /// The window's sharing type, for tests and diagnostics.
     var sharingType: NSWindow.SharingType {
         // Read it from the window.
@@ -122,6 +171,8 @@ final class NotchPanelController {
     func tearDown() {
         // Stop the island's timers and monitors.
         island.tearDown()
+        // Nothing stays above the lock screen.
+        if isRaised { services.screenLock.move(window: panel.windowNumber, raised: false) }
         // Take the window off screen.
         panel.orderOut(nil)
         // Close it.
@@ -141,6 +192,8 @@ final class NotchPanelController {
         if willBeVisible {
             // Show without activating the app.
             panel.orderFrontRegardless()
+            // A window that comes on screen starts on the desktop.
+            if isRaised { moveAboveLock() }
         }
     }
 

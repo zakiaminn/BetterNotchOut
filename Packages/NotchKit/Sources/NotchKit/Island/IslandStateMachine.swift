@@ -120,6 +120,8 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     public let alert: AlertKind?
     /// Its own view with buttons in place of the text; nil for a plain popup.
     public let card: IslandPopupCard?
+    /// Whether it may be shown on the lock screen, where anybody can read it (LOCK-01).
+    public let showsWhenLocked: Bool
 
     /// Creates a popup.
     /// - Parameters:
@@ -133,11 +135,12 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     ///   - alert: What kind of news it is, for its sound; nil for an answer.
     ///   - importance: How much it matters; nil goes by the kind of news.
     ///   - card: Its own view, for more than a line of text.
+    ///   - showsWhenLocked: Whether it may be shown on the lock screen.
     ///   - id: Its identity; pass one to be able to take the popup down early.
     public init(
         systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
         group: String? = nil, isDimmed: Bool = false, alert: AlertKind? = nil, importance: PopupImportance? = nil,
-        card: IslandPopupCard? = nil, id: UUID = UUID()
+        card: IslandPopupCard? = nil, showsWhenLocked: Bool = false, id: UUID = UUID()
     ) {
         // Its identity.
         self.id = id
@@ -161,6 +164,8 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.importance = importance ?? alert?.importance ?? .response
         // Its own view.
         self.card = card
+        // Kept to the unlocked Mac unless said otherwise.
+        self.showsWhenLocked = showsWhenLocked
     }
 
     /// Two popups are the same when they're the same post; a card's view can't be compared.
