@@ -40,19 +40,21 @@ If the app was deleted, isn't running or doesn't answer, the script prints nothi
 
 ## Security pass
 
-Checked against the code and by tests (`AgentApprovalsTests`, `HookFileTests`, `ConfigFileTests`, `LocalSocketTests`, `LongCommandsTests`):
+Checked against the code, by a second reader who hadn't written it, and by tests (`AgentApprovalsTests`, `HookFileTests`, `ConfigFileTests`, `LocalSocketTests`, `LongCommandsTests`):
 
 | Rule | How it's kept | Checked by |
 |---|---|---|
 | Off by default | No hook is written, no socket exists and no script is installed until the feature is on. | `everyFeatureCleansUpAfterStop`; a trial run with an empty home folder |
 | Only this user can connect | The socket is in a folder with mode 0700 and has mode 0600 itself. The app also asks the system for the user at the other end and drops anyone else. No port, so no web page and no other computer. | `socketIsPrivate` |
 | Only a click answers | Links, Shortcuts, the local API, knocks and the palette can't allow or deny. There's no command for it. | Reading the code; `noCommandAnswers` |
-| No click by accident | The buttons do nothing in the first 0.7 seconds, and again after the question changes. | `ignoresEarlyClicks` |
-| What you see is what runs | A command that doesn't fit has no Allow button: Review opens the whole text first. Control characters and the ones that turn the direction of text around are shown as codes. | `longCommandsNeedReview`, `showsHiddenCharacters` |
+| No click by accident | The buttons do nothing in the first 0.7 seconds after a question comes into view, and again after the question changes. | `ignoresEarlyClicks`, `waitsWhenItAppears` |
+| What you see is what runs | A command that doesn't fit has no Allow button. Review opens the whole text, and Allow works there once its end was on screen. The strip measures its text as it's drawn, at every size. Characters that can't be seen or that turn text around are shown as codes. | `longCommandsNeedReview`, `stripShowsEverything`, `noticesCutText`, `readsToTheEnd`, `showsHiddenCharacters` |
+| Nothing is left out | The question shows every field, and the name of any tool that isn't one of the agent's own basic ones. The one exception is Claude Code's description of its own command. In Codex the description can be the question itself (which server a command wants to reach), so it's shown and has to match. Input of an unknown shape isn't asked about here. | `questions`, `codexNetworkQuestions`, `leavesStrangeInputAlone` |
+| The agent isn't held up | Only a question waits. A finished reply is let go before the app does anything with it, even if the app is busy. | `neverHoldsUpAReply` |
 | No answer means no decision | Closing the island, quitting, a crash, a timeout, a question over 4 MB or one that can't be read all end without an answer. | `givesNoAnswerInTime`, `givesNoAnswerWhenStopped` |
 | An answer reaches its own question | Each connection carries one question and gets one answer. If the agent hangs up first, because it was answered in the terminal, the question leaves the island. | `answersTheRightQuestion`, `leavesWhenAnsweredElsewhere` |
 | Standing approvals can't widen | Exact match on agent, folder, tool and input. Kept in a file only the user can read. | `standingApprovalsAreExact` |
-| The user's settings survive | Byte-for-byte tests over many shapes of file, links to other folders included. Tests and trial runs use a temporary home folder. | `HookFileTests`, `ConfigFileTests`, `restoresTheFile` |
+| The user's settings survive | Byte-for-byte tests over many shapes of file, links to other folders included. If our backup is lost, only our own part is taken out. Tests and trial runs use a temporary home folder. | `HookFileTests`, `ConfigFileTests`, `restoresTheFile` |
 | Nothing of a question or a command in the log | The log names the agent and the kind of event, and problems with a file. | Reading the code |
 
 What it doesn't protect against:

@@ -67,12 +67,12 @@
         }
       }
     },
-    "%@ wants to use %@ in %@" : {
+    "%@ wants to use this in %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ wants to use %2$@ in %3$@"
+            "value" : "%1$@ wants to use this in %2$@"
           }
         }
       }
@@ -86,9 +86,6 @@
           }
         }
       }
-    },
-    "%lld lines" : {
-
     },
     "1 of %lld" : {
 
@@ -169,6 +166,9 @@
 
     },
     "Say when a reply is done" : {
+
+    },
+    "Scroll to the end to allow it" : {
 
     },
     "Shown while the feature is on." : {
