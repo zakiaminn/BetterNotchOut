@@ -57,7 +57,8 @@ final class SecretBytes: @unchecked Sendable {
     /// Copies what somebody typed.
     /// - Parameter text: The password.
     convenience init(typed text: String) {
-        // Changeable, which `withUTF8` asks for. The letters themselves aren't copied by that.
+        // Changeable, which `withUTF8` asks for. Swift may make a copy of its own there, which is as
+        // short-lived as the text itself and can't be wiped either.
         var text = text
         // Enough for all of it.
         self.init(room: text.utf8.count)

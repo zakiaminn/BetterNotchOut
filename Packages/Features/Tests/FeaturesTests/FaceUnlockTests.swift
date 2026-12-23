@@ -443,7 +443,7 @@ struct FaceUnlockTests {
         // Unlocked.
         bench.set(locked: false)
         // The user checks a new password.
-        #expect(await bench.feature.store(password: SecretBytes(typed: "new-made-up"), template: nil))
+        #expect(await bench.feature.store(password: SecretBytes(typed: "new-made-up"), template: MadeUpFaces.template))
         // Fine again.
         #expect(bench.feature.model.state == .ready)
         // Stopped.
@@ -748,6 +748,49 @@ struct FaceUnlockTests {
         bench.set(locked: false)
         // Said.
         #expect(bench.harness.popups.popups.count == 1)
+        // Touch ID doesn't make it good again.
+        await bench.feature.confirm()
+        // Neither does a restart, because this is in the settings.
+        #expect(bench.feature.model.state == .needsPassword && bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// A new password is never stored with a face that was there before, because a program could have put
+    /// somebody else's there.
+    @Test func newPasswordNeedsANewScan() async throws {
+        // Everything stored, but by somebody else.
+        let bench = try await Bench()
+        // Their face, and a password that doesn't work.
+        let planted = MadeUpFaces.template(created: .distantFuture)
+        // Put there.
+        #expect(bench.vault.save(password: SecretBytes(typed: "somebody-else"), face: planted))
+        // So the user is asked for a new password.
+        bench.harness.settings[FaceUnlockSettings.needsPassword] = true
+        // The user follows the instructions.
+        bench.camera.frames = Self.obedient
+        // The setup for it.
+        let model = FaceSetupModel(purpose: .password, feature: bench.feature)
+        // Right.
+        await model.check(MadeUpPasswords.right)
+        // The camera looks at whoever typed it.
+        #expect(await bench.harness.eventually { model.step == .confirm })
+        // Nothing was read, and nothing is stored yet.
+        #expect(bench.camera.starts == 1 && bench.vault.passwordReads == 0 && bench.vault.face() == planted)
+        // Touch ID.
+        await model.confirm()
+        // The face that was just scanned.
+        let face = try #require(bench.vault.face())
+        // Not the one that was planted.
+        #expect(model.step == .done && face != planted && face.camera == MadeUpFaces.camera)
+        // The password belongs to it.
+        #expect(bench.vault.password(for: face)?.withBytes { Array($0) } == Array(MadeUpPasswords.right.utf8))
+        // And not to the other one.
+        #expect(bench.vault.password(for: planted) == nil)
+        // Fine again.
+        #expect(bench.feature.model.state == .ready)
+        // Closed.
+        model.end()
         // Stopped.
         await bench.feature.stop()
     }

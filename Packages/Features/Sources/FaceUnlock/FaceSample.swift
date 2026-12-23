@@ -46,6 +46,9 @@ struct FaceCameraID: Codable, Sendable, Equatable {
     let device: String
     /// Its kind.
     let model: String
+    /// Whether it's built into this Mac. Nobody can unplug that one and put something else there, so
+    /// another camera that claims its number isn't the same.
+    let isOwn: Bool
 }
 
 /// A face as it was scanned at setup, and with which camera. It's kept in the Keychain, and it's of no use

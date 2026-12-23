@@ -35,7 +35,7 @@ enum MadeUpFaces {
     }
 
     /// The camera at the setup.
-    static let camera = FaceCameraID(device: "made-up", model: "Camera 1")
+    static let camera = FaceCameraID(device: "made-up", model: "Camera 1", isOwn: true)
 
     /// The user's stored face.
     static let template = template()
@@ -194,6 +194,28 @@ struct FaceScanTests {
         let steps = [0.0, 0.0, 0.0, 0.0, 0.11, 0.22, 0.22, 0.22, 0.22].map { MadeUpFaces.face(yaw: $0) }
         // Not enough either.
         #expect(result(MadeUpFaces.frames(steps)) == .failed(.lifeless))
+    }
+
+    /// Photos of a turning head, shown one after another, are no turn, even if they're tilted so that the
+    /// head doesn't seem to jump.
+    @Test func severalPhotosAreNoTurn() {
+        // Three photos, each a small step further, and each shown for a while.
+        let three = [0.0, 0.11, 0.22].flatMap { Array(repeating: MadeUpFaces.face(yaw: $0), count: 10) }
+        // The steps are too large for such a small turn.
+        #expect(result(MadeUpFaces.frames(three)) == .failed(.lifeless))
+        // A photo from the front that's slowly turned to the side: its nose stays.
+        let front = (0..<15).map { MadeUpFaces.face(yaw: Double($0) * 0.01, nose: 0) }
+        // One from the side that's slowly turned back to where the other one begins, and then away.
+        let side = (0..<15).map { MadeUpFaces.face(yaw: 0.15 + Double($0) * 0.01, nose: 0.12) }
+        // The head seems to turn, but the nose jumps.
+        #expect(result(MadeUpFaces.frames(front + side)) == .failed(.lifeless))
+        // A real head that turns quickly, in a third of a second, and is measured a little wrong each time.
+        let quick = [0, 0, 0, 0.02, 0.07, 0.14, 0.21, 0.27, 0.31, 0.32, 0.32, 0.32].enumerated().map { index, yaw in
+            // The nose is off by a little, now to one side and now to the other.
+            MadeUpFaces.face(yaw: yaw, nose: yaw * 0.4 + (index.isMultiple(of: 2) ? 0.008 : -0.008))
+        }
+        // Passes.
+        #expect(result(MadeUpFaces.frames(quick)) == .passed)
     }
 
     /// Looking away doesn't make the scan forget who was there before, and a face that's far away isn't
@@ -532,17 +554,27 @@ struct FaceScanTests {
     /// of software are used at all.
     @Test func cameras() {
         // The Mac's own.
-        let own = FaceCameraChoice(id: FaceCameraID(device: "own", model: "Own"), name: "Own", isOwn: true)
+        let own = FaceCameraChoice(id: FaceCameraID(device: "own", model: "Own", isOwn: true), name: "Own")
         // One on the desk.
-        let desk = FaceCameraChoice(id: FaceCameraID(device: "desk", model: "USB"), name: "Desk", isOwn: false)
+        let desk = FaceCameraChoice(id: FaceCameraID(device: "desk", model: "USB", isOwn: false), name: "Desk")
         // One that somebody plugged in.
-        let strange = FaceCameraChoice(id: FaceCameraID(device: "strange", model: "USB"), name: "New", isOwn: false)
+        let strange = FaceCameraChoice(id: FaceCameraID(device: "strange", model: "USB", isOwn: false), name: "New")
         // The one from the setup.
         #expect(FaceCameraWish.scan(desk.id).pick(from: [strange, own, desk]) == desk)
         // Or the Mac's own.
         #expect(FaceCameraWish.scan(desk.id).pick(from: [strange, own]) == own)
         // Never another one, not even with the same number and another kind.
-        #expect(FaceCameraWish.scan(FaceCameraID(device: "strange", model: "Other")).pick(from: [strange]) == nil)
+        let other = FaceCameraID(device: "strange", model: "Other", isOwn: false)
+        // None.
+        #expect(FaceCameraWish.scan(other).pick(from: [strange]) == nil)
+        // One that claims to be the Mac's own, by number and kind, but isn't built in.
+        let fake = FaceCameraChoice(id: FaceCameraID(device: "own", model: "Own", isOwn: false), name: "Own")
+        // It isn't taken for it, wherever it is in the list.
+        #expect(FaceCameraWish.scan(own.id).pick(from: [fake, own]) == own)
+        // Nor when the lid is closed.
+        #expect(FaceCameraWish.scan(own.id).pick(from: [fake]) == nil)
+        // The setup doesn't mix them up either.
+        #expect(FaceCameraWish.setup("own").pick(from: [fake, own]) == own)
         // The setup takes the chosen one, the Mac's own, or any.
         #expect(FaceCameraWish.setup("desk").pick(from: [own, desk]) == desk)
         // None chosen.

@@ -20,7 +20,8 @@ final class FaceSetupModel {
         case everything
         /// A new scan of the face.
         case face
-        /// A new password.
+        /// A new password. The face is scanned again too: what's stored can't show whose face it is, and a
+        /// program may have put another one there.
         case password
     }
 
@@ -125,7 +126,7 @@ final class FaceSetupModel {
             case .everything: .welcome
             // Straight to Touch ID: whoever changes the face has to be the owner.
             case .face: .confirm
-            // Only this.
+            // The warning was read before.
             case .password: .password
             }
     }
@@ -174,7 +175,9 @@ final class FaceSetupModel {
             // But not forever.
             alarm.arm(at: .now + patience.password) { [weak self] in self?.giveUp() }
             // Next.
-            step = purpose == .password ? .confirm : .permissions
+            step = .permissions
+            // Nothing to allow any more, and no first setup that has to explain it.
+            if purpose == .password { permissionsGranted() }
         // Wrong.
         case .wrong:
             // Gone.
@@ -314,13 +317,13 @@ final class FaceSetupModel {
 
     /// Stores what there is and opens the re-authorization window.
     private func store() async {
-        // Still there, and not given up.
-        guard let feature, !hasEnded, password != nil || template != nil else { return }
+        // Still there, and not given up. Without a face that was just scanned nothing is stored.
+        guard let feature, !hasEnded, let template else { return }
         // In time.
         alarm.cancel()
         // Storing.
         isBusy = true
-        // Both, or what changed.
+        // Both, or the new face.
         let isStored = await feature.store(password: password, template: template)
         // Done.
         isBusy = false

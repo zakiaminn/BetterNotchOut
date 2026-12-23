@@ -691,6 +691,8 @@ final class FaceUnlockFeature: Feature {
         guard let password else {
             // Settings says so.
             trouble = .everything
+            // Also after a restart: nothing is typed before the password was checked and the face scanned.
+            context.settings[FaceUnlockSettings.needsPassword] = true
             // Shown there.
             updateState()
             // Noted.
@@ -874,13 +876,17 @@ final class FaceUnlockFeature: Feature {
         setupToken = nil
     }
 
-    /// Stores what the setup found out. If only one of the two is new, the other one is read and both are
-    /// stored again together. The user has just confirmed with Touch ID.
+    /// Stores what the setup found out. The user has just confirmed with Touch ID.
+    ///
+    /// The face is always one that was scanned a moment ago. A new password is never stored with the face
+    /// that's there: any program can replace what's in the Keychain, and somebody else's face would get the
+    /// user's password that way. The other way round nothing is lost: a password that was replaced opens
+    /// nothing.
     /// - Parameters:
     ///   - password: The checked password; nil when it didn't change.
-    ///   - template: The face; nil when it didn't change.
+    ///   - template: The face from this setup.
     /// - Returns: Whether everything was stored.
-    func store(password: SecretBytes?, template: FaceTemplate?) async -> Bool {
+    func store(password: SecretBytes?, template: FaceTemplate) async -> Bool {
         // The Keychain may take a moment.
         let vault = parts.vault
         // The password is only read inside the window.
@@ -888,13 +894,9 @@ final class FaceUnlockFeature: Feature {
         // Both together.
         let isStored = await Task.detached {
             // Both are new.
-            if let password, let template { return vault.save(password: password, face: template) }
-            // The face that's there.
-            guard let face = vault.face() else { return false }
-            // Only the password is new.
-            if let password { return vault.save(password: password, face: face) }
-            // Only the face is new.
-            guard mayRead, let template, let old = vault.password(for: face) else { return false }
+            if let password { return vault.save(password: password, face: template) }
+            // Only the face is new, so the password that's there is read with the old one.
+            guard mayRead, let face = vault.face(), let old = vault.password(for: face) else { return false }
             // Not needed afterwards.
             defer { old.wipe() }
             // The old password with the new face.
@@ -910,7 +912,7 @@ final class FaceUnlockFeature: Feature {
         // The password was checked a moment ago.
         if password != nil { context.settings[FaceUnlockSettings.needsPassword] = false }
         // Both were stored a moment ago, and a new face fits this macOS.
-        if template != nil || trouble == .everything { trouble = nil }
+        trouble = nil
         // Stored.
         context.settings[FaceUnlockSettings.isSetUp] = true
         // Ready, perhaps.

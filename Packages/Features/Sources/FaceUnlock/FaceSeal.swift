@@ -81,7 +81,8 @@ enum FaceSealError: Error {
 /// The password and the face, encrypted for the chip and tied to each other.
 ///
 /// Both are in one piece, and the password only opens together with exactly the face it was sealed with. So
-/// nobody can put their own face next to the user's password: they'd have to know the password already.
+/// nobody can put their own face next to the password that's in there. They can replace both, so a new password
+/// is only ever sealed with a face that was scanned right then.
 struct SealedFace: Codable, Equatable {
     /// What the keys are for, so they can't be mistaken for others.
     private static let purpose = Data("BetterNotchOut Face Unlock 1".utf8)

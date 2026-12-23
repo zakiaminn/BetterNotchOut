@@ -13,12 +13,12 @@ struct FaceCameraChoice: Equatable, Sendable {
     let id: FaceCameraID
     /// Its name.
     let name: String
-    /// Whether it's built into this Mac. Nobody can unplug that one and put something else there.
-    let isOwn: Bool
 
     /// Whether a camera is a real one that's wired to this Mac.
     ///
-    /// Cameras made of software and phones aren't: a program or somebody else decides what they show.
+    /// Cameras made of software and phones aren't: a program or somebody else decides what they show. A
+    /// camera says itself how it's attached, so this keeps out the honest ones. macOS asks the user before a
+    /// program may add a camera.
     /// - Parameters:
     ///   - transport: How it's attached.
     ///   - isPhone: Whether it's an iPhone or iPad.
@@ -44,12 +44,15 @@ enum FaceCameraWish: Equatable, Sendable {
     /// - Parameter choices: The cameras that work right now.
     func pick(from choices: [FaceCameraChoice]) -> FaceCameraChoice? {
         // The Mac's own, unless the lid is closed.
-        let own = choices.first(where: \.isOwn)
+        let own = choices.first(where: \.id.isOwn)
         // Whatever it's for.
         switch self {
         // The chosen one, or the Mac's own, or any.
-        case .setup(let device): return choices.first { $0.id.device == device } ?? own ?? choices.first
-        // The known one, or the Mac's own.
+        case .setup(let device):
+            // If two have the same number, the Mac's own is the real one.
+            return own.flatMap { $0.id.device == device ? $0 : nil } ?? choices.first { $0.id.device == device }
+                ?? own ?? choices.first
+        // The known one, or the Mac's own. A camera with the same number that isn't built in isn't the one.
         case .scan(let id): return choices.first { $0.id == id } ?? own
         }
     }
@@ -116,7 +119,7 @@ final class SystemFaceCamera: FaceCamera {
             && UInt32(bitPattern: device.transportType) == kAudioDeviceTransportTypeBuiltIn
         // Its names.
         return FaceCameraChoice(
-            id: FaceCameraID(device: device.uniqueID, model: device.modelID), name: device.localizedName, isOwn: isOwn)
+            id: FaceCameraID(device: device.uniqueID, model: device.modelID, isOwn: isOwn), name: device.localizedName)
     }
 
     /// The cameras there are.

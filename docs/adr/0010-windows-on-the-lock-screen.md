@@ -20,7 +20,7 @@ SkyLight, the framework behind the window server's interface, can make another s
 
 **Content is chosen for an audience.** Whoever walks past a locked Mac can read it. So every widget is off until the user picks it, events and reminders can be shown without their titles, and a popup or activity appears there only if it says it may (`showsWhenLocked`).
 
-**Being locked isn't trusted to one message.** The lock and unlock announcements can be sent by any program. An unlock is believed only once the session's state agrees. A lock is believed at once, to be careful, and taken back within seconds if the state doesn't agree. The screen saver's announcements can't be checked; the worst a false one does is to show or hide what's meant for the lock screen. Whatever needs certainty, like Face Unlock, asks for the session's state itself.
+**Being locked isn't trusted to one message.** The lock and unlock announcements can be sent by any program. An unlock is believed only once the session's state agrees. A lock is believed at once, to be careful, and taken back within seconds if the state doesn't agree. The screen saver's announcements can't be checked; a false one can show or hide what's meant for the lock screen, and on a locked Mac it can start or end a scan of Face Unlock, which counts like any other. Whatever needs certainty asks for the session's state itself, as Face Unlock does before it looks and before it types.
 
 ## Consequences
 

@@ -151,7 +151,7 @@ private struct FaceUnlockSetupRow: View {
                     scanAgain(feature)
                 // The password.
                 case .needsPassword:
-                    // The setup, only for this.
+                    // The setup, without the beginning.
                     Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
                     // Changing the face.
                     scanAgain(feature)
@@ -238,7 +238,7 @@ private struct FaceUnlockSetupRow: View {
         case .needsPassword:
             String(
                 localized:
-                    "Your Mac didn't unlock right after the stored one was typed, so it isn't typed any more.",
+                    "Face Unlock couldn't tell whether the stored one still works, so it isn't typed any more. Your face is scanned again as well.",
                 bundle: .module)
         // The face.
         case .needsFace:

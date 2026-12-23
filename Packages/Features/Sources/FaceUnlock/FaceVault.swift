@@ -37,7 +37,9 @@ private protocol KeychainCalls: Sendable {
     /// - Parameter path: Where it is.
     /// - Returns: Nil when there's none.
     func open(_ path: String) -> SecKeychain?
-    /// Lets macOS ask the user about keychains, or not.
+    /// Lets macOS ask the user about keychains, or not. That counts for the whole app: if another feature
+    /// reads something in the same few milliseconds that macOS would ask about, it gets nothing and has to
+    /// try again.
     /// - Parameter isAllowed: Which of the two.
     /// - Returns: How it was before.
     func letAsk(_ isAllowed: Bool) -> Bool

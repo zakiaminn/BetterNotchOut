@@ -100,6 +100,12 @@ enum FaceLiveness {
     /// How far a head can turn from one frame to the next, in radians. Two photos that take turns jump
     /// further.
     static let turnStep = 0.12
+    /// The largest part of a turn that may happen between two frames. A few photos of a turning head, shown
+    /// one after another, take larger steps.
+    static let largestShare = 0.35
+    /// The same for the nose. It's measured less exactly than the head, so it may jump a little more, but
+    /// two photos that are tilted toward each other move it all at once.
+    static let largestNoseShare = 0.45
     /// How many frames have to show the head halfway.
     static let halfwayNeeded = 2
     /// How much less similar a face with closed eyes may be.
@@ -200,6 +206,13 @@ enum FaceLiveness {
         let angle = last.yaw - first.yaw
         // Far enough, and the nose went along.
         guard angle >= turn, last.nose - first.nose >= parallax * angle else { return false }
+        // From each frame to the next.
+        for (before, after) in zip(seen, seen.dropFirst()) {
+            // Only a small part of the way.
+            guard abs(after.yaw - before.yaw) <= largestShare * angle,
+                abs(after.nose - before.nose) <= largestNoseShare * (last.nose - first.nose)
+            else { return false }
+        }
         // The head halfway.
         let halfway = sorted.filter { $0.yaw > first.yaw + angle / 3 && $0.yaw < last.yaw - angle / 3 }
         // Seen there too.
