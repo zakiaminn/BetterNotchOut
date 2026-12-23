@@ -121,8 +121,20 @@ struct LockTests {
         fixture.lock.receive(.locked)
         // Careful at once.
         #expect(fixture.lock.isLocked)
-        // And back when it isn't true.
+        // Whoever goes on claiming it, faster than the checks, doesn't keep it that way.
+        let claims = Task {
+            // Until the end of the test.
+            while !Task.isCancelled {
+                // Again.
+                fixture.lock.receive(.locked)
+                // A moment later.
+                try? await Task.sleep(for: .milliseconds(2))
+            }
+        }
+        // Back when it isn't true.
         #expect(await eventually { !fixture.lock.isLocked })
+        // Quiet.
+        claims.cancel()
         // Done.
         follower.cancel()
     }
