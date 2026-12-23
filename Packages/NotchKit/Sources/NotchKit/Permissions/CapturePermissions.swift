@@ -6,7 +6,7 @@ import Speech
 extension Permission {
     /// Screen Recording: screenshots, recordings, QR codes and text from the screen.
     public static let screenRecording = Permission("screenRecording")
-    /// The camera: the mirror.
+    /// The camera: the mirror and Face Unlock.
     public static let camera = Permission("camera")
     /// The microphone: a voice track in recordings, and the teleprompter following your voice.
     public static let microphone = Permission("microphone")
@@ -38,13 +38,13 @@ extension PermissionDescriptor {
             _ = CGRequestScreenCaptureAccess()
         })
 
-    /// The camera, asked for when the mirror is first opened.
+    /// The camera, asked for when the mirror is first opened or Face Unlock is set up.
     public static let camera = PermissionDescriptor(
         permission: .camera,
         title: String(localized: "Camera", bundle: .module),
         reason: String(
             localized:
-                "Shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded.",
+                "Shows your camera in the notch while the mirror is open and, if you set up Face Unlock, looks for you when the locked Mac wakes up. The camera is off the rest of the time and nothing is recorded.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")
             ?? settingsApp,
