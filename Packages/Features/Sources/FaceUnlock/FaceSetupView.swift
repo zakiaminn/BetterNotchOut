@@ -148,7 +148,9 @@ struct FaceSetupView: View {
             // The camera.
             Label {
                 // When it's on.
-                Text("The camera is on for a few seconds when the locked Mac wakes up.", bundle: .module)
+                Text(
+                    "The camera is on for a few seconds when the locked Mac wakes up, and after a single key press there.",
+                    bundle: .module)
             } icon: {
                 // A camera.
                 Image(systemName: "camera")
@@ -279,6 +281,11 @@ struct FaceSetupView: View {
         Text(verbatim: model.enrollment.hint.map(FaceSetupText.hint) ?? " ").foregroundStyle(.secondary)
             // Centered.
             .multilineTextAlignment(.center)
+        // Which camera it is, once that's known.
+        if let name = model.cameraName {
+            // Its own name.
+            Text("Camera: \(name)", bundle: .module).font(.callout).foregroundStyle(.secondary)
+        }
         // What went wrong.
         problem
         // Room.

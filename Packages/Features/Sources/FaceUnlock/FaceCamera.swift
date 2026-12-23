@@ -135,8 +135,8 @@ final class SystemFaceCamera: FaceCamera {
         let devices = devices().filter { !$0.isSuspended }
         // The one that fits.
         guard let choice = wish.pick(from: devices.map(Self.choice)) else { return nil }
-        // Found again.
-        return devices.first { $0.uniqueID == choice.id.device }
+        // Found again, by everything that's known about it and not only by its number.
+        return devices.first { Self.choice($0).id == choice.id }
     }
 
     /// Turns a camera on.

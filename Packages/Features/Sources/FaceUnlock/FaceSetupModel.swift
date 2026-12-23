@@ -85,11 +85,16 @@ final class FaceSetupModel {
     private(set) var enrollment = FaceEnrollment()
     /// What the camera sees; nil while it's off.
     private(set) var preview: CALayer?
+    /// The name of the camera that's on.
+    private(set) var cameraName: String?
 
     /// The feature.
     @ObservationIgnored private weak var feature: FaceUnlockFeature?
     /// Everything that touches the system.
     @ObservationIgnored private let parts: FaceUnlockParts
+    /// The camera the user chose, as it was when the setup began. Another program could change the setting in
+    /// the middle of it.
+    @ObservationIgnored private let camera: String
     /// The checked password. Wiped at the end.
     @ObservationIgnored private var password: SecretBytes?
     /// The finished face.
@@ -119,6 +124,8 @@ final class FaceSetupModel {
         self.feature = feature
         // Its parts.
         parts = feature.parts
+        // Which camera to use.
+        camera = feature.context.settings[FaceUnlockSettings.camera]
         // The warning comes first, unless there was one before.
         step =
             switch purpose {
@@ -209,10 +216,8 @@ final class FaceSetupModel {
         guard scan == nil, !hasEnded else { return }
         // From nothing.
         (enrollment, problem, step) = (FaceEnrollment(), nil, .scan)
-        // Which camera.
-        let camera = feature?.context.settings[FaceUnlockSettings.camera] ?? ""
         // Until every pose is done.
-        scan = Task { [weak self, parts] in
+        scan = Task { [weak self, parts, camera] in
             // On.
             let samples = await parts.camera.start(.setup(camera), ratesQuality: true)
             // Closed meanwhile.
@@ -228,6 +233,8 @@ final class FaceSetupModel {
             }
             // What it sees.
             self?.preview = parts.camera.previewLayer
+            // Which one it is, so the user notices if it's another one than they think.
+            self?.cameraName = parts.camera.choices().first { $0.id == parts.camera.current }?.name
             // Frame by frame.
             for await sample in samples {
                 // Closed meanwhile.

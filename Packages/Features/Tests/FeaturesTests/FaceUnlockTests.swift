@@ -121,8 +121,8 @@ private final class MadeUpCamera: FaceCamera {
     /// A made-up one, while it's on.
     var current: FaceCameraID? { isOn ? MadeUpFaces.camera : nil }
 
-    /// None.
-    func choices() -> [FaceCameraChoice] { [] }
+    /// Only that one.
+    func choices() -> [FaceCameraChoice] { [FaceCameraChoice(id: MadeUpFaces.camera, name: "Made-up Camera")] }
 
     /// Plays the frames.
     func start(_ wish: FaceCameraWish, ratesQuality: Bool) async -> AsyncStream<FaceSample>? {
@@ -771,12 +771,16 @@ struct FaceUnlockTests {
         bench.camera.frames = Self.obedient
         // The setup for it.
         let model = FaceSetupModel(purpose: .password, feature: bench.feature)
+        // A program chooses another camera when the setup is open already.
+        bench.harness.settings[FaceUnlockSettings.camera] = "somebody-elses"
         // Right.
         await model.check(MadeUpPasswords.right)
         // The camera looks at whoever typed it.
         #expect(await bench.harness.eventually { model.step == .confirm })
+        // The camera is the one from the beginning, and the setup says which one that is.
+        #expect(bench.camera.wishes == [.setup("")] && model.cameraName == "Made-up Camera")
         // Nothing was read, and nothing is stored yet.
-        #expect(bench.camera.starts == 1 && bench.vault.passwordReads == 0 && bench.vault.face() == planted)
+        #expect(bench.vault.passwordReads == 0 && bench.vault.face() == planted)
         // Touch ID.
         await model.confirm()
         // The face that was just scanned.
