@@ -90,7 +90,7 @@ struct ScreenTextTests {
         // The body.
         let body = try #require(try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any])
         // The model.
-        #expect(body["model"] as? String == "claude-opus-5-5")
+        #expect(body["model"] as? String == "claude-opus-5-6")
         // The fallback.
         #expect(body["fallbacks"] as? String == "default")
         // No sampling settings (current models refuse them).
@@ -121,21 +121,21 @@ struct ScreenTextTests {
         // A decline.
         let declined = #"{"content":[],"stop_reason":"refusal"}"#
         // Said.
-        #expect(throws: ClaudeAskError.declined) { try ClaudeAsk.answer(from: Data(declined.utf8), status: 200) }
+        #expect(throws: ClaudeError.declined) { try ClaudeAsk.answer(from: Data(declined.utf8), status: 200) }
         // A bad key.
-        #expect(throws: ClaudeAskError.keyRejected) { try ClaudeAsk.answer(from: Data(), status: 401) }
+        #expect(throws: ClaudeError.keyRejected) { try ClaudeAsk.answer(from: Data(), status: 401) }
         // Busy.
-        #expect(throws: ClaudeAskError.busy) { try ClaudeAsk.answer(from: Data(), status: 529) }
+        #expect(throws: ClaudeError.busy) { try ClaudeAsk.answer(from: Data(), status: 529) }
         // Another error with its message.
         let error = #"{"type":"error","error":{"type":"invalid_request_error","message":"Image too large"}}"#
         // Passed on.
-        #expect(throws: ClaudeAskError.service(400, "Image too large")) {
+        #expect(throws: ClaudeError.service(400, "Image too large")) {
             try ClaudeAsk.answer(from: Data(error.utf8), status: 400)
         }
         // Out of room.
         let cut = #"{"content":[{"type":"thinking","thinking":""}],"stop_reason":"max_tokens"}"#
         // Said.
-        #expect(throws: ClaudeAskError.cutOff) { try ClaudeAsk.answer(from: Data(cut.utf8), status: 200) }
+        #expect(throws: ClaudeError.cutOff) { try ClaudeAsk.answer(from: Data(cut.utf8), status: 200) }
     }
 
     /// Pictures are shrunk to what Claude reads, and small ones are left alone.

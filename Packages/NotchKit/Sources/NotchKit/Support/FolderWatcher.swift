@@ -4,41 +4,52 @@ import CoreServices
 import Foundation
 
 /// One file-system change.
-struct FileEvent: Sendable, Equatable {
+public struct FileEvent: Sendable, Equatable {
     /// The path.
-    var path: String
+    public var path: String
     /// The raw FSEvents flags.
-    var flags: UInt32
+    public var flags: UInt32
+
+    /// Describes a change.
+    /// - Parameters:
+    ///   - path: The path.
+    ///   - flags: The raw FSEvents flags.
+    public init(path: String, flags: UInt32) {
+        // Kept.
+        self.path = path
+        // Kept.
+        self.flags = flags
+    }
 
     /// Whether the item is a file (not a folder or link).
-    var isFile: Bool {
+    public var isFile: Bool {
         // The file flag.
         flags & UInt32(kFSEventStreamEventFlagItemIsFile) != 0
     }
 
     /// Whether it was created or renamed into place (how downloads and screenshots arrive).
-    var isNewOrRenamed: Bool {
+    public var isNewOrRenamed: Bool {
         // Created or renamed.
         flags & UInt32(kFSEventStreamEventFlagItemCreated | kFSEventStreamEventFlagItemRenamed) != 0
     }
 
     /// Whether it was removed.
-    var isRemoved: Bool {
+    public var isRemoved: Bool {
         // The removed flag.
         flags & UInt32(kFSEventStreamEventFlagItemRemoved) != 0
     }
 }
 
 /// Watches folders with FSEvents (never polling): the kernel batches changes and wakes us at most
-/// once per `latency` (FILE-01, FILE-04, FILE-11).
-final class FolderWatcher: @unchecked Sendable {
+/// once per `latency`.
+public final class FolderWatcher: @unchecked Sendable {
     /// The folders.
-    let paths: [String]
+    public let paths: [String]
     /// The batching delay in seconds.
-    let latency: TimeInterval
+    public let latency: TimeInterval
     /// Whether to skip changes this app made (so a tool's output saved into a watched folder
     /// doesn't come back onto the shelf).
-    let ignoresOwnChanges: Bool
+    public let ignoresOwnChanges: Bool
     /// Receives batches on the watcher's queue.
     private let handler: @Sendable ([FileEvent]) -> Void
     /// The queue events arrive on.
@@ -56,7 +67,7 @@ final class FolderWatcher: @unchecked Sendable {
     ///   - latency: Seconds to batch changes for.
     ///   - ignoresOwnChanges: Skip changes this app made (off in tests, which make the changes).
     ///   - handler: Receives each batch.
-    init(
+    public init(
         paths: [String], latency: TimeInterval = 1, ignoresOwnChanges: Bool = true,
         handler: @escaping @Sendable ([FileEvent]) -> Void
     ) {
@@ -75,7 +86,7 @@ final class FolderWatcher: @unchecked Sendable {
     /// Starts watching.
     /// - Returns: Whether the stream started.
     @discardableResult
-    func start() -> Bool {
+    public func start() -> Bool {
         // Under the lock.
         lock.lock()
         // Released on return.
@@ -116,7 +127,7 @@ final class FolderWatcher: @unchecked Sendable {
     }
 
     /// Stops watching. Safe to call twice.
-    func stop() {
+    public func stop() {
         // Under the lock.
         lock.lock()
         // The stream.
