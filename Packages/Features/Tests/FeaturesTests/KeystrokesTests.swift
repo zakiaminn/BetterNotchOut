@@ -92,6 +92,8 @@ struct KeystrokesTests {
         let tap = EventTapCenter.detached()
         // Settings of their own.
         let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        // Keys stay on screen until the test is over, however long the other tests keep the main thread busy.
+        settings.set(60, for: KeystrokesSettings.hold)
         // The context.
         let context = FeatureContext(
             featureID: KeystrokesFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry())
