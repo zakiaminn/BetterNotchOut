@@ -167,7 +167,8 @@ struct LockScreenTests {
         #expect(
             player.played.isEmpty
                 && harness.activities.activity(id: LockScreenFeature.activityID)?.priority
-                    == LockScreenFeature.restingPriority)
+                    == LockScreenFeature.restingPriority
+        )
         // Stopped.
         await feature.stop()
     }
