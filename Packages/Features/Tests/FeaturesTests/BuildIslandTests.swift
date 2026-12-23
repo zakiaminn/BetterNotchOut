@@ -35,6 +35,8 @@ struct LongCommandsTests {
             try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
             // The user's file.
             if let content { try Data(content.utf8).write(to: home.appendingPathComponent(".zshrc")) }
+            // What "cat go" reads: a pipe with a name, so that it runs until the test has seen enough.
+            #expect(mkfifo(home.appendingPathComponent("go").path, 0o600) == 0)
             // Shows commands after a fifth of a second.
             feature = LongCommandsFeature(
                 context: harness.context, home: home, folder: home.appendingPathComponent("app/long"), status: status,
@@ -47,6 +49,23 @@ struct LongCommandsTests {
         deinit {
             // All of it.
             try? FileManager.default.removeItem(at: home)
+        }
+
+        /// Waits for the clock of a command that runs "cat go".
+        /// - Returns: Whether it came.
+        func showsClock() async -> Bool {
+            // However busy the main thread is.
+            await harness.eventually { harness.context.isActivityPosted(id: LongCommandsFeature.activityID) }
+        }
+
+        /// Ends the "cat go" that's running.
+        func endCommand() {
+            // Opened for writing, without waiting for a reader that isn't there.
+            let end = open(home.appendingPathComponent("go").path, O_WRONLY | O_NONBLOCK)
+            // It was waiting.
+            #expect(end >= 0)
+            // Nothing more to read.
+            close(end)
         }
 
         /// Starts a shell like a terminal does, reading commands from a pipe.
@@ -90,24 +109,27 @@ struct LongCommandsTests {
         // Added.
         #expect(stage.status.isInstalled)
         // Two short ones, one in secret, one that works and one that fails.
-        let shell = try stage.shell("true\nfalse\n sleep 0.31\nTOKEN=abc sleep 0.6\n")
+        let shell = try stage.shell("true\nfalse\n sleep 0.31\nTOKEN=abc cat go\n")
         // The long one is shown.
-        #expect(
-            await stage.harness.eventually {
-                stage.harness.context.isActivityPosted(id: LongCommandsFeature.activityID)
-            })
+        #expect(await stage.showsClock())
         // Without what's set in front of it.
         let command = try #require(stage.feature.running[shell.process.processIdentifier])
         // Just the command, in its folder.
-        #expect(command.title == "sleep 0.6" && command.folder.hasSuffix(stage.home.lastPathComponent))
+        #expect(command.title == "cat go" && command.folder.hasSuffix(stage.home.lastPathComponent))
+        // Done.
+        stage.endCommand()
         // Then its result.
         #expect(await stage.harness.eventually { stage.harness.said.count == 1 })
         // Nothing about the others.
-        #expect(stage.harness.said[0].hasPrefix("sleep 0.6 · "))
+        #expect(stage.harness.said.first?.hasPrefix("cat go · ") == true)
         // The clock is gone.
         #expect(!stage.harness.context.isActivityPosted(id: LongCommandsFeature.activityID))
         // One that fails with a code.
-        try shell.input.fileHandleForWriting.write(contentsOf: Data("(sleep 0.4; exit 7)\n".utf8))
+        try shell.input.fileHandleForWriting.write(contentsOf: Data("(cat go; exit 7)\n".utf8))
+        // Shown.
+        #expect(await stage.showsClock())
+        // Done.
+        stage.endCommand()
         // Said.
         #expect(await stage.harness.eventually { stage.harness.said.count == 2 })
         // With the code.
@@ -132,11 +154,15 @@ struct LongCommandsTests {
         // On.
         try await stage.feature.start()
         // The option, then something long.
-        let shell = try stage.shell("setopt ksh_arrays\nsleep 0.6\nexit\n")
+        let shell = try stage.shell("setopt ksh_arrays\ncat go\nexit\n")
+        // Shown.
+        #expect(await stage.showsClock())
+        // Done.
+        stage.endCommand()
         // Its result.
         #expect(await stage.harness.eventually { stage.harness.said.count == 1 })
         // From its first letter.
-        #expect(stage.harness.said.first?.hasPrefix("sleep 0.6 · ") == true)
+        #expect(stage.harness.said.first?.hasPrefix("cat go · ") == true)
         // All it said, to the end.
         _ = try await Self.read(shell.output)
         // Off.
