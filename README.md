@@ -48,6 +48,8 @@ open BetterNotchOut.xcodeproj
 
 Pick the **BetterNotchOut** scheme and run. The Xcode project is generated from `project.yml` and isn't committed, so run `xcodegen generate` again after pulling changes that add files or features.
 
+The first time, Xcode asks whether to trust the plugin `SwiftTermBuildInfoPlugin`. It belongs to [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm), the terminal in the island, and only writes that package's version into a source file. Click **Trust & Enable**, or pass `-skipPackagePluginValidation` to `xcodebuild`.
+
 `Scripts/ci.sh` runs the same checks as CI: format lint, every package's tests and a universal Release build. `Scripts/measure-idle.sh` measures the running app's idle CPU, wakeups and memory against its budgets (with the island closed: at most 0.3 % CPU, 1 wakeup a second and 50 MB).
 
 ### Signing

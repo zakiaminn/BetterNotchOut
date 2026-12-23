@@ -67,8 +67,10 @@ xcodegen generate --quiet
 # Universal Release build, signed ad hoc.
 step "xcodebuild release (arm64 + x86_64)"
 # The generic destination builds every architecture (a "My Mac" destination builds only this
-# Mac's); -quiet keeps the log to warnings and errors.
+# Mac's); -quiet keeps the log to warnings and errors. SwiftTerm brings a small build plugin, which
+# Xcode wants a person to allow; docs/adr/0008 says what it does.
 xcodebuild \
+    -skipPackagePluginValidation \
     -project BetterNotchOut.xcodeproj \
     -scheme BetterNotchOut \
     -configuration Release \
