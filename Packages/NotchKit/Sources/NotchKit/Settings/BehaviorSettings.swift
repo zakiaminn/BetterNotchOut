@@ -59,6 +59,6 @@ public enum DisplaySettings {
 /// Settings for development and testing only; not shown in Settings.
 public enum DebugSettings {
     /// Treat every display as notch-less, to check the floating pill and clock on a notched Mac:
-    /// `defaults write io.github.zakiaminn.betternotchout debug.simulateNoNotch -bool YES`.
+    /// `defaults write io.github.zakiaminn.betternotchout.dev debug.simulateNoNotch -bool YES`.
     public static let simulateNoNotch = SettingKey<Bool>("debug.simulateNoNotch", default: false)
 }

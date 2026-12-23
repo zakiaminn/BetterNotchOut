@@ -98,8 +98,8 @@ targets:
       - package: Features
     settings:
       base:
-        # The bundle identifier.
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.zakiaminn.betternotchout
+        # The bundle identifier, from Config/App.xcconfig: builds from source and releases differ.
+        PRODUCT_BUNDLE_IDENTIFIER: $(BNO_BUNDLE_ID)
         # The app's name.
         PRODUCT_NAME: BetterNotchOut
         # Version shown in About.

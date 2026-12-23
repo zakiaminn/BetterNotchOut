@@ -150,8 +150,13 @@ struct HelperInstaller: Sendable {
     }
 
     /// The launchd job: started on demand, at startup (to undo what a crash left) and after a crash.
-    /// - Parameter requirement: What programs must meet.
-    static func job(clientRequirement requirement: String) throws -> Data {
+    /// - Parameters:
+    ///   - requirement: What programs must meet.
+    ///   - app: The installing app's bundle identifier; builds from source and releases differ.
+    static func job(
+        clientRequirement requirement: String,
+        app: String = Bundle.main.bundleIdentifier ?? "io.github.zakiaminn.betternotchout"
+    ) throws -> Data {
         // The job's description.
         let job: [String: Any] = [
             // Its name.
@@ -165,7 +170,7 @@ struct HelperInstaller: Sendable {
             // Again if it crashes, so it can undo what it was doing.
             "KeepAlive": ["SuccessfulExit": false],
             // Shown under the app's name in System Settings.
-            "AssociatedBundleIdentifiers": ["io.github.zakiaminn.betternotchout"],
+            "AssociatedBundleIdentifiers": [app],
         ]
         // As a property list.
         return try PropertyListSerialization.data(fromPropertyList: job, format: .xml, options: 0)

@@ -1,6 +1,11 @@
 // Build settings for the BetterNotchOut app target that a local file may override.
 // project.yml attaches this file to the app target; everything else lives in project.yml.
 
+// The app's bundle identifier. Builds from source get one of their own, so macOS keeps their
+// permissions and settings apart from the released app's: two apps that share an identifier but not
+// a signature take each other's permissions away. Scripts/release.sh sets the released app's.
+BNO_BUNDLE_ID = io.github.zakiaminn.betternotchout.dev
+
 // Ad-hoc signing by default: builds and runs on this Mac without any certificate or account.
 CODE_SIGN_IDENTITY = -
 // Manual style so Xcode never tries to create certificates or profiles on its own.
