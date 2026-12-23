@@ -157,8 +157,7 @@ struct ClaudeCodeLog: UsageLog {
     ///   - findings: What reading brings to light.
     private static func count(_ line: Line, state: inout LogState, findings: inout LogFindings) {
         // An answer with a time.
-        guard line.type == "assistant", let message = line.message, let time = line.timestamp.flatMap(LogTime.date)
-        else { return }
+        guard line.type == "assistant", let time = line.timestamp.flatMap(LogTime.date) else { return }
         // A limit was hit.
         if line.error == "rate_limit", let quota = line.quotaLimits, quota.status == "rejected" {
             // Used up until then.
@@ -167,19 +166,30 @@ struct ClaudeCodeLog: UsageLog {
                     tool: .claudeCode, minutes: quota.minutes, used: 1,
                     resets: quota.resetsAt.map(Date.init(timeIntervalSince1970:)), seen: time))
         }
-        // Tokens of a real answer; the program's own messages say "<synthetic>".
-        guard let usage = message.usage, let model = message.model, !model.hasPrefix("<") else { return }
+        // Tokens of a real answer.
+        guard let answer = answer(in: line) else { return }
         // The session's first folder names the project.
         if state.project == nil { state.project = line.cwd.map(UsageLogs.project(of:)) }
+        // Where.
+        let slot = UsageSlot(time: time, tool: .claudeCode, project: state.project ?? "", model: answer.model)
+        // Counted once.
+        state.count(answer.id, answer.tokens, in: slot, seen: &findings.seen)
+    }
+
+    /// The tokens a line is about.
+    /// - Parameter line: The line.
+    /// - Returns: Which answer they belong to (each part of one is a line of its own), the model with what
+    ///   changes its price, and the tokens.
+    static func answer(in line: Line) -> (id: UInt64, model: String, tokens: TokenCounts)? {
+        // The program's own messages say "<synthetic>".
+        guard line.type == "assistant", let message = line.message, let usage = message.usage,
+            let model = message.model, !model.hasPrefix("<")
+        else { return nil }
         // The tokens.
         let tokens = usage.tokens
-        // The model, with what changes the price.
-        let marked = ModelPrices.marked(model, prompt: tokens.prompt, isFast: usage.speed == "fast")
-        // Where.
-        let slot = UsageSlot(time: time, tool: .claudeCode, project: state.project ?? "", model: marked)
-        // Which answer; each part of one is a line of its own.
+        // Which answer.
         let id = LogLines.fingerprint((message.id ?? line.timestamp ?? "") + "|" + (line.requestId ?? ""))
-        // Counted once.
-        state.count(id, tokens, in: slot, seen: &findings.seen)
+        // Together.
+        return (id, ModelPrices.marked(model, prompt: tokens.prompt, isFast: usage.speed == "fast"), tokens)
     }
 }

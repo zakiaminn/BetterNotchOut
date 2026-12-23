@@ -222,13 +222,13 @@ struct UsageSummary: Equatable, Sendable {
 }
 
 /// Writes numbers the short way.
-enum UsageText {
+public enum UsageText {
     /// An amount of money: "$0.42", "$12.30", "$1,204".
     /// - Parameters:
     ///   - amount: The amount.
     ///   - currency: Its currency.
     ///   - locale: The reader's locale.
-    static func money(_ amount: Double, currency: String = "USD", locale: Locale = .current) -> String {
+    public static func money(_ amount: Double, currency: String = "USD", locale: Locale = .current) -> String {
         // No cents on large amounts.
         let digits = abs(amount) >= 1000 ? 0 : 2
         // In the reader's way, with the short sign.
@@ -240,7 +240,7 @@ enum UsageText {
     /// - Parameters:
     ///   - count: How many.
     ///   - locale: The reader's locale.
-    static func tokens(_ count: Int, locale: Locale = .current) -> String {
+    public static func tokens(_ count: Int, locale: Locale = .current) -> String {
         // Shortened.
         count.formatted(.number.notation(.compactName).precision(.significantDigits(1...3)).locale(locale))
     }
@@ -249,7 +249,7 @@ enum UsageText {
     /// - Parameters:
     ///   - part: From 0 to 1.
     ///   - locale: The reader's locale.
-    static func percent(_ part: Double, locale: Locale = .current) -> String {
+    public static func percent(_ part: Double, locale: Locale = .current) -> String {
         // Whole percents, rounded down so that 100 means used up.
         (max(0, part) * 100).rounded(.down).formatted(.number.precision(.fractionLength(0)).locale(locale)) + "%"
     }

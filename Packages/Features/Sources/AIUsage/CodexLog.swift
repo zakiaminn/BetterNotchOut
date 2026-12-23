@@ -10,7 +10,7 @@ struct CodexLog: UsageLog {
     private static let words = [#""token_count""#, #""turn_context""#, #""session_meta""#].map { Array($0.utf8) }
 
     /// A line of the log; only what's needed.
-    private struct Line: Decodable {
+    struct Line: Decodable {
         /// When.
         var timestamp: String?
         /// "session_meta", "turn_context", "event_msg" and others.
@@ -20,7 +20,7 @@ struct CodexLog: UsageLog {
     }
 
     /// What a line says.
-    private struct Payload: Decodable {
+    struct Payload: Decodable {
         /// "token_count" and others.
         var type: String?
         /// The folder.
@@ -34,7 +34,7 @@ struct CodexLog: UsageLog {
     }
 
     /// The tokens so far.
-    private struct Info: Decodable {
+    struct Info: Decodable {
         /// Of the whole session.
         var totalTokenUsage: Usage?
         /// Of the last request.
@@ -42,7 +42,7 @@ struct CodexLog: UsageLog {
     }
 
     /// Token counts.
-    private struct Usage: Decodable {
+    struct Usage: Decodable {
         /// Read, from the cache or not.
         var inputTokens: Int?
         /// Read from the cache.
@@ -69,7 +69,7 @@ struct CodexLog: UsageLog {
     }
 
     /// The limits of the account.
-    private struct Limits: Decodable {
+    struct Limits: Decodable {
         /// The short one, usually five hours.
         var primary: Window?
         /// The long one, usually a week.
@@ -77,7 +77,7 @@ struct CodexLog: UsageLog {
     }
 
     /// One limit.
-    private struct Window: Decodable {
+    struct Window: Decodable {
         /// How much is used.
         var usedPercent: Double?
         /// How long it is.
@@ -110,9 +110,7 @@ struct CodexLog: UsageLog {
         // A new file in an old one's place: from the start. What's counted stays, and isn't counted again.
         if state.size < state.offset { state.offset = 0 }
         // One for all lines.
-        let decoder = JSONDecoder()
-        // Codex writes "input_tokens".
-        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let decoder = Self.decoder()
         // The lines that matter.
         let end = LogLines.read(file, from: state.offset, containing: Self.words) { bytes in
             // Whole ones.
@@ -152,13 +150,33 @@ struct CodexLog: UsageLog {
         }
         // The last request's tokens.
         guard let last = payload.info?.lastTokenUsage else { return }
-        // The same line comes again when only the limits changed, and in the log of a session that goes on
-        // from this one. The session's total tells requests apart.
-        let id = LogLines.fingerprint("codex|" + last.text + "|" + (payload.info?.totalTokenUsage?.text ?? ""))
         // Where.
-        let slot = UsageSlot(
-            time: time, tool: .codex, project: state.project ?? "", model: state.model ?? "gpt-5-codex")
+        let slot = UsageSlot(time: time, tool: .codex, project: state.project ?? "", model: state.model ?? unnamed)
         // Counted once.
-        state.count(id, last.tokens, in: slot, seen: &findings.seen)
+        state.count(id(of: payload), last.tokens, in: slot, seen: &findings.seen)
+    }
+
+    /// The model of a session that doesn't name one.
+    static let unnamed = "gpt-5-codex"
+
+    /// Which request a token count belongs to.
+    ///
+    /// The same line comes again when only the limits changed, and in the log of a session that goes on from
+    /// this one. The session's total tells requests apart.
+    /// - Parameter payload: The token count.
+    static func id(of payload: Payload) -> UInt64 {
+        // Both sets of numbers.
+        LogLines.fingerprint(
+            "codex|" + (payload.info?.lastTokenUsage?.text ?? "") + "|" + (payload.info?.totalTokenUsage?.text ?? ""))
+    }
+
+    /// Reads JSON the way Codex writes it.
+    static func decoder() -> JSONDecoder {
+        // One for all lines.
+        let decoder = JSONDecoder()
+        // Codex writes "input_tokens".
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        // Ready.
+        return decoder
     }
 }

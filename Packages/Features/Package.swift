@@ -70,6 +70,8 @@ let featureExtras: [String: [Target.Dependency]] = [
     "TextActions": ["QuickSearch", "Translate"],
     // Replies go out the way quick messages do.
     "MessageReply": ["QuickMessage"],
+    // What a reply cost comes from the logs the AI Usage tab reads; a terminal's tab is found with a script.
+    "AgentApprovals": ["AIUsage", "QuickMessage"],
     // Updates for apps that came from Homebrew are found and installed the way that feature does.
     "AppUpdates": ["Homebrew"],
 ]
