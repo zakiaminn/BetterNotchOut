@@ -8,9 +8,96 @@ import QuartzCore
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
+// os provides the lock.
+import os
 
 // The feature under test.
 @testable import FaceUnlock
+
+/// Keeps the password and the face in memory. It never touches the Keychain.
+private final class MemoryFaceVault: FaceVault {
+    /// What's in it.
+    private struct Contents {
+        /// The password and the face it belongs to.
+        var stored: (password: [UInt8], face: FaceTemplate)?
+        /// How often the password was asked for.
+        var reads = 0
+        /// Whether this Mac has the chip.
+        var isSupported = true
+    }
+
+    /// Behind a lock.
+    private let contents = OSAllocatedUnfairLock(initialState: Contents())
+    /// Runs before the password is handed out, so a test can change something in between.
+    private let onRead: @Sendable () -> Void
+
+    /// Starts empty.
+    /// - Parameter onRead: Runs before the password is handed out.
+    init(onRead: @escaping @Sendable () -> Void = {}) {
+        // Kept.
+        self.onRead = onRead
+    }
+
+    /// Whether this Mac has the chip.
+    var isSupported: Bool { contents.withLock { $0.isSupported } }
+
+    /// Whether there's a password.
+    var hasPassword: Bool { contents.withLock { $0.stored != nil } }
+
+    /// How often the password was asked for.
+    var passwordReads: Int { contents.withLock { $0.reads } }
+
+    /// Takes the chip away.
+    func breakChip() {
+        // Gone.
+        contents.withLock { $0.isSupported = false }
+    }
+
+    /// Stores both.
+    func save(password: SecretBytes, face: FaceTemplate) -> Bool {
+        // A copy.
+        let bytes = password.withBytes { Array($0) }
+        // Like the real one, it takes only whole things.
+        guard !bytes.isEmpty, face.isComplete else { return false }
+        // Stored.
+        contents.withLock { $0.stored = (bytes, face) }
+        // It worked.
+        return true
+    }
+
+    /// Reads the face.
+    func face() -> FaceTemplate? {
+        // A copy.
+        contents.withLock { $0.stored?.face }
+    }
+
+    /// Reads the password.
+    func password(for face: FaceTemplate) -> SecretBytes? {
+        // The test's turn.
+        onRead()
+        // Safely.
+        return contents.withLock { contents -> [UInt8]? in
+            // Counted.
+            contents.reads += 1
+            // Only with its own face.
+            guard let stored = contents.stored, stored.face == face else { return nil }
+            // A copy.
+            return stored.password
+        }
+        .map { SecretBytes($0) }
+    }
+
+    /// Whether anything is there.
+    func hasItems() -> Bool { hasPassword }
+
+    /// Removes both.
+    func wipe() -> Bool {
+        // Nothing left.
+        contents.withLock { $0.stored = nil }
+        // Always works.
+        return true
+    }
+}
 
 /// A camera that plays made-up frames. The real one is never used in tests.
 @MainActor
@@ -22,21 +109,25 @@ private final class MadeUpCamera: FaceCamera {
     /// Runs after a frame was sent, with its number.
     var onFrame: (@MainActor (Int) async -> Void)?
     /// How often it was turned on.
-    private(set) var starts = 0
+    var starts: Int { wishes.count }
+    /// Which camera was asked for, each time.
+    private(set) var wishes: [FaceCameraWish] = []
     /// Whether it's on.
     private(set) var isOn = false
     /// Sends the frames.
     private var sender: Task<Void, Never>?
     /// Nothing to see.
     var previewLayer: CALayer? { nil }
+    /// A made-up one, while it's on.
+    var current: FaceCameraID? { isOn ? MadeUpFaces.camera : nil }
 
     /// None.
     func choices() -> [FaceCameraChoice] { [] }
 
     /// Plays the frames.
-    func start(id: String, ratesQuality: Bool) async -> AsyncStream<FaceSample>? {
-        // Counted.
-        starts += 1
+    func start(_ wish: FaceCameraWish, ratesQuality: Bool) async -> AsyncStream<FaceSample>? {
+        // Remembered.
+        wishes.append(wish)
         // No camera.
         guard let frames else { return nil }
         // On.
@@ -106,7 +197,7 @@ struct FaceUnlockTests {
         /// The services.
         let harness: FeatureHarness
         /// The Keychain.
-        let vault = MemoryFaceVault()
+        let vault: MemoryFaceVault
         /// The camera.
         let camera = MadeUpCamera()
         /// Touch ID.
@@ -120,9 +211,11 @@ struct FaceUnlockTests {
         /// - Parameters:
         ///   - isSetUp: Whether a face and a password are stored.
         ///   - onKey: Runs after each typed key.
+        ///   - onRead: Runs before the password is handed out.
         init(
             isSetUp: Bool = true,
-            onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in }
+            onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in },
+            onRead: @escaping @Sendable (MemoryLoginSession) -> Void = { _ in }
         ) async throws {
             // The camera is allowed.
             let permissions = await TestPermissions(granted: [.camera]).center(knowing: [.camera])
@@ -130,6 +223,8 @@ struct FaceUnlockTests {
             harness = FeatureHarness(FaceUnlockFeature.id, permissions: permissions)
             // The window server.
             let session = harness.session
+            // The Keychain.
+            vault = MemoryFaceVault { onRead(session) }
             // The keyboard.
             keys = MemoryLockScreenKeys { key in onKey(session, key) }
             // Fast.
@@ -137,7 +232,9 @@ struct FaceUnlockTests {
             // At once.
             (timing.wakeDelay, timing.quietAfterLock) = (.milliseconds(5), .zero)
             // Soon.
-            (timing.unlockLength, timing.messageLength) = (.milliseconds(60), .milliseconds(20))
+            (timing.unlockLength, timing.messageLength) = (.milliseconds(150), .milliseconds(20))
+            // The typed keys count at once.
+            timing.keyDelay = .milliseconds(5)
             // The parts.
             let parts = FaceUnlockParts(
                 vault: vault, passwords: MadeUpPasswords(), owner: owner, camera: camera, keys: keys,
@@ -146,10 +243,8 @@ struct FaceUnlockTests {
             feature = FaceUnlockFeature(context: harness.context, parts: parts, timing: timing)
             // Something stored.
             if isSetUp {
-                // The password.
-                _ = vault.savePassword(SecretBytes(typed: MadeUpPasswords.right))
-                // The face.
-                _ = vault.saveTemplate(MadeUpFaces.template)
+                // The password and the face.
+                _ = vault.save(password: SecretBytes(typed: MadeUpPasswords.right), face: MadeUpFaces.template)
                 // Noted.
                 harness.settings[FaceUnlockSettings.isSetUp] = true
             }
@@ -187,7 +282,7 @@ struct FaceUnlockTests {
             // The camera is off.
             _ = await harness.eventually { !camera.isOn }
             // And whatever comes after.
-            try? await Task.sleep(for: .milliseconds(120))
+            try? await Task.sleep(for: .milliseconds(260))
         }
     }
 
@@ -212,8 +307,10 @@ struct FaceUnlockTests {
         #expect(bench.keys.typed.first == .delete && bench.text == MadeUpPasswords.right)
         // Once.
         #expect(bench.keys.typed.count { $0 == .enter } == 1 && bench.vault.passwordReads == 1)
-        // The camera is off.
-        #expect(!bench.camera.isOn)
+        // The camera is off, and it was the one from the setup.
+        #expect(!bench.camera.isOn && bench.camera.wishes == [.scan(MadeUpFaces.camera)])
+        // Until the Mac is unlocked, the password counts as wrong. The app could end at any moment.
+        #expect(bench.harness.settings[FaceUnlockSettings.needsPassword])
         // Announced.
         bench.set(locked: false)
         // After a while.
@@ -321,10 +418,10 @@ struct FaceUnlockTests {
         bench.set(locked: true)
         // Awake.
         bench.wake()
-        // Noticed.
-        #expect(await bench.harness.eventually { bench.harness.settings[FaceUnlockSettings.needsPassword] })
-        // Said.
-        #expect(bench.feature.model.state == .needsPassword)
+        // Noticed and said.
+        #expect(await bench.harness.eventually { bench.feature.model.state == .needsPassword })
+        // Remembered.
+        #expect(bench.harness.settings[FaceUnlockSettings.needsPassword])
         // Awake again, twice.
         for _ in 0..<2 { bench.wake() }
         // After a while.
@@ -482,7 +579,7 @@ struct FaceUnlockTests {
         // Through every pose.
         #expect(await bench.harness.eventually { model.step == .confirm })
         // Still nothing stored.
-        #expect(!bench.vault.hasPassword && bench.vault.template() == nil && !bench.camera.isOn)
+        #expect(!bench.vault.hasPassword && !bench.camera.isOn)
         // The finger is somebody else's.
         bench.owner.answer = false
         // No.
@@ -494,7 +591,9 @@ struct FaceUnlockTests {
         // Yes.
         await model.confirm()
         // Everything is stored, and the window is open.
-        #expect(model.step == .done && bench.vault.hasPassword && bench.vault.template()?.prints.count == 15)
+        #expect(model.step == .done && bench.vault.face()?.prints.count == 15)
+        // With the camera it was scanned with.
+        #expect(bench.vault.face()?.camera == MadeUpFaces.camera && bench.camera.wishes == [.setup("")])
         // Ready.
         #expect(bench.feature.model.state == .ready)
         // Closed.
@@ -502,7 +601,7 @@ struct FaceUnlockTests {
         // Removed.
         #expect(await bench.feature.remove())
         // Nothing is left.
-        #expect(!bench.vault.hasPassword && bench.vault.template() == nil)
+        #expect(!bench.vault.hasPassword)
         // As at the beginning.
         #expect(bench.feature.model.state == .notSetUp && !bench.feature.authorization.isOpen(at: .now))
         // Stopped.
@@ -561,15 +660,19 @@ struct FaceUnlockTests {
         // No.
         #expect(model.step == .confirm && bench.camera.starts == 0)
         // The stored one is still there.
-        #expect(bench.vault.template() == MadeUpFaces.template)
+        #expect(bench.vault.face() == MadeUpFaces.template && bench.vault.passwordReads == 0)
         // The owner, who follows the instructions.
         (bench.owner.answer, bench.camera.frames) = (true, Self.obedient)
         // Asked.
         await model.confirm()
         // Scanned and stored.
         #expect(await bench.harness.eventually { model.step == .done })
-        // Another one, with the old password.
-        #expect(bench.vault.template()?.prints.count == 15 && bench.vault.hasPassword)
+        // Another one, with the old password, which was read once for that.
+        let face = try #require(bench.vault.face())
+        // Tied to it.
+        #expect(face != MadeUpFaces.template && bench.vault.passwordReads == 1)
+        // The same password.
+        #expect(bench.vault.password(for: face)?.withBytes { Array($0) } == Array(MadeUpPasswords.right.utf8))
         // Closed.
         model.end()
         // Stopped.
@@ -582,8 +685,8 @@ struct FaceUnlockTests {
         // Everything stored.
         let bench = try await Bench()
         // But the face was computed in another way.
-        _ = bench.vault.saveTemplate(
-            FaceTemplate(prints: [MadeUpFaces.print(similarity: 1, revision: 2)], created: .distantPast))
+        _ = bench.vault.save(
+            password: SecretBytes(typed: MadeUpPasswords.right), face: MadeUpFaces.template(revision: 2))
         // Touch ID.
         await bench.feature.confirm()
         // Locked.
@@ -610,6 +713,251 @@ struct FaceUnlockTests {
         #expect(!bench.feature.model.hasLeftovers && !bench.vault.hasItems())
         // Stopped.
         await bench.feature.stop()
+    }
+
+    /// Somebody who swaps what's stored while the camera looks doesn't get the user's password typed, and
+    /// nothing is typed later either.
+    @Test func swappedFaceTypesNothing() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Another face takes the place of the first in the middle of the scan.
+        bench.camera.onFrame = { [vault = bench.vault] index in
+            // Once.
+            guard index == 3 else { return }
+            // Complete, but not the one that's being compared.
+            _ = vault.save(
+                password: SecretBytes(typed: "somebody-else"), face: MadeUpFaces.template(created: .distantFuture))
+        }
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Noticed.
+        #expect(await bench.harness.eventually { bench.feature.model.state == .needsSetup })
+        // Nothing was typed.
+        #expect(bench.keys.typed.isEmpty)
+        // Awake again.
+        bench.wake()
+        // After a while.
+        await bench.settle()
+        // No second scan.
+        #expect(bench.camera.starts == 1)
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Said.
+        #expect(bench.harness.popups.popups.count == 1)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Without anything readable in the Keychain the camera stays off, and Touch ID gives it another try.
+    @Test func unreadableItems() async throws {
+        // Set up, as far as the settings know.
+        let bench = try await Bench()
+        // But it's gone.
+        _ = bench.vault.wipe()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Noticed, without the camera.
+        #expect(await bench.harness.eventually { bench.feature.model.state == .needsSetup && bench.camera.starts == 0 })
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Another try.
+        await bench.feature.confirm()
+        // Perhaps.
+        #expect(bench.feature.model.state == .ready)
+        // Without the chip there's none.
+        bench.vault.breakChip()
+        // Looked at again.
+        bench.feature.updateState()
+        // Said.
+        #expect(bench.feature.model.state == .unsupported)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Between reading and typing everything is looked at again: a Mac that was unlocked meanwhile gets no
+    /// key, and the password isn't blamed for it.
+    @Test func looksAgainAfterReading() async throws {
+        // Reading takes a moment, and the Mac is unlocked in it.
+        let bench = try await Bench(onRead: { $0.set(LoginSessionState(isLocked: false)) })
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Read.
+        #expect(await bench.harness.eventually { bench.vault.passwordReads == 1 })
+        // After a while.
+        await bench.settle()
+        // Not typed.
+        #expect(bench.keys.typed.isEmpty && !bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Turning the feature off, or the display, ends typing before the next key.
+    @Test func permitEndsTyping() async throws {
+        // Until it's taken back.
+        let permit = TypingPermit()
+        // The first piece takes it back.
+        let keys = MemoryLockScreenKeys { if case .text = $0 { permit.revoke() } }
+        // The lock screen is there the whole time.
+        let session = MemoryLoginSession(LoginSessionState(isLocked: true, lockScreenHasKeyboard: true))
+        // The password.
+        let password = SecretBytes(typed: MadeUpPasswords.right)
+        // Typed.
+        let result = await PasswordTyper(keys: keys, session: session).type(password, clearing: 1, permit: permit)
+        // Delete and one piece, no Return, and the password is gone.
+        #expect(result == .interrupted && keys.typed.count == 2 && password.isEmpty)
+    }
+
+    /// Whoever unlocks the Mac by hand right after a wrong password doesn't hide that it was wrong.
+    @Test func quickHandsProveNothing() async throws {
+        // Return doesn't unlock anything.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Typed.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // Our own keys have been counted.
+        try await Task.sleep(for: .milliseconds(40))
+        // The user types it by hand.
+        bench.keys.press(keys: 9)
+        // In time.
+        bench.set(locked: false)
+        // Not proven.
+        #expect(bench.feature.model.state == .needsPassword)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Scans that are broken off count as well once they saw somebody, so going to sleep in between gives
+    /// nobody more than three.
+    @Test func brokenOffScansCount() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Somebody else, who stays.
+        bench.camera.frames = MadeUpFaces.frames(Array(repeating: MadeUpFaces.face(similarity: 0.6), count: 20))
+        // Until the display sleeps.
+        bench.camera.staysOn = true
+        // Locked.
+        bench.set(locked: true)
+        // Five times.
+        for turn in 1...5 {
+            // When the frames were seen.
+            var isSeen = false
+            // The last one.
+            bench.camera.onFrame = { index in if index == 19 { isSeen = true } }
+            // Awake. The first half of this ends the scan before.
+            bench.wake()
+            // Three times it looks.
+            if turn <= 3 { #expect(await bench.harness.eventually { isSeen }) }
+            // The feature has had them too.
+            try await Task.sleep(for: .milliseconds(30))
+        }
+        // No more than that.
+        #expect(bench.camera.starts == FaceUnlockFeature.mostRefusals)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// An announcement alone starts nothing: the window server has to say that the Mac is locked.
+    @Test func forgedLockStartsNothing() async throws {
+        // Everything stored, on an unlocked Mac.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Some program says so, again and again.
+        for _ in 0..<5 {
+            // Locked, it says.
+            bench.harness.screenLock.receive(.locked)
+            // And awake.
+            bench.wake()
+            // In between.
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        // Not believed for long.
+        #expect(await bench.harness.eventually { !bench.harness.screenLock.isLocked })
+        // The camera stayed off.
+        #expect(bench.camera.starts == 0)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// A setup that takes too long wipes the password and starts over, and Touch ID doesn't last for a new
+    /// face either.
+    @Test func setupRunsOutOfTime() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Impatient.
+        let patience = FaceSetupModel.Patience(password: .milliseconds(30), face: .milliseconds(60))
+        // From the beginning.
+        let model = FaceSetupModel(purpose: .everything, feature: bench.feature, patience: patience)
+        // Read.
+        model.understands = true
+        // On.
+        model.accept()
+        // The right password.
+        await model.check(MadeUpPasswords.right)
+        // Then nothing. It asks for the password again.
+        #expect(await bench.harness.eventually { model.step == .password && model.problem == .tookTooLong })
+        // Closed.
+        model.end()
+        // An empty room.
+        (bench.camera.frames, bench.camera.staysOn) = (MadeUpFaces.frames([nil]), true)
+        // Only a new face.
+        let face = FaceSetupModel(purpose: .face, feature: bench.feature, patience: patience)
+        // Touch ID.
+        await face.confirm()
+        // It asks for a finger again, with the camera off.
+        #expect(await bench.harness.eventually { face.step == .confirm && face.problem == .tookTooLong })
+        // Off.
+        #expect(!bench.camera.isOn && bench.vault.face() == MadeUpFaces.template)
+        // Closed.
+        face.end()
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// What's stored can be removed while Face Unlock is off, and a shorter time for Touch ID counts at
+    /// once.
+    @Test func removesWhileOff() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Two weeks.
+        bench.harness.settings[FaceUnlockSettings.authorizationDays] = 14
+        // Touch ID.
+        await bench.feature.confirm()
+        // The end.
+        let end = try #require(bench.feature.authorization.end)
+        // One day.
+        bench.harness.settings[FaceUnlockSettings.authorizationDays] = 1
+        // Looked at again.
+        bench.feature.updateState()
+        // Thirteen days earlier.
+        #expect(bench.feature.authorization.end == end - .seconds(13 * 86_400))
+        // Off.
+        await bench.feature.stop()
+        // Still stored.
+        #expect(bench.vault.hasItems())
+        // Removed.
+        #expect(await FaceUnlockFeature.removeStored(from: bench.vault, settings: bench.harness.settings))
+        // Gone.
+        #expect(!bench.vault.hasItems() && !bench.harness.settings[FaceUnlockSettings.isSetUp])
     }
 
     /// Neither a command nor a setting unlocks the Mac or opens the window.

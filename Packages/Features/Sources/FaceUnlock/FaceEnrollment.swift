@@ -46,6 +46,8 @@ struct FaceEnrollment {
 
     /// How many prints each pose gives.
     static let printsPerPose = 3
+    /// How many there are in the end: every pose but the blink.
+    static let printsNeeded = printsPerPose * (Pose.allCases.count - 1)
     /// The narrowest face, as a share of the picture's width.
     static let narrowest = 0.13
     /// The darkest picture.
@@ -97,12 +99,16 @@ struct FaceEnrollment {
     }
 
     /// The finished template; nil until everything is done.
-    /// - Parameter date: The time.
-    func template(at date: Date) -> FaceTemplate? {
-        // All poses, all from the same revision.
-        guard pose == nil, Set(prints.map(\.revision)).count == 1 else { return nil }
+    /// - Parameters:
+    ///   - date: The time.
+    ///   - camera: The camera it was scanned with.
+    func template(at date: Date, camera: FaceCameraID) -> FaceTemplate? {
+        // All poses.
+        guard pose == nil else { return nil }
         // The template.
-        return FaceTemplate(prints: prints, created: date)
+        let template = FaceTemplate(prints: prints, created: date, camera: camera)
+        // All computed in the same way.
+        return template.isComplete ? template : nil
     }
 
     /// Looks at one frame.
@@ -126,7 +132,7 @@ struct FaceEnrollment {
         // The last step looks for something else.
         if pose == .blink {
             // How similar it is to the face so far.
-            let similarity = FaceTemplate(prints: prints, created: .distantPast).similarity(to: print) ?? 0
+            let similarity = FaceTemplate.similarity(of: print, to: prints) ?? 0
             // Followed.
             track.add(face, at: sample.time, similarity: similarity)
             // Seen.

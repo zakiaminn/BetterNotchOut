@@ -5,11 +5,12 @@ import NotchKit
 enum FaceUnlockSettings {
     /// Whether the password and the face were stored. The Keychain itself is only read when it's needed.
     static let isSetUp = SettingKey<Bool>("faceUnlock.isSetUp", default: false)
-    /// Whether the stored password didn't unlock the Mac. Then it isn't typed again until it was checked.
+    /// Whether the stored password may be wrong. It's set before each time the password is typed and only
+    /// taken back when that unlocked the Mac. While it's set, nothing is typed.
     static let needsPassword = SettingKey<Bool>("faceUnlock.needsPassword", default: false)
     /// How sure a match has to be, from 0 to 1.
     static let strictness = SettingKey<Double>("faceUnlock.strictness", default: 0.4)
-    /// The camera's ID; empty for the best one there is.
+    /// The ID of the camera for the setup; empty for the best one there is. The lock screen doesn't go by it.
     static let camera = SettingKey<String>("faceUnlock.camera", default: "")
     /// Whether to look when the display wakes up.
     static let scansOnWake = SettingKey<Bool>("faceUnlock.scansOnWake", default: true)

@@ -1,242 +1,237 @@
+// Darwin provides the user's home folder as the system knows it.
+import Darwin
 // Foundation provides Data and coding.
 import Foundation
-// LocalAuthentication keeps the Keychain from asking anything.
-import LocalAuthentication
 // Security provides the Keychain.
 import Security
-// os provides the lock for the test double.
-import os
 
-/// Keeps the password and the face. Everything here may block, so it's only used away from the main
-/// thread.
+/// Keeps the password and the face, always both together. Everything here may block, so it's only used away
+/// from the main thread.
 protocol FaceVault: Sendable {
-    /// Stores the password, replacing the old one.
-    /// - Parameter password: The password.
-    /// - Returns: Whether it worked.
-    func savePassword(_ password: SecretBytes) -> Bool
-    /// Reads the password. Only done inside the re-authorization window, right before it's typed.
-    func password() -> SecretBytes?
-    /// Stores the face, replacing the old one.
-    /// - Parameter template: The face.
-    /// - Returns: Whether it worked.
-    func saveTemplate(_ template: FaceTemplate) -> Bool
+    /// Whether this Mac can keep them safely.
+    var isSupported: Bool { get }
+    /// Stores both, replacing what was there.
+    /// - Parameters:
+    ///   - password: The password.
+    ///   - face: The face.
+    /// - Returns: Whether it worked. If not, nothing is left.
+    func save(password: SecretBytes, face: FaceTemplate) -> Bool
     /// Reads the face.
-    func template() -> FaceTemplate?
-    /// Whether either of them is there. Neither is read.
+    func face() -> FaceTemplate?
+    /// Reads the password. Only done inside the re-authorization window.
+    /// - Parameter face: The face it has to belong to.
+    /// - Returns: Nil when what's stored is gone, was changed or belongs to another face.
+    func password(for face: FaceTemplate) -> SecretBytes?
+    /// Whether anything is stored. It isn't read.
     func hasItems() -> Bool
-    /// Removes both.
+    /// Removes everything.
     /// - Returns: Whether nothing is left.
     func wipe() -> Bool
 }
 
-/// The login keychain. The items are for this app on this Mac only: they aren't synced, and another app
-/// that asks for them needs the user's permission.
-struct KeychainVault: FaceVault {
-    /// Where the items are, apart from everything else the app stores.
-    static let service = "io.github.zakiaminn.betternotchout.faceunlock"
-    /// The password's item.
-    private static let passwordAccount = "login"
-    /// The face's item.
-    private static let faceAccount = "face"
+/// The old calls that name one keychain file. Apple would rather have apps use the newer kind of keychain,
+/// but that one needs a developer certificate. The calls are behind a protocol, so that only this one place
+/// has to know that they're old.
+private protocol KeychainCalls: Sendable {
+    /// Opens a keychain file.
+    /// - Parameter path: Where it is.
+    /// - Returns: Nil when there's none.
+    func open(_ path: String) -> SecKeychain?
+    /// Lets macOS ask the user about keychains, or not.
+    /// - Parameter isAllowed: Which of the two.
+    /// - Returns: How it was before.
+    func letAsk(_ isAllowed: Bool) -> Bool
+}
 
-    /// What identifies an item.
-    /// - Parameter account: Which one.
-    private func query(_ account: String) -> [String: Any] {
-        // A password in the Keychain's sense.
-        [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: account, kSecAttrSynchronizable as String: false,
-        ]
+/// The calls themselves.
+private struct OldKeychainCalls: KeychainCalls {
+    /// Opens a keychain file.
+    @available(macOS, deprecated: 10.10)
+    func open(_ path: String) -> SecKeychain? {
+        // The result.
+        var keychain: SecKeychain?
+        // Opening always works, even without a file.
+        guard SecKeychainOpen(path, &keychain) == errSecSuccess else { return nil }
+        // So ask it something.
+        var status = SecKeychainStatus()
+        // There.
+        return SecKeychainGetStatus(keychain, &status) == errSecSuccess ? keychain : nil
     }
 
-    /// Replaces an item.
-    /// - Parameters:
-    ///   - data: What's in it.
-    ///   - account: Which one.
-    private func save(_ data: Data, _ account: String) -> Bool {
-        // Which one.
-        var item = query(account)
-        // The old one goes; there may be none.
-        SecItemDelete(item as CFDictionary)
-        // The content.
-        item[kSecValueData as String] = data
-        // Only on this Mac.
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        // What the user sees in Keychain Access.
-        item[kSecAttrLabel as String] = "BetterNotchOut Face Unlock"
-        // Stored.
-        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
-    }
-
-    /// Reads an item, and never asks the user for anything: nobody could answer while the Mac is locked.
-    /// - Parameter account: Which one.
-    private func read(_ account: String) -> Data? {
-        // Which one.
-        var query = query(account)
-        // Its content.
-        query[kSecReturnData as String] = true
-        // Only one.
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        // No questions.
-        let context = LAContext()
-        // None at all.
-        context.interactionNotAllowed = true
-        // Used for this one.
-        query[kSecUseAuthenticationContext as String] = context
-        // The answer.
-        var result: CFTypeRef?
-        // Found.
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
-        // As bytes.
-        return result as? Data
-    }
-
-    /// Stores the password.
-    func savePassword(_ password: SecretBytes) -> Bool {
-        // Nothing isn't a password.
-        guard !password.isEmpty else { return false }
-        // Copied for the Keychain.
-        var data = password.withBytes { Data($0) }
-        // And wiped again.
-        defer { data.resetBytes(in: 0..<data.count) }
-        // Stored.
-        return save(data, Self.passwordAccount)
-    }
-
-    /// Reads the password.
-    func password() -> SecretBytes? {
-        // As it's stored.
-        guard var data = read(Self.passwordAccount), !data.isEmpty else { return nil }
-        // Wiped after it's copied.
-        defer { data.resetBytes(in: 0..<data.count) }
-        // Into memory that's wiped after use.
-        return SecretBytes(data)
-    }
-
-    /// Stores the face.
-    func saveTemplate(_ template: FaceTemplate) -> Bool {
-        // As bytes.
-        guard let data = try? PropertyListEncoder().encode(template) else { return false }
-        // Stored.
-        return save(data, Self.faceAccount)
-    }
-
-    /// Reads the face.
-    func template() -> FaceTemplate? {
-        // As it's stored.
-        read(Self.faceAccount).flatMap { try? PropertyListDecoder().decode(FaceTemplate.self, from: $0) }
-    }
-
-    /// Whether either of them is there. Only their attributes are asked for, so nothing secret is read.
-    func hasItems() -> Bool {
-        // Either.
-        [Self.passwordAccount, Self.faceAccount].contains { account in
-            // Which item.
-            var query = query(account)
-            // Without its content.
-            query[kSecReturnAttributes as String] = true
-            // Never a dialog.
-            let context = LAContext()
-            // Not even for this.
-            context.interactionNotAllowed = true
-            // With the query.
-            query[kSecUseAuthenticationContext as String] = context
-            // What there is.
-            var result: CFTypeRef?
-            // Found.
-            return SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess
-        }
-    }
-
-    /// Removes both.
-    func wipe() -> Bool {
-        // Both are tried, whatever happens to the first.
-        let results = [Self.passwordAccount, Self.faceAccount].map { SecItemDelete(query($0) as CFDictionary) }
-        // Gone, or never there.
-        return results.allSatisfy { $0 == errSecSuccess || $0 == errSecItemNotFound }
+    /// Changes whether macOS may ask.
+    @available(macOS, deprecated: 10.10)
+    func letAsk(_ isAllowed: Bool) -> Bool {
+        // How it is.
+        var before: DarwinBoolean = true
+        // Read.
+        SecKeychainGetUserInteractionAllowed(&before)
+        // Changed.
+        SecKeychainSetUserInteractionAllowed(isAllowed)
+        // For later.
+        return before.boolValue
     }
 }
 
-/// Keeps both in memory, for tests and trial runs. It never touches the Keychain.
-final class MemoryFaceVault: FaceVault {
-    /// What's in it.
-    private struct Contents {
-        /// The password.
-        var password: [UInt8]?
-        /// The face.
-        var template: FaceTemplate?
-        /// How often the password was read.
-        var reads = 0
+/// The login keychain, with a single item in it that's encrypted for this Mac's chip.
+///
+/// Another app can't read the item without the user saying yes to macOS. It can replace the item as a whole,
+/// as any app of the user can, but then the user's password is gone along with the user's face.
+///
+/// The login keychain is named by its file. Otherwise macOS would write into whatever keychain is the
+/// default, and any program can change which one that is.
+struct KeychainVault: FaceVault {
+    /// The item's name within the app.
+    private static let account = "unlock"
+    /// One at a time, since whether macOS may ask is a setting of the whole app.
+    private static let turn = NSLock()
+    /// The old calls.
+    private static let calls: any KeychainCalls = OldKeychainCalls()
+
+    /// Where the item is, apart from everything else the app stores and from other builds of the app.
+    let service: String
+    /// The keychain's file.
+    let path: String
+    /// Makes the key.
+    let keys: any FaceKeyMaking
+
+    /// Creates it. Nothing is opened yet.
+    /// - Parameters:
+    ///   - service: Where the item is.
+    ///   - path: The keychain's file; nil for the login keychain.
+    ///   - keys: Makes the key.
+    init(
+        service: String = (Bundle.main.bundleIdentifier ?? "io.github.zakiaminn.betternotchout") + ".faceunlock",
+        path: String? = nil, keys: any FaceKeyMaking = ChipKeys()
+    ) {
+        // Kept.
+        (self.service, self.path, self.keys) = (service, path ?? Self.loginKeychain, keys)
     }
 
-    /// Behind a lock.
-    private let contents = OSAllocatedUnfairLock(initialState: Contents())
-
-    /// Starts empty.
-    init() {}
-
-    /// Whether there's a password.
-    var hasPassword: Bool {
-        // Looked up.
-        contents.withLock { $0.password != nil }
+    /// Where the login keychain is. The home folder comes from the user database and not from the
+    /// environment, which whoever starts the app can choose.
+    private static var loginKeychain: String {
+        // The user's entry.
+        let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir }.map { String(cString: $0) }
+        // Without one there's no such file, and nothing works.
+        return (home ?? "/var/empty") + "/Library/Keychains/login.keychain-db"
     }
 
-    /// How often the password was read.
-    var passwordReads: Int {
-        // Looked up.
-        contents.withLock { $0.reads }
+    /// Whether this Mac has the chip.
+    var isSupported: Bool { keys.isSupported }
+
+    /// What identifies the item.
+    private var query: [String: Any] {
+        // A password of ours that isn't synced.
+        [
+            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
+            kSecAttrAccount as String: Self.account, kSecAttrSynchronizable as String: false,
+        ]
     }
 
-    /// Stores the password.
-    func savePassword(_ password: SecretBytes) -> Bool {
-        // Copied.
-        let bytes = password.withBytes { Array($0) }
-        // Nothing isn't a password.
-        guard !bytes.isEmpty else { return false }
-        // Stored.
-        contents.withLock { $0.password = bytes }
-        // Always works.
-        return true
-    }
-
-    /// Reads the password.
-    func password() -> SecretBytes? {
-        // Looked up and counted.
-        contents.withLock { contents in
-            // Counted.
-            contents.reads += 1
-            // Its bytes.
-            return contents.password
+    /// Does something with the login keychain and nothing else.
+    /// - Parameters:
+    ///   - isAsking: Whether macOS may ask the user something, like for the keychain's password.
+    ///   - body: What to do.
+    /// - Returns: Nil when there's no such keychain.
+    private func withKeychain<Result>(isAsking: Bool, _ body: (SecKeychain) -> Result?) -> Result? {
+        // One at a time.
+        Self.turn.withLock {
+            // Nobody could answer while the Mac is locked.
+            let before = Self.calls.letAsk(isAsking)
+            // Afterwards it's as it was.
+            defer { _ = Self.calls.letAsk(before) }
+            // The file.
+            return Self.calls.open(path).flatMap(body)
         }
-        // In memory that's wiped after use.
-        .map { SecretBytes($0) }
     }
 
-    /// Stores the face.
-    func saveTemplate(_ template: FaceTemplate) -> Bool {
-        // Stored.
-        contents.withLock { $0.template = template }
-        // Always works.
-        return true
+    /// Reads the item, and never asks the user for anything.
+    private func read() -> SealedFace? {
+        // Quietly.
+        withKeychain(isAsking: false) { keychain in
+            // The item.
+            var query = query
+            // Only here.
+            query[kSecMatchSearchList as String] = [keychain]
+            // Its contents.
+            query[kSecReturnData as String] = true
+            // One.
+            query[kSecMatchLimit as String] = kSecMatchLimitOne
+            // The result.
+            var result: CFTypeRef?
+            // Look.
+            guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
+            // As it was stored. All of it is encrypted, so no copy of it has to be wiped.
+            return (result as? Data).flatMap { try? PropertyListDecoder().decode(SealedFace.self, from: $0) }
+        }
+    }
+
+    /// Stores both.
+    func save(password: SecretBytes, face: FaceTemplate) -> Bool {
+        // The old item goes first, whatever happens.
+        guard wipe() else { return false }
+        // Encrypted.
+        guard let sealed = try? SealedFace(password: password, template: face, keys: keys),
+            let data = try? PropertyListEncoder().encode(sealed)
+        else { return false }
+        // The user is here and can answer.
+        return withKeychain(isAsking: true) { keychain in
+            // The new item.
+            var item = query
+            // Here and nowhere else.
+            item[kSecUseKeychain as String] = keychain
+            // Its contents.
+            item[kSecValueData as String] = data
+            // What Keychain Access shows.
+            item[kSecAttrLabel as String] = "BetterNotchOut Face Unlock"
+            // Stored.
+            return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
+        } ?? false
     }
 
     /// Reads the face.
-    func template() -> FaceTemplate? {
-        // Looked up.
-        contents.withLock { $0.template }
+    func face() -> FaceTemplate? {
+        // Nil when it isn't what we wrote.
+        read().flatMap { try? $0.openFace(with: keys) }
     }
 
-    /// Whether either of them is there.
+    /// Reads the password.
+    func password(for face: FaceTemplate) -> SecretBytes? {
+        // The item as it is now, which may be another one than when the face was read.
+        guard let sealed = read(), let stored = try? sealed.openFace(with: keys), stored == face else { return nil }
+        // It belongs to this face.
+        return try? sealed.openPassword(with: keys)
+    }
+
+    /// Whether the item is there. Only its attributes are asked for, so nothing is read.
     func hasItems() -> Bool {
-        // Either.
-        contents.withLock { $0.password != nil || $0.template != nil }
+        // Quietly.
+        withKeychain(isAsking: false) { keychain in
+            // The item.
+            var query = query
+            // Only here.
+            query[kSecMatchSearchList as String] = [keychain]
+            // Without its contents.
+            query[kSecReturnAttributes as String] = true
+            // The result.
+            var result: CFTypeRef?
+            // There or not.
+            return SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess
+        } ?? false
     }
 
-    /// Removes both.
+    /// Removes the item.
     func wipe() -> Bool {
-        // Empty.
-        contents.withLock { $0 = Contents() }
-        // Always works.
-        return true
+        // The user asked for it and is here.
+        withKeychain(isAsking: true) { keychain in
+            // The item.
+            var query = query
+            // Only here.
+            query[kSecMatchSearchList as String] = [keychain]
+            // Gone.
+            let result = SecItemDelete(query as CFDictionary)
+            // Gone, or never there.
+            return result == errSecSuccess || result == errSecItemNotFound
+        } ?? false
     }
 }

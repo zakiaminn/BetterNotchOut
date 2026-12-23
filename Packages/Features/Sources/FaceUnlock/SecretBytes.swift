@@ -6,8 +6,8 @@ import Foundation
 /// A password in memory that can be wiped.
 ///
 /// A Swift `String` can't be: copies of it stay in memory until something else happens to be written
-/// there. This holds the password in one piece of memory that's never swapped to disk and is filled with
-/// zeros as soon as it's been used, or when the object goes away.
+/// there. This holds the password in memory pages of its own that are kept out of the swap file, and fills
+/// them with zeros as soon as the password has been used, or when the object goes away.
 ///
 /// The system's own functions (the password field, OpenDirectory, the keyboard events) make copies that
 /// nobody but macOS can wipe. The security notes say so.
@@ -16,7 +16,10 @@ final class SecretBytes: @unchecked Sendable {
     private let bytes: UnsafeMutableRawBufferPointer
     /// How many of them are the password; zero once it's wiped.
     private var count: Int
-    /// Guards both, since typing happens away from the main thread.
+    /// Whether macOS keeps the memory out of the swap file. If it doesn't, the swap file is at least always
+    /// encrypted.
+    private let isPinned: Bool
+    /// Guards the memory and the count, since typing happens away from the main thread.
     private let lock = NSLock()
 
     /// Whether there's nothing in it, or nothing any more.
@@ -25,15 +28,26 @@ final class SecretBytes: @unchecked Sendable {
         lock.withLock { count == 0 }
     }
 
-    /// Copies bytes into memory of its own.
-    /// - Parameter data: The password as UTF-8.
-    init(_ data: some Collection<UInt8>) {
-        // At least one byte, so there's always memory.
-        bytes = .allocate(byteCount: max(data.count, 1), alignment: 1)
+    /// Makes room, with nothing in it yet.
+    /// - Parameter length: How many bytes will fit.
+    private init(room length: Int) {
+        // The size of a memory page.
+        let page = Int(getpagesize())
+        // Whole pages, so nobody else's memory shares them: they're locked and unlocked as a whole.
+        bytes = .allocate(byteCount: (length / page + 1) * page, alignment: page)
         // Nothing left over from before.
         memset_s(bytes.baseAddress, bytes.count, 0, bytes.count)
-        // Never on disk.
-        mlock(bytes.baseAddress, bytes.count)
+        // Kept out of the swap file.
+        isPinned = mlock(bytes.baseAddress, bytes.count) == 0
+        // Empty.
+        count = 0
+    }
+
+    /// Copies bytes into memory of its own.
+    /// - Parameter data: The password as UTF-8.
+    convenience init(_ data: some Collection<UInt8>) {
+        // Enough for all of it.
+        self.init(room: data.count)
         // The password.
         bytes.copyBytes(from: data)
         // Its length.
@@ -43,8 +57,17 @@ final class SecretBytes: @unchecked Sendable {
     /// Copies what somebody typed.
     /// - Parameter text: The password.
     convenience init(typed text: String) {
-        // As UTF-8.
-        self.init(Array(text.utf8))
+        // Changeable, which `withUTF8` asks for. The letters themselves aren't copied by that.
+        var text = text
+        // Enough for all of it.
+        self.init(room: text.utf8.count)
+        // Read where the letters are, without an array in between that nobody would wipe.
+        text.withUTF8 { letters in
+            // The password.
+            bytes.copyMemory(from: UnsafeRawBufferPointer(letters))
+            // Its length.
+            count = letters.count
+        }
     }
 
     /// Wiped and given back.
@@ -52,7 +75,7 @@ final class SecretBytes: @unchecked Sendable {
         // Zeros.
         memset_s(bytes.baseAddress, bytes.count, 0, bytes.count)
         // May be swapped again.
-        munlock(bytes.baseAddress, bytes.count)
+        if isPinned { munlock(bytes.baseAddress, bytes.count) }
         // Given back.
         bytes.deallocate()
     }

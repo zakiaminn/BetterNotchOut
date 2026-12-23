@@ -1,5 +1,26 @@
 // SystemBridge provides the keys and the state of the login session.
 import SystemBridge
+// os provides the lock.
+import os
+
+/// Lets one password be typed, until somebody takes the permission back. Typing happens away from the main
+/// thread, so this is how it hears that the feature was turned off or that the display went dark.
+final class TypingPermit: Sendable {
+    /// Whether it still holds.
+    private let state = OSAllocatedUnfairLock(initialState: true)
+
+    /// Whether it still holds.
+    var isValid: Bool {
+        // Read safely.
+        state.withLock { $0 }
+    }
+
+    /// Takes it back, for good.
+    func revoke() {
+        // Not any more.
+        state.withLock { $0 = false }
+    }
+}
 
 /// Types the password into the real lock screen and nowhere else.
 struct PasswordTyper: Sendable {
@@ -15,6 +36,9 @@ struct PasswordTyper: Sendable {
 
     /// The most Delete presses before the password.
     static let mostDeletes = 40
+    /// How long to wait before Return. Keys arrive a moment after they're sent, and by then a lock screen that
+    /// was about to go away is gone.
+    static let breath: Duration = .milliseconds(40)
 
     /// The keyboard.
     let keys: any LockScreenTyping
@@ -28,7 +52,8 @@ struct PasswordTyper: Sendable {
     /// - Parameters:
     ///   - password: The password. It's wiped at the end, whatever happens.
     ///   - deletes: How many characters may be in the field already.
-    func type(_ password: SecretBytes, clearing deletes: Int) -> Result {
+    ///   - permit: Ends it from outside.
+    func type(_ password: SecretBytes, clearing deletes: Int, permit: TypingPermit) async -> Result {
         // Gone from memory afterwards.
         defer { password.wipe() }
         // Not allowed.
@@ -36,17 +61,30 @@ struct PasswordTyper: Sendable {
         // What's in the field already goes first.
         for _ in 0..<min(max(deletes, 0), Self.mostDeletes) {
             // Only there.
-            guard session.state().takesPassword, keys.pressDelete() else { return .interrupted }
+            guard mayType(permit), keys.pressDelete() else { return .interrupted }
         }
         // The password, piece by piece.
         let isTyped = password.forEachPiece(limit: LockScreenKeys.pieceLimit) { piece in
             // Only there.
-            session.state().takesPassword && keys.type(piece)
+            mayType(permit) && keys.type(piece)
         }
+        // Not needed any more, whatever comes next.
+        password.wipe()
+        // Stopped halfway.
+        guard isTyped else { return .interrupted }
+        // The keys arrive.
+        try? await Task.sleep(for: Self.breath)
         // Return, only there.
-        guard isTyped, session.state().takesPassword, keys.pressReturn() else { return .interrupted }
+        guard mayType(permit), keys.pressReturn() else { return .interrupted }
         // Done.
         return .typed
+    }
+
+    /// Whether the next key goes to the lock screen, and is still wanted.
+    /// - Parameter permit: Ends it from outside.
+    private func mayType(_ permit: TypingPermit) -> Bool {
+        // Both, asked right now.
+        permit.isValid && session.state().takesPassword
     }
 }
 

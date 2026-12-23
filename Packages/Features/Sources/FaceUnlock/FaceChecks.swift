@@ -83,6 +83,8 @@ struct AuthorizationWindow: Equatable {
 
     /// When it closes; nil when it was never opened.
     private(set) var end: ContinuousClock.Instant?
+    /// When the user confirmed.
+    private var opened: ContinuousClock.Instant?
 
     /// Opens it.
     /// - Parameters:
@@ -92,13 +94,22 @@ struct AuthorizationWindow: Equatable {
         // Between one day and the longest choice, whatever the settings say.
         let days = min(max(days, 1), Self.choices.max() ?? 1)
         // From now.
-        end = now + .seconds(days * 86_400)
+        (opened, end) = (now, now + .seconds(days * 86_400))
+    }
+
+    /// Keeps to a shorter choice at once. A longer one only counts after the next Touch ID.
+    /// - Parameter days: The choice now, in days.
+    mutating func limit(to days: Int) {
+        // Open.
+        guard let opened, let end else { return }
+        // Whichever is earlier.
+        self.end = min(end, opened + .seconds(max(days, 1) * 86_400))
     }
 
     /// Closes it.
     mutating func close() {
         // Never open.
-        end = nil
+        (opened, end) = (nil, nil)
     }
 
     /// Whether it's open.

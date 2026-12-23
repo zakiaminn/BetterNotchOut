@@ -13,11 +13,15 @@ import SystemBridge
 enum FaceUnlockState: Equatable {
     /// Nothing is stored.
     case notSetUp
+    /// This Mac has no Secure Enclave, or this macOS can't describe faces.
+    case unsupported
+    /// What's stored can't be read, or isn't what the setup stored.
+    case needsSetup
     /// The re-authorization window is closed.
     case needsConfirmation
-    /// The stored password didn't work.
+    /// It isn't certain that the stored password still works.
     case needsPassword
-    /// The stored face is gone, or macOS describes faces differently since an update.
+    /// macOS describes faces differently since an update.
     case needsFace
     /// The camera or typing isn't allowed.
     case needsPermission
@@ -44,6 +48,8 @@ final class FaceUnlockModel {
     /// Whether the Keychain holds something although nothing is set up, as after the app's settings were
     /// deleted. Then it can still be removed.
     var hasLeftovers = false
+    /// Whether this Mac and this macOS can do it at all. Looked up when Settings shows it.
+    var isSupported = true
     /// The scan, while there is one.
     var phase = Phase.looking
 }
@@ -66,6 +72,12 @@ struct FaceUnlockParts {
     /// Whether macOS can compute the numbers that describe a face.
     var printing: @MainActor () -> BridgeAvailability
 
+    /// Whether this Mac can keep a password safely and this macOS can describe faces.
+    var isSupported: Bool {
+        // Both.
+        vault.isSupported && printing().isAvailable
+    }
+
     /// The real ones. Making them does nothing yet.
     static func system() -> FaceUnlockParts {
         // The Keychain, OpenDirectory, Touch ID, the camera and the keyboard.
@@ -84,6 +96,10 @@ struct FaceUnlockTiming {
     var quietAfterLock: Duration = .seconds(3)
     /// From the typed password to the unlocked Mac.
     var unlockLength: Duration = .seconds(4)
+    /// How long typing may take on top of that.
+    var typingLength: Duration = .seconds(1)
+    /// Until our own keys have arrived and been counted.
+    var keyDelay: Duration = .milliseconds(150)
     /// How long the island says that it wasn't sure.
     var messageLength: Duration = .milliseconds(1400)
 }
@@ -146,10 +162,18 @@ final class FaceUnlockFeature: Feature {
     private var refusals = 0
     /// Whether the password was typed since the Mac was locked. It's typed once.
     private(set) var hasTyped = false
+    /// Lets the password be typed; taken back when something ends it.
+    private var permit: TypingPermit?
+    /// What will show whether the typed password worked, from the first key until the Mac is unlocked.
+    private var proof: Proof?
     /// How many keys had been pressed when the Mac was locked.
     private var keysAtLock: UInt32 = 0
     /// How many had been pressed when the scan began.
     private var keysAtScan: UInt32 = 0
+    /// How many more don't count as typing during this scan.
+    private var keySlack: UInt32 = 0
+    /// Whether the running scan compared a face.
+    private var hasSeenSomebody = false
     /// Whether the user was told that something is missing. Once is enough.
     private var hasReminded = false
     /// The running scan.
@@ -166,10 +190,26 @@ final class FaceUnlockFeature: Feature {
     private let alarm = DeadlineAlarm()
     /// Notices that typing didn't unlock the Mac.
     private let unlockAlarm = DeadlineAlarm()
-    /// Whether the last scan found no face to compare with.
-    private var isFaceUnusable = false
+    /// What was wrong with the things that are stored, the last time they were used.
+    private var trouble: Trouble?
     /// The setup window.
     private var setupToken: ResourceLedger.Token?
+
+    /// What can be wrong with the things that are stored.
+    private enum Trouble {
+        /// The face was computed in a way this macOS doesn't use any more.
+        case face
+        /// Nothing can be read, or somebody changed it.
+        case everything
+    }
+
+    /// Shows whether the typed password is what unlocked the Mac.
+    private struct Proof {
+        /// When typing began.
+        let began: ContinuousClock.Instant
+        /// How many keys had been pressed shortly after Return; nil until then.
+        var keys: UInt32?
+    }
 
     /// Creates the feature with the real camera and Keychain.
     /// - Parameter context: What the app lends us.
@@ -231,6 +271,8 @@ final class FaceUnlockFeature: Feature {
     func stop() async {
         // The window closes with the feature.
         authorization.close()
+        // Not one more key.
+        permit?.revoke()
         // The camera, the light, the watchers and the setup.
         context.resources.releaseAll()
         // The island.
@@ -249,6 +291,8 @@ final class FaceUnlockFeature: Feature {
     func updateState() {
         // The settings.
         let settings = context.settings
+        // A shorter window counts at once.
+        authorization.limit(to: settings[FaceUnlockSettings.authorizationDays])
         // Whether the window is open.
         let isOpen = authorization.isOpen(at: .now)
         // Both permissions.
@@ -258,10 +302,16 @@ final class FaceUnlockFeature: Feature {
             if !settings[FaceUnlockSettings.isSetUp] {
                 // Everything.
                 .notSetUp
+            } else if !parts.isSupported {
+                // Another Mac, or another macOS.
+                .unsupported
+            } else if trouble == .everything {
+                // Everything, again.
+                .needsSetup
             } else if settings[FaceUnlockSettings.needsPassword] {
                 // The right password.
                 .needsPassword
-            } else if isFaceUnusable {
+            } else if trouble == .face {
                 // A new scan.
                 .needsFace
             } else if !isAllowed {
@@ -301,6 +351,8 @@ final class FaceUnlockFeature: Feature {
         authorization.open(days: context.settings[FaceUnlockSettings.authorizationDays], at: .now)
         // The next time it closes is news again.
         hasReminded = false
+        // What couldn't be read is tried again.
+        if trouble == .everything { trouble = nil }
         // Ready, perhaps.
         updateState()
     }
@@ -313,20 +365,12 @@ final class FaceUnlockFeature: Feature {
         endScan()
         // Nor later.
         authorization.close()
-        // The Keychain may take a moment.
-        let vault = parts.vault
-        // Both items.
-        let isGone = await Task.detached { vault.wipe() }.value
+        // The Keychain, and what the settings say about it.
+        let isGone = await Self.removeStored(from: parts.vault, settings: context.settings)
         // Nothing there, or still something.
         model.hasLeftovers = !isGone
-        // As at the beginning.
-        context.settings[FaceUnlockSettings.isSetUp] = false
-        // No face to be unusable.
-        isFaceUnusable = false
-        // Nothing to check.
-        context.settings[FaceUnlockSettings.needsPassword] = false
-        // The other features come back.
-        if OnlyFeature.id(in: context.settings) == Self.id { context.settings.reset(OnlyFeature.key) }
+        // Nothing to be wrong.
+        trouble = nil
         // Not set up.
         updateState()
         // Noted, without what it was.
@@ -335,8 +379,29 @@ final class FaceUnlockFeature: Feature {
         return isGone
     }
 
-    /// Looks whether something is left in the Keychain that nobody knows about. Nothing is read.
+    /// Removes what's stored. This works while Face Unlock is off, too.
+    /// - Parameters:
+    ///   - vault: Where it's stored.
+    ///   - settings: The settings.
+    /// - Returns: Whether nothing is left.
+    static func removeStored(from vault: any FaceVault, settings: SettingsStore) async -> Bool {
+        // The Keychain may take a moment.
+        let isGone = await Task.detached { vault.wipe() }.value
+        // As at the beginning.
+        settings[FaceUnlockSettings.isSetUp] = false
+        // Nothing to check.
+        settings[FaceUnlockSettings.needsPassword] = false
+        // The other features come back.
+        if OnlyFeature.id(in: settings) == id { settings.reset(OnlyFeature.key) }
+        // Whether it worked.
+        return isGone
+    }
+
+    /// Looks whether something is left in the Keychain that nobody knows about, and whether this Mac can do
+    /// it at all. Nothing is read.
     func lookForLeftovers() async {
+        // The chip and Vision.
+        model.isSupported = parts.isSupported
         // The Keychain may take a moment.
         let vault = parts.vault
         // Only whether there's something.
@@ -367,7 +432,7 @@ final class FaceUnlockFeature: Feature {
         // Unlocked, by whomever.
         case .unlocked:
             // It worked, if it was us.
-            unlockAlarm.cancel()
+            settleProof()
             // Nothing to look for.
             endScan()
             // Nor to wait for.
@@ -398,15 +463,15 @@ final class FaceUnlockFeature: Feature {
 
     /// Whether a scan may start now.
     private func canScan() -> Bool {
-        // The window and the permissions as they are now.
+        // The window, the permissions and what this macOS can do, as they are now.
         updateState()
         // Everything has to be in order.
         guard model.state == .ready, context.screenLock.isLocked, !context.screenLock.isDisplayAsleep,
             !context.screenLock.isSaverOn, !hasTyped, scanToken == nil, scans < Self.mostScans,
             refusals < Self.mostRefusals, let lockedAt, ContinuousClock.now - lockedAt >= timing.quietAfterLock
         else { return false }
-        // macOS can still compute faces.
-        return parts.printing().isAvailable
+        // Any program can announce a lock, so the window server is asked as well.
+        return parts.session.state().isLocked
     }
 
     // MARK: Key presses
@@ -442,8 +507,8 @@ final class FaceUnlockFeature: Feature {
             at: ProcessInfo.processInfo.systemUptime)
         // Each of them.
         switch verdict {
-        // One key: look.
-        case .scan: scan()
+        // One key: look. If it's the first letter of the password, the second one ends it.
+        case .scan: scan(slack: 1)
         // The user types the password: get out of the way.
         case .typing: endScan()
         // Nothing.
@@ -456,13 +521,17 @@ final class FaceUnlockFeature: Feature {
     // MARK: Scanning
 
     /// Turns the camera on and looks for the user.
-    func scan() {
+    /// - Parameter slack: How many keys may still come without being taken for typing. After a key press
+    ///   somebody may press it once more.
+    func scan(slack: UInt32 = 0) {
         // Only when everything is in order.
         guard canScan() else { return }
         // Counted.
         scans += 1
         // Keys that come after this are somebody typing.
-        keysAtScan = parts.keys.keys()
+        (keysAtScan, keySlack) = (parts.keys.keys(), slack)
+        // Nobody yet.
+        hasSeenSomebody = false
         // Shown.
         model.phase = .looking
         // On the lock screen.
@@ -479,18 +548,22 @@ final class FaceUnlockFeature: Feature {
         // The Keychain may take a moment.
         let vault = parts.vault
         // The user's face. It's in memory during the scan only.
-        let template = await Task.detached { vault.template() }.value
+        let template = await Task.detached { vault.face() }.value
         // Ended meanwhile.
         guard !Task.isCancelled else { return }
         // Nothing to compare with.
-        guard let template else { return finishScan(.failed(.outdated)) }
-        // On.
-        let samples = await parts.camera.start(
-            id: context.settings[FaceUnlockSettings.camera], ratesQuality: false)
+        guard let template else {
+            // Settings says so, and everything has to be set up again.
+            trouble = .everything
+            // Over.
+            return finishScan(.failed(.outdated), face: nil)
+        }
+        // The camera from the setup, or the Mac's own.
+        let samples = await parts.camera.start(.scan(template.camera), ratesQuality: false)
         // Ended meanwhile.
         guard !Task.isCancelled else { return parts.camera.stop() }
         // No camera.
-        guard let samples else { return finishScan(.failed(.nobody)) }
+        guard let samples else { return finishScan(.failed(.nobody), face: nil) }
         // From nothing.
         var scan = FaceScan(template: template, threshold: threshold)
         // A camera that never sends a frame ends too.
@@ -509,6 +582,8 @@ final class FaceUnlockFeature: Feature {
             if sample.brightness < Self.dark { light() }
             // Looked at.
             let step = scan.take(sample)
+            // Somebody is there.
+            hasSeenSomebody = scan.sawFace
             // Sure, one way or the other.
             if step != .looking, step != .matched { break }
         }
@@ -517,36 +592,39 @@ final class FaceUnlockFeature: Feature {
         // Too few frames.
         scan.end()
         // What came out.
-        finishScan(scan.step)
+        finishScan(scan.step, face: template)
     }
 
-    /// Whether somebody types while the camera looks. One key more than at the beginning may be the second
-    /// half of what started the scan.
+    /// Whether somebody types while the camera looks.
     private func isTyping() -> Bool {
-        // Two or more.
-        parts.keys.keys() &- keysAtScan > 1
+        // More than what doesn't count.
+        parts.keys.keys() &- keysAtScan > keySlack
     }
 
     /// Ends a scan with its result.
-    /// - Parameter step: The result.
-    private func finishScan(_ step: FaceScan.Step) {
+    /// - Parameters:
+    ///   - step: The result.
+    ///   - face: The face it was compared with; nil if there was none.
+    private func finishScan(_ step: FaceScan.Step, face: FaceTemplate?) {
         // The camera and the light go off first.
         parts.camera.stop()
         // The light would be in the way.
         endLight()
         // It was the user.
-        if step == .passed {
+        if step == .passed, let face {
             // Said.
             model.phase = .recognized
             // And unlocked; the task goes on.
-            context.resources.task { [weak self] in await self?.unlock() }
+            context.resources.task { [weak self] in await self?.unlock(with: face) }
         } else {
             // Said.
             model.phase = .unsure
             // Somebody was there who isn't the user, or didn't look alive.
             if step != .failed(.nobody) { refusals += 1 }
             // Nothing to compare with, now or later.
-            if step == .failed(.outdated) { isFaceUnusable = true }
+            if step == .failed(.outdated), trouble == nil { trouble = .face }
+            // Settings says so.
+            updateState()
             // The island's message stays for a moment.
             alarm.arm(at: .now + timing.messageLength) { [weak self] in self?.hideActivity() }
         }
@@ -558,10 +636,14 @@ final class FaceUnlockFeature: Feature {
         scanToken = nil
     }
 
-    /// Ends a running scan without a result.
+    /// Ends a running scan without a result, and typing as well.
     private func endScan() {
         // And one that was about to start.
         alarm.cancel()
+        // Not one more key.
+        permit?.revoke()
+        // Whoever was looked at had a try. Otherwise nobody would run out of them.
+        if scanToken != nil, hasSeenSomebody { refusals += 1 }
         // The task.
         if let scanToken { context.resources.release(scanToken) }
         // Forgotten.
@@ -576,51 +658,112 @@ final class FaceUnlockFeature: Feature {
 
     // MARK: Unlocking
 
-    /// Reads the password and types it into the lock screen, once.
-    private func unlock() async {
-        // Everything has to be in order, again.
+    /// Whether the password may be read and typed right now: the window is open, nobody types, and the lock
+    /// screen has the keyboard.
+    private func mayUnlock() -> Bool {
+        // The window as it is now.
         updateState()
-        // The window is open, the lock screen has the keyboard, and it's the first time.
-        guard model.state == .ready, context.screenLock.isLocked, !hasTyped, !isTyping(),
-            parts.session.state().takesPassword
-        else { return hideActivity() }
+        // All of it.
+        return !Task.isCancelled && model.state == .ready && context.screenLock.isLocked && !isTyping()
+            && parts.session.state().takesPassword
+    }
+
+    /// Reads the password and types it into the lock screen, once.
+    /// - Parameter face: The face that was recognized. The password has to belong to it.
+    private func unlock(with face: FaceTemplate) async {
+        // For the first time, and everything is in order.
+        guard !hasTyped, mayUnlock() else { return hideActivity() }
         // Never again for this lock, whatever happens now.
         hasTyped = true
+        // Until somebody takes it back.
+        let permit = TypingPermit()
+        // So that it can be.
+        self.permit = permit
         // No key press starts anything.
         stopWatchingKeys()
         // What may be in the field: everything typed since the lock, and one for the key that shows it.
         let deletes = Int(min(parts.keys.keys() &- keysAtLock, UInt32(PasswordTyper.mostDeletes))) + 1
         // The Keychain and the keyboard are used away from the main thread.
         let vault = parts.vault
+        // Read right before it's typed, and only if it still belongs to this face.
+        let password = await Task.detached(priority: .userInitiated) { vault.password(for: face) }.value
+        // It's gone, or somebody changed what's stored.
+        guard let password else {
+            // Settings says so.
+            trouble = .everything
+            // Shown there.
+            updateState()
+            // Noted.
+            context.logger.notice("face unlock paused: what's stored can't be used")
+            // Nothing to wait for.
+            return hideActivity()
+        }
+        // The Keychain took a moment, so everything is looked at again.
+        guard permit.isValid, mayUnlock() else {
+            // Not needed.
+            password.wipe()
+            // Nothing to wait for.
+            return hideActivity()
+        }
+        // Until it's shown to work, it counts as wrong, also if the app or the Mac goes down now.
+        context.settings[FaceUnlockSettings.needsPassword] = true
+        // What will show it.
+        proof = Proof(began: .now)
         // Types only into the lock screen.
         let typer = PasswordTyper(keys: parts.keys, session: parts.session)
-        // Read, typed and wiped in one go.
-        let result = await Task.detached(priority: .userInitiated) { () -> PasswordTyper.Result? in
-            // Read right before it's typed.
-            vault.password().map { typer.type($0, clearing: deletes) }
+        // Typed and wiped.
+        let result = await Task.detached(priority: .userInitiated) {
+            // Away from the main thread.
+            await typer.type(password, clearing: deletes, permit: permit)
         }.value
         // Noted, without how long it was.
         context.logger.info("face unlock typed: \(String(describing: result), privacy: .public)")
-        // Nothing stored after all, or nothing typed.
+        // Return wasn't pressed, so nothing was tried.
         guard result == .typed else {
-            // The Keychain has no password, so Settings should say so.
-            if result == nil { context.settings[FaceUnlockSettings.needsPassword] = true }
-            // Shown there.
+            // Nothing to show.
+            proof = nil
+            // As before.
+            context.settings[FaceUnlockSettings.needsPassword] = false
+            // Shown in Settings.
             updateState()
             // Nothing to wait for.
             return hideActivity()
         }
-        // The Mac should be unlocked in a moment.
+        // The Mac should be unlocked in a moment. It may be already.
+        guard proof != nil else { return }
+        // If not, it was wrong.
         unlockAlarm.arm(at: .now + timing.unlockLength) { [weak self] in self?.passwordFailed() }
+        // Until our own keys have arrived.
+        try? await Task.sleep(for: timing.keyDelay)
+        // Any key after this is the user's.
+        proof?.keys = parts.keys.keys()
+    }
+
+    /// The Mac was unlocked: was it the password that was typed?
+    ///
+    /// Only an unlock within a few seconds counts, without a key pressed in between. Whoever unlocks the Mac
+    /// by hand after a wrong password would hide otherwise that it was wrong, and it would be typed again
+    /// at every lock. A finger on the sensor in those seconds can't be told apart.
+    private func settleProof() {
+        // Nothing to notice any more.
+        unlockAlarm.cancel()
+        // Something was typed.
+        guard let proof else { return }
+        // Settled, one way or the other.
+        self.proof = nil
+        // Soon enough.
+        let isSoon = ContinuousClock.now - proof.began <= timing.unlockLength + timing.typingLength
+        // Nobody pressed a key. An unlock right after Return leaves no time for one.
+        let isAlone = proof.keys.map { $0 == parts.keys.keys() } ?? true
+        // It works.
+        if isSoon, isAlone { context.settings[FaceUnlockSettings.needsPassword] = false }
     }
 
     /// The Mac is still locked after the password was typed: it's probably an old one. It isn't typed
-    /// again before the user checked it, so Face Unlock can never lock an account by trying.
+    /// again before the user checked it.
     private func passwordFailed() {
-        // It is locked.
-        guard context.screenLock.isLocked else { return }
-        // Remembered, also after a restart.
-        context.settings[FaceUnlockSettings.needsPassword] = true
+        // Not proven, whatever unlocks the Mac later.
+        proof = nil
         // Shown in Settings.
         updateState()
         // Gone from the island.
@@ -685,11 +828,13 @@ final class FaceUnlockFeature: Feature {
             // The window closed.
             case .needsConfirmation: String(localized: "Face Unlock is waiting for Touch ID", bundle: .module)
             // The password didn't work.
-            case .needsPassword: String(localized: "Face Unlock needs your new password", bundle: .module)
+            case .needsPassword: String(localized: "Face Unlock needs your password again", bundle: .module)
             // The face is of no use.
             case .needsFace: String(localized: "Face Unlock has to scan your face again", bundle: .module)
+            // Nothing can be read.
+            case .needsSetup: String(localized: "Face Unlock has to be set up again", bundle: .module)
             // Nothing to say.
-            case .notSetUp, .needsPermission, .ready: nil
+            case .notSetUp, .unsupported, .needsPermission, .ready: nil
             }
         // Nothing, or it was said before.
         guard let title, !hasReminded else { return }
@@ -729,7 +874,8 @@ final class FaceUnlockFeature: Feature {
         setupToken = nil
     }
 
-    /// Stores what the setup found out.
+    /// Stores what the setup found out. If only one of the two is new, the other one is read and both are
+    /// stored again together. The user has just confirmed with Touch ID.
     /// - Parameters:
     ///   - password: The checked password; nil when it didn't change.
     ///   - template: The face; nil when it didn't change.
@@ -737,16 +883,22 @@ final class FaceUnlockFeature: Feature {
     func store(password: SecretBytes?, template: FaceTemplate?) async -> Bool {
         // The Keychain may take a moment.
         let vault = parts.vault
-        // Whether there was a password before.
-        let wasSetUp = context.settings[FaceUnlockSettings.isSetUp]
-        // Both, or what there is.
+        // The password is only read inside the window.
+        let mayRead = authorization.isOpen(at: .now)
+        // Both together.
         let isStored = await Task.detached {
-            // The new password, or the one that's there.
-            let hasPassword = password.map { vault.savePassword($0) } ?? wasSetUp
-            // The new face, or the one that's there.
-            let hasFace = template.map { vault.saveTemplate($0) } ?? (vault.template() != nil)
-            // Both worked.
-            return hasPassword && hasFace
+            // Both are new.
+            if let password, let template { return vault.save(password: password, face: template) }
+            // The face that's there.
+            guard let face = vault.face() else { return false }
+            // Only the password is new.
+            if let password { return vault.save(password: password, face: face) }
+            // Only the face is new.
+            guard mayRead, let template, let old = vault.password(for: face) else { return false }
+            // Not needed afterwards.
+            defer { old.wipe() }
+            // The old password with the new face.
+            return vault.save(password: old, face: template)
         }.value
         // Half a setup is none.
         guard isStored else {
@@ -757,8 +909,8 @@ final class FaceUnlockFeature: Feature {
         }
         // The password was checked a moment ago.
         if password != nil { context.settings[FaceUnlockSettings.needsPassword] = false }
-        // The face is new.
-        if template != nil { isFaceUnusable = false }
+        // Both were stored a moment ago, and a new face fits this macOS.
+        if template != nil || trouble == .everything { trouble = nil }
         // Stored.
         context.settings[FaceUnlockSettings.isSetUp] = true
         // Ready, perhaps.

@@ -1,16 +1,58 @@
 // AVFoundation provides the camera.
 import AVFoundation
+// CoreAudio provides the names of the ways a device can be attached; cameras use the same ones.
+import CoreAudio
 // NotchKit provides the note that this app uses the camera, and the permission check.
 import NotchKit
 // QuartzCore provides layers.
 import QuartzCore
 
-/// A camera the user can choose.
-struct FaceCameraChoice: Identifiable, Equatable, Sendable {
-    /// Its ID, which stays the same.
-    let id: String
+/// A camera that may be used.
+struct FaceCameraChoice: Equatable, Sendable {
+    /// Which one it is.
+    let id: FaceCameraID
     /// Its name.
     let name: String
+    /// Whether it's built into this Mac. Nobody can unplug that one and put something else there.
+    let isOwn: Bool
+
+    /// Whether a camera is a real one that's wired to this Mac.
+    ///
+    /// Cameras made of software and phones aren't: a program or somebody else decides what they show.
+    /// - Parameters:
+    ///   - transport: How it's attached.
+    ///   - isPhone: Whether it's an iPhone or iPad.
+    static func isTrusted(transport: UInt32, isPhone: Bool) -> Bool {
+        // The ways that need a wire.
+        let wires = [
+            kAudioDeviceTransportTypeBuiltIn, kAudioDeviceTransportTypeUSB, kAudioDeviceTransportTypePCI,
+            kAudioDeviceTransportTypeThunderbolt,
+        ]
+        // One of them.
+        return !isPhone && wires.contains(transport)
+    }
+}
+
+/// Which camera to turn on.
+enum FaceCameraWish: Equatable, Sendable {
+    /// For the setup: the one the user chose, by its ID, or the best one if that's empty or not there.
+    case setup(String)
+    /// For the lock screen: the one from the setup, or else the Mac's own. Never any other.
+    case scan(FaceCameraID)
+
+    /// The camera that fits.
+    /// - Parameter choices: The cameras that work right now.
+    func pick(from choices: [FaceCameraChoice]) -> FaceCameraChoice? {
+        // The Mac's own, unless the lid is closed.
+        let own = choices.first(where: \.isOwn)
+        // Whatever it's for.
+        switch self {
+        // The chosen one, or the Mac's own, or any.
+        case .setup(let device): return choices.first { $0.id.device == device } ?? own ?? choices.first
+        // The known one, or the Mac's own.
+        case .scan(let id): return choices.first { $0.id == id } ?? own
+        }
+    }
 }
 
 /// Something that looks at faces.
@@ -18,19 +60,21 @@ struct FaceCameraChoice: Identifiable, Equatable, Sendable {
 protocol FaceCamera: AnyObject {
     /// What it sees, for the setup.
     var previewLayer: CALayer? { get }
+    /// The camera that's on; nil while none is.
+    var current: FaceCameraID? { get }
     /// The cameras there are.
     func choices() -> [FaceCameraChoice]
     /// Turns a camera on.
     /// - Parameters:
-    ///   - id: Which one; empty for the best one there is.
+    ///   - wish: Which one.
     ///   - ratesQuality: Whether to rate how sharp faces are.
     /// - Returns: One sample per frame until `stop()`; nil when there's no camera or no permission.
-    func start(id: String, ratesQuality: Bool) async -> AsyncStream<FaceSample>?
+    func start(_ wish: FaceCameraWish, ratesQuality: Bool) async -> AsyncStream<FaceSample>?
     /// Turns it off.
     func stop()
 }
 
-/// The Mac's own camera, or one that's plugged in. An iPhone isn't used: it isn't always the user's desk.
+/// The Mac's own camera, or one that's plugged in. Neither an iPhone nor a camera made of software is used.
 @MainActor
 final class SystemFaceCamera: FaceCamera {
     /// The running session.
@@ -42,43 +86,63 @@ final class SystemFaceCamera: FaceCamera {
     /// Where the camera is started and stopped, since both take a while.
     private let queue = DispatchQueue(label: "betternotchout.face-camera")
 
+    /// The camera that's on.
+    private(set) var current: FaceCameraID?
+
     /// What it sees.
     var previewLayer: CALayer? { preview }
 
     /// Creates it. The camera stays off.
     init() {}
 
-    /// All cameras.
+    /// All cameras that may be used.
     private static func devices() -> [AVCaptureDevice] {
         // Built in, or plugged in.
         AVCaptureDevice.DiscoverySession(
             deviceTypes: [.builtInWideAngleCamera, .external], mediaType: .video, position: .unspecified
-        ).devices
+        ).devices.filter { device in
+            // Real ones.
+            FaceCameraChoice.isTrusted(
+                transport: UInt32(bitPattern: device.transportType), isPhone: device.isContinuityCamera)
+        }
+    }
+
+    /// Describes a camera.
+    /// - Parameter device: The camera.
+    private static func choice(_ device: AVCaptureDevice) -> FaceCameraChoice {
+        // Built into this Mac, by its type and by how it's attached.
+        let isOwn =
+            device.deviceType == .builtInWideAngleCamera
+            && UInt32(bitPattern: device.transportType) == kAudioDeviceTransportTypeBuiltIn
+        // Its names.
+        return FaceCameraChoice(
+            id: FaceCameraID(device: device.uniqueID, model: device.modelID), name: device.localizedName, isOwn: isOwn)
     }
 
     /// The cameras there are.
     func choices() -> [FaceCameraChoice] {
-        // Names and IDs.
-        Self.devices().map { FaceCameraChoice(id: $0.uniqueID, name: $0.localizedName) }
+        // Described.
+        Self.devices().map(Self.choice)
     }
 
     /// The camera to use.
-    /// - Parameter id: Which one; empty for the best one there is.
-    private static func device(_ id: String) -> AVCaptureDevice? {
+    /// - Parameter wish: Which one.
+    private static func device(_ wish: FaceCameraWish) -> AVCaptureDevice? {
         // All that work right now. The built-in one is suspended while the lid is closed.
         let devices = devices().filter { !$0.isSuspended }
-        // The chosen one, or the built-in one, or any.
-        return devices.first { $0.uniqueID == id } ?? devices.first { $0.deviceType == .builtInWideAngleCamera }
-            ?? devices.first
+        // The one that fits.
+        guard let choice = wish.pick(from: devices.map(Self.choice)) else { return nil }
+        // Found again.
+        return devices.first { $0.uniqueID == choice.id.device }
     }
 
     /// Turns a camera on.
-    func start(id: String, ratesQuality: Bool) async -> AsyncStream<FaceSample>? {
+    func start(_ wish: FaceCameraWish, ratesQuality: Bool) async -> AsyncStream<FaceSample>? {
         // One at a time.
         stop()
         // Allowed, and there's a camera.
         guard UsageReason.isDeclared(UsageReason.camera),
-            AVCaptureDevice.authorizationStatus(for: .video) == .authorized, let device = Self.device(id),
+            AVCaptureDevice.authorizationStatus(for: .video) == .authorized, let device = Self.device(wish),
             let input = try? AVCaptureDeviceInput(device: device)
         else { return nil }
         // A new session.
@@ -111,6 +175,8 @@ final class SystemFaceCamera: FaceCamera {
         preview.videoGravity = .resizeAspectFill
         // Kept until `stop()`.
         (self.session, self.receiver, self.preview) = (session, receiver, preview)
+        // Which one it is.
+        current = Self.choice(device).id
         // Camera Guard should know it's us.
         OwnCameraUse.shared.begin()
         // Off the main thread.
@@ -132,7 +198,7 @@ final class SystemFaceCamera: FaceCamera {
         // Off.
         queue.async { box.session.stopRunning() }
         // Forgotten.
-        (self.session, self.receiver, self.preview) = (nil, nil, nil)
+        (self.session, self.receiver, self.preview, current) = (nil, nil, nil, nil)
         // Not us any more.
         OwnCameraUse.shared.end()
     }

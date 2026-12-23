@@ -178,6 +178,9 @@ public final class ScreenLock {
         // Each one changes one thing.
         switch event {
         case .locked:
+            // Said twice. A check that's running goes on: somebody who repeats an untrue announcement all the
+            // time must not keep it from ending.
+            guard !isLocked else { return }
             // Careful at once.
             setLocked(true)
             // An announcement that wasn't true is taken back.

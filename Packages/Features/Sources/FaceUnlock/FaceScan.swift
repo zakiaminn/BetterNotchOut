@@ -88,6 +88,8 @@ enum FaceLiveness {
     static let open = 0.8
     /// The shortest and longest a blink takes, from open to open, in seconds.
     static let blink = 0.06...0.8
+    /// How many frames in a row have to show closed eyes. A single one can be a wrong measurement.
+    static let closedNeeded = 2
     /// How far the head may move during a blink, in radians. A photo that's bent moves more.
     static let steady = 0.14
     /// How far a head has to turn, in radians: about twelve degrees.
@@ -95,6 +97,11 @@ enum FaceLiveness {
     /// How far the nose has to move with it and in the same direction, in distances between the eyes, for
     /// each radian. In stock pictures it's about 0.4; in a flat picture that's turned it's about 0.
     static let parallax = 0.25
+    /// How far a head can turn from one frame to the next, in radians. Two photos that take turns jump
+    /// further.
+    static let turnStep = 0.12
+    /// How many frames have to show the head halfway.
+    static let halfwayNeeded = 2
     /// How much less similar a face with closed eyes may be.
     static let blinkTolerance = 0.12
 
@@ -107,7 +114,7 @@ enum FaceLiveness {
         hasBlink(track, threshold: threshold) || hasTurn(track.entries, threshold: threshold)
     }
 
-    /// Whether the eyes closed and opened again while the head stayed still.
+    /// Whether the eyes closed and opened again while the head stayed still the whole time.
     /// - Parameters:
     ///   - track: The frames.
     ///   - threshold: The similarity a frame needs to count.
@@ -130,15 +137,17 @@ enum FaceLiveness {
             // Open, and the user's.
             if eyes >= usual * open, entry.similarity >= threshold {
                 // They were closed in between.
-                if closedFrames > 0, let before, blink.contains(entry.time - before.time), isSteady(before, entry) {
+                if closedFrames >= closedNeeded, let before, blink.contains(entry.time - before.time),
+                    isSteady(before, entry)
+                {
                     // A blink.
                     return true
                 }
                 // This is the new beginning.
                 (before, closedFrames) = (entry, 0)
             } else if eyes <= usual * closed, entry.similarity >= threshold - blinkTolerance {
-                // Closed, and still the user's.
-                closedFrames += 1
+                // Closed, and still the user's. A head that isn't where it was starts over.
+                if let before, isSteady(before, entry) { closedFrames += 1 } else { (before, closedFrames) = (nil, 0) }
             } else if entry.similarity < threshold - blinkTolerance {
                 // Somebody else's.
                 (before, closedFrames) = (nil, 0)
@@ -148,18 +157,39 @@ enum FaceLiveness {
         return false
     }
 
-    /// Whether the head turned, with the nose moving in front of the eyes.
+    /// Whether the head turned without a jump, with the nose moving in front of the eyes.
     /// - Parameters:
     ///   - entries: The frames.
     ///   - threshold: The similarity a frame needs to count.
     static func hasTurn(_ entries: [FaceTrack.Entry], threshold: Double) -> Bool {
-        // Only frames that show the user, with a nose.
-        let seen = entries.compactMap { entry -> (yaw: Double, nose: Double)? in
-            // Both.
-            guard entry.similarity >= threshold, let nose = entry.face.noseOffset else { return nil }
+        // The frames since the last jump.
+        var run: [(yaw: Double, nose: Double)] = []
+        // The last of them.
+        var last: FaceTrack.Entry?
+        // From the oldest, only those that show the user, with a nose.
+        for entry in entries where entry.similarity >= threshold {
+            // Where the nose is.
+            guard let nose = entry.face.noseOffset else { continue }
+            // A jump, or a while without the user: what came before is a turn of its own, or none.
+            if let last, abs(entry.face.yaw - last.face.yaw) > turnStep || entry.time - last.time > FaceTrack.longestGap
+            {
+                // A turn already.
+                if isTurn(run) { return true }
+                // Start over.
+                run = []
+            }
             // Kept.
-            return (entry.face.yaw, nose)
+            run.append((entry.face.yaw, nose))
+            // For the next one.
+            last = entry
         }
+        // The frames up to now.
+        return isTurn(run)
+    }
+
+    /// Whether frames without a jump show a solid head turning.
+    /// - Parameter seen: Where the head and the nose were.
+    private static func isTurn(_ seen: [(yaw: Double, nose: Double)]) -> Bool {
         // Several frames near each end, so one wrong measurement isn't enough.
         guard seen.count >= 6 else { return false }
         // From one side to the other.
@@ -169,7 +199,15 @@ enum FaceLiveness {
         // How far it turned.
         let angle = last.yaw - first.yaw
         // Far enough, and the nose went along.
-        return angle >= turn && last.nose - first.nose >= parallax * angle
+        guard angle >= turn, last.nose - first.nose >= parallax * angle else { return false }
+        // The head halfway.
+        let halfway = sorted.filter { $0.yaw > first.yaw + angle / 3 && $0.yaw < last.yaw - angle / 3 }
+        // Seen there too.
+        guard halfway.count >= halfwayNeeded else { return false }
+        // The nose was on its way as well.
+        let middle = average(halfway[...]).nose
+        // Between the ends.
+        return middle > first.nose && middle < last.nose
     }
 
     /// Whether the head stayed where it was.
@@ -245,8 +283,12 @@ struct FaceScan {
     private var started: TimeInterval?
     /// How often the face was in a rectangle.
     private var framed = 0
+    /// How many frames with open eyes were judged since the beginning, whoever was in them.
+    private var judgedInAll = 0
+    /// How many of those matched.
+    private var goodInAll = 0
     /// Whether any face was compared at all.
-    private var sawFace = false
+    private(set) var sawFace = false
     /// Whether a face matched well enough at some point.
     private var sawMatch = false
     /// The result, once there is one. Nothing changes it.
@@ -327,8 +369,8 @@ struct FaceScan {
     /// - Parameter sample: The frame.
     /// - Returns: False when the faces can't be compared at all.
     private mutating func compare(_ sample: FaceSample) -> Bool {
-        // No face, or none that could be described: whoever is next starts from nothing.
-        guard let face = sample.face, let print = face.print else {
+        // No face, one that's far away, or none that could be described: whoever is next starts from nothing.
+        guard let face = sample.face, face.box.width >= FaceEnrollment.narrowest, let print = face.print else {
             // The track ends.
             track.add(nil, at: sample.time, similarity: 0)
             // That's no reason to stop.
@@ -340,28 +382,43 @@ struct FaceScan {
         sawFace = true
         // Followed.
         track.add(face, at: sample.time, similarity: similarity)
+        // Judged once and for all, unless the eyes are closed.
+        if Self.isJudged(face, usual: track.usualOpening) {
+            // One more.
+            judgedInAll += 1
+            // One that matches.
+            if similarity >= threshold { goodInAll += 1 }
+        }
         // Possible.
         return true
     }
 
-    /// Whether enough of the track's frames show the user.
+    /// Whether enough frames show the user, in the track and in the whole scan.
     ///
     /// Every frame with open eyes is judged, so somebody who looks a little like the user can't wait for
-    /// a few lucky ones. Closed eyes make a face less similar, so those frames aren't.
+    /// a few lucky ones, nor start over by looking away. Closed eyes make a face less similar, so those
+    /// frames aren't.
     private func matches() -> Bool {
         // How open the eyes usually are.
         let usual = track.usualOpening
         // All but the frames of a blink.
-        let judged = track.entries.filter { entry in
-            // Eyes that weren't found count as open.
-            guard let usual, let eyes = entry.face.eyesOpen else { return true }
-            // Open enough.
-            return eyes >= usual * FaceLiveness.open
-        }
+        let judged = track.entries.filter { Self.isJudged($0.face, usual: usual) }
         // The ones that match.
         let good = judged.count { $0.similarity >= threshold }
-        // Enough, and nearly all.
+        // Enough, nearly all of the track, and nearly all since the beginning.
         return good >= Self.matchesNeeded && Double(good) >= Double(judged.count) * Self.shareNeeded
+            && Double(goodInAll) >= Double(judgedInAll) * Self.shareNeeded
+    }
+
+    /// Whether a frame has to match: always, except while the eyes are closed.
+    /// - Parameters:
+    ///   - face: The face.
+    ///   - usual: How open the eyes usually are; nil while that isn't known.
+    private static func isJudged(_ face: FaceSample.Face, usual: Double?) -> Bool {
+        // Eyes that weren't found count as open.
+        guard let usual, let eyes = face.eyesOpen else { return true }
+        // Open enough.
+        return eyes >= usual * FaceLiveness.open
     }
 
     /// Ends the scan.

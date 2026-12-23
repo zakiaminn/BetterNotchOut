@@ -54,10 +54,21 @@ final class FaceSetupModel {
         case noCamera
         /// Touch ID didn't say yes.
         case notConfirmed
+        /// Nothing happened for a while, so the password or the Touch ID doesn't count any more.
+        case tookTooLong
     }
 
     /// How many wrong passwords end the setup. macOS may lock an account after too many.
     static let mostTries = 3
+
+    /// How long the user may take. Tests are faster.
+    struct Patience {
+        /// From the checked password to the end, since the password is in memory all that time.
+        var password: Duration = .seconds(300)
+        /// From Touch ID to the end of a new scan, so nobody else can take the user's place in front of the
+        /// camera much later.
+        var face: Duration = .seconds(90)
+    }
 
     /// What it's for.
     let purpose: Purpose
@@ -88,14 +99,21 @@ final class FaceSetupModel {
     @ObservationIgnored private var scan: Task<Void, Never>?
     /// Whether the window was closed.
     @ObservationIgnored private var hasEnded = false
+    /// How long the user may take.
+    @ObservationIgnored private let patience: Patience
+    /// Notices when that's over.
+    @ObservationIgnored private let alarm = DeadlineAlarm()
 
     /// Starts the setup.
     /// - Parameters:
     ///   - purpose: What it's for.
     ///   - feature: The feature.
-    init(purpose: Purpose, feature: FaceUnlockFeature) {
+    ///   - patience: How long the user may take.
+    init(purpose: Purpose, feature: FaceUnlockFeature, patience: Patience = Patience()) {
         // Kept.
         self.purpose = purpose
+        // Kept.
+        self.patience = patience
         // Kept.
         self.feature = feature
         // Its parts.
@@ -153,6 +171,8 @@ final class FaceSetupModel {
         case .right:
             // Kept until it's stored.
             password = typed
+            // But not forever.
+            alarm.arm(at: .now + patience.password) { [weak self] in self?.giveUp() }
             // Next.
             step = purpose == .password ? .confirm : .permissions
         // Wrong.
@@ -191,7 +211,7 @@ final class FaceSetupModel {
         // Until every pose is done.
         scan = Task { [weak self, parts] in
             // On.
-            let samples = await parts.camera.start(id: camera, ratesQuality: true)
+            let samples = await parts.camera.start(.setup(camera), ratesQuality: true)
             // Closed meanwhile.
             guard !Task.isCancelled else { return parts.camera.stop() }
             // No camera.
@@ -214,21 +234,24 @@ final class FaceSetupModel {
                 // Every pose is done.
                 if enrollment.pose == nil { break }
             }
+            // Which one it was. The lock screen won't trust another one that's plugged in.
+            let camera = parts.camera.current
             // Off.
             parts.camera.stop()
             // Closed meanwhile.
             guard !Task.isCancelled else { return }
             // What came out.
-            self?.scanEnded()
+            self?.scanEnded(camera)
         }
     }
 
     /// The scan is over.
-    private func scanEnded() {
+    /// - Parameter camera: The camera it was made with.
+    private func scanEnded(_ camera: FaceCameraID?) {
         // No picture any more.
         (scan, preview) = (nil, nil)
         // A whole face, or once more.
-        guard let template = enrollment.template(at: Date()) else {
+        guard let camera, let template = enrollment.template(at: Date(), camera: camera) else {
             // The camera was gone before the end.
             problem = .noCamera
             // Once more.
@@ -251,8 +274,8 @@ final class FaceSetupModel {
             reason: String(localized: "set up Face Unlock on this Mac", bundle: .module))
         // Done.
         isBusy = false
-        // Closed meanwhile.
-        guard !hasEnded else { return }
+        // Closed or given up meanwhile.
+        guard !hasEnded, step == .confirm else { return }
         // Not the owner, or not now.
         guard isConfirmed, !feature.context.screenLock.isLocked else {
             // Said.
@@ -260,14 +283,41 @@ final class FaceSetupModel {
             // Again.
             return
         }
-        // Whoever just confirmed may scan a new face.
-        if purpose == .face { startScan() } else { await store() }
+        // Everything is there.
+        guard purpose == .face else { return await store() }
+        // The old password is read for the new face, which only happens inside the window.
+        feature.openWindow()
+        // Whoever just confirmed may scan a new face, and soon.
+        alarm.arm(at: .now + patience.face) { [weak self] in self?.giveUp() }
+        // On.
+        startScan()
+    }
+
+    /// The user took too long: the camera goes off, the password is wiped, and it starts over from where the
+    /// user has to prove something.
+    private func giveUp() {
+        // It isn't over yet.
+        guard !hasEnded, step != .done, step != .failed else { return }
+        // No more frames.
+        scan?.cancel()
+        // Forgotten.
+        (scan, preview) = (nil, nil)
+        // Off.
+        parts.camera.stop()
+        // Wiped.
+        forget()
+        // Back.
+        step = purpose == .face ? .confirm : .password
+        // Said.
+        problem = .tookTooLong
     }
 
     /// Stores what there is and opens the re-authorization window.
     private func store() async {
-        // Still there.
-        guard let feature, !hasEnded else { return }
+        // Still there, and not given up.
+        guard let feature, !hasEnded, password != nil || template != nil else { return }
+        // In time.
+        alarm.cancel()
         // Storing.
         isBusy = true
         // Both, or what changed.
@@ -303,6 +353,8 @@ final class FaceSetupModel {
     func end() {
         // For good.
         hasEnded = true
+        // Nothing to wait for.
+        alarm.cancel()
         // No more frames.
         scan?.cancel()
         // Forgotten.

@@ -131,7 +131,7 @@ struct FaceSetupView: View {
             Label {
                 // Where it is.
                 Text(
-                    "Your Mac's password is kept in the Keychain of this Mac and typed into the lock screen for you.",
+                    "Your Mac's password is kept in the Keychain, encrypted so that only this Mac can read it, and typed into the lock screen for you.",
                     bundle: .module)
             } icon: {
                 // A key.
@@ -175,7 +175,7 @@ struct FaceSetupView: View {
         page(
             "key", Text("Your Mac's password", bundle: .module),
             Text(
-                "It's checked by macOS and then kept in the Keychain. It's never written anywhere else and never leaves this Mac.",
+                "It's checked by macOS and then kept in the Keychain, encrypted with a key that never leaves this Mac's Secure Enclave. A backup has it only in that form.",
                 bundle: .module))
         // The field. macOS keeps other apps from reading what's typed here.
         SecureField(text: $password) { Text("Password", bundle: .module) }
@@ -407,6 +407,8 @@ enum FaceSetupText {
         case .noCamera: String(localized: "The camera can't be used right now.", bundle: .module)
         // No finger.
         case .notConfirmed: String(localized: "That wasn't confirmed.", bundle: .module)
+        // Nobody finished it.
+        case .tookTooLong: String(localized: "That took too long, so it starts over here.", bundle: .module)
         }
     }
 }

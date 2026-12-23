@@ -2,6 +2,8 @@
 import CoreGraphics
 // CoreVideo provides camera frames.
 import CoreVideo
+// CryptoKit provides keys for the tests.
+import CryptoKit
 // Foundation provides time.
 import Foundation
 // SystemBridge provides face prints.
@@ -32,8 +34,22 @@ enum MadeUpFaces {
         return FacePrint(revision: revision, values: values)
     }
 
+    /// The camera at the setup.
+    static let camera = FaceCameraID(device: "made-up", model: "Camera 1")
+
     /// The user's stored face.
-    static let template = FaceTemplate(prints: [user, user, user], created: .distantPast)
+    static let template = template()
+
+    /// A whole face.
+    /// - Parameters:
+    ///   - revision: How it was computed.
+    ///   - created: When it was scanned.
+    static func template(revision: Int = 1, created: Date = .distantPast) -> FaceTemplate {
+        // As many prints as the setup takes.
+        FaceTemplate(
+            prints: Array(repeating: print(similarity: 1, revision: revision), count: FaceEnrollment.printsNeeded),
+            created: created, camera: camera)
+    }
 
     /// One face.
     /// - Parameters:
@@ -43,13 +59,14 @@ enum MadeUpFaces {
     ///   - pitch: How far it's tilted, in radians.
     ///   - nose: Where the nose is; nil for where a real one would be.
     ///   - x: Where the face is.
+    ///   - width: How wide it is.
     static func face(
         similarity: Double = 0.98, eyes: Double? = 0.3, yaw: Double = 0, pitch: Double = 0, nose: Double? = nil,
-        x: Double = 0.35
+        x: Double = 0.35, width: Double = 0.3
     ) -> FaceSample.Face {
         // A nose in front of the face moves with it.
         FaceSample.Face(
-            box: CGRect(x: x, y: 0.3, width: 0.3, height: 0.4), print: print(similarity: similarity), yaw: yaw,
+            box: CGRect(x: x, y: 0.3, width: width, height: 0.4), print: print(similarity: similarity), yaw: yaw,
             pitch: pitch, eyesOpen: eyes, noseOffset: nose ?? yaw * 0.4, quality: 0.6)
     }
 
@@ -72,6 +89,34 @@ enum MadeUpFaces {
             Array(repeating: face(), count: 12) + Array(repeating: face(similarity: 0.9, eyes: 0.08), count: 5)
                 + Array(repeating: face(), count: 6))
     }
+}
+
+/// Keys that aren't in any chip, for tests. Test machines may have none.
+private struct MadeUpKeys: FaceKeyMaking {
+    /// One key.
+    private struct Key: FaceKey {
+        /// All of it.
+        let key: P256.KeyAgreement.PrivateKey
+        /// Kept as it is.
+        var stored: Data { key.rawRepresentation }
+        /// The half that seals.
+        var publicKey: P256.KeyAgreement.PublicKey { key.publicKey }
+
+        /// Worked out.
+        func shared(with other: P256.KeyAgreement.PublicKey) throws -> SharedSecret {
+            // In memory.
+            try key.sharedSecretFromKeyAgreement(with: other)
+        }
+    }
+
+    /// Always.
+    var isSupported: Bool { true }
+
+    /// A new one.
+    func make() throws -> any FaceKey { Key(key: P256.KeyAgreement.PrivateKey()) }
+
+    /// A known one.
+    func load(_ stored: Data) throws -> any FaceKey { Key(key: try .init(rawRepresentation: stored)) }
 }
 
 /// Matching, signs of life, the guided scan and the secret bytes, with made-up frames.
@@ -117,6 +162,59 @@ struct FaceScanTests {
             + Array(repeating: MadeUpFaces.face(), count: 10)
         // Not a blink.
         #expect(result(MadeUpFaces.frames(slow)) == .failed(.lifeless))
+    }
+
+    /// A single frame with closed eyes is no blink, and neither are closed eyes on a head that moved.
+    @Test func blinkNeedsMoreThanOneFrame() {
+        // Open, closed as often as asked, open.
+        func blink(closed: Int, yaw: Double = 0) -> [FaceSample] {
+            // A second in all.
+            MadeUpFaces.frames(
+                Array(repeating: MadeUpFaces.face(), count: 12)
+                    + Array(repeating: MadeUpFaces.face(similarity: 0.93, eyes: 0.05, yaw: yaw), count: closed)
+                    + Array(repeating: MadeUpFaces.face(), count: 12))
+        }
+        // One frame is a wrong measurement.
+        #expect(result(blink(closed: 1)) == .failed(.lifeless))
+        // Two are a blink.
+        #expect(result(blink(closed: 2)) == .passed)
+        // Another picture, held a little differently.
+        #expect(result(blink(closed: 4, yaw: 0.2)) == .failed(.lifeless))
+    }
+
+    /// Two photos from different sides that take turns are no turning head: it has to be seen halfway.
+    @Test func twoPhotosAreNoTurn() {
+        // One from the front, one from the side.
+        let (front, side) = (MadeUpFaces.face(), MadeUpFaces.face(yaw: 0.3))
+        // Swapped every half second.
+        let swapped = (0..<8).flatMap { Array(repeating: $0.isMultiple(of: 2) ? front : side, count: 12) }
+        // No.
+        #expect(result(MadeUpFaces.frames(swapped)) == .failed(.lifeless))
+        // A head that turns in three steps, small enough each, but is hardly seen in between.
+        let steps = [0.0, 0.0, 0.0, 0.0, 0.11, 0.22, 0.22, 0.22, 0.22].map { MadeUpFaces.face(yaw: $0) }
+        // Not enough either.
+        #expect(result(MadeUpFaces.frames(steps)) == .failed(.lifeless))
+    }
+
+    /// Looking away doesn't make the scan forget who was there before, and a face that's far away isn't
+    /// compared at all.
+    @Test func wholeScanCounts() {
+        // Somebody similar for two seconds, then nobody, then a lucky second.
+        let stranger =
+            Array(repeating: MadeUpFaces.face(similarity: 0.88), count: 50) + [nil]
+            + MadeUpFaces.blinking.map(\.face)
+        // The lucky second alone would pass.
+        #expect(result(MadeUpFaces.frames(stranger)) == .failed(.stranger))
+        // The same for the user who came from far away.
+        let arriving =
+            Array(repeating: MadeUpFaces.face(similarity: 0.5, x: 0.45, width: 0.08), count: 50)
+            + MadeUpFaces.blinking.map(\.face)
+        // Passes.
+        #expect(result(MadeUpFaces.frames(arriving)) == .passed)
+        // Only far away.
+        let far = Array(repeating: MadeUpFaces.face(x: 0.45, width: 0.08), count: 50)
+        // As good as nobody.
+        #expect(result(MadeUpFaces.frames(far)) == .failed(.nobody))
     }
 
     /// A head that turns passes; a flat picture that's turned doesn't, because the nose stays.
@@ -271,7 +369,7 @@ struct FaceScanTests {
         // And back.
         hold(MadeUpFaces.face(similarity: 0.9, pitch: -0.15))
         // Only the blink is left.
-        #expect(enrollment.pose == .blink && enrollment.template(at: .now) == nil)
+        #expect(enrollment.pose == .blink && enrollment.template(at: .now, camera: MadeUpFaces.camera) == nil)
         // Eyes open.
         hold(MadeUpFaces.face(similarity: 0.98), seconds: 0.6)
         // Closed.
@@ -281,7 +379,9 @@ struct FaceScanTests {
         // Done.
         #expect(enrollment.sawBlink && enrollment.progress == 1)
         // Three prints for each of five poses.
-        #expect(try #require(enrollment.template(at: .now)).prints.count == 15)
+        let template = try #require(enrollment.template(at: .now, camera: MadeUpFaces.camera))
+        // All there.
+        #expect(template.prints.count == 15 && template.isComplete)
     }
 
     /// Another face can't take over halfway, a phone isn't scanned, and nobody has to blink.
@@ -383,6 +483,88 @@ struct FaceScanTests {
         #expect(secret.isEmpty && !secret.forEachPiece(limit: 7) { _ in true } && secret.withBytes { $0.isEmpty })
     }
 
+    /// The password only opens with the face it was sealed with, and nothing in between can be changed.
+    @Test func sealedTogether() throws {
+        // The keys.
+        let keys = MadeUpKeys()
+        // Made up.
+        let password = SecretBytes(typed: "correct-hôrse")
+        // Both sealed.
+        let sealed = try SealedFace(password: password, template: MadeUpFaces.template, keys: keys)
+        // The face comes back.
+        #expect(try sealed.openFace(with: keys) == MadeUpFaces.template)
+        // So does the password.
+        #expect(try sealed.openPassword(with: keys).withBytes { Array($0) } == Array("correct-hôrse".utf8))
+        // As it's stored.
+        let stored = try PropertyListEncoder().encode(sealed)
+        // Nothing of the password is in it.
+        #expect(stored.range(of: Data("correct".utf8)) == nil)
+        // Its parts.
+        var parts = try #require(
+            try PropertyListSerialization.propertyList(from: stored, format: nil) as? [String: Data])
+        // The same password with another face.
+        let other = try SealedFace(password: password, template: MadeUpFaces.template(revision: 2), keys: keys)
+        // Its parts.
+        let others = try #require(
+            try PropertyListSerialization.propertyList(from: PropertyListEncoder().encode(other), format: nil)
+                as? [String: Data])
+        // Swapped.
+        parts["face"] = others["face"]
+        // Put together again.
+        let swapped = try PropertyListDecoder().decode(
+            SealedFace.self, from: PropertyListSerialization.data(fromPropertyList: parts, format: .binary, options: 0))
+        // Neither opens.
+        #expect(throws: (any Error).self) { try swapped.openFace(with: keys) }
+        // The password doesn't either.
+        #expect(throws: (any Error).self) { try swapped.openPassword(with: keys) }
+        // A face with a single print isn't one, and an empty password isn't one either.
+        let small = FaceTemplate(prints: [MadeUpFaces.user], created: .now, camera: MadeUpFaces.camera)
+        // Refused.
+        #expect(throws: FaceSealError.self) { try SealedFace(password: password, template: small, keys: keys) }
+        // Refused.
+        #expect(throws: FaceSealError.self) {
+            // Nothing.
+            try SealedFace(password: SecretBytes([]), template: MadeUpFaces.template, keys: keys)
+        }
+    }
+
+    /// The lock screen uses the camera from the setup or the Mac's own, and neither phones nor cameras made
+    /// of software are used at all.
+    @Test func cameras() {
+        // The Mac's own.
+        let own = FaceCameraChoice(id: FaceCameraID(device: "own", model: "Own"), name: "Own", isOwn: true)
+        // One on the desk.
+        let desk = FaceCameraChoice(id: FaceCameraID(device: "desk", model: "USB"), name: "Desk", isOwn: false)
+        // One that somebody plugged in.
+        let strange = FaceCameraChoice(id: FaceCameraID(device: "strange", model: "USB"), name: "New", isOwn: false)
+        // The one from the setup.
+        #expect(FaceCameraWish.scan(desk.id).pick(from: [strange, own, desk]) == desk)
+        // Or the Mac's own.
+        #expect(FaceCameraWish.scan(desk.id).pick(from: [strange, own]) == own)
+        // Never another one, not even with the same number and another kind.
+        #expect(FaceCameraWish.scan(FaceCameraID(device: "strange", model: "Other")).pick(from: [strange]) == nil)
+        // The setup takes the chosen one, the Mac's own, or any.
+        #expect(FaceCameraWish.setup("desk").pick(from: [own, desk]) == desk)
+        // None chosen.
+        #expect(FaceCameraWish.setup("").pick(from: [desk, own]) == own)
+        // The lid is closed.
+        #expect(FaceCameraWish.setup("").pick(from: [desk]) == desk)
+        // Built in and plugged in are fine.
+        #expect(["bltn", "usb "].allSatisfy { FaceCameraChoice.isTrusted(transport: Self.code($0), isPhone: false) })
+        // Software and wireless ones aren't.
+        #expect(
+            !["virt", "ccwl", "blue"].contains { FaceCameraChoice.isTrusted(transport: Self.code($0), isPhone: false) })
+        // A phone that says it's built in isn't either.
+        #expect(!FaceCameraChoice.isTrusted(transport: Self.code("bltn"), isPhone: true))
+    }
+
+    /// Four letters as a number, the way the system names things.
+    /// - Parameter letters: The letters.
+    private static func code(_ letters: String) -> UInt32 {
+        // One byte each.
+        letters.utf8.reduce(0) { $0 << 8 | UInt32($1) }
+    }
+
     /// The window closes by itself, and no setting makes it longer than two weeks.
     @Test func authorizationWindow() {
         // Closed at first.
@@ -399,6 +581,14 @@ struct FaceScanTests {
         window.open(days: 100_000, at: now)
         // Two weeks at most.
         #expect(!window.isOpen(at: now + .seconds(14 * 86_400)))
+        // A shorter choice counts from when it was opened.
+        window.limit(to: 2)
+        // Two days.
+        #expect(window.isOpen(at: now + .seconds(86_400)) && !window.isOpen(at: now + .seconds(2 * 86_400)))
+        // A longer one doesn't.
+        window.limit(to: 7)
+        // Still two.
+        #expect(!window.isOpen(at: now + .seconds(2 * 86_400)))
         // Closed.
         window.close()
         // At once.

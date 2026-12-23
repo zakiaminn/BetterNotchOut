@@ -40,7 +40,16 @@ struct FaceSample: Sendable, Equatable {
     var isFramed = false
 }
 
-/// A face as it was scanned at setup. It's kept in the Keychain and never leaves the Mac.
+/// Which camera it is, in a way that stays the same when it's plugged in again.
+struct FaceCameraID: Codable, Sendable, Equatable {
+    /// The one device.
+    let device: String
+    /// Its kind.
+    let model: String
+}
+
+/// A face as it was scanned at setup, and with which camera. It's kept in the Keychain, and it's of no use
+/// on another Mac.
 struct FaceTemplate: Codable, Sendable, Equatable {
     /// How many of the closest prints count for a comparison.
     private static let counted = 2
@@ -49,14 +58,39 @@ struct FaceTemplate: Codable, Sendable, Equatable {
     let prints: [FacePrint]
     /// When it was scanned.
     let created: Date
+    /// The camera it was scanned with. Scans at the lock screen use this one or the Mac's own.
+    let camera: FaceCameraID
+
+    /// Whether it's what a finished setup leaves: every pose, computed in one way. Anything else is refused,
+    /// so a file with a single print that fits everybody is no face.
+    var isComplete: Bool {
+        // As many as the setup takes.
+        guard prints.count == FaceEnrollment.printsNeeded, let first = prints.first else { return false }
+        // All of one kind, and made of real numbers.
+        return prints.allSatisfy { print in
+            // The same version and length, comparable with itself.
+            print.revision == first.revision && print.values.count == first.values.count
+                && print.similarity(to: print) != nil
+        }
+    }
 
     /// How similar a face is, from -1 to 1: the average of the closest prints, so one lucky one isn't
     /// enough.
     /// - Parameter print: The face to compare.
     /// - Returns: Nil when macOS computes faces in another way since the setup.
     func similarity(to print: FacePrint) -> Double? {
+        // To its own prints.
+        Self.similarity(of: print, to: prints)
+    }
+
+    /// How similar a face is to some prints.
+    /// - Parameters:
+    ///   - print: The face to compare.
+    ///   - prints: What to compare it with.
+    /// - Returns: Nil when they were all computed in another way.
+    static func similarity(of print: FacePrint, to prints: [FacePrint]) -> Double? {
         // Every comparison that's possible, the closest first.
-        let all = prints.compactMap { $0.similarity(to: print) }.sorted(by: >).prefix(Self.counted)
+        let all = prints.compactMap { $0.similarity(to: print) }.sorted(by: >).prefix(counted)
         // None: another revision.
         guard !all.isEmpty else { return nil }
         // Their average.

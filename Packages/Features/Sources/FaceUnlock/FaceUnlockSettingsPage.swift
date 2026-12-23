@@ -59,7 +59,7 @@ extension FaceUnlockFeature {
                 SettingsRow(
                     id: "setup", title: setup, section: setup,
                     keywords: ["set up", "scan", "password", "remove", "touch id"]
-                ) { FaceUnlockSetupRow() },
+                ) { FaceUnlockSetupRow(settings: settings) },
                 // How often Touch ID.
                 SettingsRow(id: "days", title: days, section: setup, keywords: ["touch id", "days"]) {
                     // A few choices.
@@ -125,8 +125,8 @@ extension FaceUnlockFeature {
 
 /// What Face Unlock can do right now, with the buttons that go with it.
 private struct FaceUnlockSetupRow: View {
-    /// Whether the next click on Remove removes.
-    @State private var isRemoving = false
+    /// The settings.
+    let settings: SettingsStore
 
     /// The state and the buttons.
     var body: some View {
@@ -139,40 +139,31 @@ private struct FaceUnlockSetupRow: View {
                 // What's missing comes first.
                 switch state {
                 // Everything.
-                case .notSetUp: Button(String(localized: "Set Up…", bundle: .module)) { feature.openSetup(.everything) }
+                case .notSetUp, .needsSetup:
+                    // The whole setup, where it's possible.
+                    Button(String(localized: "Set Up…", bundle: .module)) { feature.openSetup(.everything) }
+                        .disabled(!feature.model.isSupported)
                 // Touch ID.
                 case .needsConfirmation:
                     // Asks.
                     Button(String(localized: "Confirm…", bundle: .module)) { Task { await feature.confirm() } }
+                    // Changing it.
+                    scanAgain(feature)
                 // The password.
                 case .needsPassword:
                     // The setup, only for this.
                     Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
-                // The face.
-                case .needsFace:
-                    // The setup, only for this.
-                    Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
-                // Nothing, or something the rows below ask for.
-                case .needsPermission, .ready: EmptyView()
-                }
-                // Changing it.
-                if state != .notSetUp, state != .needsFace {
-                    // Another scan.
-                    Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
+                    // Changing the face.
+                    scanAgain(feature)
+                // The face, or whoever wants to change it.
+                case .needsFace, .needsPermission, .ready: scanAgain(feature)
+                // Nothing helps.
+                case .unsupported: EmptyView()
                 }
                 // Something is stored.
                 if state != .notSetUp || feature.model.hasLeftovers {
                     // Away with it.
-                    Button(
-                        isRemoving
-                            ? String(localized: "Click again to remove", bundle: .module)
-                            : String(localized: "Remove…", bundle: .module), role: .destructive
-                    ) {
-                        // The second click.
-                        if isRemoving { Task { await feature.remove() } }
-                        // The first one only arms it.
-                        isRemoving.toggle()
-                    }
+                    RemoveFaceButton { await feature.remove() }
                 }
             } label: {
                 // In a few words.
@@ -188,9 +179,16 @@ private struct FaceUnlockSetupRow: View {
                 await feature.lookForLeftovers()
             }
         } else {
-            // It has to run to be set up.
-            Text("Turn on Face Unlock to set it up.", bundle: .module).foregroundStyle(.secondary)
+            // It has to run to be set up, but not to be removed.
+            FaceUnlockStoredRow(settings: settings)
         }
+    }
+
+    /// Opens the setup for a new scan.
+    /// - Parameter feature: The feature.
+    private func scanAgain(_ feature: FaceUnlockFeature) -> some View {
+        // Only the face.
+        Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
     }
 
     /// The state in a few words.
@@ -202,8 +200,12 @@ private struct FaceUnlockSetupRow: View {
         case .notSetUp: String(localized: "Not set up", bundle: .module)
         // Touch ID.
         case .needsConfirmation: String(localized: "Waiting for Touch ID", bundle: .module)
+        // The chip or Vision.
+        case .unsupported: String(localized: "Not possible on this Mac", bundle: .module)
+        // Everything.
+        case .needsSetup: String(localized: "It has to be set up again", bundle: .module)
         // The password.
-        case .needsPassword: String(localized: "Your password seems to have changed", bundle: .module)
+        case .needsPassword: String(localized: "Your password has to be checked again", bundle: .module)
         // The face.
         case .needsFace: String(localized: "Your face has to be scanned again", bundle: .module)
         // Permissions.
@@ -224,20 +226,91 @@ private struct FaceUnlockSetupRow: View {
         // Touch ID.
         case .needsConfirmation:
             String(localized: "Confirm that it's you, and Face Unlock works at the next lock.", bundle: .module)
+        // The chip or Vision.
+        case .unsupported:
+            String(
+                localized: "Face Unlock needs a Mac with a Secure Enclave and a macOS that can tell faces apart.",
+                bundle: .module)
+        // Everything.
+        case .needsSetup:
+            String(localized: "What's stored in the Keychain can't be read, or something changed it.", bundle: .module)
         // The password.
         case .needsPassword:
             String(
-                localized: "The stored one didn't unlock your Mac, so it isn't typed any more.", bundle: .module)
+                localized:
+                    "Your Mac didn't unlock right after the stored one was typed, so it isn't typed any more.",
+                bundle: .module)
         // The face.
         case .needsFace:
-            String(localized: "The stored one is gone or doesn't fit this version of macOS.", bundle: .module)
+            String(localized: "This version of macOS describes faces in another way.", bundle: .module)
         // Permissions.
         case .needsPermission:
             String(localized: "Face Unlock needs the camera and Accessibility.", bundle: .module)
         // Fine.
         case .ready:
-            String(localized: "Your password and your face are in the Keychain of this Mac.", bundle: .module)
+            String(
+                localized: "Your password and your face are in the Keychain, and only this Mac can read them.",
+                bundle: .module)
         }
+    }
+}
+
+/// Removes what's stored, after a second click.
+private struct RemoveFaceButton: View {
+    /// Removes it.
+    let remove: @MainActor () async -> Void
+    /// Whether the next click removes.
+    @State private var isRemoving = false
+
+    /// A button that asks by changing its title.
+    var body: some View {
+        // Red.
+        Button(
+            isRemoving
+                ? String(localized: "Click again to remove", bundle: .module)
+                : String(localized: "Remove…", bundle: .module), role: .destructive
+        ) {
+            // The second click.
+            if isRemoving { Task { await remove() } }
+            // The first one only arms it.
+            isRemoving.toggle()
+        }
+    }
+}
+
+/// What's shown while Face Unlock is off, or while a permission is missing: whether the password and the face
+/// are still stored, and a way to get rid of them.
+private struct FaceUnlockStoredRow: View {
+    /// The settings.
+    let settings: SettingsStore
+    /// Whether something is stored.
+    @State private var hasItems = false
+
+    /// The words, and a button if there's something to remove.
+    var body: some View {
+        // The button next to the words.
+        LabeledContent {
+            // Only for something.
+            if hasItems {
+                // Away with it.
+                RemoveFaceButton {
+                    // The same place as always.
+                    let isGone = await FaceUnlockFeature.removeStored(from: KeychainVault(), settings: settings)
+                    // Nothing there, or still something.
+                    hasItems = !isGone
+                }
+            }
+        } label: {
+            // How to go on.
+            Text("Turn on Face Unlock and allow both permissions to use it.", bundle: .module)
+            // What's still there.
+            if hasItems {
+                // Said plainly.
+                Text("Your password and your face are still stored in the Keychain.", bundle: .module)
+            }
+        }
+        // Looked up when somebody looks. Nothing is read.
+        .task { hasItems = await Task.detached { KeychainVault().hasItems() }.value }
     }
 }
 
@@ -256,10 +329,11 @@ private struct FaceCameraRow: View {
         ChoicePickerRow(
             settings: settings, key: FaceUnlockSettings.camera, title: title,
             detail: String(
-                localized: "Automatic uses the Mac's own camera, or a USB camera while the lid is closed.",
+                localized:
+                    "For scanning your face. The lock screen uses the same one, or the Mac's own. To use another USB camera there, scan your face again with it.",
                 bundle: .module),
             choices: [SettingChoice("", String(localized: "Automatic", bundle: .module))]
-                + choices.map { SettingChoice($0.id, $0.name) } + missing
+                + choices.map { SettingChoice($0.id.device, $0.name) } + missing
         )
         // Looked up when somebody looks. This doesn't turn a camera on.
         .onAppear { choices = SystemFaceCamera().choices() }
@@ -270,7 +344,7 @@ private struct FaceCameraRow: View {
         // What's stored.
         let id = settings[FaceUnlockSettings.camera]
         // It's there, or none was chosen.
-        guard !id.isEmpty, !choices.contains(where: { $0.id == id }) else { return [] }
+        guard !id.isEmpty, !choices.contains(where: { $0.id.device == id }) else { return [] }
         // By no name.
         return [SettingChoice(id, String(localized: "A camera that isn't connected", bundle: .module))]
     }
