@@ -30,8 +30,12 @@ public final class DeadlineAlarm {
     /// Schedules the wake-up, replacing any earlier one.
     /// - Parameters:
     ///   - deadline: When to wake, on the continuous clock.
+    ///   - tolerance: How late it may be. Give more where nobody notices, so the Mac wakes up less often.
     ///   - fire: Runs on the main actor at the deadline; not called if cancelled first.
-    public func arm(at deadline: ContinuousClock.Instant, fire: @escaping @MainActor () -> Void) {
+    public func arm(
+        at deadline: ContinuousClock.Instant, tolerance: Duration = DeadlineAlarm.tolerance,
+        fire: @escaping @MainActor () -> Void
+    ) {
         // An unchanged deadline keeps the sleep already in flight.
         guard deadline != self.deadline || task == nil else { return }
         // Drop the earlier sleep.
@@ -42,8 +46,8 @@ public final class DeadlineAlarm {
         task = Task { @MainActor [weak self] in
             // Sleep on the continuous clock, so time asleep counts toward the deadline.
             do {
-                // Wait for the deadline, allowing a little coalescing.
-                try await Task.sleep(until: deadline, tolerance: Self.tolerance, clock: .continuous)
+                // Wait for the deadline, allowing some coalescing.
+                try await Task.sleep(until: deadline, tolerance: tolerance, clock: .continuous)
             } catch {
                 // Cancelled: the deadline moved or the timer stopped.
                 return

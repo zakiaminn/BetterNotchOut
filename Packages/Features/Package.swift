@@ -20,7 +20,7 @@ let sourcesRoot = packageRoot.appendingPathComponent("Sources")
 /// a local Xcode build can miss a folder added since this text last changed. `swift build` and
 /// `swift test` take `--manifest-cache none`; for Xcode, editing any line of this file (this one too)
 /// makes it look again. Fresh machines, like CI's, aren't affected. So name the newest folder here
-/// when you add one: DesktopWidgets.
+/// when you add one: DesktopPet.
 let featureNames: [String] = {
     // The entries in Sources/; an unreadable folder means no features.
     let entries = (try? FileManager.default.contentsOfDirectory(atPath: sourcesRoot.path)) ?? []
