@@ -6,7 +6,7 @@ import OSLog
 /// Everything goes to the unified log (Console.app, `log stream`), never to a file or a server.
 /// Anything user-derived must be logged with `privacy: .private`.
 public enum Log {
-    /// The subsystem every logger uses, matching the bundle identifier.
+    /// The subsystem every logger uses: the released app's identifier, in builds from source too.
     public static let subsystem = "io.github.zakiaminn.betternotchout"
 
     /// App lifecycle: launch, quit, restart, login item.

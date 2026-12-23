@@ -54,6 +54,8 @@ Pick the **BetterNotchOut** scheme and run. The Xcode project is generated from 
 
 Builds are signed **ad hoc** by default, so they run on your own Mac without a certificate or an Apple account. The catch: macOS ties permission grants (Accessibility and others) to the app's signature, and an ad hoc signature changes with every build, so you'd have to grant them again after each rebuild.
 
+Builds from source also have a bundle identifier of their own, `io.github.zakiaminn.betternotchout.dev`, so their permissions and settings stay apart from a release's. Only one of the two runs at a time: quit one before you open the other.
+
 To keep grants across builds, sign with your free Personal Team instead:
 
 1. In Xcode, open Settings → Accounts, add your Apple ID and note your team's ID.

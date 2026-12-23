@@ -21,6 +21,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="zakiaminn/BetterNotchOut"
 # The certificate to sign with; a test can name another one.
 IDENTITY="${BNO_SIGNING_IDENTITY:-BetterNotchOut Release}"
+# The released app's identifier. Permissions and settings belong to it, so it never changes; builds
+# from source have another one (Config/App.xcconfig).
+BUNDLE_ID="io.github.zakiaminn.betternotchout"
 # Finished files go here (gitignored).
 DIST="$ROOT/dist"
 # The disk image. Its name never changes, so releases/latest/download/BetterNotchOut.dmg always works.
@@ -136,6 +139,7 @@ build() {
         CODE_SIGN_IDENTITY=- \
         CODE_SIGN_STYLE=Manual \
         DEVELOPMENT_TEAM= \
+        BNO_BUNDLE_ID="$BUNDLE_ID" \
         CURRENT_PROJECT_VERSION="$number" \
         archive
 
@@ -169,6 +173,8 @@ build() {
     echo "requirement: $requirement"
     # It must name the certificate, not this exact build, or permissions won't survive updates.
     [[ "$requirement" == *"certificate leaf"* ]] || fail "the signature isn't tied to the certificate"
+    # It must name the released app too, or an update would start without permissions and settings.
+    [[ "$requirement" == "identifier \"$BUNDLE_ID\" "* ]] || fail "the app isn't signed as $BUNDLE_ID"
     # The signature's details.
     local signature
     # Printed on stderr.
