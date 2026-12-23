@@ -50,6 +50,9 @@ public final class FolderWatcher: @unchecked Sendable {
     /// Whether to skip changes this app made (so a tool's output saved into a watched folder
     /// doesn't come back onto the shelf).
     public let ignoresOwnChanges: Bool
+    /// Whether to name only the folders something changed in. Far fewer events where a program writes
+    /// thousands of files.
+    public let namesFoldersOnly: Bool
     /// Receives batches on the watcher's queue.
     private let handler: @Sendable ([FileEvent]) -> Void
     /// The queue events arrive on.
@@ -66,9 +69,11 @@ public final class FolderWatcher: @unchecked Sendable {
     ///   - paths: The folders.
     ///   - latency: Seconds to batch changes for.
     ///   - ignoresOwnChanges: Skip changes this app made (off in tests, which make the changes).
+    ///   - namesFoldersOnly: Name the folders something changed in instead of each file.
     ///   - handler: Receives each batch.
     public init(
         paths: [String], latency: TimeInterval = 1, ignoresOwnChanges: Bool = true,
+        namesFoldersOnly: Bool = false,
         handler: @escaping @Sendable ([FileEvent]) -> Void
     ) {
         // Keep everything.
@@ -77,6 +82,8 @@ public final class FolderWatcher: @unchecked Sendable {
         self.latency = latency
         // The switch.
         self.ignoresOwnChanges = ignoresOwnChanges
+        // The detail.
+        self.namesFoldersOnly = namesFoldersOnly
         // The callback.
         self.handler = handler
         // Mark the queue.
@@ -99,8 +106,10 @@ public final class FolderWatcher: @unchecked Sendable {
         var context = FSEventStreamContext(
             version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil,
             copyDescription: nil)
-        // File-level events with paths as CF strings.
-        var flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagUseCFTypes)
+        // Paths as CF strings.
+        var flags = UInt32(kFSEventStreamCreateFlagUseCFTypes)
+        // Each file, unless only the folders matter.
+        if !namesFoldersOnly { flags |= UInt32(kFSEventStreamCreateFlagFileEvents) }
         // And not our own writes, unless asked.
         if ignoresOwnChanges { flags |= UInt32(kFSEventStreamCreateFlagIgnoreSelf) }
         // Create.

@@ -6,16 +6,16 @@ import QuickMessage
 import SystemBridge
 
 /// The way back to the terminal an agent runs in.
-struct TerminalPlace: Equatable, Sendable {
+package struct TerminalPlace: Equatable, Sendable {
     /// The app.
-    var app: pid_t
+    package var app: pid_t
     /// Its bundle ID.
-    var bundleID: String?
+    package var bundleID: String?
     /// The terminal's device, like "/dev/ttys003", which tells its tabs apart.
-    var device: String?
+    package var device: String?
 
     /// Whether it's the terminal in the island.
-    var isOwn: Bool {
+    package var isOwn: Bool {
         // Our own process.
         app == getpid()
     }
@@ -23,7 +23,7 @@ struct TerminalPlace: Equatable, Sendable {
 
 /// Brings the terminal of an agent to the front, down to the tab if the app allows it.
 @MainActor
-struct TerminalJump {
+package struct TerminalJump {
     /// Runs a script for the apps that can choose a tab.
     var scripts: any AppleScriptRunning = OSAScriptRunner()
 
@@ -31,7 +31,7 @@ struct TerminalJump {
     /// - Parameters:
     ///   - process: The process that ran it.
     ///   - bundleID: The app, as far as the hook knows.
-    static func place(of process: pid_t, app bundleID: String?) -> TerminalPlace? {
+    package static func place(of process: pid_t, app bundleID: String?) -> TerminalPlace? {
         // The hook's shell, the agent, the user's shell, the terminal app.
         let line = ProcessTreeBridge.lineage(of: process)
         // The island's own terminal: it's a tab, not an app to bring to the front.

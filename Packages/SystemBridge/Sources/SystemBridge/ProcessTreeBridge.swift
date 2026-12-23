@@ -4,7 +4,7 @@ import Darwin
 import Foundation
 
 /// What macOS knows about a running process: who started it, which terminal it's in and which folder.
-/// Public calls only; they answer for the user's own processes.
+/// Public calls only; most of them answer only for the user's own processes.
 public enum ProcessTreeBridge {
     /// The basics of a process.
     /// - Parameter process: The process.
@@ -17,11 +17,23 @@ public enum ProcessTreeBridge {
         return proc_pidinfo(process, PROC_PIDTBSDINFO, 0, &info, size) == size ? info : nil
     }
 
+    /// What anyone may know about a process, also about someone else's. Terminal starts its shells through
+    /// "login", which belongs to the system; without this the way up would end there.
+    /// - Parameter process: The process.
+    private static func publicInfo(_ process: pid_t) -> proc_bsdshortinfo? {
+        // Empty.
+        var info = proc_bsdshortinfo()
+        // Its size.
+        let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+        // Filled in completely, or the process is gone.
+        return proc_pidinfo(process, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size ? info : nil
+    }
+
     /// The process that started another one.
     /// - Parameter process: The process.
     public static func parent(of process: pid_t) -> pid_t? {
         // 0 and 1 are macOS itself.
-        info(process).map { pid_t(bitPattern: $0.pbi_ppid) }.flatMap { $0 > 1 ? $0 : nil }
+        publicInfo(process).map { pid_t(bitPattern: $0.pbsi_ppid) }.flatMap { $0 > 1 ? $0 : nil }
     }
 
     /// A process and everyone above it, nearest first.
@@ -73,6 +85,6 @@ public enum ProcessTreeBridge {
     /// - Parameter process: The process.
     public static func isRunning(_ process: pid_t) -> Bool {
         // It's known.
-        info(process) != nil
+        publicInfo(process) != nil
     }
 }

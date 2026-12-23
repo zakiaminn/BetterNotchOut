@@ -25,6 +25,8 @@ import Testing
                 == URL(fileURLWithPath: FileManager.default.currentDirectoryPath).resolvingSymlinksInPath())
         // Running.
         #expect(ProcessTreeBridge.isRunning(me))
+        // The system's own processes are known as well, so the way up doesn't end at one of them.
+        #expect(ProcessTreeBridge.isRunning(1))
     }
 
     /// Nothing is said about a process that isn't there.
