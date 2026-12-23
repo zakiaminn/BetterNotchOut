@@ -116,6 +116,44 @@ struct AIUsageLogTests {
             + #""output_tokens":\#(output),"speed":"standard"}},"timestamp":"\#(time)"}"# + "\n"
     }
 
+    /// Settings kept in a folder of their own, with links to it.
+    @Test("Logs behind a link count, once", arguments: [".claude", ".claude/projects"])
+    func linkedFolders(_ link: String) async throws {
+        // The logs.
+        let home = try LogHome()
+        // Their real place, without the agent's folder in its name.
+        let file = try home.write(
+            "dotfiles/" + (link == ".claude" ? "projects/" : "") + "-work-app/s.jsonl", Self.claude("a", output: 40))
+        // The folder above the link.
+        try FileManager.default.createDirectory(
+            at: home.url.appendingPathComponent(link).deletingLastPathComponent(), withIntermediateDirectories: true)
+        // The link.
+        try FileManager.default.createSymbolicLink(
+            at: home.url.appendingPathComponent(link), withDestinationURL: home.url.appendingPathComponent("dotfiles"))
+        // Everything is read.
+        let index = home.index()
+        // Found.
+        #expect(await index.refresh().records.map(\.tokens.output) == [40])
+        // One more answer.
+        let handle = try FileHandle(forWritingTo: file)
+        // At the end.
+        try handle.seekToEnd()
+        // Written.
+        try handle.write(contentsOf: Data(Self.claude("b", output: 2).utf8))
+        // Closed.
+        try handle.close()
+        // The system names the file by its real path.
+        let real = FolderWatcher.realPath(file.deletingLastPathComponent()) + "/s.jsonl"
+        // The agent's name for it.
+        let usual = LogFolder(home.url.appendingPathComponent(".claude/projects")).usual(real)
+        // By the link.
+        #expect(usual == home.url.path + "/.claude/projects/-work-app/s.jsonl")
+        // Only the new answer is added.
+        #expect(await index.refresh([try #require(usual)]).records.map(\.tokens.output) == [42])
+        // Somewhere else.
+        #expect(LogFolder(home.url.appendingPathComponent(".claude/projects")).usual("/work/s.jsonl") == nil)
+    }
+
     /// An answer written in parts counts once, with its last numbers, and only new lines are read.
     @Test("Claude Code: each answer counts once")
     func claudeCode() async throws {

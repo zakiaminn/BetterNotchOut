@@ -409,7 +409,8 @@ struct XcodeBuildsTests {
         // Another one.
         #expect(BuildLogs.derivedData(home: home, custom: "/Volumes/a/DD").path == "/Volumes/a/DD")
         // A folder that isn't there yet has the name the system will use for it.
-        #expect(BuildLogs.realPath(URL(fileURLWithPath: "/tmp/no-such-folder/DD")) == "/private/tmp/no-such-folder/DD")
+        #expect(
+            FolderWatcher.realPath(URL(fileURLWithPath: "/tmp/no-such-folder/DD")) == "/private/tmp/no-such-folder/DD")
         // One beside each project can't be watched.
         #expect(BuildLogs.derivedData(home: home, custom: "DD").path.hasPrefix("/Users/x/Library"))
     }

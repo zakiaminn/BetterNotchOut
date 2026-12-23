@@ -99,7 +99,7 @@ final class XcodeBuildsFeature: Feature {
     /// Starts watching.
     func start() async throws {
         // The system names folders without links in between.
-        let real = BuildLogs.realPath(folder())
+        let real = FolderWatcher.realPath(folder())
         // Everything before now is old.
         newest = Date()
         // The changed folders.

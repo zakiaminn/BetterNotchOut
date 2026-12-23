@@ -297,10 +297,16 @@ final class AIUsageFeature: Feature {
         watcher = nil
         // Nothing to watch.
         guard !folders.isEmpty else { return }
+        // Their usual names.
+        let places = folders.map { LogFolder(URL(fileURLWithPath: $0)) }
         // macOS says what changed; nothing is polled.
         let next = FolderWatcher(paths: folders, latency: 1) { [weak self] events in
-            // The files.
-            let paths = Set(events.filter { $0.isFile && !$0.isRemoved }.map(\.path))
+            // The files, by their usual names.
+            let paths = Set(
+                events.filter { $0.isFile && !$0.isRemoved }.compactMap { event in
+                    // In one of the folders.
+                    places.lazy.compactMap { $0.usual(event.path) }.first
+                })
             // Over to us.
             Task { @MainActor in self?.filesChanged(paths) }
         }

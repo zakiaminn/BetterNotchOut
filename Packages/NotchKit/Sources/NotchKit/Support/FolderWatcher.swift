@@ -64,6 +64,30 @@ public final class FolderWatcher: @unchecked Sendable {
     /// Guards `stream`.
     private let lock = NSLock()
 
+    /// A folder's path without links, the way the system reports changes in it.
+    /// - Parameter folder: The folder; it may not be there yet.
+    public static func realPath(_ folder: URL) -> String {
+        // The part that isn't there.
+        var missing: [String] = []
+        // The part that is.
+        var existing = folder.standardizedFileURL
+        // Up to a folder that's there; the top one always is.
+        while existing.path != "/", !FileManager.default.fileExists(atPath: existing.path) {
+            // One less.
+            missing.insert(existing.lastPathComponent, at: 0)
+            // One up.
+            existing.deleteLastPathComponent()
+        }
+        // Its real name, every link followed.
+        let name = realpath(existing.path, nil)
+        // The system made room for it.
+        defer { free(name) }
+        // As it is, if there's none.
+        let real = name.map { String(cString: $0) } ?? existing.path
+        // Together again.
+        return missing.reduce(real) { ($0 as NSString).appendingPathComponent($1) }
+    }
+
     /// Creates a watcher; nothing happens until `start()`.
     /// - Parameters:
     ///   - paths: The folders.

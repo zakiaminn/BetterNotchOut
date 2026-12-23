@@ -1,5 +1,7 @@
 // Foundation provides dates and files.
 import Foundation
+// NotchKit knows where folders really are.
+import NotchKit
 
 /// What's known about one log: how far it's read and what it added up to.
 struct LogState: Codable, Sendable {
@@ -188,6 +190,34 @@ protocol UsageLog: Sendable {
     ///   - state: What's known about it.
     ///   - findings: What reading brings to light.
     func read(_ file: URL, state: inout LogState, findings: inout LogFindings)
+}
+
+/// A folder with logs. It may be a link to somewhere else, or be inside one, as in a folder of settings that's
+/// shared between computers. A log keeps its usual name all the same, so that it's recognized and counted once.
+struct LogFolder: Sendable {
+    /// Where the agent has it.
+    let path: String
+    /// Where it really is, which is how the system names what's in it.
+    let real: String
+
+    /// Looks where a folder really is.
+    /// - Parameter folder: The folder, where the agent has it.
+    init(_ folder: URL) {
+        // As it is.
+        path = folder.path
+        // Every link followed.
+        real = FolderWatcher.realPath(folder)
+    }
+
+    /// A file's usual path.
+    /// - Parameter file: Its path, by either name.
+    /// - Returns: Nil if it isn't in this folder.
+    func usual(_ file: String) -> String? {
+        // By its real name, with the usual beginning.
+        if file.hasPrefix(real + "/") { return path + file.dropFirst(real.count) }
+        // The usual one already, or somewhere else.
+        return file.hasPrefix(path + "/") ? file : nil
+    }
 }
 
 extension UsageLog {

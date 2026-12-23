@@ -213,23 +213,24 @@ actor UsageIndex {
     ///   - oldest: Older ones have nothing that counts.
     private func files(of reader: any UsageLog, since oldest: Date) -> [URL] {
         // In all of its folders.
-        reader.folders(in: home).flatMap { folder -> [URL] in
-            // Everything below it.
+        reader.folders(in: home).map(LogFolder.init).flatMap { folder -> [URL] in
+            // Everything below it. A link isn't followed here, so it starts where the folder really is.
             guard
                 let all = FileManager.default.enumerator(
-                    at: folder, includingPropertiesForKeys: [.contentModificationDateKey],
+                    at: URL(fileURLWithPath: folder.real, isDirectory: true),
+                    includingPropertiesForKeys: [.contentModificationDateKey],
                     options: [.skipsPackageDescendants])
             else { return [] }
             // The logs.
             return all.compactMap { $0 as? URL }.filter { file in
                 // By name first, which costs nothing.
-                guard reader.owns(file.path) else { return false }
+                guard folder.usual(file.path).map(reader.owns) == true else { return false }
                 // By age; a database can be older than what's in it.
                 let changed = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?
                     .contentModificationDate
                 // Lately.
                 return max(changed ?? .distantPast, Self.companionDate(of: file) ?? .distantPast) >= oldest
-            }.sorted { $0.path < $1.path }
+            }.compactMap { folder.usual($0.path) }.sorted().map { URL(fileURLWithPath: $0) }
         }
     }
 
