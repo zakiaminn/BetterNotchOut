@@ -342,7 +342,10 @@ public struct AppListRow: View {
     /// - Parameter bundleID: The bundle ID.
     static func name(for bundleID: String) -> String {
         // Where the app is installed.
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
+            // Not here: a name we know, or the bundle ID.
+            return CallApps.names[bundleID] ?? bundleID
+        }
         // Finder's name for it, without ".app".
         return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
     }

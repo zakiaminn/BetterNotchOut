@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Banner Position" : {
+
+    },
+    "Bottom center" : {
+
+    },
+    "Bottom left" : {
+
+    },
+    "Bottom right" : {
+
+    },
+    "Left edge" : {
+
+    },
+    "Moves the macOS notification banners to another corner or edge." : {
+
+    },
+    "Only while the macOS banners show. Notifications on the island are not affected." : {
+
+    },
+    "Permission" : {
+
+    },
+    "Place" : {
+
+    },
+    "Right edge" : {
+
+    },
+    "Top center" : {
+
+    },
+    "Top left" : {
+
+    },
+    "Top right" : {
+
+    }
+  },
+  "version" : "1.0"
+}

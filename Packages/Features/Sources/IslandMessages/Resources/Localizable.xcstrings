@@ -1,0 +1,33 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add the action “Show Message on the Island”." : {
+
+    },
+    "Copied" : {
+
+    },
+    "Copy example" : {
+
+    },
+    "How to use it" : {
+
+    },
+    "Lets links and Shortcuts show a message on the island." : {
+
+    },
+    "Link" : {
+
+    },
+    "Links and Shortcuts" : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Titles can have 120 characters and messages 500, for 1 to 10 seconds. A message only shows words and says where it came from. It can't run anything or open files." : {
+
+    }
+  },
+  "version" : "1.0"
+}

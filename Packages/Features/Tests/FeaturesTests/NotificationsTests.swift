@@ -1,0 +1,333 @@
+// Foundation provides dates.
+import Foundation
+// NotchKit provides the settings, popups and permissions.
+import NotchKit
+// SystemBridge provides the banner double.
+import SystemBridge
+// Swift Testing provides @Test and #expect.
+import Testing
+
+// The feature under test.
+@testable import Notifications
+
+/// NOTI-01: every app's notifications on the island.
+@MainActor
+struct NotificationsTests {
+    /// Everything a test looks at.
+    private struct Rig {
+        /// The feature.
+        let feature: NotificationsFeature
+        /// Its services.
+        let harness: FeatureHarness
+        /// macOS's banners.
+        let banners: MemoryNotificationBanners
+        /// macOS's list.
+        let store: MemoryNotificationStore
+        /// The apps.
+        let apps: MemoryAppDirectory
+        /// Whether a Focus is on.
+        let focus: SystemFocus
+        /// Banners of other features.
+        let claims: BannerClaims
+        /// The permission answers.
+        let answers: TestPermissions
+        /// The center that asks them.
+        let permissions: PermissionsCenter
+
+        /// How many watch macOS's banners, and how many rules there are.
+        var watching: [Int] {
+            // Both from the double.
+            get async {
+                // One after the other.
+                let watchers = await banners.watcherCount
+                // Together.
+                return [watchers, await banners.rules.count]
+            }
+        }
+    }
+
+    /// A started feature.
+    /// - Parameters:
+    ///   - granted: What's allowed.
+    ///   - stored: What macOS's list has.
+    ///   - setUp: Changes settings before the start.
+    private func makeRig(
+        granted: Set<Permission> = [.accessibility], stored: [StoredNotification] = [],
+        setUp: (SettingsStore) -> Void = { _ in }
+    ) async throws -> Rig {
+        // Answers.
+        let answers = TestPermissions(granted: granted)
+        // The center.
+        let permissions = await answers.center(knowing: [.accessibility, .fullDiskAccess])
+        // Fresh services.
+        let harness = FeatureHarness(NotificationsFeature.id, permissions: permissions)
+        // The settings.
+        setUp(harness.settings)
+        // The doubles.
+        let banners = MemoryNotificationBanners()
+        // The list.
+        let store = MemoryNotificationStore(stored)
+        // Two apps.
+        let apps = MemoryAppDirectory(["com.apple.mail": "Mail", "com.example.chat": "Chat"])
+        // A Focus nobody knows about.
+        let focus = SystemFocus()
+        // Nobody else's banners.
+        let claims = BannerClaims()
+        // The feature.
+        let feature = NotificationsFeature(
+            context: harness.context,
+            environment: NotificationsEnvironment(
+                banners: banners, store: store, apps: apps, focus: focus,
+                focusDirectory: URL(fileURLWithPath: "/nonexistent"), claims: claims, answerDelay: .milliseconds(5)))
+        // Started.
+        try await feature.start()
+        // Ready.
+        return Rig(
+            feature: feature, harness: harness, banners: banners, store: store, apps: apps, focus: focus,
+            claims: claims,
+            answers: answers, permissions: permissions)
+    }
+
+    /// A banner from Mail.
+    private func mail(_ id: String = "1", title: String = "Anna", alert: Bool = false, actions: [BannerAction] = [])
+        -> ScreenBanner
+    {
+        // With a text.
+        ScreenBanner(
+            id: id, appName: "Mail", title: title, body: "Lunch?", staysUntilAnswered: alert, actions: actions)
+    }
+
+    /// An entry in macOS's list.
+    private func entry(_ id: Int64, _ title: String, banner: String = "", at seconds: Double = 0) -> StoredNotification
+    {
+        // From Mail.
+        StoredNotification(
+            id: id, bannerID: banner, bundleID: "com.apple.mail", title: title, body: "Lunch?",
+            date: Date().addingTimeInterval(seconds))
+    }
+
+    /// A banner pops up once, is listed and counted, and macOS's own is hidden.
+    @Test func mirrorsABanner() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Watched and hidden.
+        #expect(await rig.harness.eventually { await rig.watching == [1, 1] })
+        // It slides in.
+        await rig.banners.show([mail()])
+        // One popup, with a card.
+        #expect(rig.harness.said == ["Anna"] && rig.harness.popups.popups.first?.card != nil)
+        // It changes a little.
+        await rig.banners.show([mail(), mail("2", title: "Ben")])
+        // Only the new one pops up.
+        #expect(rig.harness.said == ["Anna", "Ben"])
+        // Both are listed, newest first.
+        #expect(rig.feature.model.items.map(\.title) == ["Ben", "Anna"])
+        // With their app.
+        #expect(rig.feature.model.items.first?.bundleID == "com.apple.mail")
+        // Counted beside the notch.
+        #expect(rig.harness.status.items.first?.badge == "2")
+        // Looked at.
+        rig.feature.model.listAppeared()
+        // No number.
+        #expect(rig.harness.status.items.isEmpty)
+        // The rule fits any banner.
+        #expect(await rig.banners.rules["notifications"]?.applies(mail()) == true)
+        // Stopped.
+        await rig.feature.stop()
+        // macOS has its banners back, and nothing is kept.
+        #expect(await rig.watching == [0, 0])
+        // Nor the list.
+        #expect(rig.feature.model.items.isEmpty && rig.harness.context.resources.isEmpty)
+        // Nothing left behind.
+        #expect(rig.harness.tabs.tabs.isEmpty && rig.harness.cards.cards.isEmpty)
+    }
+
+    /// Without Accessibility nothing is watched; granting it later is enough.
+    @Test func waitsForPermission() async throws {
+        // Not allowed.
+        let rig = try await makeRig(granted: [])
+        // The tab is there all the same.
+        #expect(rig.harness.tabs.tab(id: "notifications") != nil)
+        // Nothing watched.
+        #expect(await rig.banners.watcherCount == 0)
+        // Allowed.
+        rig.answers.set(.accessibility, granted: true)
+        // Noticed.
+        await rig.permissions.refresh()
+        // Watched.
+        #expect(await rig.harness.eventually { await rig.banners.watcherCount == 1 })
+        // Taken back.
+        rig.answers.set(.accessibility, granted: false)
+        // Noticed.
+        await rig.permissions.refresh()
+        // Not watched, not hidden.
+        #expect(await rig.harness.eventually { await rig.watching == [0, 0] })
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Muted apps and banners with an island of their own are left alone.
+    @Test func leavesOthersAlone() async throws {
+        // Mail is muted.
+        let rig = try await makeRig { $0[NotificationsSettings.mutedApps] = ["com.apple.mail"] }
+        // Calls belong to another feature.
+        rig.claims.claim(for: "calls") { $0.appName == "FaceTime" }
+        // Three banners.
+        await rig.banners.show([])
+        // All at once.
+        rig.feature.show([
+            mail(), ScreenBanner(id: "2", appName: "FaceTime", title: "Ben"),
+            ScreenBanner(id: "3", appName: "Chat", title: "Cleo"),
+        ])
+        // Only the last.
+        #expect(rig.harness.said == ["Cleo"] && rig.feature.model.items.map(\.title) == ["Cleo"])
+        // Mail keeps its banner.
+        #expect(await rig.harness.eventually { await rig.banners.rules["notifications"]?.applies(mail()) == false })
+        // Unmuted.
+        rig.harness.settings[NotificationsSettings.mutedApps] = []
+        // Hidden from now on.
+        #expect(await rig.harness.eventually { await rig.banners.rules["notifications"]?.applies(mail()) == true })
+        // Everything stays with macOS.
+        rig.harness.settings[NotificationsSettings.hidesBanners] = false
+        // No rule.
+        #expect(await rig.harness.eventually { await rig.banners.rules.isEmpty })
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// An alert waits under the notch with its buttons until it's answered.
+    @Test func alertsStay() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // An AirDrop request.
+        let alert = mail(alert: true, actions: [BannerAction(id: "accept", title: "Accept")])
+        // On screen.
+        rig.feature.show([alert])
+        // No popup that goes away.
+        #expect(rig.harness.said.isEmpty)
+        // An activity.
+        #expect(rig.harness.context.isShowingActivity(id: NotificationsFeature.alertID))
+        // Its item.
+        let item = try #require(rig.feature.model.items.first)
+        // Accepted.
+        rig.feature.model.onAction(item, "accept")
+        // Through the banner.
+        #expect(await rig.harness.eventually { await rig.banners.done == ["perform accept on 1"] })
+        // It leaves.
+        rig.feature.show([])
+        // So does ours.
+        #expect(!rig.harness.context.isShowingActivity(id: NotificationsFeature.alertID))
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// A button that asks for more brings the banner back on screen.
+    @Test func revealsABannerThatNeedsMore() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // With a reply button.
+        let alert = mail(alert: true, actions: [BannerAction(id: "reply", title: "Reply")])
+        // On screen.
+        rig.feature.show([alert])
+        // Its item.
+        let item = try #require(rig.feature.model.items.first)
+        // Reply, which opens a text field in the banner.
+        rig.feature.model.onAction(item, "reply")
+        // Not hidden any more, and off the island.
+        #expect(
+            await rig.harness.eventually {
+                // Shown by macOS.
+                await rig.banners.rules["notifications"]?.applies(alert) == false
+            })
+        // Not twice.
+        #expect(!rig.harness.context.isShowingActivity(id: NotificationsFeature.alertID))
+        // It leaves.
+        rig.feature.show([])
+        // The next one with that name is hidden again.
+        #expect(await rig.harness.eventually { await rig.banners.rules["notifications"]?.applies(alert) == true })
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Opening goes through the banner while it's there, else to the app.
+    @Test func opensNotifications() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // On screen.
+        rig.feature.show([mail()])
+        // Its item.
+        let item = try #require(rig.feature.model.items.first)
+        // Clicked.
+        rig.feature.model.onOpen(item)
+        // Through the banner.
+        #expect(await rig.harness.eventually { await rig.banners.done == ["open 1"] })
+        // Not twice.
+        #expect(rig.apps.opened.isEmpty)
+        // It has left.
+        rig.feature.show([])
+        // Clicked in the list.
+        rig.feature.model.onOpen(item)
+        // The app.
+        #expect(await rig.harness.eventually { rig.apps.opened == ["com.apple.mail"] })
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// macOS's list fills ours without popups; what a Focus silences pops up only when asked for.
+    @Test func readsTheList() async throws {
+        // Two old ones.
+        let rig = try await makeRig(
+            granted: [.accessibility, .fullDiskAccess], stored: [entry(2, "Old 2"), entry(1, "Old 1", at: -60)])
+        // Listed, not counted.
+        #expect(await rig.harness.eventually { rig.feature.model.items.count == 2 })
+        // Nothing new.
+        #expect(rig.feature.model.unread == 0 && rig.harness.said.isEmpty)
+        // A banner, then its entry.
+        rig.feature.show([mail("A", title: "Live")])
+        // The same one.
+        rig.feature.take([entry(3, "Live", banner: "A"), entry(2, "Old 2")])
+        // Once.
+        #expect(rig.feature.model.items.filter { $0.title == "Live" }.count == 1 && rig.harness.said == ["Live"])
+        // A Focus.
+        rig.focus.isOn = true
+        // Silenced: listed and counted only.
+        rig.feature.take([entry(4, "Quiet 1")])
+        // No popup.
+        #expect(rig.harness.said == ["Live"] && rig.feature.model.unread == 2)
+        // Wanted anyway.
+        rig.harness.settings[NotificationsSettings.duringFocus] = true
+        // Another.
+        rig.feature.take([entry(5, "Quiet 2"), entry(4, "Quiet 1")])
+        // Shown.
+        #expect(rig.harness.said == ["Live", "Quiet 2"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// The list stays short, in order, and forgets what's removed.
+    @Test func listKeepsOrder() {
+        // Empty.
+        let model = NotificationsModel(apps: MemoryAppDirectory())
+        // Many.
+        for number in 0..<120 {
+            // A second apart, newest last.
+            model.add(
+                MirroredNotification(
+                    id: "\(number)", appName: "Mail", title: "\(number)", subtitle: "", body: "",
+                    date: Date(timeIntervalSince1970: Double(number))))
+        }
+        // The newest hundred.
+        #expect(model.items.count == NotificationsModel.limit && model.items.first?.title == "119")
+        // An older one arrives late.
+        model.add(
+            MirroredNotification(
+                id: "late", appName: "Mail", title: "Late", subtitle: "", body: "",
+                date: Date(timeIntervalSince1970: 100.5)))
+        // In its place.
+        #expect(model.items.firstIndex { $0.title == "Late" } == 19)
+        // Emptied.
+        model.clear()
+        // Nothing unread.
+        #expect(model.items.isEmpty && model.unread == 0)
+    }
+}

@@ -111,50 +111,10 @@ enum NowPlayingSettings {
 /// Which apps count as what, by bundle ID.
 enum MediaApps {
     /// Call and meeting apps: their audio never takes over Now Playing (MUS-15).
-    static let calls: Set<String> = [
-        // FaceTime.
-        "com.apple.FaceTime",
-        // Zoom.
-        "us.zoom.xos",
-        // Microsoft Teams (new and classic).
-        "com.microsoft.teams2", "com.microsoft.teams",
-        // Webex.
-        "Cisco-Systems.Spark", "com.webex.meetingmanager",
-        // Slack huddles.
-        "com.tinyspeck.slackmacgap",
-        // Discord.
-        "com.hnc.Discord",
-        // Skype.
-        "com.skype.skype",
-        // WhatsApp.
-        "net.whatsapp.WhatsApp", "desktop.WhatsApp",
-        // Telegram.
-        "ru.keepcoder.Telegram",
-    ]
+    static let calls = CallApps.all
 
     /// Web browsers, so their video can be left out when the user wants.
-    static let browsers: Set<String> = [
-        // Safari and its web content processes.
-        "com.apple.Safari", "com.apple.WebKit.GPU",
-        // Chrome.
-        "com.google.Chrome",
-        // Brave.
-        "com.brave.Browser",
-        // Edge.
-        "com.microsoft.edgemac",
-        // Firefox.
-        "org.mozilla.firefox",
-        // Arc.
-        "company.thebrowser.Browser",
-        // Opera.
-        "com.operasoftware.Opera",
-        // Vivaldi.
-        "com.vivaldi.Vivaldi",
-        // Orion.
-        "com.kagi.kagimacOS",
-        // Zen.
-        "app.zen-browser.zen",
-    ]
+    static let browsers = CallApps.browsers
 
     /// Podcast and audiobook apps, which get 15-second skips (MUS-10).
     static let spokenWord: Set<String> = [

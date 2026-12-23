@@ -1,5 +1,7 @@
 // Foundation provides JSON parsing and files.
 import Foundation
+// NotchKit provides the Focus database.
+import NotchKit
 
 /// One Focus mode the user has set up.
 struct FocusMode: Identifiable, Equatable, Sendable {
@@ -36,8 +38,6 @@ struct FocusSnapshot: Equatable, Sendable {
 enum FocusStore {
     /// The file listing the modes.
     static let modesFile = "ModeConfigurations.json"
-    /// The file recording the active mode.
-    static let assertionsFile = "Assertions.json"
 
     /// Reads both files from a folder (any thread).
     /// - Parameter directory: The database folder.
@@ -45,7 +45,10 @@ enum FocusStore {
         // The modes.
         let modes = (try? Data(contentsOf: directory.appendingPathComponent(modesFile))).map(parseModes) ?? []
         // The active one.
-        let active = (try? Data(contentsOf: directory.appendingPathComponent(assertionsFile))).flatMap(parseActive)
+        let active = (try? Data(contentsOf: directory.appendingPathComponent(FocusDatabase.assertionsFile))).flatMap {
+            // Shared with the features that only need to know whether one is on.
+            FocusDatabase.activeModeID(in: $0)
+        }
         // Together.
         return FocusSnapshot(modes: modes, activeID: active)
     }
@@ -80,35 +83,6 @@ enum FocusStore {
         }
         // By name.
         return modes.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    /// Parses `Assertions.json` for the active mode's identifier.
-    /// - Parameter data: The file's bytes.
-    static func parseActive(_ data: Data) -> String? {
-        // The top-level object.
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let records = root["data"] as? [[String: Any]]
-        else { return nil }
-        // The newest assertion wins.
-        var newest: (id: String, start: Double)?
-        // Each record.
-        for record in records {
-            // Its assertions.
-            guard let assertions = record["storeAssertionRecords"] as? [[String: Any]] else { continue }
-            // Each assertion.
-            for assertion in assertions {
-                // The mode it turned on.
-                guard let details = assertion["assertionDetails"] as? [String: Any],
-                    let id = details["assertionDetailsModeIdentifier"] as? String
-                else { continue }
-                // When it started (0 when missing).
-                let start = (assertion["assertionStartDateTimestamp"] as? NSNumber)?.doubleValue ?? 0
-                // Keep the newest.
-                if newest == nil || start >= (newest?.start ?? 0) { newest = (id, start) }
-            }
-        }
-        // Its identifier.
-        return newest?.id
     }
 }
 

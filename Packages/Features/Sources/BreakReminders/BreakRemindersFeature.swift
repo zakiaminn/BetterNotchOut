@@ -155,7 +155,8 @@ final class BreakRemindersFeature: Feature {
             eyeAlarm.arm(at: end) { [weak self] in self?.context.hideActivity(id: Self.eyeActivityID) }
         } else {
             // A popup for a few seconds.
-            context.showPopup(IslandPopup(systemImage: kind.systemImage, title: title(for: kind), duration: 6))
+            context.showPopup(
+                IslandPopup(systemImage: kind.systemImage, title: title(for: kind), duration: 6, alert: .breaks))
         }
     }
 

@@ -279,12 +279,57 @@ public final class FeatureContext {
         activityTokens[id] != nil
     }
 
+    /// Whether an activity is posted by any feature.
+    /// - Parameter id: The activity's ID.
+    public func isActivityPosted(id: String) -> Bool {
+        // Everyone's.
+        activities.activity(id: id) != nil
+    }
+
     /// Shows a short popup over the closed island (a track change, a HUD), on the display with the
     /// pointer unless the user chose every display.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // Hand it to the displays.
         activities.post(popup)
+    }
+
+    /// Takes a popup down before its time, e.g. after a button on its card was used.
+    /// - Parameter id: The popup's identity.
+    public func dismissPopup(id: UUID) {
+        // Hand it to the displays.
+        activities.dismissPopup(id: id)
+    }
+
+    /// Plays the user's sound for a kind of news, for news that isn't a popup (a ringing call).
+    /// Popups with an `alert` kind play theirs by themselves.
+    /// - Parameter kind: The kind.
+    public func playAlertSound(_ kind: AlertKind) {
+        // To whoever has the sounds.
+        activities.alertSoundHandler?(kind)
+    }
+
+    /// Receives every request for an alert sound; removed when the feature stops.
+    /// - Parameter play: Plays the sound for a kind of news.
+    /// - Returns: A ledger token, to stop early.
+    @discardableResult
+    public func onAlertSound(_ play: @escaping @MainActor (AlertKind) -> Void) -> ResourceLedger.Token {
+        // Install it.
+        activities.alertSoundHandler = play
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.alertSoundHandler = nil }
+    }
+
+    /// Decides for every popup whether it shows now; removed when the feature stops. One feature
+    /// at a time: popups held during a Focus use this.
+    /// - Parameter filter: Returns false to keep a popup off the island; the filter holds on to it.
+    /// - Returns: A ledger token, to let popups through again early.
+    @discardableResult
+    public func filterPopups(_ filter: @escaping @MainActor (IslandPopup) -> Bool) -> ResourceLedger.Token {
+        // Install it.
+        activities.popupFilter = filter
+        // Removing it is the release.
+        return resources.track(.registration) { [activities] in activities.popupFilter = nil }
     }
 
     /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,

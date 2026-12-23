@@ -58,6 +58,9 @@ public struct IslandLayout: Equatable, Sendable {
     /// Height of the top activity's strip under the notch row on the closed island, already
     /// scaled; 0 without one. Added to the closed height, below the wings.
     public var activityBelowHeight: CGFloat
+    /// The size of the popup card on screen (body width, height below the notch row), already
+    /// scaled; nil for plain popups. The island sets it with the popup, not from settings.
+    public var popupCard: CGSize?
 
     /// Creates a layout.
     /// - Parameters:
@@ -151,10 +154,13 @@ public struct IslandLayout: Equatable, Sendable {
                 size = grown
             }
         case .popup:
-            // Wings beside the notch and a strip below it.
-            size = CGSize(
+            // A plain popup: wings beside the notch and a strip below it.
+            let plain = CGSize(
                 width: max(closed.width, notchWidth) + metrics.popupExtraWidth,
                 height: notchRowHeight + metrics.popupStripHeight)
+            // A card is at least as wide, and as tall as it asks for.
+            size =
+                popupCard.map { CGSize(width: max(plain.width, $0.width), height: notchRowHeight + $0.height) } ?? plain
         case .open:
             // At least the configured width, and always wide enough to leave room beside the notch.
             size = CGSize(
@@ -199,8 +205,10 @@ public struct IslandLayout: Equatable, Sendable {
         if style == .pill {
             // Half the body height makes a capsule.
             let capsule = bodySize(for: presentation).height / 2
-            // The open panel uses the open radius; everything else is a capsule.
-            return presentation == .open ? min(metrics.openBottomRadius, capsule) : capsule
+            // The open panel and popup cards use the open radius; everything else is a capsule.
+            let isTall = presentation == .open || (presentation == .popup && popupCard != nil)
+            // Never more than a capsule.
+            return isTall ? min(metrics.openBottomRadius, capsule) : capsule
         }
         // Pick the rounding per presentation.
         switch presentation {

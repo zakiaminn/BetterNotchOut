@@ -219,7 +219,7 @@ public final class PermissionsCenter {
         title: String(localized: "Accessibility", bundle: .module),
         reason: String(
             localized:
-                "Lets BetterNotchOut work with other apps' windows: snapping windows, mirroring notification banners and pasting from clipboard history. The island itself works without it.",
+                "Lets BetterNotchOut work with other apps' windows: snapping windows, showing and moving notification banners, answering calls and pasting from clipboard history. The island itself works without it.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),

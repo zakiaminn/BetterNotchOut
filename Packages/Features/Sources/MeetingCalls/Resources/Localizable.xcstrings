@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Any page that uses the microphone and plays sound for a few seconds." : {
+
+    },
+    "Apps" : {
+
+    },
+    "In a meeting" : {
+
+    },
+    "Listens while a meeting lasts. Nothing is recorded. Needs the Microphone." : {
+
+    },
+    "Meeting Calls" : {
+
+    },
+    "Meetings" : {
+
+    },
+    "Meetings in a browser" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Show how loud the microphone is" : {
+
+    },
+    "Shows Zoom, Teams, Slack, Discord and browser meetings while they last." : {
+
+    }
+  },
+  "version" : "1.0"
+}

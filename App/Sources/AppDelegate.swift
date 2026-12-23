@@ -214,6 +214,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// Someone opened a `betternotchout://` link. The center shows a message if the user allows it;
+    /// links can't do anything else.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        // Each one.
+        for url in urls { IslandMessageCenter.shared.open(url) }
+    }
+
     /// Opening the app again (Finder, Spotlight, `open`) shows Settings, since there's no main window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         // Show Settings.

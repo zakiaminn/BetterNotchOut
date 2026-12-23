@@ -1,0 +1,45 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ turned on" : {
+
+    },
+    "%@ turned on · %@ is in front" : {
+
+    },
+    "%@ uses the microphone" : {
+
+    },
+    "Camera Guard" : {
+
+    },
+    "For as long as any app records. Needs macOS 14.4 or later." : {
+
+    },
+    "For as long as any app uses a camera." : {
+
+    },
+    "Green camera beside the notch" : {
+
+    },
+    "macOS doesn't tell which app did it, so the popup names the one in front." : {
+
+    },
+    "Orange microphone beside the notch" : {
+
+    },
+    "Say when a camera turns on" : {
+
+    },
+    "Says when an app turns on the camera or the microphone." : {
+
+    },
+    "The camera is on" : {
+
+    },
+    "When something is on" : {
+
+    }
+  },
+  "version" : "1.0"
+}

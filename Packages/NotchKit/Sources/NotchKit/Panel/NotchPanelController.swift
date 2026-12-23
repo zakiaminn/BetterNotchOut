@@ -35,7 +35,14 @@ final class NotchPanelController {
         // Put the host in the window.
         panel.contentView = hostingView
         // Typing in the island takes the arrows back from tab switching.
-        panel.onBecomeKey = { [weak island] in island?.typingBegan() }
+        panel.onBecomeKey = { [weak island] in
+            // The open panel's arrows.
+            island?.typingBegan()
+            // Or a popup card's text field, which keeps the card up.
+            island?.setTypingInCard(true)
+        }
+        // The keyboard went elsewhere: a popup card counts down again.
+        panel.onResignKey = { [weak island] in island?.setTypingInCard(false) }
         // Every key pressed keeps the island open for another while.
         panel.onKeyPress = { [weak island] in island?.keyPressed() }
         // The pose moves on the refreshes of whichever display shows this window.
@@ -123,8 +130,8 @@ final class NotchPanelController {
     private func frameWillChange(_ frame: CGRect, willBeVisible: Bool) {
         // Never shrink here; shrinking waits for the settle.
         setFrame(frame.union(panel.isVisible ? panel.frame : frame))
-        // Opening allows typing in text fields from the first frame.
-        if island.state == .open { panel.allowsKeyFocus = true }
+        // Opening allows typing in text fields from the first frame, and so does a card with one.
+        if island.allowsTyping { panel.allowsKeyFocus = true }
         // Make sure the window is on screen when something will be visible.
         if willBeVisible {
             // Show without activating the app.
@@ -135,23 +142,23 @@ final class NotchPanelController {
     /// Takes the keyboard now instead of waiting for a click in a text field. The front app stays
     /// active (the panel doesn't activate ours) and gets typing back when the island closes.
     func takeKeyFocus() {
-        // Only while open.
-        guard island.state == .open else { return }
+        // Only while something can be typed in.
+        guard island.allowsTyping else { return }
         // Allowed.
         panel.allowsKeyFocus = true
         // Taken.
         panel.makeKey()
     }
 
-    /// Lets text fields take typing only while the island is open, and hands typing back to the
-    /// front app once it isn't.
+    /// Lets text fields take typing only while the island is open or shows a card with one, and hands
+    /// typing back to the front app afterwards.
     private func syncKeyFocus() {
-        // Open islands may hold a focused text field.
-        let isOpen = island.state == .open
+        // Open islands and cards with a text field may hold a focused one.
+        let allowsTyping = island.allowsTyping
         // Allow or forbid.
-        panel.allowsKeyFocus = isOpen
+        panel.allowsKeyFocus = allowsTyping
         // Closed but still key (the search field had focus): give typing back.
-        guard !isOpen, panel.isKeyWindow else { return }
+        guard !allowsTyping, panel.isKeyWindow else { return }
         // Ordering out drops key status; the window server returns typing to the active app.
         panel.orderOut(nil)
         // Back on screen unless the island is hidden.

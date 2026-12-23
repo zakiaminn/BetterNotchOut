@@ -1,0 +1,78 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld new notifications" : {
+
+    },
+    "%lld notifications" : {
+
+    },
+    "Also show what a Focus silences" : {
+
+    },
+    "Apps" : {
+
+    },
+    "Clear list" : {
+
+    },
+    "Close" : {
+
+    },
+    "Count new ones beside the notch" : {
+
+    },
+    "Full" : {
+
+    },
+    "Hide the macOS banner" : {
+
+    },
+    "In macOS" : {
+
+    },
+    "Leave these to macOS" : {
+
+    },
+    "Needs Full Disk Access, because macOS shows no banner for these." : {
+
+    },
+    "New notifications show here. The list is kept until you quit." : {
+
+    },
+    "Nothing new." : {
+
+    },
+    "Notifications" : {
+
+    },
+    "On the island" : {
+
+    },
+    "One line, more under the pointer" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Remove from the list" : {
+
+    },
+    "Show for" : {
+
+    },
+    "Shows every app's notifications on the island and lists them in a tab." : {
+
+    },
+    "Size" : {
+
+    },
+    "The banner appears off screen instead. Notification Center still lists it. Sounds stay as they are." : {
+
+    },
+    "The number goes away when you look at the list." : {
+
+    }
+  },
+  "version" : "1.0"
+}

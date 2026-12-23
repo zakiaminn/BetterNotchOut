@@ -67,7 +67,8 @@ extension PermissionDescriptor {
         permission: .contacts,
         title: String(localized: "Contacts", bundle: .module),
         reason: String(
-            localized: "Finds the person you type when sending a quick message. Nothing is copied or sent anywhere.",
+            localized:
+                "Finds the person you type when sending a quick message, and shows the name and picture of who calls or writes to you. Nothing is copied or sent anywhere.",
             bundle: .module),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")
             ?? systemSettings,

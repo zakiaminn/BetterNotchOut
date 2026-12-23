@@ -13,6 +13,8 @@ final class NotchPanel: NSPanel {
     var allowsKeyFocus = false
     /// Called when the panel takes the keyboard.
     var onBecomeKey: (() -> Void)?
+    /// Called when the keyboard goes elsewhere.
+    var onResignKey: (() -> Void)?
     /// Called for every key pressed in the panel.
     var onKeyPress: (() -> Void)?
 
@@ -74,6 +76,14 @@ final class NotchPanel: NSPanel {
         super.becomeKey()
         // Told.
         onBecomeKey?()
+    }
+
+    /// Tells the controller when the keyboard goes elsewhere.
+    override func resignKey() {
+        // As usual.
+        super.resignKey()
+        // Told.
+        onResignKey?()
     }
 
     /// Reports typing before the text field gets it.

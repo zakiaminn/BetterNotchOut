@@ -2,19 +2,19 @@
 import Foundation
 
 /// Why a script failed, with AppleScript's error number when it printed one.
-struct AppleScriptError: Error, Equatable, LocalizedError {
+package struct AppleScriptError: Error, Equatable, LocalizedError {
     /// AppleScript's error number, like -1743, or nil when none was printed.
-    let code: Int?
+    package let code: Int?
     /// What osascript printed.
-    let message: String
+    package let message: String
 
     /// The error number macOS gives when the user hasn't allowed Automation for the target app.
-    static let notAuthorized = -1743
+    package static let notAuthorized = -1743
 
     /// Reads osascript's error output, e.g. "0:120: execution error: Not authorized to send Apple
     /// events to Messages. (-1743)".
     /// - Parameter output: What osascript printed on standard error.
-    init(output: String) {
+    package init(output: String) {
         // Drop the trailing line break.
         let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
         // The number in the last parentheses, if any.
@@ -29,7 +29,7 @@ struct AppleScriptError: Error, Equatable, LocalizedError {
     }
 
     /// A short, user-facing description.
-    var errorDescription: String? {
+    package var errorDescription: String? {
         // Known numbers get plain words.
         switch code {
         // Automation not allowed.
@@ -46,7 +46,7 @@ struct AppleScriptError: Error, Equatable, LocalizedError {
 }
 
 /// Runs an AppleScript, behind a protocol so tests record the script instead of running it.
-protocol AppleScriptRunning: Sendable {
+package protocol AppleScriptRunning: Sendable {
     /// Runs a script and waits for it to finish.
     /// - Parameter source: The script's text.
     func run(_ source: String) async throws
@@ -55,7 +55,10 @@ protocol AppleScriptRunning: Sendable {
 /// Runs scripts with `/usr/bin/osascript` in a child process, so nothing runs on the main thread
 /// and a slow target app can't freeze the island. macOS attributes the Apple Events to the app, so
 /// its own Automation prompt names BetterNotchOut.
-struct OSAScriptRunner: AppleScriptRunning {
+package struct OSAScriptRunner: AppleScriptRunning {
+    /// Creates a runner.
+    package init() {}
+
     /// The system's script runner.
     static let executable = URL(fileURLWithPath: "/usr/bin/osascript")
 
@@ -71,7 +74,7 @@ struct OSAScriptRunner: AppleScriptRunning {
 
     /// Runs the script and throws what osascript reported if it failed.
     /// - Parameter source: The script's text.
-    func run(_ source: String) async throws {
+    package func run(_ source: String) async throws {
         // The child process.
         let process = Process()
         // osascript.

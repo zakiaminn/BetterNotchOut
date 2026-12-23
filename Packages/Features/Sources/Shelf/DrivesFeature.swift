@@ -172,7 +172,8 @@ final class DrivesFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "exclamationmark.triangle",
-                        title: String(localized: "\(name) wasn't ejected", bundle: .module), duration: 3))
+                        title: String(localized: "\(name) wasn't ejected", bundle: .module), duration: 3,
+                        alert: .devices, importance: .urgent))
             }
         }
     }

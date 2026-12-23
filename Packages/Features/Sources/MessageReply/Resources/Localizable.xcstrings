@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Copied" : {
+
+    },
+    "Copy %@" : {
+
+    },
+    "Hide the macOS banner" : {
+
+    },
+    "Message Replies" : {
+
+    },
+    "Messages" : {
+
+    },
+    "Needs Accessibility. Notification Center still lists the message." : {
+
+    },
+    "Opens the conversation in Messages" : {
+
+    },
+    "Permission" : {
+
+    },
+    "Read and answer new messages on the island." : {
+
+    },
+    "Reply" : {
+
+    },
+    "Reply to %@" : {
+
+    },
+    "Send" : {
+
+    },
+    "Sent" : {
+
+    },
+    "Sent an attachment" : {
+
+    },
+    "Show for" : {
+
+    },
+    "Show messages while a Focus is on" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -384,7 +384,7 @@ final class StocksFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: rising ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill", title: title,
-                duration: 4))
+                duration: 4, alert: .money))
     }
 
     // MARK: Ticker

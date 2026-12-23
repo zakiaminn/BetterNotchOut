@@ -122,7 +122,8 @@ final class USBDevicesFeature: Feature {
         else { return }
         // Said.
         context.showPopup(
-            IslandPopup(systemImage: "cable.connector", title: title, duration: 3, group: "usbDevices"))
+            IslandPopup(systemImage: "cable.connector", title: title, duration: 3, group: "usbDevices", alert: .devices)
+        )
     }
 
     /// What to say about a change, or nil when only details changed.

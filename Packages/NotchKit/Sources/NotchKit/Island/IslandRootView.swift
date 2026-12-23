@@ -88,8 +88,8 @@ struct IslandRootView: View {
             }
             // A popup's icon and text, while up or still fading.
             if presentation == .popup || IslandPose.isPresent(pose.popup), let popup = island.shownPopup {
-                // Laid out at full popup size, with the covered activity's line when wanted.
-                PopupContentView(popup: popup, layout: layout, coveredActivity: coveredActivityColor(theme: theme))
+                // A card, or an icon and text with the covered activity's line when wanted.
+                popupContent(popup, layout: layout, theme: theme)
                     // Fades with the pose.
                     .opacity(IslandPose.opacity(pose.popup))
                     // Same growth as the panel.
@@ -131,6 +131,26 @@ struct IslandRootView: View {
 }
 
 extension IslandRootView {
+    /// A popup's content: its card once there's room for it, otherwise its icon and text.
+    /// - Parameters:
+    ///   - popup: The popup.
+    ///   - layout: Sizes for this display.
+    ///   - theme: The island's look.
+    @ViewBuilder fileprivate func popupContent(_ popup: IslandPopup, layout: IslandLayout, theme: IslandTheme)
+        -> some View
+    {
+        // The card, when the layout has room for it.
+        if let card = popup.card, layout.popupCard != nil {
+            // Its own view.
+            PopupCardView(popup: popup, card: card, layout: layout)
+                // A new card is a new view, so text typed in one never shows up in the next.
+                .id(popup.id)
+        } else {
+            // Laid out at full popup size.
+            PopupContentView(popup: popup, layout: layout, coveredActivity: coveredActivityColor(theme: theme))
+        }
+    }
+
     /// The color of the line a popup leaves for the activity it covers, or nil for no line
     /// (CORE-09).
     /// - Parameter theme: The island's look.
@@ -346,6 +366,72 @@ struct StatusWingView: View {
     }
 }
 
+/// A popup card: its small view on the left wing, and its own view below the notch row.
+struct PopupCardView: View {
+    /// The popup it belongs to.
+    let popup: IslandPopup
+    /// The card.
+    let card: IslandPopupCard
+    /// Sizes for this display.
+    let layout: IslandLayout
+    /// The theme.
+    @Environment(\.islandTheme) private var theme
+
+    /// The notch row, then the card's view.
+    var body: some View {
+        // The popup body's size.
+        let body = layout.bodySize(for: .popup)
+        // The flares on each side of a notch-hugging island.
+        let flare = layout.style == .notch ? layout.topRadius(for: .popup) : 0
+        // Row above view.
+        VStack(spacing: 0) {
+            // The row beside the notch.
+            HStack {
+                // The app's icon, or the popup's symbol.
+                PopupLeadingView(popup: popup)
+                // Keep the notch clear.
+                Spacer(minLength: layout.headerGap)
+            }
+            // Exactly the notch row's height.
+            .frame(height: layout.notchRowHeight)
+            // Inner padding.
+            .padding(.horizontal, 16)
+            // The card's view fills the rest.
+            card.content()
+                // All of the space below the notch row.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // Always the full popup body size.
+        .frame(width: body.width, height: body.height, alignment: .top)
+        // Clear the flares.
+        .padding(.horizontal, flare)
+        // White on the island.
+        .foregroundStyle(theme.primary)
+    }
+}
+
+/// What a popup shows beside the notch: its card's own small view, or its symbol.
+struct PopupLeadingView: View {
+    /// The popup.
+    let popup: IslandPopup
+    /// The theme.
+    @Environment(\.islandTheme) private var theme
+
+    /// The view or the symbol.
+    var body: some View {
+        // The card's own.
+        if let leading = popup.card?.leading {
+            // As it is.
+            leading()
+        } else {
+            // The symbol.
+            Image(systemName: popup.systemImage)
+                // Header size.
+                .font(theme.font(.header))
+        }
+    }
+}
+
 /// A popup. Beside a hardware notch: an icon on the left wing and its text in a strip below the
 /// notch row. Without one there's no camera to avoid, so icon and text share one centered row.
 struct PopupContentView: View {
@@ -392,9 +478,7 @@ struct PopupContentView: View {
             // One centered row.
             HStack(spacing: 8) {
                 // The icon.
-                Image(systemName: popup.systemImage)
-                    // Header size.
-                    .font(theme.font(.header))
+                PopupLeadingView(popup: popup)
                 // The level bar, or the text.
                 detail
             }
@@ -439,9 +523,7 @@ struct PopupContentView: View {
             // The row beside the notch.
             HStack {
                 // The icon on the left wing.
-                Image(systemName: popup.systemImage)
-                    // Header size.
-                    .font(theme.font(.header))
+                PopupLeadingView(popup: popup)
                 // Keep the notch clear.
                 Spacer(minLength: layout.headerGap)
             }

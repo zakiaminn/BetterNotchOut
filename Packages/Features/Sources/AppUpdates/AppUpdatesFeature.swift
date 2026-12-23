@@ -169,7 +169,8 @@ final class AppUpdatesFeature: Feature {
                     systemImage: "arrow.down.app",
                     title: count == 1
                         ? String(localized: "1 app update", bundle: .module)
-                        : String(localized: "\(count) app updates", bundle: .module), duration: 4))
+                        : String(localized: "\(count) app updates", bundle: .module), duration: 4,
+                    alert: .updates))
         }
     }
 
