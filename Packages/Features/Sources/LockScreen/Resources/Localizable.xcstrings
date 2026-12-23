@@ -1,7 +1,66 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "And over the screen saver. Only music, timers and the padlock are shown there, and it can't be opened." : {
 
+    },
+    "Dawn" : {
+
+    },
+    "Drum" : {
+
+    },
+    "Dusk" : {
+
+    },
+    "Island" : {
+
+    },
+    "Keeps the island on the lock screen and the screen saver, with a padlock and sounds." : {
+
+    },
+    "Latch" : {
+
+    },
+    "Lock Screen" : {
+
+    },
+    "Locked" : {
+
+    },
+    "Locking" : {
+
+    },
+    "None" : {
+
+    },
+    "Padlock when locking and unlocking" : {
+
+    },
+    "Preview Lock Animation" : {
+
+    },
+    "Release" : {
+
+    },
+    "Ripple" : {
+
+    },
+    "Show the pill on the lock screen" : {
+
+    },
+    "Sounds" : {
+
+    },
+    "Unlocked" : {
+
+    },
+    "Unlocking" : {
+
+    },
+    "Volume" : {
+
+    }
   },
   "version" : "1.0"
 }

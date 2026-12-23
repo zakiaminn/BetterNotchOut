@@ -1,5 +1,411 @@
 {
   "sourceLanguage" : "en",
-  "strings" : {},
+  "strings" : {
+    "%@ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "%@ reached level %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ reached level %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld seen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld seen"
+          }
+        }
+      }
+    },
+    "A break" : {
+
+    },
+    "A friendly hand" : {
+
+    },
+    "A good song" : {
+
+    },
+    "A nap" : {
+
+    },
+    "A small pixel pet that walks along your screen, notices what your Mac is doing, and grows up." : {
+
+    },
+    "A stroll" : {
+
+    },
+    "Are you still up?" : {
+
+    },
+    "At home it's in its room, in the Pet tab." : {
+
+    },
+    "Backup" : {
+
+    },
+    "Ball" : {
+
+    },
+    "Batteries don't last forever." : {
+
+    },
+    "Bed" : {
+
+    },
+    "Bedtime" : {
+
+    },
+    "Bookshelf" : {
+
+    },
+    "Bow" : {
+
+    },
+    "Calm" : {
+
+    },
+    "Cap" : {
+
+    },
+    "Cat" : {
+
+    },
+    "Climb onto windows" : {
+
+    },
+    "Coat" : {
+
+    },
+    "Crown" : {
+
+    },
+    "Desktop Pet" : {
+
+    },
+    "Dinner" : {
+
+    },
+    "Dog" : {
+
+    },
+    "Drag it wherever you like." : {
+
+    },
+    "Every kind of pet has its own name, coat and level. The others wait at home." : {
+
+    },
+    "Feed" : {
+
+    },
+    "Feed %@" : {
+
+    },
+    "Field Guide" : {
+
+    },
+    "Flower" : {
+
+    },
+    "Fox" : {
+
+    },
+    "Fresh power" : {
+
+    },
+    "Frog" : {
+
+    },
+    "Hats" : {
+
+    },
+    "High up" : {
+
+    },
+    "Is there more world out there? See Settings." : {
+
+    },
+    "Islet" : {
+
+    },
+    "It climbs onto a window and rides along when you move it." : {
+
+    },
+    "It dances when music is playing." : {
+
+    },
+    "It has rhythm." : {
+
+    },
+    "It has soft ears." : {
+
+    },
+    "It isn't afraid of heights. See Settings." : {
+
+    },
+    "It jumps for joy when you plug in the charger." : {
+
+    },
+    "It knows when to be quiet." : {
+
+    },
+    "It lies down and watches you work." : {
+
+    },
+    "It likes a certain cable." : {
+
+    },
+    "It likes being patted. Click it." : {
+
+    },
+    "It looks bored." : {
+
+    },
+    "It misses you when you're away." : {
+
+    },
+    "It runs after its ball." : {
+
+    },
+    "It shivers because the battery is nearly empty." : {
+
+    },
+    "It sleeps for a few minutes." : {
+
+    },
+    "It sleeps in a corner. Focus needs the Focus feature to be on." : {
+
+    },
+    "It sleeps late at night. You could, too." : {
+
+    },
+    "It sweats because your Mac is running hot." : {
+
+    },
+    "It then lives on the desktop, like the widgets." : {
+
+    },
+    "It waits in its corner while you're in a Focus or a Pomodoro." : {
+
+    },
+    "It walks along the edge of your screen, just because." : {
+
+    },
+    "It walks over to your other display." : {
+
+    },
+    "It's glad when you unlock your Mac." : {
+
+    },
+    "It's hungry three times a day." : {
+
+    },
+    "Just wait a little." : {
+
+    },
+    "Keep it behind windows" : {
+
+    },
+    "Kind" : {
+
+    },
+    "Lamp" : {
+
+    },
+    "Large" : {
+
+    },
+    "Let %@ Out" : {
+
+    },
+    "Let it out on the screen" : {
+
+    },
+    "Let Out" : {
+
+    },
+    "Level %lld" : {
+
+    },
+    "Liveliness" : {
+
+    },
+    "Lively" : {
+
+    },
+    "Medium" : {
+
+    },
+    "Name" : {
+
+    },
+    "None" : {
+
+    },
+    "Normal" : {
+
+    },
+    "Now and then it sits on the front window and rides along." : {
+
+    },
+    "Open Its Room" : {
+
+    },
+    "Owl" : {
+
+    },
+    "Party Hat" : {
+
+    },
+    "Pats your pet" : {
+
+    },
+    "Pet" : {
+
+    },
+    "Pets" : {
+
+    },
+    "Pets saved" : {
+
+    },
+    "Picture" : {
+
+    },
+    "Plant" : {
+
+    },
+    "Play" : {
+
+    },
+    "Play with %@" : {
+
+    },
+    "Quiet during a Focus" : {
+
+    },
+    "Quiet during a Pomodoro" : {
+
+    },
+    "Quiet, please" : {
+
+    },
+    "Restore Pets…" : {
+
+    },
+    "Room" : {
+
+    },
+    "Rug" : {
+
+    },
+    "Running low" : {
+
+    },
+    "Save Pets…" : {
+
+    },
+    "Section" : {
+
+    },
+    "Send %@ Home" : {
+
+    },
+    "Send Home" : {
+
+    },
+    "Show Me" : {
+
+    },
+    "Size" : {
+
+    },
+    "Sleep from 11 PM to 6 AM" : {
+
+    },
+    "Small" : {
+
+    },
+    "Stay Here" : {
+
+    },
+    "Stay in one place" : {
+
+    },
+    "That isn't a pet backup" : {
+
+    },
+    "The file couldn't be written" : {
+
+    },
+    "The file holds names, coats, hats, levels, the room and the field guide." : {
+
+    },
+    "The pets in this file replace the ones you have now." : {
+
+    },
+    "The red ball" : {
+
+    },
+    "Top Hat" : {
+
+    },
+    "Travels" : {
+
+    },
+    "Turn on Desktop Pet to choose one." : {
+
+    },
+    "Visit other displays" : {
+
+    },
+    "Walls" : {
+
+    },
+    "Warm feet" : {
+
+    },
+    "Welcome back" : {
+
+    },
+    "Welcome back, %@" : {
+
+    },
+    "What if your Mac worked very hard?" : {
+
+    },
+    "What It Does" : {
+
+    },
+    "What's in the bowl?" : {
+
+    },
+    "Window" : {
+
+    },
+    "Wizard Hat" : {
+
+    },
+    "Woolen Hat" : {
+
+    },
+    "Your Pet" : {
+
+    }
+  },
   "version" : "1.0"
 }

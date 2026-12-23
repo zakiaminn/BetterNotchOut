@@ -131,6 +131,9 @@
     "Balanced" : {
 
     },
+    "Battery" : {
+
+    },
     "Behavior" : {
 
     },
@@ -278,6 +281,9 @@
     "Default" : {
 
     },
+    "Device Batteries" : {
+
+    },
     "Displays" : {
 
     },
@@ -339,6 +345,9 @@
 
     },
     "Floating pill" : {
+
+    },
+    "Focus" : {
 
     },
     "Font" : {
@@ -590,6 +599,9 @@
     "Never" : {
 
     },
+    "Next track" : {
+
+    },
     "No apps yet." : {
 
     },
@@ -621,6 +633,12 @@
 
     },
     "Notifications only on the display with the pointer" : {
+
+    },
+    "Now" : {
+
+    },
+    "Now Playing" : {
 
     },
     "On displays without a notch." : {
@@ -671,16 +689,25 @@
     "Otherwise the closed island stays black, like the notch." : {
 
     },
+    "Overdue" : {
+
+    },
     "Paste" : {
 
     },
     "Paste your key" : {
 
     },
+    "Pause" : {
+
+    },
     "Permissions" : {
 
     },
     "Pin" : {
+
+    },
+    "Play" : {
 
     },
     "Position" : {
@@ -690,6 +717,9 @@
 
     },
     "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way." : {
+
+    },
+    "Previous track" : {
 
     },
     "Privacy" : {
@@ -818,10 +848,13 @@
     "Show the time on the pill" : {
 
     },
+    "Showing things on the lock screen is turned off for BetterNotchOut." : {
+
+    },
     "Shows reminders that are due and lets you add and complete them from the notch." : {
 
     },
-    "Shows your camera in the notch while the mirror is open. The camera is off the rest of the time and nothing is recorded." : {
+    "Shows your camera in the notch while the mirror is open and, if you set up Face Unlock, looks for you when the locked Mac wakes up. The camera is off the rest of the time and nothing is recorded." : {
 
     },
     "Shows your events from the accounts in System Settings → Internet Accounts, and adds or changes events you edit from the notch." : {
@@ -855,6 +888,12 @@
 
     },
     "Steps aside when the front app's menus are long enough to reach the island. Needs Accessibility." : {
+
+    },
+    "Sunrise %@" : {
+
+    },
+    "Sunset %@" : {
 
     },
     "Swipe down on the island to open it, up to close it, sideways in the top row to change tabs." : {
@@ -899,6 +938,12 @@
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
 
     },
+    "The lock screen can show the island and its widgets on this Mac." : {
+
+    },
+    "The lock screen isn't available to apps on this version of macOS." : {
+
+    },
     "The message can have at most %lld characters." : {
 
     },
@@ -930,6 +975,12 @@
 
     },
     "Time format" : {
+
+    },
+    "Timer" : {
+
+    },
+    "Today" : {
 
     },
     "Too many messages. Try again in a moment." : {
@@ -968,6 +1019,9 @@
     "Unmute" : {
 
     },
+    "Up Next" : {
+
+    },
     "Update…" : {
 
     },
@@ -989,6 +1043,9 @@
     "Waiting for permission: %@" : {
 
     },
+    "Weather" : {
+
+    },
     "Weekday" : {
 
     },
@@ -1008,6 +1065,9 @@
 
     },
     "With none chosen, every favorite shows." : {
+
+    },
+    "World Clock" : {
 
     },
     "You can always click the island or press the shortcut to open it." : {
