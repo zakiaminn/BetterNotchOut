@@ -164,6 +164,18 @@ final class BatteryFeature: Feature {
         context.onSettingChange(BatterySettings.alertsDrain) { [weak self] _ in self?.followDrain() }
         // Note the start.
         context.logger.info("battery started")
+        // The lock screen, the desktop widgets and the pet can know about the battery.
+        context.offerGlance(
+            \.battery,
+            GlanceSource(read: { [model] in
+                // Nothing on a Mac without one.
+                model.battery.map { battery in
+                    // With the time left or to full.
+                    BatteryGlance(
+                        percent: battery.percent, isCharging: battery.isCharging, isPluggedIn: battery.isPluggedIn,
+                        detail: BatteryText.time(battery) ?? "")
+                }
+            }))
     }
 
     /// Removes the card, the menu bar item and the clock.

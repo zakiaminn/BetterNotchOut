@@ -121,6 +121,19 @@ final class RemindersFeature: Feature {
             // Load from the new source.
             self?.model?.sourceChanged()
         }
+        // The lock screen and the desktop widgets can show what's due. A widget counts as a view: tasks
+        // are loaded when the first one appears.
+        context.offerGlance(
+            \.reminders,
+            GlanceSource(
+                read: { [weak model] in
+                    // As they were loaded.
+                    model?.tasks.map { ReminderGlance(id: $0.id, title: $0.title, due: $0.due, hasTime: $0.hasTime) }
+                },
+                onVisibility: { [weak model] isVisible in
+                    // Shown or not.
+                    if isVisible { model?.viewAppeared() } else { model?.viewDisappeared() }
+                }))
     }
 
     /// Removes the tab, the card, the observers and any running load.

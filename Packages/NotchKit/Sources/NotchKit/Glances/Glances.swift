@@ -43,8 +43,10 @@ public struct MusicGlance {
     public let title: String
     /// Artist and album.
     public let subtitle: String
-    /// The cover, if there is one.
+    /// The cover, small, if there is one.
     public let artwork: NSImage?
+    /// The cover as large as it came, for a whole screen; read when it's needed.
+    public let largeArtwork: @MainActor () -> NSImage?
     /// The cover's color.
     public let accent: RGBAColor?
     /// Whether it's playing.
@@ -66,7 +68,8 @@ public struct MusicGlance {
     /// - Parameters:
     ///   - title: The title.
     ///   - subtitle: Artist and album.
-    ///   - artwork: The cover.
+    ///   - artwork: The cover, small.
+    ///   - largeArtwork: The cover as large as it came.
     ///   - accent: The cover's color.
     ///   - isPlaying: Whether it's playing.
     ///   - duration: The length.
@@ -76,7 +79,8 @@ public struct MusicGlance {
     ///   - lyricDates: When the next lines begin.
     ///   - control: Presses a button.
     public init(
-        title: String, subtitle: String = "", artwork: NSImage? = nil, accent: RGBAColor? = nil,
+        title: String, subtitle: String = "", artwork: NSImage? = nil,
+        largeArtwork: @escaping @MainActor () -> NSImage? = { nil }, accent: RGBAColor? = nil,
         isPlaying: Bool = true, duration: TimeInterval? = nil, lyrics: [GlanceLyric] = [],
         position: @escaping @MainActor (Date) -> TimeInterval? = { _ in nil },
         lyricIndex: @escaping @MainActor (Date) -> Int? = { _ in nil },
@@ -89,6 +93,8 @@ public struct MusicGlance {
         self.subtitle = subtitle
         // The cover.
         self.artwork = artwork
+        // Large, when asked for.
+        self.largeArtwork = largeArtwork
         // Its color.
         self.accent = accent
         // Playing or paused.
@@ -245,33 +251,38 @@ public struct FocusGlance: Equatable, Sendable {
 
 /// The weather now and today.
 public struct WeatherGlance: Equatable, Sendable {
-    /// An hour of the forecast.
-    public struct Hour: Identifiable, Equatable, Sendable {
-        /// When.
+    /// A day of the forecast.
+    public struct Day: Identifiable, Equatable, Sendable {
+        /// Which day.
         public let date: Date
-        /// The temperature, written out.
-        public let temperature: String
         /// The symbol.
         public let systemImage: String
+        /// The highest, written out.
+        public let high: String
+        /// The lowest, written out.
+        public let low: String
 
-        /// Hours are told apart by their time.
+        /// Days are told apart by their date.
         public var id: Date {
-            // Its time.
+            // Its date.
             date
         }
 
-        /// Describes an hour.
+        /// Describes a day.
         /// - Parameters:
-        ///   - date: When.
-        ///   - temperature: The temperature, written out.
+        ///   - date: Which day.
         ///   - systemImage: The symbol.
-        public init(date: Date, temperature: String, systemImage: String) {
-            // When.
+        ///   - high: The highest, written out.
+        ///   - low: The lowest, written out.
+        public init(date: Date, systemImage: String, high: String, low: String) {
+            // Which day.
             self.date = date
-            // How warm.
-            self.temperature = temperature
             // How it looks.
             self.systemImage = systemImage
+            // Up to.
+            self.high = high
+            // Down to.
+            self.low = low
         }
     }
 
@@ -287,8 +298,8 @@ public struct WeatherGlance: Equatable, Sendable {
     public let high: String?
     /// Today's lowest, written out.
     public let low: String?
-    /// The next hours.
-    public let hours: [Hour]
+    /// The coming days, today first.
+    public let days: [Day]
     /// Sunrises, today's and later ones.
     public let sunrises: [Date]
     /// Sunsets, today's and later ones.
@@ -304,13 +315,13 @@ public struct WeatherGlance: Equatable, Sendable {
     ///   - systemImage: The symbol.
     ///   - high: Today's highest.
     ///   - low: Today's lowest.
-    ///   - hours: The next hours.
+    ///   - days: The coming days, today first.
     ///   - sunrises: Sunrises, from today.
     ///   - sunsets: Sunsets, from today.
     ///   - timeZone: The place's time zone.
     public init(
         place: String, temperature: String, condition: String, systemImage: String, high: String? = nil,
-        low: String? = nil, hours: [Hour] = [], sunrises: [Date] = [], sunsets: [Date] = [],
+        low: String? = nil, days: [Day] = [], sunrises: [Date] = [], sunsets: [Date] = [],
         timeZone: TimeZone = .current
     ) {
         // Where.
@@ -326,7 +337,7 @@ public struct WeatherGlance: Equatable, Sendable {
         // Down to.
         self.low = low
         // Later.
-        self.hours = hours
+        self.days = days
         // Up.
         self.sunrises = sunrises
         // Down.

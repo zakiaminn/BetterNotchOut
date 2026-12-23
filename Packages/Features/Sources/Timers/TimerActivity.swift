@@ -97,7 +97,7 @@ enum TimerActivity {
             leading: { TimerWingIcon(model: model, shown: shown) },
             trailing: { TimerWingTime(model: model, shown: shown) },
             minimal: { TimerWingIcon(model: model, shown: shown) },
-            expanded: { AnyView(TimerHoverControls(model: model, shown: shown)) })
+            expanded: { AnyView(TimerHoverControls(model: model, shown: shown)) }, showsWhenLocked: true)
     }
 
     /// The symbol for the shown timer.

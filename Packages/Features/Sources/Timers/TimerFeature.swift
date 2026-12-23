@@ -118,6 +118,8 @@ final class TimerFeature: Feature {
         stateChanged()
         // Note the start.
         context.logger.info("timer feature started")
+        // The lock screen and the desktop widgets can show the timers.
+        context.offerGlance(\.timers, GlanceSource(read: { [model] in model.glances() }))
     }
 
     /// Releases everything start() acquired.

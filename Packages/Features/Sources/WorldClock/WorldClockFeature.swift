@@ -105,6 +105,16 @@ final class WorldClockFeature: Feature {
         updatePill()
         // Note the start.
         context.logger.info("world clock started")
+        // The desktop widgets can show the same cities.
+        context.offerGlance(
+            \.clocks,
+            GlanceSource(read: {
+                // Cities whose time zone this macOS knows.
+                WorldCityList.decode(settings[WorldClockSettings.cities]).compactMap { city in
+                    // Its clock.
+                    city.timeZone.map { ClockGlance(id: city.id, name: city.name, timeZone: $0) }
+                }
+            }))
     }
 
     /// Removes the card, the pill clock, the timer and the observers.

@@ -140,6 +140,13 @@ final class FocusModesFeature: Feature {
         await reload()
         // Note the start.
         context.logger.info("focus modes feature started")
+        // The lock screen and the pet can know which Focus is on.
+        context.offerGlance(
+            \.focus,
+            GlanceSource(read: { [model] in
+                // Its name and symbol.
+                model.snapshot.active.map { FocusGlance(name: $0.name, systemImage: $0.symbol) }
+            }))
     }
 
     /// Releases the watcher, tab and status.

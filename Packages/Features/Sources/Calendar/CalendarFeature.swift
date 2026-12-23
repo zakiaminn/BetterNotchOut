@@ -126,6 +126,18 @@ final class CalendarFeature: Feature {
         refresh(remote: true)
         // Note the start.
         context.logger.info("calendar started")
+        // The lock screen and the desktop widgets can show the next events.
+        context.offerGlance(
+            \.events,
+            GlanceSource(read: { [model] in
+                // The next few, with their calendars' colors.
+                model.upNext(limit: 8).map { event in
+                    // Without places, notes or links.
+                    EventGlance(
+                        id: event.id, title: event.title, start: event.start, end: event.end,
+                        color: event.colorHex.flatMap(RGBAColor.init(hex:)))
+                }
+            }))
     }
 
     /// Removes the tab, cards, activity, alert, menu item and every timer.

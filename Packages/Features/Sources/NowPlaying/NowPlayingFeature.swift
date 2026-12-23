@@ -215,6 +215,23 @@ final class NowPlayingFeature: Feature {
             // And in the log.
             context.logger.notice("now playing unavailable: \(String(describing: availability), privacy: .public)")
         }
+        // The lock screen and the desktop widgets can show what's playing.
+        context.offerGlance(
+            \.music,
+            GlanceSource(read: { [model, settings = context.settings] in
+                // As it is now.
+                model.glance(lyricsOffset: settings[NowPlayingSettings.lyricsOffset])
+            }))
+        // They may want the words too, even when the notch doesn't.
+        let lyricsWatcher = ObservationWatcher { [glances = context.glances] in
+            // Whether somebody asks.
+            _ = glances.wantsLyrics
+        } onChange: { [weak self] in
+            // Look them up, or forget them.
+            self?.lyricsSettingChanged()
+        }
+        // Stopped with the feature.
+        context.resources.track(.observer) { lyricsWatcher.cancel() }
         // Note the start.
         context.logger.info("now playing started")
     }
@@ -454,8 +471,9 @@ final class NowPlayingFeature: Feature {
 
     /// Whether lyrics are shown anywhere, so they're looked up.
     private var wantsLyrics: Bool {
-        // In the player or the pill, or on the desktop.
+        // In the player or the pill, or on the desktop, or in a widget or on the lock screen.
         context.settings[NowPlayingSettings.lyrics] != .off || context.settings[NowPlayingSettings.desktopLyrics]
+            || context.glances.wantsLyrics
     }
 
     /// Cancels a lookup still waiting or running.
@@ -691,7 +709,7 @@ final class NowPlayingFeature: Feature {
                 self?.handleSwipe(swipe)
             },
             belowHeight: showsStrip ? Self.lyricStripHeight : 0,
-            below: strip)
+            below: strip, showsWhenLocked: true)
         // Post it.
         context.showActivity(activity)
         // The floating player comes with it.

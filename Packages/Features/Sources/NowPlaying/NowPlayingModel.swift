@@ -84,6 +84,8 @@ final class NowPlayingModel {
     @ObservationIgnored var changeSpeed: @MainActor (Double) -> Void = { _ in }
     /// The artwork currently decoded, so unchanged artwork isn't decoded again.
     @ObservationIgnored private var artworkID: String?
+    /// The cover as it came, for showing it on a whole screen; it's only decoded when that happens.
+    @ObservationIgnored private(set) var artworkData: Data?
     /// The process the app info was resolved for.
     @ObservationIgnored private var resolvedProcessID: Int32?
 
@@ -447,6 +449,8 @@ final class NowPlayingModel {
         artwork = NSImage(cgImage: image, size: NSSize(width: image.width / 2, height: image.height / 2))
         // Its color.
         accent = Self.accentColor(of: image)
+        // The original, still packed.
+        artworkData = data
     }
 
     /// Forgets the artwork and its color.
@@ -455,6 +459,8 @@ final class NowPlayingModel {
         artwork = nil
         // No color.
         accent = nil
+        // No original.
+        artworkData = nil
         // No identity.
         artworkID = nil
     }

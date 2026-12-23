@@ -149,6 +149,18 @@ final class DeviceBatteriesFeature: Feature {
         await read()
         // Note the start.
         context.logger.info("device batteries started with \(self.model.batteries.count) accessories")
+        // The lock screen and the desktop widgets can show them.
+        context.offerGlance(
+            \.devices,
+            GlanceSource(read: { [model] in
+                // Nothing while none is connected.
+                model.batteries.isEmpty
+                    ? nil
+                    : model.batteries.map {
+                        // Name, level and symbol.
+                        DeviceGlance(id: $0.id, name: $0.name, percent: $0.percent, systemImage: $0.kind.symbol)
+                    }
+            }))
     }
 
     /// Releases the card, timer and observer.
