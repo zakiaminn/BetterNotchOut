@@ -174,8 +174,8 @@ struct ShellInstaller: Sendable {
 
         # Only for people, once, and only if zsh can talk to a socket.
         if [[ -o interactive ]] && (( ! ${+functions[_bno_send]} )) && zmodload zsh/net/socket 2>/dev/null; then
-            # The app listens here while it runs.
-            typeset -g _bno_socket=${${(%):-%x}:A:h}/sock
+            # The app listens here while it runs. Links aren't followed: a socket's path may only be so long.
+            typeset -g _bno_socket=${${(%):-%x}:a:h}/sock
             # Whether the app knows about the command that runs.
             typeset -gi _bno_told=0
 
