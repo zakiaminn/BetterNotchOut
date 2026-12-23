@@ -289,10 +289,15 @@ struct FaceUnlockTests {
 
         /// Waits until no scan runs any more and everything that follows one is over.
         func settle() async {
-            // The camera is off.
-            _ = await harness.eventually { !camera.isOn }
-            // And whatever comes after.
-            try? await Task.sleep(for: .milliseconds(260))
+            // How often nothing was going on, one look after the other.
+            var quiet = 0
+            // Looks are counted and not seconds, since other tests may keep the main thread busy for long.
+            _ = await harness.eventually {
+                // Something still runs, or once more nothing.
+                quiet = feature.isWorking || camera.isOn ? 0 : quiet + 1
+                // Long enough for whatever was about to start.
+                return quiet >= 26
+            }
         }
     }
 

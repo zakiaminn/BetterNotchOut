@@ -820,6 +820,9 @@ final class FaceUnlockFeature: Feature {
     /// Whether the light is on.
     var isLit: Bool { lightToken != nil }
 
+    /// Whether a scan runs, or a typed password hasn't unlocked the Mac yet.
+    var isWorking: Bool { scanToken != nil || proof != nil }
+
     /// Lights up the edges of the screen.
     /// - Parameter place: Over the lock screen or the desktop.
     func light(on place: FaceLightPlace) {
