@@ -18,6 +18,9 @@ public struct IslandTab: Identifiable {
     /// The content height the tab would like in the "dynamic height" panel mode (LOOK-06); nil
     /// uses the panel's height.
     public let preferredHeight: CGFloat?
+    /// Whether every key belongs to the tab while it has the keyboard: Esc, ⌘K and the arrows as well.
+    /// The island also stays open meanwhile. For a terminal, where Esc doesn't mean "close".
+    public let takesAllKeys: Bool
     /// Builds the tab's content. Called only while the tab is visible.
     public let content: @MainActor () -> AnyView
 
@@ -28,6 +31,7 @@ public struct IslandTab: Identifiable {
     ///   - systemImage: SF Symbol name.
     ///   - order: Sort position.
     ///   - preferredHeight: The content height wanted in dynamic-height mode.
+    ///   - takesAllKeys: Whether Esc, ⌘K and the arrows belong to the tab while it has the keyboard.
     ///   - content: Builds the tab's view.
     public init(
         id: String,
@@ -35,6 +39,7 @@ public struct IslandTab: Identifiable {
         systemImage: String,
         order: Int = 100,
         preferredHeight: CGFloat? = nil,
+        takesAllKeys: Bool = false,
         content: @escaping @MainActor () -> some View
     ) {
         // Store the key.
@@ -47,6 +52,8 @@ public struct IslandTab: Identifiable {
         self.order = order
         // Store the preferred height.
         self.preferredHeight = preferredHeight
+        // Store what happens to the keys.
+        self.takesAllKeys = takesAllKeys
         // Erase the view type so tabs from different features fit in one list.
         self.content = { AnyView(content()) }
     }

@@ -70,6 +70,8 @@ let featureExtras: [String: [Target.Dependency]] = [
     "TextActions": ["QuickSearch", "Translate"],
     // Replies go out the way quick messages do.
     "MessageReply": ["QuickMessage"],
+    // The terminal itself: a screen, a parser and a PTY.
+    "NotchTerminal": [.product(name: "SwiftTerm", package: "SwiftTerm")],
     // What a reply cost comes from the logs the AI Usage tab reads; a terminal's tab is found with a script.
     "AgentApprovals": ["AIUsage", "QuickMessage"],
     // Updates for apps that came from Homebrew are found and installed the way that feature does.
@@ -99,6 +101,8 @@ let package = Package(
         .package(path: "../SystemBridge"),
         // SQLite stores (MIT; docs/adr/0004-grdb-for-local-stores.md).
         .package(url: "https://github.com/groue/GRDB.swift", exact: "7.9.0"),
+        // The terminal (MIT; docs/adr/0008-swiftterm-for-the-notch-terminal.md).
+        .package(url: "https://github.com/migueldeicaza/SwiftTerm", exact: "1.21.0"),
         // Global shortcuts; the same pinned version NotchKit uses.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],

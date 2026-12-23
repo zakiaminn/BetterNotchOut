@@ -78,6 +78,8 @@ final class AgentApprovalsFeature: Feature {
 
     /// The tab's ID.
     static let tabID = "agents.tab"
+    /// The tab of the island's own terminal, which is another feature.
+    static let terminalTabID = "terminal.tab"
     /// The activity's ID.
     static let activityID = "agents.question"
 
@@ -170,7 +172,7 @@ final class AgentApprovalsFeature: Feature {
                 preferredHeight: 230
             ) { [weak self, model] in
                 // Its view.
-                AgentsTab(model: model, act: { self?.act($0, on: $1) }, goTo: { self?.jump.go(to: $0) })
+                AgentsTab(model: model, act: { self?.act($0, on: $1) }, goTo: { self?.goTo($0) })
             })
     }
 
@@ -362,7 +364,7 @@ final class AgentApprovalsFeature: Feature {
                     AnyView(
                         QuestionStrip(
                             model: model, question: current, act: { self?.act($0, on: $1) },
-                            review: { self?.context.openTab(Self.tabID) }, goTo: { self?.jump.go(to: $0) }))
+                            review: { self?.context.openTab(Self.tabID) }, goTo: { self?.goTo($0) }))
                 },
                 takesClicks: true))
     }
@@ -460,11 +462,11 @@ final class AgentApprovalsFeature: Feature {
             IslandPopup(
                 systemImage: "questionmark.bubble", title: String(localized: "\(name) needs you", bundle: .module),
                 duration: 12, alert: .agents,
-                card: IslandPopupCard(size: CGSize(width: 380, height: 84)) { [jump] in
+                card: IslandPopupCard(size: CGSize(width: 380, height: 84)) { [weak self] in
                     // What it says.
                     AgentNewsCard(title: "\(name) · \(message.project)", words: words, cost: nil, place: place) {
                         // There.
-                        jump.go(to: $0)
+                        self?.goTo($0)
                     }
                 }))
     }
@@ -523,16 +525,25 @@ final class AgentApprovalsFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: "checkmark.circle", title: title, duration: 5, alert: .agents,
-                card: IslandPopupCard(size: CGSize(width: 380, height: 84), expandsOnHover: true) { [jump] in
+                card: IslandPopupCard(size: CGSize(width: 380, height: 84), expandsOnHover: true) { [weak self] in
                     // What it says.
                     AgentNewsCard(
                         title: "\(name) · \(reply.message.project)", words: reply.words, cost: reply.cost,
                         place: reply.place
                     ) {
                         // There.
-                        jump.go(to: $0)
+                        self?.goTo($0)
                     }
                 }))
+    }
+
+    /// Goes to an agent's terminal.
+    /// - Parameter place: Where the agent runs.
+    private func goTo(_ place: TerminalPlace) {
+        // Another app.
+        guard place.isOwn else { return jump.go(to: place) }
+        // The island's own terminal, ready to type.
+        context.openTab(Self.terminalTabID, takesTyping: true)
     }
 
     /// Whether the user is looking at an agent's terminal, and doesn't want to hear what's in it.

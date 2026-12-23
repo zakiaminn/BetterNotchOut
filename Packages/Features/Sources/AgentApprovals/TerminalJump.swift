@@ -13,6 +13,12 @@ struct TerminalPlace: Equatable, Sendable {
     var bundleID: String?
     /// The terminal's device, like "/dev/ttys003", which tells its tabs apart.
     var device: String?
+
+    /// Whether it's the terminal in the island.
+    var isOwn: Bool {
+        // Our own process.
+        app == getpid()
+    }
 }
 
 /// Brings the terminal of an agent to the front, down to the tab if the app allows it.
@@ -28,6 +34,8 @@ struct TerminalJump {
     static func place(of process: pid_t, app bundleID: String?) -> TerminalPlace? {
         // The hook's shell, the agent, the user's shell, the terminal app.
         let line = ProcessTreeBridge.lineage(of: process)
+        // The island's own terminal: it's a tab, not an app to bring to the front.
+        if line.contains(getpid()) { return TerminalPlace(app: getpid(), bundleID: nil, device: nil) }
         // The first one with a window of its own.
         let above = line.lazy.compactMap(NSRunningApplication.init(processIdentifier:)).first {
             // Not a helper.

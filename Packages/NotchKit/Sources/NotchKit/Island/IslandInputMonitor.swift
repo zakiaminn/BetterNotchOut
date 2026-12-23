@@ -57,12 +57,16 @@ public protocol IslandInputMonitoring: AnyObject {
     func stop()
     /// Gives ← and → back, because a text field in the island needs them to move its cursor.
     func releaseArrows()
+    /// Gives Esc, ⌘K and the arrows back, because a terminal in the island needs all of them.
+    func releaseKeys()
 }
 
 /// Monitors that never take the arrows have nothing to give back.
 extension IslandInputMonitoring {
     /// Nothing by default.
     public func releaseArrows() {}
+    /// Nothing by default.
+    public func releaseKeys() {}
 }
 
 /// The real monitor.
@@ -81,6 +85,8 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
     private var hotkeyTasks: [Task<Void, Never>] = []
     /// The two arrow tasks among them, so they can be given back while typing.
     private var arrowTasks: [Task<Void, Never>] = []
+    /// The tasks for Esc and ⌘K among them, so they can be given back to a terminal.
+    private var keyTasks: [Task<Void, Never>] = []
     /// The global mouse monitor token.
     private var clickMonitor: Any?
 
@@ -97,7 +103,7 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         // Never install twice.
         stop()
         // Esc with no modifiers closes.
-        listen(to: KeyboardShortcuts.Shortcut(.escape), handlers.onEscape)
+        keyTasks.append(listen(to: KeyboardShortcuts.Shortcut(.escape), handlers.onEscape))
         // ⌘1…⌘9 pick tabs, when wanted.
         if let onTabNumber = handlers.onTabNumber {
             // One hotkey per digit.
@@ -114,7 +120,7 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         // ← and → step through tabs, when wanted.
         if let onPalette = handlers.onPalette {
             // The palette's usual key.
-            listen(to: KeyboardShortcuts.Shortcut(.k, modifiers: [.command]), onPalette)
+            keyTasks.append(listen(to: KeyboardShortcuts.Shortcut(.k, modifiers: [.command]), onPalette))
         }
         // The arrows.
         if let onArrow = handlers.onArrow {
@@ -147,6 +153,8 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         hotkeyTasks.removeAll()
         // The arrows were among them.
         arrowTasks.removeAll()
+        // And these.
+        keyTasks.removeAll()
         // Remove the mouse monitor if installed.
         if let clickMonitor {
             // Hand the token back to AppKit.
@@ -162,6 +170,16 @@ public final class SystemIslandInputMonitor: IslandInputMonitoring {
         for task in arrowTasks { task.cancel() }
         // Forget them.
         arrowTasks.removeAll()
+    }
+
+    /// Unregisters Esc, ⌘K and the arrows; ⌘1…⌘9 and clicks elsewhere stay.
+    public func releaseKeys() {
+        // Ending a task unregisters its hotkey.
+        for task in keyTasks { task.cancel() }
+        // Forget them.
+        keyTasks.removeAll()
+        // The arrows, too.
+        releaseArrows()
     }
 
     /// Registers one hotkey for as long as its listening task runs.
