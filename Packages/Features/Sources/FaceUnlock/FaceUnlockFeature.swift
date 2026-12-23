@@ -17,6 +17,8 @@ enum FaceUnlockState: Equatable {
     case needsConfirmation
     /// The stored password didn't work.
     case needsPassword
+    /// The stored face is gone, or macOS describes faces differently since an update.
+    case needsFace
     /// The camera or typing isn't allowed.
     case needsPermission
     /// It works at the next lock.
@@ -39,6 +41,9 @@ final class FaceUnlockModel {
 
     /// What it can do.
     var state = FaceUnlockState.notSetUp
+    /// Whether the Keychain holds something although nothing is set up, as after the app's settings were
+    /// deleted. Then it can still be removed.
+    var hasLeftovers = false
     /// The scan, while there is one.
     var phase = Phase.looking
 }
@@ -161,6 +166,8 @@ final class FaceUnlockFeature: Feature {
     private let alarm = DeadlineAlarm()
     /// Notices that typing didn't unlock the Mac.
     private let unlockAlarm = DeadlineAlarm()
+    /// Whether the last scan found no face to compare with.
+    private var isFaceUnusable = false
     /// The setup window.
     private var setupToken: ResourceLedger.Token?
 
@@ -254,6 +261,9 @@ final class FaceUnlockFeature: Feature {
             } else if settings[FaceUnlockSettings.needsPassword] {
                 // The right password.
                 .needsPassword
+            } else if isFaceUnusable {
+                // A new scan.
+                .needsFace
             } else if !isAllowed {
                 // Being allowed.
                 .needsPermission
@@ -307,8 +317,12 @@ final class FaceUnlockFeature: Feature {
         let vault = parts.vault
         // Both items.
         let isGone = await Task.detached { vault.wipe() }.value
+        // Nothing there, or still something.
+        model.hasLeftovers = !isGone
         // As at the beginning.
         context.settings[FaceUnlockSettings.isSetUp] = false
+        // No face to be unusable.
+        isFaceUnusable = false
         // Nothing to check.
         context.settings[FaceUnlockSettings.needsPassword] = false
         // The other features come back.
@@ -319,6 +333,16 @@ final class FaceUnlockFeature: Feature {
         context.logger.notice("face unlock removed, keychain clean \(isGone)")
         // Whether it worked.
         return isGone
+    }
+
+    /// Looks whether something is left in the Keychain that nobody knows about. Nothing is read.
+    func lookForLeftovers() async {
+        // The Keychain may take a moment.
+        let vault = parts.vault
+        // Only whether there's something.
+        let hasItems = await Task.detached { vault.hasItems() }.value
+        // Only without a setup.
+        model.hasLeftovers = hasItems && !context.settings[FaceUnlockSettings.isSetUp]
     }
 
     // MARK: The lock
@@ -521,6 +545,8 @@ final class FaceUnlockFeature: Feature {
             model.phase = .unsure
             // Somebody was there who isn't the user, or didn't look alive.
             if step != .failed(.nobody) { refusals += 1 }
+            // Nothing to compare with, now or later.
+            if step == .failed(.outdated) { isFaceUnusable = true }
             // The island's message stays for a moment.
             alarm.arm(at: .now + timing.messageLength) { [weak self] in self?.hideActivity() }
         }
@@ -660,6 +686,8 @@ final class FaceUnlockFeature: Feature {
             case .needsConfirmation: String(localized: "Face Unlock is waiting for Touch ID", bundle: .module)
             // The password didn't work.
             case .needsPassword: String(localized: "Face Unlock needs your new password", bundle: .module)
+            // The face is of no use.
+            case .needsFace: String(localized: "Face Unlock has to scan your face again", bundle: .module)
             // Nothing to say.
             case .notSetUp, .needsPermission, .ready: nil
             }
@@ -729,6 +757,8 @@ final class FaceUnlockFeature: Feature {
         }
         // The password was checked a moment ago.
         if password != nil { context.settings[FaceUnlockSettings.needsPassword] = false }
+        // The face is new.
+        if template != nil { isFaceUnusable = false }
         // Stored.
         context.settings[FaceUnlockSettings.isSetUp] = true
         // Ready, perhaps.

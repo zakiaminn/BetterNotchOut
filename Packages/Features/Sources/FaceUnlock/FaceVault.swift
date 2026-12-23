@@ -22,6 +22,8 @@ protocol FaceVault: Sendable {
     func saveTemplate(_ template: FaceTemplate) -> Bool
     /// Reads the face.
     func template() -> FaceTemplate?
+    /// Whether either of them is there. Neither is read.
+    func hasItems() -> Bool
     /// Removes both.
     /// - Returns: Whether nothing is left.
     func wipe() -> Bool
@@ -125,6 +127,27 @@ struct KeychainVault: FaceVault {
         read(Self.faceAccount).flatMap { try? PropertyListDecoder().decode(FaceTemplate.self, from: $0) }
     }
 
+    /// Whether either of them is there. Only their attributes are asked for, so nothing secret is read.
+    func hasItems() -> Bool {
+        // Either.
+        [Self.passwordAccount, Self.faceAccount].contains { account in
+            // Which item.
+            var query = query(account)
+            // Without its content.
+            query[kSecReturnAttributes as String] = true
+            // Never a dialog.
+            let context = LAContext()
+            // Not even for this.
+            context.interactionNotAllowed = true
+            // With the query.
+            query[kSecUseAuthenticationContext as String] = context
+            // What there is.
+            var result: CFTypeRef?
+            // Found.
+            return SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess
+        }
+    }
+
     /// Removes both.
     func wipe() -> Bool {
         // Both are tried, whatever happens to the first.
@@ -201,6 +224,12 @@ final class MemoryFaceVault: FaceVault {
     func template() -> FaceTemplate? {
         // Looked up.
         contents.withLock { $0.template }
+    }
+
+    /// Whether either of them is there.
+    func hasItems() -> Bool {
+        // Either.
+        contents.withLock { $0.password != nil || $0.template != nil }
     }
 
     /// Removes both.

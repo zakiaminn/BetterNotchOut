@@ -576,6 +576,42 @@ struct FaceUnlockTests {
         await bench.feature.stop()
     }
 
+    /// A face that can't be compared any more, as after an update of macOS, asks for a new scan and nothing
+    /// is typed. What's left in the Keychain without a setup is found and can be removed.
+    @Test func unusableFaceAndLeftovers() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // But the face was computed in another way.
+        _ = bench.vault.saveTemplate(
+            FaceTemplate(prints: [MadeUpFaces.print(similarity: 1, revision: 2)], created: .distantPast))
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Noticed.
+        #expect(await bench.harness.eventually { bench.feature.model.state == .needsFace || bench.camera.starts == 1 })
+        // After a while.
+        await bench.settle()
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Said.
+        #expect(bench.feature.model.state == .needsFace && bench.keys.typed.isEmpty)
+        // The app's settings are deleted.
+        bench.harness.settings.reset(FaceUnlockSettings.isSetUp)
+        // Looked for.
+        await bench.feature.lookForLeftovers()
+        // Found.
+        #expect(bench.feature.model.hasLeftovers)
+        // Removed.
+        await bench.feature.remove()
+        // Nothing.
+        #expect(!bench.feature.model.hasLeftovers && !bench.vault.hasItems())
+        // Stopped.
+        await bench.feature.stop()
+    }
+
     /// Neither a command nor a setting unlocks the Mac or opens the window.
     @Test func noCommandUnlocks() async throws {
         // Everything stored, and nobody's finger.

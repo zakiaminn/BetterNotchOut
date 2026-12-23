@@ -148,13 +148,20 @@ private struct FaceUnlockSetupRow: View {
                 case .needsPassword:
                     // The setup, only for this.
                     Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
+                // The face.
+                case .needsFace:
+                    // The setup, only for this.
+                    Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
                 // Nothing, or something the rows below ask for.
                 case .needsPermission, .ready: EmptyView()
                 }
                 // Changing it.
-                if state != .notSetUp {
+                if state != .notSetUp, state != .needsFace {
                     // Another scan.
                     Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
+                }
+                // Something is stored.
+                if state != .notSetUp || feature.model.hasLeftovers {
                     // Away with it.
                     Button(
                         isRemoving
@@ -174,7 +181,12 @@ private struct FaceUnlockSetupRow: View {
                 Text(verbatim: Self.detail(for: state))
             }
             // What was granted or closed meanwhile.
-            .onAppear { feature.updateState() }
+            .task {
+                // The state.
+                feature.updateState()
+                // And what an earlier setup may have left.
+                await feature.lookForLeftovers()
+            }
         } else {
             // It has to run to be set up.
             Text("Turn on Face Unlock to set it up.", bundle: .module).foregroundStyle(.secondary)
@@ -192,6 +204,8 @@ private struct FaceUnlockSetupRow: View {
         case .needsConfirmation: String(localized: "Waiting for Touch ID", bundle: .module)
         // The password.
         case .needsPassword: String(localized: "Your password seems to have changed", bundle: .module)
+        // The face.
+        case .needsFace: String(localized: "Your face has to be scanned again", bundle: .module)
         // Permissions.
         case .needsPermission: String(localized: "Waiting for a permission", bundle: .module)
         // Fine.
@@ -214,6 +228,9 @@ private struct FaceUnlockSetupRow: View {
         case .needsPassword:
             String(
                 localized: "The stored one didn't unlock your Mac, so it isn't typed any more.", bundle: .module)
+        // The face.
+        case .needsFace:
+            String(localized: "The stored one is gone or doesn't fit this version of macOS.", bundle: .module)
         // Permissions.
         case .needsPermission:
             String(localized: "Face Unlock needs the camera and Accessibility.", bundle: .module)
