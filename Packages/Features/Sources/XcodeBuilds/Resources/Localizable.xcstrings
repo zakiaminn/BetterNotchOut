@@ -1,1 +1,42 @@
-{"sourceLanguage":"en","strings":{},"version":"1.0"}
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld errors" : {
+
+    },
+    "%lld warnings" : {
+
+    },
+    "1 error" : {
+
+    },
+    "1 warning" : {
+
+    },
+    "A clock in the island while Xcode builds, then the number of errors and warnings." : {
+
+    },
+    "Building %@" : {
+
+    },
+    "Builds that failed are always announced." : {
+
+    },
+    "failed" : {
+
+    },
+    "How it works" : {
+
+    },
+    "It reads the notes Xcode leaves in its DerivedData folder and changes nothing there. Projects that build in a folder of their own aren't seen. For xcodebuild in a terminal, use Long Commands." : {
+
+    },
+    "Say when a build worked" : {
+
+    },
+    "Xcode Builds" : {
+
+    }
+  },
+  "version" : "1.0"
+}

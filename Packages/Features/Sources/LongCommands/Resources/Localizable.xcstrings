@@ -1,1 +1,68 @@
-{"sourceLanguage":"en","strings":{},"version":"1.0"}
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ failed (%lld) · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ failed (%2$lld) · %3$@"
+          }
+        }
+      }
+    },
+    "%lld s" : {
+
+    },
+    "and %lld more" : {
+
+    },
+    "another copy of BetterNotchOut does this already" : {
+
+    },
+    "Commands in zsh that take longer than a few seconds get a clock in the island, then ✓ or ✗." : {
+
+    },
+    "Four lines at the end of ~/.zshrc tell the app when a command begins and ends. Terminal windows that are open already need a new shell first. Commands are only shown: they aren't stored, logged or sent anywhere. Turning this off takes the lines out again." : {
+
+    },
+    "How it works" : {
+
+    },
+    "Long Commands" : {
+
+    },
+    "Never show" : {
+
+    },
+    "No result while its terminal is in front" : {
+
+    },
+    "Programs you use until you leave them, such as vim, ssh or claude, are left out already, and so is any command with a space in front." : {
+
+    },
+    "Show commands after" : {
+
+    },
+    "The clock is always shown." : {
+
+    },
+    "the shell can't reach the app" : {
+
+    },
+    "What's shown" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,1 +1,276 @@
-{"sourceLanguage":"en","strings":{},"version":"1.0"}
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ answered with error %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ answered with error %2$lld."
+          }
+        }
+      }
+    },
+    "%@ couldn't be reached." : {
+
+    },
+    "%@ credit" : {
+
+    },
+    "%@ didn't accept this key." : {
+
+    },
+    "%@ is busy. It's asked again later." : {
+
+    },
+    "%@ left" : {
+
+    },
+    "%@ this month" : {
+
+    },
+    "%@ today" : {
+
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ used" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@ used"
+          }
+        }
+      }
+    },
+    "%@: available again" : {
+
+    },
+    "%@: only %@ left" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: only %2$@ left"
+          }
+        }
+      }
+    },
+    "%@: used up" : {
+
+    },
+    "%@: used up until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: used up until %2$@"
+          }
+        }
+      }
+    },
+    "%@'s answer couldn't be read." : {
+
+    },
+    "%lld days" : {
+
+    },
+    "%lld hours" : {
+
+    },
+    "7 days" : {
+
+    },
+    "30 days" : {
+
+    },
+    "A low guess from the length of the text: Cursor doesn't log tokens." : {
+
+    },
+    "A popup when a limit runs low, is used up or starts again. Its sound is on the Alert Sounds page." : {
+
+    },
+    "About %@ by tonight, normally %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "About %1$@ by tonight, normally %2$@"
+          }
+        }
+      }
+    },
+    "Accounts" : {
+
+    },
+    "Accounts are checked when the tab opens and every 30 minutes. Each key is kept in your Keychain and sent only to its own company. Days and months are counted in UTC, and some companies report costs a few hours late." : {
+
+    },
+    "Add" : {
+
+    },
+    "Agents" : {
+
+    },
+    "AI Usage" : {
+
+    },
+    "An admin key (sk-admin-…) shows costs. Other keys can only be checked." : {
+
+    },
+    "An organization's admin key (sk-ant-admin…) shows costs. Other keys can only be checked." : {
+
+    },
+    "API key" : {
+
+    },
+    "Appears once a limit, a budget or an account's credit is known." : {
+
+    },
+    "At %lld%% used" : {
+
+    },
+    "Budget" : {
+
+    },
+    "Checking…" : {
+
+    },
+    "Cost of the last %lld days" : {
+
+    },
+    "Cursor doesn't write token counts down, so its line is a low guess from the length of the text." : {
+
+    },
+    "Daily budget" : {
+
+    },
+    "GitHub Copilot in the terminal." : {
+
+    },
+    "Hide project names" : {
+
+    },
+    "In dollars, over all agents. It only warns, it doesn't stop anything. 0 for none." : {
+
+    },
+    "Its log also says how much of each limit is used." : {
+
+    },
+    "Its log doesn't name the project." : {
+
+    },
+    "Its log mentions a limit only once it's reached." : {
+
+    },
+    "Key works, no cost available" : {
+
+    },
+    "limit" : {
+
+    },
+    "Limits" : {
+
+    },
+    "List" : {
+
+    },
+    "Low credit" : {
+
+    },
+    "Models" : {
+
+    },
+    "No coding agent has written a log on this Mac yet. Once you use Claude Code, Codex, Cursor, Copilot, Antigravity or Gemini CLI, its cost shows up here." : {
+
+    },
+    "Nothing used in this time." : {
+
+    },
+    "Offers no costs to normal accounts, so the key is only checked." : {
+
+    },
+    "Open AI Usage" : {
+
+    },
+    "Project %lld" : {
+
+    },
+    "Projects" : {
+
+    },
+    "Reading the logs of your coding agents…" : {
+
+    },
+    "Remove" : {
+
+    },
+    "resets %@" : {
+
+    },
+    "Running low" : {
+
+    },
+    "Saved in your Keychain" : {
+
+    },
+    "Show the tightest limit in the menu bar" : {
+
+    },
+    "Shows “Project 1” instead of a folder's name, for screen sharing." : {
+
+    },
+    "Shows the credit that's left." : {
+
+    },
+    "Shows what the key spent and what's left of its limit." : {
+
+    },
+    "That doesn't look like an API key." : {
+
+    },
+    "The numbers come from the logs these programs keep on this Mac. They are read here and never sent anywhere. Costs are an estimate at the public API prices, not a bill: with a subscription you pay the same however much you use." : {
+
+    },
+    "Time" : {
+
+    },
+    "Today" : {
+
+    },
+    "Today, at API prices" : {
+
+    },
+    "Unknown project" : {
+
+    },
+    "Warn about limits" : {
+
+    },
+    "Warn when the credit of an account below falls under this." : {
+
+    },
+    "What Claude Code, Codex and other coding agents cost today, by project and model, with a warning before a limit is reached." : {
+
+    },
+    "When accounts are checked" : {
+
+    },
+    "Where the numbers come from" : {
+
+    },
+    "Without %@ tokens of models with no known price" : {
+
+    }
+  },
+  "version" : "1.0"
+}
