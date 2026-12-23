@@ -11,6 +11,8 @@ struct WindowsBelowEnvironment {
     var windows: any WindowControlling
     /// Tells when the front app's windows change.
     var changes: any WindowChangeWatching
+    /// The app's own windows, such as Settings.
+    var ownWindows: @MainActor () -> [OwnWindow]
     /// Every display, with how far its island reaches down; 0 without an island.
     var strips: @MainActor () -> [TopStrip]
     /// The apps that have windows.
@@ -30,6 +32,7 @@ struct WindowsBelowEnvironment {
         // Real windows.
         WindowsBelowEnvironment(
             windows: WindowControlBridge.shared, changes: WindowChangeBridge.shared,
+            ownWindows: { OwnWindow.open() },
             strips: {
                 // The islands, by display.
                 let islands = ScreenMap.restingIslands(settings: settings)
@@ -67,6 +70,17 @@ final class WindowsBelowFeature: Feature {
     }
     /// How often a starting app is asked again.
     private static let attempts = 5
+    /// What macOS announces when one of our own windows opens, moves or changes size.
+    private static let ownChanges = [
+        // Opened, or clicked.
+        NSWindow.didBecomeKeyNotification,
+        // Moved.
+        NSWindow.didMoveNotification,
+        // Resized.
+        NSWindow.didResizeNotification,
+    ]
+    /// Our own process.
+    private static let ownProcess = getpid()
 
     /// The feature's context.
     private let context: FeatureContext
@@ -153,12 +167,20 @@ final class WindowsBelowFeature: Feature {
                 self?.checkEveryApp()
             },
         ]
+        // Our own windows.
+        let ownTokens = Self.ownChanges.map { name in
+            // Each kind of change.
+            context.resources.observe(name) { [weak self] in
+                // One of ours.
+                self?.checkOwnWindows()
+            }
+        }
         // The app in front now.
         followFrontApp()
         // And the windows already open.
         checkEveryApp()
         // Held by the gate.
-        return tokens
+        return tokens + ownTokens
     }
 
     /// Stops watching.
@@ -185,10 +207,18 @@ final class WindowsBelowFeature: Feature {
         if let app { check([app]) }
     }
 
-    /// Looks at the windows of every app.
+    /// Looks at the windows of every app, ours included.
     func checkEveryApp() {
         // All of them.
-        check(Set(environment.apps().map(\.processID)))
+        check(Set(environment.apps().map(\.processID)).union([Self.ownProcess]))
+    }
+
+    /// Looks at our own windows, if one is open.
+    func checkOwnWindows() {
+        // The island's panel changes size too, and there's nothing to do for that.
+        guard !environment.ownWindows().isEmpty else { return }
+        // Once they're still.
+        check([Self.ownProcess])
     }
 
     /// Watches an app instead of the one before.
@@ -262,6 +292,20 @@ final class WindowsBelowFeature: Feature {
         }
     }
 
+    /// The strip of the display a window is on, or nil when it's on none.
+    /// - Parameters:
+    ///   - frame: The window's frame in global top-left points.
+    ///   - strips: Every display's strip.
+    private static func strip(for frame: CGRect, in strips: [TopStrip]) -> TopStrip? {
+        // Its display.
+        guard let area = ScreenMap.area(for: frame, in: strips.map(\.area)), area.frame.intersects(frame) else {
+            // Nowhere to be seen.
+            return nil
+        }
+        // That display's.
+        return strips.first { $0.area == area }
+    }
+
     /// Moves windows out of the island's strip.
     /// - Parameter apps: The apps whose windows to look at.
     private func settle(_ apps: Set<pid_t>) async {
@@ -269,18 +313,31 @@ final class WindowsBelowFeature: Feature {
         let strips = environment.strips()
         // macOS does it on all of them.
         guard strips.contains(where: { !$0.isReserved }) else { return }
-        // Their places.
-        let areas = strips.map(\.area)
+        // Ours, which AppKit moves.
+        if apps.contains(Self.ownProcess) {
+            // Each one.
+            for window in environment.ownWindows() {
+                // Moved if it reaches into its display's strip.
+                if let target = Self.strip(for: window.frame, in: strips)?
+                    .target(for: window.frame, isResizable: window.isResizable)
+                {
+                    // Down.
+                    window.move(target)
+                }
+            }
+        }
+        // Everyone else's, which Accessibility moves.
+        let others = apps.subtracting([Self.ownProcess])
+        // Nobody else.
+        guard !others.isEmpty else { return }
         // Each window on this desktop.
-        for window in await environment.windows.windows(of: Array(apps)) {
+        for window in await environment.windows.windows(of: Array(others)) {
             // Stopped.
             guard !Task.isCancelled else { return }
             // Not in the Dock, and not full screen.
             guard !window.isMinimized, !window.isFullScreen else { continue }
             // Its display's strip.
-            guard let area = ScreenMap.area(for: window.frame, in: areas), area.frame.intersects(window.frame),
-                let strip = strips.first(where: { $0.area == area })
-            else { continue }
+            guard let strip = Self.strip(for: window.frame, in: strips) else { continue }
             // Where it should go.
             guard let target = strip.target(for: window.frame, isResizable: window.isResizable) else {
                 // Fine; it may be moved again later.
