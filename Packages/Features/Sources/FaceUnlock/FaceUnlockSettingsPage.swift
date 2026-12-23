@@ -78,48 +78,52 @@ extension FaceUnlockFeature {
                                     : String(localized: "Every \(days) days", bundle: .module))
                         })
                 },
-                // How sure.
-                SettingsRow(id: "strictness", title: strictness, section: looking, keywords: ["match", "sure"]) {
-                    // From loose to strict.
-                    NumberSliderRow(
-                        settings: settings, key: FaceUnlockSettings.strictness, title: strictness, range: 0...1,
-                        step: 0.1
-                    ) { $0.formatted(.percent.precision(.fractionLength(0))) }
-                },
-                // Which camera.
-                SettingsRow(id: "camera", title: camera, section: looking, keywords: ["usb", "webcam"]) {
-                    // The ones there are.
-                    FaceCameraRow(settings: settings, title: camera)
-                },
-                // On wake.
-                SettingsRow(id: "wake", title: wake, section: looking, keywords: ["display", "lid"]) {
-                    // A switch.
-                    SettingToggleRow(settings: settings, key: FaceUnlockSettings.scansOnWake, title: wake)
-                },
-                // After a key.
-                SettingsRow(id: "key", title: key, section: looking, keywords: ["space", "shift", "key"]) {
-                    // A switch.
-                    SettingToggleRow(
-                        settings: settings, key: FaceUnlockSettings.scansOnKey, title: key,
-                        detail: String(
-                            localized:
-                                "Press Space or Shift once on the lock screen. If you go on typing, Face Unlock stays out of the way.",
-                            bundle: .module))
-                },
-                // In the dark.
-                SettingsRow(id: "light", title: light, section: looking, keywords: ["dark", "screen"]) {
-                    // A switch.
-                    SettingToggleRow(
-                        settings: settings, key: FaceUnlockSettings.screenLight, title: light,
-                        detail: String(
-                            localized: "The edges of the screen turn bright while the camera looks.", bundle: .module))
-                },
-                // Everything else off.
-                SettingsRow(id: "only", title: onlyThis, section: only, keywords: ["battery", "power"]) {
-                    // A switch of its own: it stores this feature's name.
-                    OnlyFaceUnlockRow(settings: settings, title: onlyThis)
-                },
-            ] + context.permissionRows([.camera, .accessibility], section: setup))
+            ]
+                // What it has to be allowed, under the same heading.
+                + context.permissionRows([.camera, .accessibility], section: setup) + [
+                    // How sure.
+                    SettingsRow(id: "strictness", title: strictness, section: looking, keywords: ["match", "sure"]) {
+                        // From loose to strict.
+                        NumberSliderRow(
+                            settings: settings, key: FaceUnlockSettings.strictness, title: strictness, range: 0...1,
+                            step: 0.1
+                        ) { $0.formatted(.percent.precision(.fractionLength(0))) }
+                    },
+                    // Which camera.
+                    SettingsRow(id: "camera", title: camera, section: looking, keywords: ["usb", "webcam"]) {
+                        // The ones there are.
+                        FaceCameraRow(settings: settings, title: camera)
+                    },
+                    // On wake.
+                    SettingsRow(id: "wake", title: wake, section: looking, keywords: ["display", "lid"]) {
+                        // A switch.
+                        SettingToggleRow(settings: settings, key: FaceUnlockSettings.scansOnWake, title: wake)
+                    },
+                    // After a key.
+                    SettingsRow(id: "key", title: key, section: looking, keywords: ["space", "shift", "key"]) {
+                        // A switch.
+                        SettingToggleRow(
+                            settings: settings, key: FaceUnlockSettings.scansOnKey, title: key,
+                            detail: String(
+                                localized:
+                                    "Press Space or Shift once on the lock screen. If you go on typing, Face Unlock stays out of the way.",
+                                bundle: .module))
+                    },
+                    // In the dark.
+                    SettingsRow(id: "light", title: light, section: looking, keywords: ["dark", "screen"]) {
+                        // A switch.
+                        SettingToggleRow(
+                            settings: settings, key: FaceUnlockSettings.screenLight, title: light,
+                            detail: String(
+                                localized: "The edges of the screen turn bright while the camera looks.",
+                                bundle: .module))
+                    },
+                    // Everything else off.
+                    SettingsRow(id: "only", title: onlyThis, section: only, keywords: ["battery", "power"]) {
+                        // A switch of its own: it stores this feature's name.
+                        OnlyFaceUnlockRow(settings: settings, title: onlyThis)
+                    },
+                ])
     }
 }
 
@@ -136,35 +140,40 @@ private struct FaceUnlockSetupRow: View {
             let state = feature.model.state
             // The buttons next to the words.
             LabeledContent {
-                // What's missing comes first.
-                switch state {
-                // Everything.
-                case .notSetUp, .needsSetup:
-                    // The whole setup, where it's possible.
-                    Button(String(localized: "Set Up…", bundle: .module)) { feature.openSetup(.everything) }
-                        .disabled(!feature.model.isSupported)
-                // Touch ID.
-                case .needsConfirmation:
-                    // Asks.
-                    Button(String(localized: "Confirm…", bundle: .module)) { Task { await feature.confirm() } }
-                    // Changing it.
-                    scanAgain(feature)
-                // The password.
-                case .needsPassword:
-                    // The setup, without the beginning.
-                    Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
-                    // Changing the face.
-                    scanAgain(feature)
-                // The face, or whoever wants to change it.
-                case .needsFace, .needsPermission, .ready: scanAgain(feature)
-                // Nothing helps.
-                case .unsupported: EmptyView()
+                // In one line.
+                HStack {
+                    // What's missing comes first.
+                    switch state {
+                    // Everything.
+                    case .notSetUp, .needsSetup:
+                        // The whole setup, where it's possible.
+                        Button(String(localized: "Set Up…", bundle: .module)) { feature.openSetup(.everything) }
+                            .disabled(!feature.model.isSupported)
+                    // Touch ID.
+                    case .needsConfirmation:
+                        // Asks.
+                        Button(String(localized: "Confirm…", bundle: .module)) { Task { await feature.confirm() } }
+                        // Changing it.
+                        scanAgain(feature)
+                    // The password.
+                    case .needsPassword:
+                        // The setup, without the beginning.
+                        Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
+                        // Changing the face.
+                        scanAgain(feature)
+                    // The face, or whoever wants to change it.
+                    case .needsFace, .needsPermission, .ready: scanAgain(feature)
+                    // Nothing helps.
+                    case .unsupported: EmptyView()
+                    }
+                    // Something is stored.
+                    if state != .notSetUp || feature.model.hasLeftovers {
+                        // Away with it.
+                        RemoveFaceButton { await feature.remove() }
+                    }
                 }
-                // Something is stored.
-                if state != .notSetUp || feature.model.hasLeftovers {
-                    // Away with it.
-                    RemoveFaceButton { await feature.remove() }
-                }
+                // Never cut off; the words wrap instead.
+                .fixedSize()
             } label: {
                 // In a few words.
                 Text(verbatim: Self.title(for: state))
