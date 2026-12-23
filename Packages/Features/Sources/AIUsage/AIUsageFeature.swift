@@ -105,6 +105,8 @@ final class AIUsageFeature: Feature {
     static let quickDelay: Duration = .seconds(2)
     /// How long changes are collected otherwise: an agent writes to its log all the time.
     static let calmDelay: Duration = .seconds(60)
+    /// How many seconds are between two saves while an agent works; switching off and quitting save, too.
+    static let savePause: TimeInterval = 900
     /// How old a company's answer may be when the tab comes on screen, in seconds.
     static let reportAge: TimeInterval = 300
     /// How often companies are asked in the background, in seconds, so that a warning can come in time.
@@ -372,7 +374,7 @@ final class AIUsageFeature: Feature {
             // A switch-off keeps what was read; it's saved there.
             guard !Task.isCancelled else { return }
             // Kept for the next launch.
-            await index.save()
+            await index.save(pause: Self.savePause)
             // Shown.
             await self?.show(snapshot)
         }

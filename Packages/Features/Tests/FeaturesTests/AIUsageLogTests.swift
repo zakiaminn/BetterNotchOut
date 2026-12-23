@@ -116,6 +116,39 @@ struct AIUsageLogTests {
             + #""output_tokens":\#(output),"speed":"standard"}},"timestamp":"\#(time)"}"# + "\n"
     }
 
+    /// A long history isn't written again for every answer.
+    @Test("What's known is saved now and then")
+    func savesNowAndThen() async throws {
+        // A log.
+        let home = try LogHome()
+        // Its place.
+        let path = ".claude/projects/-work-app/s.jsonl"
+        // One answer.
+        try home.write(path, Self.claude("a", output: 40))
+        // An index.
+        let index = home.index()
+        // Read.
+        _ = await index.refresh()
+        // The first time at once.
+        await index.save(pause: 900)
+        // Another answer.
+        try home.append(path, Self.claude("b", output: 2))
+        // Read.
+        _ = await index.refresh()
+        // Too soon.
+        await index.save(pause: 900)
+        // The next launch after a crash: from where it was, with both answers, once each.
+        let next = home.index()
+        // Read.
+        #expect(await next.refresh().records.map(\.tokens.output) == [42])
+        // The end saves in any case.
+        await index.save()
+        // Nothing is left to read, so the log isn't needed.
+        try FileManager.default.removeItem(at: home.url.appendingPathComponent(path))
+        // Known.
+        #expect(await home.index().refresh().records.map(\.tokens.output) == [42])
+    }
+
     /// Settings kept in a folder of their own, with links to it.
     @Test("Logs behind a link count, once", arguments: [".claude", ".claude/projects"])
     func linkedFolders(_ link: String) async throws {

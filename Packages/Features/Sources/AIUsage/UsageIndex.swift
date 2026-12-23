@@ -55,6 +55,8 @@ actor UsageIndex {
     private var isLoaded = false
     /// Whether something changed since it was saved.
     private var isDirty = false
+    /// When it was saved last, since the launch.
+    private var lastSave: Date?
 
     /// Creates an index; nothing is read until `refresh`.
     /// - Parameters:
@@ -109,10 +111,14 @@ actor UsageIndex {
         return snapshot(of: tools)
     }
 
-    /// Saves what's known, if something changed.
-    func save() {
+    /// Saves what's known, if something changed. Nothing is lost by waiting: after a crash the logs are read
+    /// again from where they were when it was saved.
+    /// - Parameter pause: How many seconds have to be between two saves; all of it is written each time.
+    func save(pause: TimeInterval = 0) {
         // Nothing new.
         guard isDirty else { return }
+        // Not again yet.
+        if let lastSave, now().timeIntervalSince(lastSave) < pause { return }
         // Everything.
         let saved = Saved(
             logs: logs, recent: SeenAnswers.packed(findings.seen.recent),
@@ -120,6 +126,8 @@ actor UsageIndex {
             since: findings.seen.since, limits: findings.limits)
         // Written.
         try? file.save(saved)
+        // Just now.
+        lastSave = now()
         // Up to date.
         isDirty = false
     }
