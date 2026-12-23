@@ -4,6 +4,9 @@ import AppKit
 /// Quit, restart and force quit (CORE-12), plus the single-instance check.
 @MainActor
 public enum AppLifecycle {
+    /// The released app's bundle identifier. Builds from source have another (`Config/App.xcconfig`).
+    public static let releaseBundleID = "io.github.zakiaminn.betternotchout"
+
     /// Quits normally: features stop and clean up first.
     public static func quit() {
         // AppKit asks the app delegate, which stops features before replying.
@@ -49,14 +52,29 @@ public enum AppLifecycle {
         exit(EXIT_SUCCESS)
     }
 
+    /// The identifiers that count as another copy of an app.
+    /// - Parameter bundleID: The app's own.
+    static func copies(of bundleID: String) -> Set<String> {
+        // The release and a build from source.
+        let known: Set<String> = [releaseBundleID, "\(releaseBundleID).dev"]
+        // They look for each other; a copy given a name of its own, for measuring, runs beside them.
+        return known.contains(bundleID) ? known : [bundleID]
+    }
+
     /// Returns true when another copy of the app is already running (this copy should then quit).
+    ///
+    /// A release and a build from source count as the same app: two islands would sit on top of each
+    /// other, and both would write to the same files in Application Support.
     public static func isAnotherInstanceRunning() -> Bool {
         // Our bundle identifier; without one we can't tell.
         guard let bundleID = Bundle.main.bundleIdentifier else { return false }
         // Our own process ID.
         let ownPID = ProcessInfo.processInfo.processIdentifier
-        // Any other running app with the same identifier counts.
-        return NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
-            .contains { $0.processIdentifier != ownPID && !$0.isTerminated }
+        // Each identifier a copy may have.
+        return copies(of: bundleID).contains { candidate in
+            // Any other running app with it counts.
+            NSRunningApplication.runningApplications(withBundleIdentifier: candidate)
+                .contains { $0.processIdentifier != ownPID && !$0.isTerminated }
+        }
     }
 }
