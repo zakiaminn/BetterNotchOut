@@ -31,7 +31,7 @@ package struct TerminalJump {
     /// - Parameters:
     ///   - process: The process that ran it.
     ///   - bundleID: The app, as far as the hook knows.
-    package static func place(of process: pid_t, app bundleID: String?) -> TerminalPlace? {
+    package nonisolated static func place(of process: pid_t, app bundleID: String?) -> TerminalPlace? {
         // The hook's shell, the agent, the user's shell, the terminal app.
         let line = ProcessTreeBridge.lineage(of: process)
         // The island's own terminal: it's a tab, not an app to bring to the front.

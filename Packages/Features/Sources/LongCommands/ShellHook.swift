@@ -208,7 +208,7 @@ struct ShellInstaller: Sendable {
             # Before a command runs.
             _bno_preexec() {
                 # Where, and what the user typed. Very long input is cut.
-                _bno_send start 0 "$PWD"$'\\n'"${1[1,2000]}" && _bno_told=1
+                _bno_send start 0 "$PWD"$'\\n'"${1:0:2000}" && _bno_told=1
             }
 
             # Before the next prompt.

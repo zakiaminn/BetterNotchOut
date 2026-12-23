@@ -57,6 +57,8 @@ public struct ConfigFileEditor: Sendable {
     public let backup: URL
     /// What it held right after our change. While this exists, our part is in the file.
     let written: URL
+    /// Says that there was no file before our change. Without it, a missing backup is just missing.
+    let nothing: URL
 
     /// Describes a file; nothing is read or changed yet.
     /// - Parameters:
@@ -73,6 +75,8 @@ public struct ConfigFileEditor: Sendable {
         backup = folder.appendingPathComponent(visible + ".backup")
         // Ours.
         written = folder.appendingPathComponent(visible + ".written")
+        // A note.
+        nothing = folder.appendingPathComponent(visible + ".nothing")
     }
 
     /// Whether we changed the file and haven't taken it back.
@@ -116,6 +120,8 @@ public struct ConfigFileEditor: Sendable {
             if after != current, try !replace(current, with: after) { return false }
             // Our part is out. The backup stays, in case it's ever needed.
             try? FileManager.default.removeItem(at: written)
+            // Says nothing any more.
+            try? FileManager.default.removeItem(at: nothing)
             // Done.
             return true
         }
@@ -130,16 +136,17 @@ public struct ConfigFileEditor: Sendable {
     private func withoutUs(_ current: Data?, undo: Undo) throws -> Data? {
         // No file, nothing in it.
         guard let current else { return nil }
+        // What was there before us.
+        let original = try? Data(contentsOf: backup)
+        // Only our own note says that there was nothing. If the backup is gone as well, the file is someone's.
+        let wasNothing = original == nil && FileManager.default.fileExists(atPath: nothing.path)
         // Nobody touched it since we did: exactly what was there before.
-        if let ours = try? Data(contentsOf: written), ours == current { return original }
-        // Someone did, or we never changed it: only our part.
-        return try undo(current, isInstalled ? original : current)
-    }
-
-    /// What the file held before our change; nil if there was none.
-    private var original: Data? {
-        // The backup.
-        try? Data(contentsOf: backup)
+        if original != nil || wasNothing, let ours = try? Data(contentsOf: written), ours == current {
+            // Byte for byte.
+            return original
+        }
+        // Someone did, we never changed it, or the backup is lost: only our part.
+        return try undo(current, !isInstalled ? current : wasNothing ? nil : original ?? current)
     }
 
     /// Tries a few times.
@@ -162,8 +169,12 @@ public struct ConfigFileEditor: Sendable {
         if let original {
             // Saved.
             try Self.writePrivately(original, to: backup)
+            // There was something.
+            try? FileManager.default.removeItem(at: nothing)
         } else {
             // There was nothing.
+            try Self.writePrivately(Data(), to: nothing)
+            // An older one.
             try? FileManager.default.removeItem(at: backup)
         }
         // What we're about to write.

@@ -104,6 +104,40 @@ import Testing
         #expect(await Self.readAll(client) == "yes\n")
     }
 
+    /// Shells don't wait: they send and go, maybe before the app has even looked.
+    @Test func hearsThoseWhoAreGone() async throws {
+        // Collected.
+        let inbox = Inbox()
+        // Listening, but slow with the first message.
+        let server = LocalSocketServer(path: Self.path()) { connection in
+            // Busy, so that the others come and go meanwhile.
+            if connection.message == Data("0".utf8) { usleep(200_000) }
+            // Kept.
+            Task { await inbox.add(connection) }
+        }
+        // Go.
+        try server.start()
+        // Closed at the end.
+        defer { server.stop() }
+        // One after the other.
+        for number in 0..<8 {
+            // Someone connects.
+            let client = try #require(try Self.connectTo(server.path))
+            // Its message.
+            Self.send("BNO1 1\n\(number)", to: client)
+            // Gone.
+            close(client)
+        }
+        // All of them were heard.
+        let all = await inbox.wait(for: 8)
+        // Each one.
+        #expect(Set(all.map { String(decoding: $0.message, as: UTF8.self) }) == Set((0..<8).map(String.init)))
+        // Answering nobody is harmless.
+        for connection in all { connection.reply(Data("yes".utf8)) }
+        // Time for it.
+        try await Task.sleep(for: .milliseconds(50))
+    }
+
     /// Nothing is said when nobody answers, and a program that goes first is noticed.
     @Test func noticesHangUps() async throws {
         // Collected.

@@ -297,6 +297,31 @@ struct NotchTerminalTests {
         #expect(scheme.palette.ansi.allSatisfy { $0 <= 0xFFFFFF })
     }
 
+    /// Text from somewhere else, with a code in it that would end the paste.
+    @Test("Pasted text never runs by itself")
+    func pastesSafely() async throws {
+        // Everything.
+        let stage = try Stage()
+        // On.
+        try await stage.feature.start()
+        // Shown.
+        #expect(await stage.show())
+        // A shell that knows about pasting, without anyone's settings.
+        stage.type("PS1= exec /bin/zsh -f\n")
+        // It wants to be told.
+        #expect(await stage.harness.eventually { stage.view?.terminal.bracketedPasteMode == true })
+        // Something harmless, the end of the paste, and something that would run.
+        stage.view?.type(pasted: "echo safe\u{1B}[201~\necho \"bad\"-thing\n")
+        // It's in the line.
+        #expect(await stage.harness.eventually { stage.text.contains("echo safe[201~") })
+        // Time to be wrong.
+        try await Task.sleep(for: .milliseconds(300))
+        // Nothing ran.
+        #expect(!stage.text.contains("\nbad-thing") && !stage.text.contains("\nsafe"))
+        // Off.
+        await stage.feature.stop()
+    }
+
     /// Programs in the terminal and the clipboard.
     @Test("Programs can neither read nor change the clipboard")
     func protectsTheClipboard() async throws {

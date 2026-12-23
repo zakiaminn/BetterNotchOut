@@ -207,12 +207,18 @@ final class AgentApprovalsFeature: Feature {
     private func listen() throws {
         // Every message comes here.
         let server = LocalSocketServer(path: installer.socket) { [weak self] connection in
+            // Something we don't know: no answer.
+            guard let message = AgentMessage(connection.message) else { return connection.reply() }
+            // Where it came from, while the hook is still there to be asked.
+            let place = TerminalJump.place(of: message.process, app: message.app)
+            // Only a question waits. Everything else goes on at once, even if the app is busy.
+            if !message.isQuestion { connection.reply() }
             // On the main thread.
             Task { @MainActor in
                 // The feature stopped meanwhile.
                 guard let self, self.server != nil else { return connection.reply() }
                 // Ours.
-                self.receive(connection)
+                self.receive(message, at: place, over: connection)
             }
         }
         // From now on.
@@ -272,16 +278,15 @@ final class AgentApprovalsFeature: Feature {
     // MARK: Messages
 
     /// Takes in what a hook sent.
-    /// - Parameter connection: The hook.
-    private func receive(_ connection: LocalSocketConnection) {
-        // Something we don't know, or an agent that's switched off: no answer.
-        guard let message = AgentMessage(connection.message),
-            context.settings[AgentApprovalsSettings.uses(message.agent)]
-        else { return connection.reply() }
+    /// - Parameters:
+    ///   - message: What.
+    ///   - place: Where the agent runs.
+    ///   - connection: The hook; still there only if it asked something.
+    private func receive(_ message: AgentMessage, at place: TerminalPlace?, over connection: LocalSocketConnection) {
+        // An agent that's switched off: no answer.
+        guard context.settings[AgentApprovalsSettings.uses(message.agent)] else { return connection.reply() }
         // Nothing of the question itself goes into the log.
         context.logger.info("hook from \(message.agent.rawValue, privacy: .public)")
-        // Where it came from, while the hook is still there to be asked.
-        let place = TerminalJump.place(of: message.process, app: message.app)
         // By event.
         switch message.event {
         // Yes or no.
@@ -292,14 +297,10 @@ final class AgentApprovalsFeature: Feature {
             ask(question, from: message, at: place, over: connection)
         // Only the terminal can answer.
         case .waiting(let words):
-            // The hook has nothing to wait for.
-            connection.reply()
             // Said.
             announceWaiting(message, words: AgentQuestion.visible(words), place: place)
         // Done.
         case .finished(let words):
-            // The hook has nothing to wait for.
-            connection.reply()
             // Said, with its cost.
             finish(message, words: AgentQuestion.visible(words), place: place)
         }
@@ -351,6 +352,10 @@ final class AgentApprovalsFeature: Feature {
         }
         // Nothing to ask.
         guard let current = model.current else { return context.hideActivity(id: Self.activityID) }
+        // At the sizes the user has chosen.
+        let layout = ApprovalLayout(
+            scale: IslandServices.minimalScale(in: context.settings),
+            textScale: context.settings[AppearanceSettings.textSize].scale)
         // Under the notch, with its buttons.
         context.showActivity(
             LiveActivity(
@@ -358,13 +363,16 @@ final class AgentApprovalsFeature: Feature {
                 leading: { AgentSymbol(agent: current.message.agent) },
                 trailing: { QuestionCountdown(deadline: current.deadline) },
                 minimal: { AgentSymbol(agent: current.message.agent) },
-                belowHeight: ApprovalLayout.height(for: current.question),
+                belowHeight: layout.height(for: current.question),
                 below: { [weak self, model] in
                     // The question.
                     AnyView(
                         QuestionStrip(
                             model: model, question: current, act: { self?.act($0, on: $1) },
-                            review: { self?.context.openTab(Self.tabID) }, goTo: { self?.goTo($0) }))
+                            review: { self?.context.openTab(Self.tabID) }, goTo: { self?.goTo($0) }
+                        )
+                        // Its own buttons for each question.
+                        .id(current.id))
                 },
                 takesClicks: true))
     }

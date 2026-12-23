@@ -54,10 +54,8 @@ enum QuestionWords {
         case .read: return String(localized: "\(name) wants to read this in \(project)", bundle: .module)
         // The web.
         case .web: return String(localized: "\(name) wants to look this up in \(project)", bundle: .module)
-        // Anything else has its tool's name.
-        case .other:
-            // As the agent calls it.
-            return String(localized: "\(name) wants to use \(pending.question.tool) in \(project)", bundle: .module)
+        // Anything else: the tool's name is the first line of the text, where it's never cut.
+        case .other: return String(localized: "\(name) wants to use this in \(project)", bundle: .module)
         }
     }
 }
@@ -74,13 +72,17 @@ struct QuestionStrip: View {
     let review: @MainActor () -> Void
     /// Goes to the terminal.
     let goTo: @MainActor (TerminalPlace) -> Void
+    /// Whether some of the text is cut off, as it's drawn right now.
+    @State private var isCut = true
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
     /// Who, what and the buttons.
     var body: some View {
-        // Whether all of it can be read here.
-        let fits = ApprovalLayout.lines(for: question.question.text) != nil
+        // Whether all of it can be read here. While the strip still grows, some of it is always cut.
+        let fits =
+            ApprovalLayout(scale: theme.layoutScale).lines(for: question.question.text) != nil
+            && !(isCut && model.isArmed)
         // From top to bottom.
         VStack(alignment: .leading, spacing: 5) {
             // On one line.
@@ -96,11 +98,9 @@ struct QuestionStrip: View {
                 }
             }
             .font(theme.font(.caption).weight(.semibold))
-            // The text itself; the size doesn't follow the settings, since it was measured.
-            Text(verbatim: question.question.text)
-                .font(.system(size: ApprovalLayout.fontSize * theme.layoutScale, design: .monospaced))
-                .lineLimit(fits ? ApprovalLayout.lines + 1 : 2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The text itself; the size doesn't follow the text size, since there's only so much room.
+            MeasuredText(
+                text: question.question.text, size: ApprovalLayout.fontSize * theme.layoutScale, isCut: $isCut)
             // The buttons.
             HStack(spacing: 8) {
                 // No.
@@ -110,7 +110,7 @@ struct QuestionStrip: View {
                 if fits {
                     // This once.
                     Button(String(localized: "Allow", bundle: .module)) { act(.allow, question.id) }
-                        .buttonStyle(IslandPillButtonStyle(isProminent: true)).disabled(!model.isArmed)
+                        .buttonStyle(IslandPillButtonStyle(isProminent: true)).disabled(!model.isArmed || isCut)
                 } else {
                     // In the tab.
                     Button(String(localized: "Review…", bundle: .module), action: review)
@@ -123,9 +123,84 @@ struct QuestionStrip: View {
             }
         }
         .foregroundStyle(theme.primary)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, ApprovalLayout.sides / 2)
         .padding(.top, 4)
         .padding(.bottom, 10)
+        // It may have been behind something else until now, and a click was meant for that.
+        .onAppear { model.rearm() }
+    }
+}
+
+/// Text that knows whether all of it can be seen.
+struct MeasuredText: View {
+    /// The text.
+    let text: String
+    /// The font's size.
+    let size: CGFloat
+    /// Whether some of it is cut off.
+    @Binding var isCut: Bool
+
+    /// The text in all the room there is.
+    var body: some View {
+        // What's drawn.
+        words.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The same once more, as high as it wants to be, only to be measured.
+            .background(alignment: .topLeading) {
+                // The room.
+                GeometryReader { room in
+                    // Unseen.
+                    words.fixedSize(horizontal: false, vertical: true).hidden()
+                        .background {
+                            // What it needs.
+                            GeometryReader { all in
+                                // Compared, now and after every change.
+                                Color.clear.onChange(of: all.size.height > room.size.height + 0.5, initial: true) {
+                                    // Kept.
+                                    isCut = $1
+                                }
+                            }
+                        }
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+
+    /// The words themselves.
+    private var words: some View {
+        // As they are.
+        Text(verbatim: text).font(.system(size: size, design: .monospaced))
+    }
+}
+
+/// Text that knows whether the user has seen its end.
+struct ReviewedText: View {
+    /// The text.
+    let text: String
+    /// The font's size.
+    let size: CGFloat
+    /// Whether the end was on screen; stays true.
+    @Binding var sawEnd: Bool
+
+    /// The text, to scroll.
+    var body: some View {
+        // Up and down only; long lines wrap.
+        ScrollView(.vertical) {
+            // As it is.
+            Text(verbatim: text).font(.system(size: size, design: .monospaced))
+                .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .topLeading).padding(8)
+                .background {
+                    // Where it is right now.
+                    GeometryReader { all in
+                        // How much of it can be seen, down to the last line.
+                        let visible = all.bounds(of: .scrollView)
+                        // Compared, now and while it scrolls; the space below the text doesn't have to be seen.
+                        Color.clear.onChange(of: (visible?.maxY ?? 0) >= all.size.height - 8, initial: true) {
+                            // Once is enough.
+                            if $1 { sawEnd = true }
+                        }
+                    }
+                }
+        }
     }
 }
 
@@ -250,15 +325,13 @@ private struct QuestionReview: View {
     let act: @MainActor (AgentApprovalsFeature.Action, UUID) -> Void
     /// Goes to the terminal.
     let goTo: @MainActor (TerminalPlace) -> Void
+    /// Whether the user has seen all of it.
+    @State private var sawEnd = false
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
     /// Who, everything it was given, and the buttons.
     var body: some View {
-        // The text.
-        let text = question.question.text
-        // How long it is.
-        let lines = text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).count
         // From top to bottom.
         VStack(alignment: .leading, spacing: 6) {
             // On one line.
@@ -268,20 +341,17 @@ private struct QuestionReview: View {
                 // Apart.
                 Spacer(minLength: 0)
                 // So that nobody misses what's further down.
-                if lines > 1 {
-                    // How many.
-                    Text("\(lines) lines", bundle: .module).font(theme.font(.caption)).foregroundStyle(theme.secondary)
+                if !sawEnd {
+                    // Why Allow doesn't work yet.
+                    Text("Scroll to the end to allow it", bundle: .module).font(theme.font(.caption))
+                        .foregroundStyle(theme.secondary)
                 }
                 // The time that's left.
                 QuestionCountdown(deadline: question.deadline)
             }
-            // Everything, both ways.
-            ScrollView(.vertical) {
-                // As it is.
-                Text(verbatim: text).font(.system(size: 12 * theme.layoutScale, design: .monospaced))
-                    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .topLeading).padding(8)
-            }
-            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.subtle))
+            // Everything.
+            ReviewedText(text: question.question.text, size: 12 * theme.layoutScale, sawEnd: $sawEnd)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.subtle))
             // The buttons.
             HStack(spacing: 8) {
                 // No.
@@ -289,10 +359,10 @@ private struct QuestionReview: View {
                     .buttonStyle(IslandPillButtonStyle())
                 // Yes.
                 Button(String(localized: "Allow", bundle: .module)) { act(.allow, question.id) }
-                    .buttonStyle(IslandPillButtonStyle(isProminent: true))
+                    .buttonStyle(IslandPillButtonStyle(isProminent: true)).disabled(!sawEnd)
                 // Yes from now on.
                 Button(always) { act(.always, question.id) }
-                    .buttonStyle(IslandPillButtonStyle())
+                    .buttonStyle(IslandPillButtonStyle()).disabled(!sawEnd)
                     .help(
                         Text(
                             "Only exactly this, only in this folder. You can take it back in Settings → Agent Approvals.",

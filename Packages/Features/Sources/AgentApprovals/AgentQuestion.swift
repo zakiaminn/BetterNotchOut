@@ -28,6 +28,12 @@ struct AgentMessage: Sendable {
     /// What it's about.
     var event: Event
 
+    /// Whether the hook waits for an answer.
+    var isQuestion: Bool {
+        // Only for this one.
+        if case .permission = event { true } else { false }
+    }
+
     /// The folder's name.
     var project: String {
         // The last part.
@@ -46,7 +52,7 @@ struct AgentMessage: Sendable {
         // Who and what.
         guard words.count == 3, let agent = ApprovalAgent(rawValue: String(words[0])), let process = pid_t(words[1]),
             let body = try? JSONSerialization.jsonObject(with: data[data.index(after: end)...]) as? [String: Any],
-            let event = Self.event(in: body)
+            let event = Self.event(in: body, of: agent)
         else { return nil }
         // Kept.
         self.agent = agent
@@ -65,20 +71,23 @@ struct AgentMessage: Sendable {
     }
 
     /// What a hook's JSON is about.
-    /// - Parameter body: The JSON.
-    private static func event(in body: [String: Any]) -> Event? {
+    /// - Parameters:
+    ///   - body: The JSON.
+    ///   - agent: Whose it is.
+    private static func event(in body: [String: Any], of agent: ApprovalAgent) -> Event? {
         // By the hook's name.
         switch body["hook_event_name"] as? String {
         // A tool wants to run.
         case "PermissionRequest":
-            // Which one, with what.
-            guard let tool = body["tool_name"] as? String else { return nil }
-            // Everything it was given.
-            let input = body["tool_input"] as? [String: Any] ?? [:]
+            // Which one, with what. Input of a shape we don't know can't be shown, so it isn't asked about here.
+            guard let tool = body["tool_name"] as? String, let input = body["tool_input"] as? [String: Any] else {
+                // The terminal asks.
+                return nil
+            }
             // A choice or a plan can't be answered with yes or no.
             if let words = AgentQuestion.terminalOnly(tool: tool, input: input) { return .waiting(words) }
             // Yes or no.
-            return .permission(AgentQuestion(tool: tool, input: input))
+            return .permission(AgentQuestion(agent: agent, tool: tool, input: input))
         // Something else that needs the user.
         case "Notification":
             // Permission has its own hook, and having nothing to do is what "finished" says already.
@@ -126,32 +135,34 @@ struct AgentQuestion: Equatable, Sendable {
     /// What a standing approval covers, in words.
     var subject: String
 
-    /// Tools that change a file and name it.
+    /// Claude Code's own tools that change a file and name it.
     private static let changes = [
         "Edit": "file_path", "Write": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path",
     ]
 
     /// Reads a tool's input.
     /// - Parameters:
+    ///   - agent: Who asks.
     ///   - tool: The tool's name.
     ///   - input: What it was given.
-    init(tool: String, input: [String: Any]) {
+    init(agent: ApprovalAgent, tool: String, input: [String: Any]) {
         // Shown as it is, without tricks.
         self.tool = Self.visible(tool).replacingOccurrences(of: "\n", with: " ")
-        // A command: as text, or word by word.
-        if let command = input["command"] as? String ?? (input["command"] as? [String])?.joined(separator: " ") {
+        // The agents' own shell. Other programs' tools can have a command as well, but it runs somewhere else.
+        if tool == "Bash", let command = input["command"] as? String {
             // Runs something.
             kind = .command
-            // The command itself, then everything that's special about how it runs. The agent's own words about
-            // it aren't what runs.
-            let rest = input.filter { !["command", "description"].contains($0.key) }
-            // Together.
-            text = Self.visible(([command] + Self.lines(rest)).joined(separator: "\n"))
+            // In Claude Code the description is its own words about the command, and not what runs. In Codex it
+            // can be the question itself: which server a command wants to reach.
+            let input = agent == .claude ? input.filter { $0.key != "description" } : input
+            // The command itself, then everything that's special about how it runs.
+            text = Self.visible(
+                ([command] + Self.lines(input.filter { $0.key != "command" })).joined(separator: "\n"))
             // Exactly the same command, run the same way.
-            key = Self.canonical(input.filter { $0.key != "description" })
-            // The command.
-            subject = Self.visible(command)
-        } else if let name = Self.changes[tool], let file = input[name] as? String {
+            key = Self.canonical(input)
+            // The same words.
+            subject = text
+        } else if agent == .claude, let name = Self.changes[tool], let file = input[name] as? String {
             // Changes something.
             kind = .change
             // The file, then what changes.
@@ -162,13 +173,13 @@ struct AgentQuestion: Equatable, Sendable {
             subject = Self.visible(file)
         } else {
             // By name.
-            kind = tool == "Read" ? .read : tool.hasPrefix("Web") ? .web : .other
+            kind = agent != .claude ? .other : tool == "Read" ? .read : tool.hasPrefix("Web") ? .web : .other
             // Name by name.
-            text = Self.visible(Self.lines(input).joined(separator: "\n"))
+            subject = Self.visible(Self.lines(input).joined(separator: "\n"))
+            // The tool's name comes first: for most tools it says what happens. Reading is in the title.
+            text = kind == .read ? subject : self.tool + (subject.isEmpty ? "" : "\n" + subject)
             // Exactly the same input.
             key = Self.canonical(input)
-            // All of it.
-            subject = text
         }
     }
 
@@ -222,12 +233,16 @@ struct AgentQuestion: Equatable, Sendable {
             switch scalar.properties.generalCategory {
             // Line breaks and tabs can be seen.
             case .control where scalar == "\n" || scalar == "\t": result.unicodeScalars.append(scalar)
-            // Parts of an emoji and of some scripts, harmless and common.
-            case .format where scalar == "\u{200D}" && result.unicodeScalars.last?.properties.isEmoji == true:
+            // Parts of an emoji, harmless and common.
+            case _ where Self.joins(scalar, after: result.unicodeScalars.last):
                 // As it is.
                 result.unicodeScalars.append(scalar)
             // Everything that hides or moves text.
             case .control, .format, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned:
+                // Its code.
+                result += "\\u{\(String(scalar.value, radix: 16, uppercase: true))}"
+            // Letters and marks that aren't drawn, and the empty Braille sign.
+            case _ where scalar.properties.isDefaultIgnorableCodePoint || scalar == "\u{2800}":
                 // Its code.
                 result += "\\u{\(String(scalar.value, radix: 16, uppercase: true))}"
             // A space that isn't one.
@@ -238,5 +253,17 @@ struct AgentQuestion: Equatable, Sendable {
             default: result.unicodeScalars.append(scalar)
             }
         }
+    }
+
+    /// Whether a character that can't be seen belongs to the emoji in front of it: one that asks for colors, or
+    /// one that ties two emoji together.
+    /// - Parameters:
+    ///   - scalar: The character.
+    ///   - last: What's in front of it.
+    private static func joins(_ scalar: Unicode.Scalar, after last: Unicode.Scalar?) -> Bool {
+        // Digits count as emoji too, but nothing needs to follow those.
+        guard let last, scalar == "\u{FE0F}" || scalar == "\u{200D}" else { return false }
+        // A real one, or one that has its colors already.
+        return last.properties.isEmoji && !last.isASCII || last == "\u{FE0F}" && scalar == "\u{200D}"
     }
 }

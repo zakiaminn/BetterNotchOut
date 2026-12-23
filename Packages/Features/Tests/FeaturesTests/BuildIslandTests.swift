@@ -124,6 +124,25 @@ struct LongCommandsTests {
         await stage.feature.stop()
     }
 
+    /// An option that makes lists begin at zero.
+    @Test("The whole command arrives, whatever options the shell has")
+    func keepsTheFirstLetter() async throws {
+        // Everything.
+        let stage = try Stage()
+        // On.
+        try await stage.feature.start()
+        // The option, then something long.
+        let shell = try stage.shell("setopt ksh_arrays\nsleep 0.6\nexit\n")
+        // Its result.
+        #expect(await stage.harness.eventually { stage.harness.said.count == 1 })
+        // From its first letter.
+        #expect(stage.harness.said.first?.hasPrefix("sleep 0.6 · ") == true)
+        // All it said, to the end.
+        _ = try await Self.read(shell.output)
+        // Off.
+        await stage.feature.stop()
+    }
+
     /// Everything a pipe holds, away from the main thread.
     /// - Parameter pipe: The pipe.
     nonisolated private static func read(_ pipe: Pipe) async throws -> String {

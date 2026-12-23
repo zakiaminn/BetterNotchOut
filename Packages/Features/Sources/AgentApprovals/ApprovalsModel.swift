@@ -131,48 +131,67 @@ final class ApprovalsModel {
 }
 
 /// How a question fits under the notch.
-enum ApprovalLayout {
+struct ApprovalLayout {
     /// The room each side of the notch gets.
     static let wing: CGFloat = 92
     /// The size of the text that's asked about, in points.
     static let fontSize: CGFloat = 11
     /// The most lines that are shown without a review.
     static let lines = 3
-    /// The narrowest the text can get, on a display without a notch.
-    static let narrowest: CGFloat = 250
-    /// A line's height.
-    static let line: CGFloat = 14
-    /// Everything but the text.
-    static let rest: CGFloat = 66
+    /// The narrowest the strip gets at full size, on a display without a notch.
+    static let narrowest: CGFloat = 282
+    /// The space on both sides of the text.
+    static let sides: CGFloat = 32
+    /// The space above, below and between the rows, and in the buttons. The Minimal layout doesn't shrink it.
+    static let gaps: CGFloat = 38
+
+    /// The Minimal layout's scale, or 1.
+    var scale: CGFloat = 1
+    /// The scale of the user's text size.
+    var textScale: CGFloat = 1
 
     /// How many lines some text needs, or nil if it needs more than there are.
     ///
     /// The answer is on the safe side: what's shown must be all there is.
     /// - Parameter text: The text.
-    static func lines(for text: String) -> Int? {
+    func lines(for text: String) -> Int? {
         // Far too long to measure.
         guard text.utf8.count < 1000 else { return nil }
         // As it's drawn.
-        let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
+        let font = NSFont.monospacedSystemFont(ofSize: Self.fontSize * scale, weight: .regular)
+        // At the narrowest.
+        let width = Self.narrowest * scale - Self.sides
         /// How high some text gets.
         func height(_ text: String) -> CGFloat {
-            // At the narrowest.
+            // As wide as it may be.
             (text as NSString).boundingRect(
-                with: CGSize(width: narrowest, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin],
+                with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin],
                 attributes: [.font: font]
             ).height
         }
         // Compared with a single line; an empty line at the end counts as well.
         let count = Int((height(text + "x") / height("x")).rounded())
         // Or too many.
-        return count <= lines ? count : nil
+        return count <= Self.lines ? count : nil
     }
 
-    /// The height of the strip under the notch.
+    /// The height of the strip under the notch, before the island applies the Minimal layout's scale.
     /// - Parameter question: What's asked.
-    static func height(for question: AgentQuestion) -> CGFloat {
-        // A long text shows its beginning.
-        rest + line * CGFloat(lines(for: question.text) ?? 2)
+    func height(for question: AgentQuestion) -> CGFloat {
+        /// A line's height.
+        /// - Parameter font: Its font.
+        func line(_ font: NSFont) -> CGFloat {
+            // Whole points, and a little more for the other typefaces.
+            (font.ascender - font.descender + font.leading).rounded(.up) + 1
+        }
+        // The title and the buttons follow the text size.
+        let words = line(.systemFont(ofSize: Self.fontSize * scale * textScale))
+        // The text itself doesn't. A long one shows its beginning.
+        let text =
+            line(.monospacedSystemFont(ofSize: Self.fontSize * scale, weight: .regular))
+            * CGFloat(lines(for: question.text) ?? 2)
+        // The island multiplies by the scale, so it's taken out here.
+        return ((Self.gaps + 2 * words + text) / scale).rounded(.up)
     }
 }
 

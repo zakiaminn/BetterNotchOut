@@ -20,6 +20,8 @@ public final class LocalSocketConnection: @unchecked Sendable {
     private var expected: Int?
     /// Whether the message is complete.
     private(set) var isComplete = false
+    /// Whether an answer may be written: not to someone who was gone before we looked.
+    private let canAnswer: Bool
     /// The longest message.
     private let largest: Int
     /// Called once the message is complete.
@@ -34,17 +36,20 @@ public final class LocalSocketConnection: @unchecked Sendable {
     /// Wraps an accepted socket.
     /// - Parameters:
     ///   - descriptor: The socket; closed by us.
+    ///   - canAnswer: Whether an answer may be written.
     ///   - largest: The longest message.
     ///   - queue: The server's queue.
     ///   - onMessage: Called once the message is complete.
     ///   - onClose: Called when the socket is closed.
     init(
-        descriptor: Int32, largest: Int, queue: DispatchQueue,
+        descriptor: Int32, canAnswer: Bool, largest: Int, queue: DispatchQueue,
         onMessage: @escaping @Sendable (LocalSocketConnection) -> Void,
         onClose: @escaping @Sendable (LocalSocketConnection) -> Void
     ) {
         // Kept.
         self.descriptor = descriptor
+        // Kept.
+        self.canAnswer = canAnswer
         // Kept.
         self.largest = largest
         // Kept.
@@ -77,7 +82,7 @@ public final class LocalSocketConnection: @unchecked Sendable {
             // Answered or gone already.
             guard descriptor >= 0 else { return }
             // The answer, as one line.
-            if let answer { write(answer + Data("\n".utf8)) }
+            if let answer, canAnswer { write(answer + Data("\n".utf8)) }
             // That's all.
             close()
         }
@@ -351,11 +356,13 @@ public final class LocalSocketServer: @unchecked Sendable {
             _ = fcntl(client, F_SETFL, O_NONBLOCK)
             // Writing to someone who's gone is an error, not the end of the app.
             var on: Int32 = 1
-            // Set.
-            setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
+            // Set; that fails if it's gone already. What it sent still counts, but it can't be answered.
+            let canAnswer =
+                setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size)) == 0
             // Wrapped.
             let connection = LocalSocketConnection(
-                descriptor: client, largest: limits.message, queue: queue, onMessage: onMessage,
+                descriptor: client, canAnswer: canAnswer, largest: limits.message, queue: queue,
+                onMessage: onMessage,
                 onClose: { [weak self] in self?.connections[ObjectIdentifier($0)] = nil })
             // Kept until it closes.
             connections[ObjectIdentifier(connection)] = connection

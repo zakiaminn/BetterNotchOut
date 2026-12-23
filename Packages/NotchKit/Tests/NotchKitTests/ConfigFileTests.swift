@@ -98,6 +98,27 @@ import Testing
         #expect(world.content == "theirs\n")
     }
 
+    /// The backup is lost: a cleaner took it, or a restore brought back only half of our folder.
+    @Test(arguments: [true, false]) func survivesALostBackup(_ losesEverything: Bool) throws {
+        // Someone's settings.
+        let world = try World("a\n")
+        // In.
+        try world.editor.install(Self.add, undo: Self.undo)
+        // Lost, alone or with everything else.
+        try FileManager.default.removeItem(
+            at: losesEverything ? world.editor.backup.deletingLastPathComponent() : world.editor.backup)
+        // The next start.
+        try world.editor.install(Self.add, undo: Self.undo)
+        // Everything is still there.
+        #expect(world.content == "a\nours\n")
+        // Lost again.
+        try FileManager.default.removeItem(at: world.editor.backup)
+        // Out.
+        try world.editor.uninstall(undo: Self.undo)
+        // Without ours, and not gone.
+        #expect(world.content == "a\n")
+    }
+
     /// What others change while our part is in stays, and installing twice changes nothing.
     @Test func keepsOtherChanges() throws {
         // Someone's settings.

@@ -183,6 +183,34 @@ final class ShellView: TerminalView {
         }
     }
 
+    /// Pastes the clipboard.
+    /// - Parameter sender: Who asks; not needed.
+    override func paste(_ sender: Any) {
+        // Only text.
+        if let text = NSPasteboard.general.string(forType: .string) { type(pasted: text) }
+    }
+
+    /// Types text that comes from somewhere else. SwiftTerm would send it as it is, and a code hidden in it could
+    /// end the paste early, so that a shell runs the rest at once.
+    /// - Parameter text: The text.
+    func type(pasted text: String) {
+        // Without codes: what's left can be seen, apart from line breaks and tabs.
+        let clean = String(
+            String.UnicodeScalarView(
+                text.unicodeScalars.filter {
+                    $0.properties.generalCategory != .control || "\n\r\t".contains(Character($0))
+                }
+            ))
+        // Whether the program wants to know that it's a paste; shells wait for Return then.
+        let marks = terminal.bracketedPasteMode
+        // Begins.
+        if marks { send(txt: "\u{1B}[200~") }
+        // The text.
+        send(txt: clean)
+        // Ends.
+        if marks { send(txt: "\u{1B}[201~") }
+    }
+
     /// Whether some text is selected.
     var hasSelection: Bool {
         // Asked from the view.

@@ -162,7 +162,7 @@ public final class IslandServices {
 
     /// The minimal layout's scale in some settings, or 1 when it's off (LOOK-10).
     /// - Parameter settings: The settings.
-    static func minimalScale(in settings: SettingsStore) -> CGFloat {
+    public static func minimalScale(in settings: SettingsStore) -> CGFloat {
         // Only while the minimal layout is on.
         guard settings[AppearanceSettings.minimalEnabled] else { return 1 }
         // Clamp to the allowed range.
