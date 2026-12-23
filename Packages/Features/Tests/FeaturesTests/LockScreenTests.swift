@@ -91,6 +91,32 @@ struct LockScreenTests {
         #expect(harness.context.resources.isEmpty && !harness.screenLock.wantsIsland && player.stops > 0)
     }
 
+    /// The shut padlock is there, without a sound, when the app starts on a locked Mac.
+    @Test func padlockRestsWithoutAMoment() async throws {
+        // The feature.
+        let harness = FeatureHarness(LockScreenFeature.id)
+        // Its sounds.
+        let player = SilentPlayer()
+        // Locked before the start.
+        set(harness, locked: true)
+        // Running.
+        let feature = LockScreenFeature(context: harness.context, player: player)
+        // Started.
+        try await feature.start()
+        // At rest right away, and shut.
+        #expect(
+            harness.activities.activity(id: LockScreenFeature.activityID)?.priority
+                == LockScreenFeature.restingPriority && !feature.padlock.isOpen)
+        // Unlocked.
+        set(harness, locked: false)
+        // It opens and goes.
+        #expect(await harness.eventually { harness.activities.activity(id: LockScreenFeature.activityID) == nil })
+        // Only the unlock was heard.
+        #expect(player.played == [LockSoundSynth.notes(for: UnlockSound.release)])
+        // Off.
+        await feature.stop()
+    }
+
     /// Without the pill the island is on the lock screen only for the padlock's moments.
     @Test func padlockAlone() async throws {
         // The feature.
@@ -137,8 +163,11 @@ struct LockScreenTests {
         harness.screenLock.receive(.displaysSlept)
         // Then it locks.
         set(harness, locked: true)
-        // Not heard, not shown.
-        #expect(player.played.isEmpty && harness.activities.activity(id: LockScreenFeature.activityID) == nil)
+        // Not heard, and no moment of its own: the shut padlock just waits for the display to wake up.
+        #expect(
+            player.played.isEmpty
+                && harness.activities.activity(id: LockScreenFeature.activityID)?.priority
+                    == LockScreenFeature.restingPriority)
         // Stopped.
         await feature.stop()
     }

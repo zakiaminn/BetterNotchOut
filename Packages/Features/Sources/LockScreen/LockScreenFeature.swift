@@ -102,6 +102,8 @@ final class LockScreenFeature: Feature {
                 ) { self?.preview() }
             ]
         }
+        // Locked already, as after a restart of the app.
+        if context.screenLock.isLocked { restIfWanted() }
         // Note the start.
         context.logger.info("lock screen started")
     }
@@ -137,10 +139,16 @@ final class LockScreenFeature: Feature {
         }
     }
 
+    /// Shows the shut padlock without a sound or a movement, unless the user doesn't want it.
+    private func restIfWanted() {
+        // A setting.
+        if context.settings[LockScreenSettings.padlock] { rest() }
+    }
+
     /// The Mac was locked: the padlock snaps shut.
     private func close() {
-        // Asleep: nobody would see or hear it (the lid was closed).
-        guard !context.screenLock.isDisplayAsleep else { return }
+        // Asleep: nobody would see or hear it (the lid was closed). The shut padlock is there on waking up.
+        guard !context.screenLock.isDisplayAsleep else { return restIfWanted() }
         // Heard.
         player.play(
             LockSoundSynth.notes(for: context.settings[LockScreenSettings.lockSound]),
