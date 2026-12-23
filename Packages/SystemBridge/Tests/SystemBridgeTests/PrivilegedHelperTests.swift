@@ -37,7 +37,7 @@ struct PrivilegedHelperTests {
     /// The job starts the helper for this app only, and again after a crash.
     @Test func job() throws {
         // Made for a pretend app.
-        let data = try HelperInstaller.job(clientRequirement: "identifier \"app\"")
+        let data = try HelperInstaller.job(clientRequirement: "identifier \"app\"", app: "app.dev")
         // Read back.
         let job = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
         // The helper's own path, then whom to listen to.
@@ -46,6 +46,8 @@ struct PrivilegedHelperTests {
                 "/Library/PrivilegedHelperTools/io.github.zakiaminn.betternotchout.helper", "--client-requirement",
                 "identifier \"app\"",
             ])
+        // Listed under the app that installed it.
+        #expect(job["AssociatedBundleIdentifiers"] as? [String] == ["app.dev"])
         // Again after a crash, not after ending by itself.
         #expect(job["KeepAlive"] as? [String: Bool] == ["SuccessfulExit": false])
     }
