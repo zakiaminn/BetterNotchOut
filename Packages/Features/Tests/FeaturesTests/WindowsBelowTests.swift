@@ -1,5 +1,5 @@
-// CoreGraphics provides the rectangles.
-import CoreGraphics
+// AppKit names the announcements about our own windows.
+import AppKit
 // NotchKit provides the displays and apps.
 import NotchKit
 // Swift Testing provides @Test and #expect.
@@ -15,6 +15,33 @@ import Testing
 final class DragFlag {
     /// Up, until a test says otherwise.
     var isDragging = false
+}
+
+/// One of the app's own windows, made up.
+@MainActor
+final class MadeUpWindow {
+    /// Where it is.
+    var frame: CGRect
+    /// How often it was moved.
+    private(set) var moves = 0
+
+    /// Opens it somewhere.
+    /// - Parameter frame: Where.
+    init(frame: CGRect) {
+        // Kept.
+        self.frame = frame
+    }
+
+    /// What the feature sees of it.
+    var described: OwnWindow {
+        // Moving it is counted.
+        OwnWindow(frame: frame, isResizable: true) { target in
+            // There.
+            self.frame = target
+            // Once more.
+            self.moves += 1
+        }
+    }
 }
 
 /// WIN-06: windows stay below the island where macOS doesn't keep them there.
@@ -102,8 +129,9 @@ struct WindowsBelowTests {
     ///   - windows: The windows.
     ///   - granted: Whether Accessibility is granted.
     ///   - refusals: How often the app can't be watched yet.
+    ///   - own: The app's own window, if one is open.
     private func makeRig(
-        _ windows: MemoryWindowController, granted: Bool = true, refusals: Int = 0
+        _ windows: MemoryWindowController, granted: Bool = true, refusals: Int = 0, own: MadeUpWindow? = nil
     ) async throws -> Rig {
         // Answers.
         let answers = TestPermissions(granted: granted ? [.accessibility] : [])
@@ -119,7 +147,8 @@ struct WindowsBelowTests {
         let feature = WindowsBelowFeature(
             context: harness.context,
             environment: WindowsBelowEnvironment(
-                windows: windows, changes: changes, strips: { [Self.monitor, Self.laptop] },
+                windows: windows, changes: changes, ownWindows: { own.map { [$0.described] } ?? [] },
+                strips: { [Self.monitor, Self.laptop] },
                 apps: { [OtherApp(processID: 70, name: "Browser"), OtherApp(processID: 71, name: "Editor")] },
                 frontApp: { OtherApp(processID: 70, name: "Browser") }, isDragging: { drag.isDragging },
                 settleDelay: .milliseconds(5), retryDelay: .milliseconds(5)))
@@ -195,6 +224,46 @@ struct WindowsBelowTests {
         #expect(rig.windows.windows[0].frame.height == 400)
         // Stopped.
         await rig.feature.stop()
+    }
+
+    /// Our own Settings window keeps out of the strip like everyone else's.
+    @Test func movesOwnWindows() async throws {
+        // Open under the island, and not as tall as the upper half, which would keep its bottom.
+        let settings = MadeUpWindow(frame: CGRect(x: 649, y: 12, width: 780, height: 620))
+        // Started.
+        let rig = try await makeRig(MemoryWindowController(windows: []), own: settings)
+        // Moved down, the same size.
+        #expect(await rig.harness.eventually { settings.frame == CGRect(x: 649, y: 26, width: 780, height: 620) })
+        // Being dragged back up.
+        rig.drag.isDragging = true
+        // To the very top.
+        settings.frame.origin.y = 0
+        // Announced by AppKit.
+        NotificationCenter.default.post(name: NSWindow.didMoveNotification, object: nil)
+        // Several times the settling delay.
+        try await Task.sleep(for: .milliseconds(60))
+        // Still in the hand.
+        #expect(settings.moves == 1)
+        // Let go.
+        rig.drag.isDragging = false
+        // Down again.
+        #expect(await rig.harness.eventually { settings.frame.minY == 26 })
+        // On the laptop, macOS keeps the space free.
+        settings.frame.origin = CGPoint(x: -1400, y: 100)
+        // Announced.
+        NotificationCenter.default.post(name: NSWindow.didMoveNotification, object: nil)
+        // Looked at.
+        await rig.feature.work?.value
+        // Left there.
+        #expect(settings.frame.minY == 100 && settings.moves == 2)
+        // Stopped.
+        await rig.feature.stop()
+        // Back under the island.
+        settings.frame.origin = CGPoint(x: 0, y: 0)
+        // Announced, but nobody listens.
+        NotificationCenter.default.post(name: NSWindow.didMoveNotification, object: nil)
+        // Nothing waits, nothing is left.
+        #expect(rig.feature.work == nil && rig.harness.context.resources.isEmpty && settings.moves == 2)
     }
 
     /// Without Accessibility nothing is watched or moved; losing it stops everything.
