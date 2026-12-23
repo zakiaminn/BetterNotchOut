@@ -239,6 +239,8 @@ final class FaceSetupModel {
             for await sample in samples {
                 // Closed meanwhile.
                 guard !Task.isCancelled, let self else { break }
+                // Light, if it's dark.
+                if sample.brightness < FaceUnlockFeature.dark { feature?.light(on: .desktop) }
                 // Looked at.
                 enrollment.take(sample)
                 // Every pose is done.
@@ -260,6 +262,8 @@ final class FaceSetupModel {
     private func scanEnded(_ camera: FaceCameraID?) {
         // No picture any more.
         (scan, preview) = (nil, nil)
+        // Nor light.
+        feature?.endLight()
         // A whole face, or once more.
         guard let camera, let template = enrollment.template(at: Date(), camera: camera) else {
             // The camera was gone before the end.
@@ -314,6 +318,8 @@ final class FaceSetupModel {
         (scan, preview) = (nil, nil)
         // Off.
         parts.camera.stop()
+        // Dark again.
+        feature?.endLight()
         // Wiped.
         forget()
         // Back.
@@ -371,6 +377,8 @@ final class FaceSetupModel {
         (scan, preview) = (nil, nil)
         // Off.
         parts.camera.stop()
+        // Dark again.
+        feature?.endLight()
         // Wiped.
         forget()
     }

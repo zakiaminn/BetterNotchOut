@@ -54,6 +54,14 @@ final class FaceUnlockModel {
     var phase = Phase.looking
 }
 
+/// Where the light for a dark room is needed.
+enum FaceLightPlace: Equatable {
+    /// Over the lock screen, during a scan.
+    case lockScreen
+    /// Over the desktop, during the setup.
+    case desktop
+}
+
 /// The parts of Face Unlock that touch the system. Tests bring their own.
 @MainActor
 struct FaceUnlockParts {
@@ -71,6 +79,16 @@ struct FaceUnlockParts {
     var session: any LoginSessionReading
     /// Whether macOS can compute the numbers that describe a face.
     var printing: @MainActor () -> BridgeAvailability
+    /// Brings the light on screen.
+    var lighting: @MainActor (LockScreenWindow, FaceLightPlace) -> Void = { window, place in
+        // Where it's needed.
+        switch place {
+        // Above the lock screen.
+        case .lockScreen: window.showAboveLock()
+        // Above everything on the desktop.
+        case .desktop: window.showPreview()
+        }
+    }
 
     /// Whether this Mac can keep a password safely and this macOS can describe faces.
     var isSupported: Bool {
@@ -579,7 +597,7 @@ final class FaceUnlockFeature: Feature {
             // The user types the password: get out of the way.
             guard !isTyping() else { return endScan() }
             // Light, if it's dark.
-            if sample.brightness < Self.dark { light() }
+            if sample.brightness < Self.dark { light(on: .lockScreen) }
             // Looked at.
             let step = scan.take(sample)
             // Somebody is there.
@@ -799,8 +817,12 @@ final class FaceUnlockFeature: Feature {
         islandToken = nil
     }
 
+    /// Whether the light is on.
+    var isLit: Bool { lightToken != nil }
+
     /// Lights up the edges of the screen.
-    private func light() {
+    /// - Parameter place: Over the lock screen or the desktop.
+    func light(on place: FaceLightPlace) {
         // Once, and only if it's wanted.
         guard lightToken == nil, context.settings[FaceUnlockSettings.screenLight], let screen = NSScreen.screens.first
         else { return }
@@ -810,12 +832,12 @@ final class FaceUnlockFeature: Feature {
             content: AnyView(FaceLightView()))
         // Closed with everything else.
         lightToken = context.resources.own(window)
-        // Over the lock screen.
-        window.showAboveLock()
+        // On.
+        parts.lighting(window, place)
     }
 
     /// Turns the light off.
-    private func endLight() {
+    func endLight() {
         // The window closes.
         if let lightToken { context.resources.release(lightToken) }
         // Forgotten.

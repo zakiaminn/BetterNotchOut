@@ -99,6 +99,13 @@ private final class MemoryFaceVault: FaceVault {
     }
 }
 
+/// Remembers where the light was wanted. No test lights up a real screen.
+@MainActor
+private final class MadeUpLight {
+    /// Where it was turned on, each time.
+    var places: [FaceLightPlace] = []
+}
+
 /// A camera that plays made-up frames. The real one is never used in tests.
 @MainActor
 private final class MadeUpCamera: FaceCamera {
@@ -204,6 +211,8 @@ struct FaceUnlockTests {
         let owner = MadeUpOwner()
         /// The keyboard.
         let keys: MemoryLockScreenKeys
+        /// The light, which never comes on screen.
+        let light = MadeUpLight()
         /// The feature.
         let feature: FaceUnlockFeature
 
@@ -238,7 +247,8 @@ struct FaceUnlockTests {
             // The parts.
             let parts = FaceUnlockParts(
                 vault: vault, passwords: MadeUpPasswords(), owner: owner, camera: camera, keys: keys,
-                session: session, printing: { .available })
+                session: session, printing: { .available }, lighting: { [light] _, place in light.places.append(place) }
+            )
             // The feature.
             feature = FaceUnlockFeature(context: harness.context, parts: parts, timing: timing)
             // Something stored.
@@ -544,6 +554,57 @@ struct FaceUnlockTests {
             // Off.
             #expect(!bench.camera.isOn)
         }
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// In a dark room the screen lights up, on the lock screen and at the setup, unless the user doesn't want
+    /// that. The light goes off with the camera.
+    @Test func lightsUpDarkRooms() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Nobody there, and dark.
+        let dark = FaceSample(time: 100, brightness: 0.05, face: nil)
+        // For as long as it takes.
+        (bench.camera.frames, bench.camera.staysOn) = ([dark, dark], true)
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // Light.
+        #expect(await bench.harness.eventually { bench.feature.isLit })
+        // Asleep.
+        bench.harness.screenLock.receive(.displaysSlept)
+        // Dark again.
+        #expect(!bench.feature.isLit)
+        // Unlocked.
+        bench.set(locked: false)
+        // A new scan of the face.
+        let model = FaceSetupModel(purpose: .face, feature: bench.feature)
+        // Touch ID turns the camera on.
+        await model.confirm()
+        // Light, once for each of the two.
+        #expect(await bench.harness.eventually { bench.feature.isLit })
+        // Over the lock screen, then over the desktop.
+        #expect(bench.light.places == [.lockScreen, .desktop])
+        // Closed.
+        model.end()
+        // Dark again.
+        #expect(!bench.feature.isLit && !bench.camera.isOn)
+        // Not wanted.
+        bench.harness.settings[FaceUnlockSettings.screenLight] = false
+        // Once more.
+        let again = FaceSetupModel(purpose: .face, feature: bench.feature)
+        // Touch ID.
+        await again.confirm()
+        // The setup says that it's too dark.
+        #expect(await bench.harness.eventually { again.enrollment.hint == .tooDark })
+        // And that's all.
+        #expect(!bench.feature.isLit && bench.light.places.count == 2)
+        // Closed.
+        again.end()
         // Stopped.
         await bench.feature.stop()
     }
