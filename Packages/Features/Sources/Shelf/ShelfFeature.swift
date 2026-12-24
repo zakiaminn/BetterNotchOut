@@ -68,9 +68,8 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
     init(context: FeatureContext) {
         // Keep it.
         self.context = context
-        // The default shelf folder (a temporary one if Application Support is missing).
-        store = ShelfStore(
-            root: ShelfStore.defaultRoot ?? FileManager.default.temporaryDirectory.appending(path: "Shelf"))
+        // The default shelf folder (a temporary one in tests).
+        store = ShelfStore(root: ShelfStore.defaultRoot)
     }
 
     /// Adds the tab and the island drop target; nothing is read from disk until the shelf is shown.

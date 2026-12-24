@@ -1,5 +1,7 @@
 // Foundation provides FileManager, JSON coding and Dispatch.
 import Foundation
+// NotchKit names the app's own folders.
+import NotchKit
 // OSLog provides Logger.
 import OSLog
 
@@ -46,13 +48,8 @@ actor SavedSync {
 
     /// The default folder in iCloud Drive, or nil when iCloud Drive isn't set up.
     static var defaultFolder: URL? {
-        // ~/Library/Mobile Documents/com~apple~CloudDocs exists only with iCloud Drive on.
-        let drive = FileManager.default.homeDirectoryForCurrentUser.appending(
-            path: "Library/Mobile Documents/com~apple~CloudDocs")
-        // Off.
-        guard FileManager.default.fileExists(atPath: drive.path) else { return nil }
-        // Our folder in it.
-        return drive.appending(path: "BetterNotchOut/Clipboard")
+        // Our folder in iCloud Drive, if it's on.
+        AppPlaces.current.cloudFolder?.appending(path: "Clipboard")
     }
 
     /// Creates a sync; nothing happens until `start()`.

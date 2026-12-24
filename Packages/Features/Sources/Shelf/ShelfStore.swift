@@ -1,5 +1,7 @@
 // Foundation provides FileManager and JSON coding.
 import Foundation
+// NotchKit knows the app's own folder.
+import NotchKit
 
 /// How a file got onto the shelf.
 enum ShelfSource: String, Codable, Sendable {
@@ -51,13 +53,10 @@ actor ShelfStore {
     /// Whether the index was read.
     private var isLoaded = false
 
-    /// The default folder: Application Support/BetterNotchOut/Shelf.
-    static var defaultRoot: URL? {
-        // Application Support.
-        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-        else { return nil }
-        // Ours.
-        return support.appending(path: "BetterNotchOut/Shelf", directoryHint: .isDirectory)
+    /// The default folder: Shelf in the app's own folder.
+    static var defaultRoot: URL {
+        // Next to the other features' files.
+        FeatureDataFile<ShelfItem>.defaultDirectory.appending(path: "Shelf", directoryHint: .isDirectory)
     }
 
     /// Creates a store; nothing is read or written until first use.

@@ -2,6 +2,8 @@
 import Darwin
 // Foundation provides Data and coding.
 import Foundation
+// NotchKit names the app's own Keychain entries.
+import NotchKit
 // Security provides the Keychain.
 import Security
 
@@ -102,7 +104,7 @@ struct KeychainVault: FaceVault {
     ///   - path: The keychain's file; nil for the login keychain.
     ///   - keys: Makes the key.
     init(
-        service: String = (Bundle.main.bundleIdentifier ?? "io.github.zakiaminn.betternotchout") + ".faceunlock",
+        service: String = AppIdentity.current.faceUnlockService,
         path: String? = nil, keys: any FaceKeyMaking = ChipKeys()
     ) {
         // Kept.
