@@ -135,6 +135,13 @@ public final class FeatureRegistry {
         settings[Self.enabledKey(for: type)]
     }
 
+    /// A permission's name as System Settings has it.
+    /// - Parameter permission: The permission.
+    func name(of permission: Permission) -> String {
+        // Its ID is better than nothing.
+        permissions.descriptor(for: permission)?.title ?? permission.id
+    }
+
     /// A feature's current status.
     /// - Parameter id: The feature's ID.
     public func status(of id: FeatureID) -> FeatureStatus {

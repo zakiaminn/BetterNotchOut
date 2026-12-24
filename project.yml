@@ -93,6 +93,9 @@ targets:
         # A program of its own, below.
         excludes:
           - Updater
+      # The app shows its own part after an update (APP-03).
+      - path: CHANGELOG.md
+        buildPhase: resources
     # Libraries the app links.
     dependencies:
       # The Now Playing adapter: copied into Contents/Frameworks for perl to load, never linked.

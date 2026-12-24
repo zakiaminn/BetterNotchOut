@@ -187,10 +187,10 @@ struct FeatureToggleRow: View {
         // Add a status note.
         switch registry.status(of: type.id) {
         case .needsPermission(let missing):
-            // Name the missing permissions.
-            parts.append(
-                String(
-                    localized: "Waiting for permission: \(missing.map(\.id).joined(separator: ", "))", bundle: .module))
+            // The missing permissions, as System Settings calls them.
+            let names = missing.map { registry.name(of: $0) }.formatted(.list(type: .and))
+            // What it waits for.
+            parts.append(String(localized: "Waiting for permission: \(names)", bundle: .module))
         case .failed(let message):
             // Show the error.
             parts.append(String(localized: "Couldn't start: \(message)", bundle: .module))
@@ -209,8 +209,10 @@ struct PermissionRow: View {
     let descriptor: PermissionDescriptor
     /// Live states and actions.
     let center: PermissionsCenter
+    /// The names of the features that can't run without it; empty where the page says so already.
+    var neededBy: [String] = []
 
-    /// Title, badge, reason and buttons.
+    /// Title, badge, reason, buttons and the steps.
     var body: some View {
         // The live state.
         let state = center.state(of: descriptor.permission)
@@ -235,10 +237,21 @@ struct PermissionRow: View {
                 .foregroundStyle(.secondary)
                 // Wrap freely.
                 .fixedSize(horizontal: false, vertical: true)
+            // Which features wait for it.
+            if !neededBy.isEmpty {
+                // By name.
+                Text("Needed by: \(neededBy.formatted(.list(type: .and)))", bundle: .module)
+                    // Smaller.
+                    .font(.callout)
+                    // Dimmed.
+                    .foregroundStyle(.secondary)
+                    // Wrap freely.
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Actions.
             HStack {
-                // Not allowed yet: offer macOS's own prompt.
-                if state != .granted {
+                // Not allowed yet: offer macOS's own prompt, which Full Disk Access doesn't have.
+                if state != .granted, descriptor.permission != .fullDiskAccess {
                     // Shows the system prompt.
                     Button {
                         // Ask macOS.
@@ -268,6 +281,8 @@ struct PermissionRow: View {
                     }
                 }
             }
+            // What to do in System Settings, while it's missing.
+            if state != .granted { PermissionStepsView(guide: PermissionGuide(descriptor)) }
         }
         // Breathing room inside the form row.
         .padding(.vertical, 4)

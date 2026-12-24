@@ -22,6 +22,8 @@
         private let displays: DisplayCoordinator
         /// The shared services.
         private let services: IslandServices
+        /// The tour and What's New.
+        private let welcome: WelcomeController
         /// The observer token.
         private var observer: NSObjectProtocol?
 
@@ -29,11 +31,14 @@
         /// - Parameters:
         ///   - displays: The islands.
         ///   - services: The shared services.
-        init(displays: DisplayCoordinator, services: IslandServices) {
+        ///   - welcome: The tour and What's New.
+        init(displays: DisplayCoordinator, services: IslandServices, welcome: WelcomeController) {
             // Store the islands.
             self.displays = displays
             // Store the services.
             self.services = services
+            // Store the tour.
+            self.welcome = welcome
         }
 
         /// Starts listening.
@@ -100,6 +105,8 @@
             case "set": setValue(argument)
             // Open Settings on a page.
             case "settings": services.actions.openSettings(argument.isEmpty ? nil : argument)
+            // Open the tour, or what's new with `welcome new`.
+            case "welcome": argument == "new" ? welcome.showWhatsNew() : welcome.showTour()
             // Act on one display from now on: `on <display number>`, or `on pointer`.
             case "on": displays.debugDisplay = UInt32(argument)
             // Clicks, drags and typing in the app's own windows.

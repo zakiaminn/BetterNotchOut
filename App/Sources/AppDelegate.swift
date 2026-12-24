@@ -46,6 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settingsSync: SettingsSync
     /// Looks for updates, if the user wants that.
     private let updates: UpdateController
+    /// The tour for new users and what's new after an update.
+    private let welcome: WelcomeController
     /// The Settings window, created on demand.
     private let settingsWindow: SettingsWindowController
     /// The services every island shares.
@@ -65,6 +67,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Builds the object graph; nothing starts until the app finishes launching.
     override init() {
+        // Whether the app was here before; ask before the shortcuts store their first keys.
+        let hadSettings = WelcomeKind.hasSettings(domain: AppPlaces.current.defaultsDomain)
         // Local copies so the closures below don't capture self before init finishes.
         let settings = settings
         // The tab registry.
@@ -112,6 +116,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Keep it.
         self.settingsWindow = settingsWindow
+        // Shown once per version, or on request from the guide.
+        welcome = WelcomeController(
+            settings: settings, features: features, permissions: permissions, loginItem: loginItem, updates: updates,
+            activities: activities, hadSettings: hadSettings, openSettings: { settingsWindow.show(pageID: $0) })
         // The coordinator is made after the actions that call it, so they reach it through this.
         let relay = CoordinatorRelay()
         // The island's buttons and menus open Settings and hide the islands.
@@ -149,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { settingsWindow.show() })
         #if DEBUG
             // Terminal commands for on-device checks.
-            debugCommands = DebugCommands(displays: displays, services: services)
+            debugCommands = DebugCommands(displays: displays, services: services, welcome: welcome)
         #endif
         // NSObject's initializer.
         super.init()
@@ -196,7 +204,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             services: CoreSettingsServices(
                 settings: settings, features: features, permissions: permissions, loginItem: loginItem,
                 island: services, displays: directory,
-                housekeeping: HousekeepingServices(housekeeper: housekeeper, sync: settingsSync), updates: updates))
+                housekeeping: HousekeepingServices(housekeeper: housekeeper, sync: settingsSync), updates: updates,
+                welcome: welcome))
         // The app's own commands for the palette: tabs, settings and a few actions.
         CoreCommands.register(in: commands, services: services, catalog: catalog) { [displays] tabID in
             // Opens the island; never closes it.
@@ -212,6 +221,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsSync.start()
             // The daily look for updates, if it's on.
             updates.start()
+            // The tour on the first start, or what's new after an update.
+            welcome.start()
         }
         // Note the launch.
         Log.app.info("launched with \(self.features.featureTypes.count) features")

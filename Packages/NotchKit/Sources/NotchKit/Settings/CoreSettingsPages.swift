@@ -17,6 +17,8 @@ public enum CorePageID {
     public static let tabs = "tabs"
     /// Shortcuts: the recordable shortcuts.
     public static let shortcuts = "shortcuts"
+    /// Guide: things people want, each with the way to its setting (APP-03).
+    public static let guide = "guide"
     /// Features: one switch per feature.
     public static let features = "features"
     /// Permissions: the permissions center.
@@ -48,6 +50,8 @@ public struct CoreSettingsServices {
     public let housekeeping: HousekeepingServices?
     /// Looks for updates; nil leaves the page out.
     public let updates: UpdateController?
+    /// Shows the tour; nil leaves the guide out.
+    public let welcome: WelcomeController?
 
     /// Bundles the services.
     /// - Parameters:
@@ -59,6 +63,7 @@ public struct CoreSettingsServices {
     ///   - displays: Connected displays.
     ///   - housekeeping: Backups, resetting and uninstalling.
     ///   - updates: Looks for updates.
+    ///   - welcome: Shows the tour.
     public init(
         settings: SettingsStore,
         features: FeatureRegistry,
@@ -67,7 +72,8 @@ public struct CoreSettingsServices {
         island: IslandServices,
         displays: DisplayDirectory,
         housekeeping: HousekeepingServices? = nil,
-        updates: UpdateController? = nil
+        updates: UpdateController? = nil,
+        welcome: WelcomeController? = nil
     ) {
         // Store the settings.
         self.settings = settings
@@ -85,6 +91,8 @@ public struct CoreSettingsServices {
         self.housekeeping = housekeeping
         // Store the updates.
         self.updates = updates
+        // Store the tour.
+        self.welcome = welcome
     }
 }
 
@@ -98,6 +106,11 @@ public enum CoreSettingsPages {
     public static func register(in catalog: SettingsCatalog, services: CoreSettingsServices) {
         // General.
         catalog.register(general(services))
+        // The guide, when there's a tour to show.
+        if let welcome = services.welcome {
+            // Its goals lead to all the other pages.
+            catalog.register(SettingsGuide.page(welcome: welcome, actions: services.island.actions))
+        }
         // Appearance.
         catalog.register(appearance(services))
         // Island behavior.
@@ -388,9 +401,23 @@ public enum CoreSettingsPages {
                 id: "permission.\(descriptor.permission.id)", title: descriptor.title,
                 keywords: ["privacy", "security", "allow", "grant", descriptor.permission.id]
             ) {
-                // State, reason and actions.
-                PermissionRow(descriptor: descriptor, center: services.permissions)
+                // Which features can't run without it.
+                let needing = services.features.featureTypes.filter {
+                    // It's among those they need.
+                    $0.requiredPermissions.contains(descriptor.permission)
+                }
+                // State, reason, actions and steps.
+                PermissionRow(
+                    descriptor: descriptor, center: services.permissions, neededBy: needing.map { $0.displayName })
             }
+        }
+        // Before everything else, when nothing else helps.
+        if AppCopy.current.place == .translocated {
+            // The note.
+            rows.insert(
+                SettingsRow(
+                    id: "moveToApplications", title: String(localized: "Move to Applications", bundle: .module)
+                ) { MoveToApplicationsNote() }, at: 0)
         }
         // How the app asks for the rest.
         rows.append(
@@ -406,6 +433,12 @@ public enum CoreSettingsPages {
                 // Dimmed.
                 .foregroundStyle(.secondary)
             })
+        // For somebody who wants to help.
+        rows.append(
+            SettingsRow(
+                id: "diagnostics", title: String(localized: "Diagnostics", bundle: .module),
+                keywords: ["copy", "report", "problem", "support", "version", "help"]
+            ) { DiagnosticsRow(permissions: services.permissions, features: services.features) })
         // Build the page.
         return SettingsPage(
             id: CorePageID.permissions,

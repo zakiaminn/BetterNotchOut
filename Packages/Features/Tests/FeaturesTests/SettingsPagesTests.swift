@@ -14,9 +14,9 @@ import Testing
 @MainActor
 @Suite("Settings pages")
 struct SettingsPagesTests {
-    /// The real pages of every feature and of the app itself, over throwaway settings.
-    /// - Returns: The catalog the window would show.
-    private func makeCatalog() -> SettingsCatalog {
+    /// Everything the pages read, over throwaway settings.
+    /// - Returns: The services, with none of the features running.
+    static func makeServices() -> CoreSettingsServices {
         // Throwaway settings.
         let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
         // Nothing granted.
@@ -30,10 +30,24 @@ struct SettingsPagesTests {
         let island = IslandServices(
             settings: settings, motion: MotionSystem(), tabs: tabs, buttons: HeaderButtonRegistry(),
             status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
-        // Everything the pages read.
-        let services = CoreSettingsServices(
-            settings: settings, features: registry, permissions: permissions, loginItem: LoginItemController(),
-            island: island, displays: DisplayDirectory())
+        // The login item, only read.
+        let loginItem = LoginItemController()
+        // Not set up.
+        let updates = UpdateController(settings: settings)
+        // Never started.
+        let welcome = WelcomeController(
+            settings: settings, features: registry, permissions: permissions, loginItem: loginItem, updates: updates,
+            activities: ActivityCenter(), hadSettings: false, openSettings: { _ in })
+        // Together.
+        return CoreSettingsServices(
+            settings: settings, features: registry, permissions: permissions, loginItem: loginItem, island: island,
+            displays: DisplayDirectory(), updates: updates, welcome: welcome)
+    }
+
+    /// The real pages of every feature and of the app itself.
+    /// - Parameter services: What they read.
+    /// - Returns: The catalog the window would show.
+    static func makeCatalog(_ services: CoreSettingsServices = makeServices()) -> SettingsCatalog {
         // An empty catalog.
         let catalog = SettingsCatalog()
         // The app's pages.
@@ -47,7 +61,7 @@ struct SettingsPagesTests {
     /// A link to "page#row" has to mean one row.
     @Test func everyRowHasItsOwnPlace() {
         // The real pages.
-        let pages = makeCatalog().pages
+        let pages = Self.makeCatalog().pages
         // There are many.
         #expect(pages.count > 60)
         // Each page once.
@@ -61,10 +75,33 @@ struct SettingsPagesTests {
         }
     }
 
+    /// Every goal in the guide leads to a page and a row that exist, and the tour offers features that exist.
+    @Test func guideLeadsSomewhere() {
+        // The real pages.
+        let pages = Self.makeCatalog().pages
+        // Each goal.
+        for goal in SettingsGuide.groups.flatMap(\.goals) {
+            // The page and the row.
+            let parts = goal.place.split(separator: "#").map(String.init)
+            // Uninstalling has its page only in the app itself.
+            guard parts[0] != CorePageID.backup else { continue }
+            // The page.
+            let page = pages.first { $0.id == parts[0] }
+            // There.
+            #expect(page != nil, "\(goal.place)")
+            // The row, if one's named.
+            if parts.count > 1 { #expect(page?.rows.contains { $0.id == parts[1] } == true, "\(goal.place)") }
+        }
+        // Every feature there is.
+        let ids = Set(BuiltInFeatures.all().map { $0.id })
+        // All suggestions are among them.
+        #expect(Set(WelcomeTourView.suggestions).subtracting(ids).isEmpty)
+    }
+
     /// Every setting a feature has can be put back by a page, or is something the user made.
     @Test func everySettingCanBeRestored() throws {
         // How the names on all pages begin.
-        let prefixes = makeCatalog().pages.flatMap(\.settingPrefixes)
+        let prefixes = Self.makeCatalog().pages.flatMap(\.settingPrefixes)
         // Where the features are.
         let sources = URL(fileURLWithPath: #filePath)
             // Up from the test, its folder and the tests.
