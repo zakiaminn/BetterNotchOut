@@ -12,6 +12,15 @@ import Testing
 // The tips, which lead to settings too.
 @testable import Tips
 
+/// A keychain without anything in it.
+private struct NoSecrets: SecretSweeping {
+    /// Nothing to delete.
+    func removeAll(services: [String]) -> Bool {
+        // Nothing is left.
+        true
+    }
+}
+
 /// Checks that apply to every page in the settings window (APP-01).
 @MainActor
 @Suite("Settings pages")
@@ -40,10 +49,23 @@ struct SettingsPagesTests {
         let welcome = WelcomeController(
             settings: settings, features: registry, permissions: permissions, loginItem: loginItem, updates: updates,
             activities: ActivityCenter(), hadSettings: false, openSettings: { _ in })
+        // A home folder that doesn't exist, and tools that do nothing: these tests only look at the page.
+        let places = AppPlaces(
+            home: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+            identity: AppIdentity(bundleID: UUID().uuidString))
+        // Would clear and uninstall.
+        let housekeeper = Housekeeper(
+            places: places, settings: settings, features: registry,
+            tools: HousekeepingTools(
+                secrets: NoSecrets(), removeLoginItem: { nil }, removeHelper: { nil }, forgetPermissions: { _ in true },
+                trashApp: { false }, finishLater: { _ in }, leave: {}, relaunch: {}))
         // Together.
         return CoreSettingsServices(
             settings: settings, features: registry, permissions: permissions, loginItem: loginItem, island: island,
-            displays: DisplayDirectory(), updates: updates, welcome: welcome,
+            displays: DisplayDirectory(),
+            housekeeping: HousekeepingServices(
+                housekeeper: housekeeper, sync: SettingsSync(settings: settings, places: places, onChange: {})),
+            updates: updates, welcome: welcome,
             crashLogs: CrashLogs(
                 folder: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
                 settings: settings))
@@ -86,8 +108,6 @@ struct SettingsPagesTests {
         for place in SettingsGuide.groups.flatMap(\.goals).map(\.place) + Tip.all.map(\.place) {
             // The page and the row.
             let parts = place.split(separator: "#").map(String.init)
-            // Uninstalling has its page only in the app itself.
-            guard parts[0] != CorePageID.backup else { continue }
             // The page.
             let page = pages.first { $0.id == parts[0] }
             // There.
