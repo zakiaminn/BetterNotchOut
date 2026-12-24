@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the feature context, focus session and event tap.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 
@@ -174,7 +176,7 @@ struct ActivityFeatureTests {
         // A context.
         let context = FeatureContext(
             featureID: ActivityFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
         // The feature.
         let feature = ActivityFeature(context: context, file: file, focusSession: FocusSession(), tapCenter: center)

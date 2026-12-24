@@ -125,8 +125,11 @@ struct AgentApprovalsTests {
             }
             // Runs.
             try process.run()
-            // All of the JSON.
-            try pipe.fileHandleForWriting.write(contentsOf: input)
+            // A hook that's done already doesn't read; writing to it is then an error and not a signal that
+            // would end the whole test run.
+            _ = fcntl(pipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
+            // All of the JSON, if it still wants it.
+            try? pipe.fileHandleForWriting.write(contentsOf: input)
             // That's it.
             try pipe.fileHandleForWriting.close()
             // To read from.

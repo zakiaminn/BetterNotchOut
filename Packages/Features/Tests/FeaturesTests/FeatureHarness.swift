@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context and registries.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the lock screen's test doubles.
 import SystemBridge
 
@@ -40,8 +42,8 @@ struct FeatureHarness {
     ///   - id: The feature.
     ///   - permissions: What's granted; nothing unless a test says so.
     init(_ id: FeatureID, permissions: PermissionsCenter? = nil) {
-        // A defaults domain nothing else uses.
-        settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        // Settings of its own, in memory only.
+        settings = SettingsStore(defaults: MemoryDefaults())
         // Its popups are recorded.
         activities = popups.center()
         // Nothing real is heard or shown.

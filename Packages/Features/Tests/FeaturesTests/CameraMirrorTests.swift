@@ -1,5 +1,7 @@
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import QuartzCore
 import Testing
 
@@ -67,7 +69,7 @@ struct CameraMirrorTests {
         // A permissions center.
         let permissions = PermissionsCenter()
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: CameraMirrorFeature.id, settings: settings, permissions: permissions, tabs: TabRegistry())

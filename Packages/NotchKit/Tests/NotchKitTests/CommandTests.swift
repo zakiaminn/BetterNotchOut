@@ -1,5 +1,7 @@
 import CoreGraphics
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 import Testing
 
 @testable import NotchKit
@@ -17,8 +19,8 @@ struct CommandTests {
         commands: CommandRegistry = CommandRegistry(), permissions: PermissionsCenter = PermissionsCenter(),
         activities: ActivityCenter = ActivityCenter()
     ) -> FeatureContext {
-        // A throwaway settings suite.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        // Settings of its own, in memory only.
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         return FeatureContext(
             featureID: "test", settings: settings, permissions: permissions, tabs: TabRegistry(),

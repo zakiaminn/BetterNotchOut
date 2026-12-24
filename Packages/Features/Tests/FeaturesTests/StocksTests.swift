@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides FixtureFetcher, the secret store, the context and the registries.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides OSAllocatedUnfairLock, to share state with fixture closures.
@@ -343,10 +345,8 @@ struct StocksTests {
     /// The feature sends nothing until the card shows, refreshes on a two-minute timer only while
     /// it shows, pops an alert once when a price crosses, and leaves nothing behind.
     @Test func featureRefreshesOnlyWhileVisible() async throws {
-        // A throwaway defaults domain.
-        let suite = "StocksTests.\(UUID().uuidString)"
         // Fresh settings.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Where popups and activities go.
         let activities = ActivityCenter()
         // Popups shown.
@@ -421,17 +421,13 @@ struct StocksTests {
         await feature.stop()
         // Nothing left behind.
         #expect(context.resources.isEmpty)
-        // Clean up the defaults domain.
-        UserDefaults.standard.removePersistentDomain(forName: suite)
     }
 
     /// The ticker shows while the market is open, hides with a wake timer while it's closed, and
     /// keeps quotes refreshing only while it shows; Finnhub without a key sends nothing.
     @Test func tickerFollowsTheMarket() async throws {
-        // A throwaway defaults domain.
-        let suite = "StocksTests.\(UUID().uuidString)"
         // Fresh settings.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Where activities go.
         let activities = ActivityCenter()
         // The feature's context.
@@ -483,8 +479,6 @@ struct StocksTests {
         await feature.stop()
         // Nothing left behind.
         #expect(context.resources.isEmpty)
-        // Clean up the defaults domain.
-        UserDefaults.standard.removePersistentDomain(forName: suite)
     }
 
     /// Waits until the model isn't loading, up to two seconds.

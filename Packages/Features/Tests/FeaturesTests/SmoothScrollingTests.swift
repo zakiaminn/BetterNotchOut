@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import SystemBridge
 import Testing
 import os
@@ -105,7 +107,7 @@ struct SmoothScrollingTests {
         // Whether allowed.
         let allowed = OSAllocatedUnfairLock(initialState: false)
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: SmoothScrollingFeature.id, settings: settings, permissions: permissions, tabs: TabRegistry())

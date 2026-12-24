@@ -6,6 +6,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context and tap center.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the typing double.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -203,7 +205,7 @@ struct DictationTests {
             // Settings of its own.
             let context = FeatureContext(
                 featureID: DictationFeature.id,
-                settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                settings: SettingsStore(defaults: MemoryDefaults()),
                 permissions: await permissions.center(knowing: [.microphone, .speechRecognition, .inputMonitoring]),
                 tabs: TabRegistry(), activities: popups.center())
             // For the recognizer's thread.

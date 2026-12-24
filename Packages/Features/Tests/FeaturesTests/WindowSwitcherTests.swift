@@ -2,6 +2,8 @@
 import AppKit
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the window and capture doubles.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -100,7 +102,7 @@ struct WindowSwitcherTests {
         // The context.
         let context = FeatureContext(
             featureID: WindowSwitcherFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: permissions, tabs: TabRegistry(), activities: popups.center())
         // The feature.
         let feature = WindowSwitcherFeature(

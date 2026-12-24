@@ -4,6 +4,8 @@ import AppKit
 import Foundation
 // NotchKit provides the context, registries and settings.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SwiftUI provides the hosting view that measures the tab.
 import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
@@ -63,12 +65,8 @@ final class RecordingHider: AppHiding {
 struct TimerFeatureTests {
     /// A throwaway settings store.
     func makeSettings() -> SettingsStore {
-        // A unique suite.
-        let name = "TimerFeatureTests.\(UUID().uuidString)"
-        // Fresh defaults (fall back to standard only to avoid a force unwrap).
-        let defaults = UserDefaults(suiteName: name) ?? .standard
-        // Start empty.
-        defaults.removePersistentDomain(forName: name)
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // Wrap it.
         return SettingsStore(defaults: defaults)
     }

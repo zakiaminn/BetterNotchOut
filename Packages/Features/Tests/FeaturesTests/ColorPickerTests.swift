@@ -1,5 +1,7 @@
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import Testing
 
 @testable import ColorPicker
@@ -61,7 +63,7 @@ struct ColorPickerTests {
     /// Picking keeps the color, saves it and copies it in the chosen format.
     @Test func picking() async throws {
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // CSS rgb().
         settings.set(ColorFormat.rgb.rawValue, for: ColorPickerSettings.format)
         // The context.

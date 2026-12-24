@@ -1,5 +1,7 @@
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import Testing
 
 @testable import Teleprompter
@@ -114,7 +116,7 @@ struct TeleprompterTests {
             feature: TeleprompterFeature.id, name: "script.json",
             directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: TeleprompterFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry()
@@ -167,7 +169,7 @@ extension TeleprompterTests {
             feature: TeleprompterFeature.id, name: "script.json",
             directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: TeleprompterFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry()

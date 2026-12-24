@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the feature context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 // os provides OSAllocatedUnfairLock for the recording runner.
@@ -137,7 +139,7 @@ struct FocusModesTests {
         // A context.
         let context = FeatureContext(
             featureID: FocusModesFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // A Shortcut for Do Not Disturb and for off.
         context.settings[FocusModesSettings.shortcuts] = ["test.mode.dnd\tDND On", "off\tFocus Off"]
@@ -183,7 +185,7 @@ struct FocusModesTests {
         // A context.
         let context = FeatureContext(
             featureID: FocusModesFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: recorder.center())
         // The shared state, private to this test.
         let focus = SystemFocus()

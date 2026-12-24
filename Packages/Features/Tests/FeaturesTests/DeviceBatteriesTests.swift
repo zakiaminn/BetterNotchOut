@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the reader double and the parser.
 import SystemBridge
 // Swift Testing.
@@ -66,7 +68,7 @@ struct DeviceBatteriesTests {
         // The context.
         let context = FeatureContext(
             featureID: DeviceBatteriesFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center(), homeCards: cards)
         // The feature.
         let feature = DeviceBatteriesFeature(context: context, reader: reader)

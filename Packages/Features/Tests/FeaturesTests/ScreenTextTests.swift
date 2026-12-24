@@ -4,6 +4,8 @@ import CoreImage.CIFilterBuiltins
 import CoreText
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import SystemBridge
 import Testing
 
@@ -284,7 +286,7 @@ private final class ScreenTextWorld {
             return .text(#"{"content":[{"type":"text","text":"A revenue chart."}],"stop_reason":"end_turn"}"#)
         }
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: ScreenTextFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry(),

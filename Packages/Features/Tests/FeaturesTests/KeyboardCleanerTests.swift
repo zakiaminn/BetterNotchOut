@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the feature context and the event tap.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 
@@ -49,7 +51,7 @@ struct KeyboardCleanerTests {
         // No real windows.
         let blackout = FakeBlackout()
         // Settings of its own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: KeyboardCleanerFeature.id, settings: settings, permissions: PermissionsCenter(),
@@ -179,7 +181,7 @@ struct KeyboardCleanerTests {
         // The context.
         let context = FeatureContext(
             featureID: KeyboardCleanerFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
         // The feature on a detached tap.
         let feature = KeyboardCleanerFeature(context: context, blackout: FakeBlackout(), tapCenter: .detached())

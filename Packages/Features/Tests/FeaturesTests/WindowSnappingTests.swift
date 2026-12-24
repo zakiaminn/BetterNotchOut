@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context and the tap's events.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the window double.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -257,7 +259,7 @@ struct WindowSnappingTests {
         // Settings of its own.
         let context = FeatureContext(
             featureID: WindowSnappingFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: await answers.center(knowing: [.accessibility]), tabs: TabRegistry(), activities: activities)
         // The feature.
         let feature = WindowSnappingFeature(

@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides settings, permissions and the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides OSAllocatedUnfairLock for the permission switch.
@@ -338,10 +340,8 @@ struct QuickMessageTests {
         let permissions = PermissionsCenter()
         // An empty tab bar.
         let tabs = TabRegistry()
-        // A throwaway settings store.
-        let suiteName = "QuickMessageTests.\(UUID().uuidString)"
-        // Fresh suites always exist; fall back to standard only to avoid a force unwrap.
-        let defaults = UserDefaults(suiteName: suiteName) ?? .standard
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // The context.
         let context = FeatureContext(
             featureID: QuickMessageFeature.id, settings: SettingsStore(defaults: defaults), permissions: permissions,
@@ -376,7 +376,5 @@ struct QuickMessageTests {
         #expect(searches.isEmpty && scripts.isEmpty)
         // Nothing left.
         #expect(context.resources.isEmpty && tabs.tabs.isEmpty)
-        // Clean up the suite.
-        defaults.removePersistentDomain(forName: suiteName)
     }
 }

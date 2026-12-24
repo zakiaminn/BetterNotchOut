@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the settings store, the context and the card registry.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -59,31 +61,25 @@ struct ObsidianTests {
     /// A throwaway defaults domain, so tests never touch real settings.
     /// - Parameter name: A per-test suffix.
     func makeSettings(_ name: String) -> SettingsStore {
-        // A unique suite name.
-        let suiteName = "ObsidianTests.\(name).\(UUID().uuidString)"
-        // Suites with a fresh name always exist; fall back to standard only to avoid a force unwrap.
-        let defaults = UserDefaults(suiteName: suiteName) ?? .standard
-        // Start empty.
-        defaults.removePersistentDomain(forName: suiteName)
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // A store over it.
         return SettingsStore(defaults: defaults)
     }
 
-    /// Waits until a condition holds, up to a few seconds; file events arrive asynchronously.
+    /// Waits until a condition holds; file events arrive asynchronously, and late when the Mac is busy.
     /// - Parameter condition: What to wait for.
     /// - Returns: Whether it held in time.
     func eventually(_ condition: @MainActor () -> Bool) async -> Bool {
-        // Give up after three seconds.
-        let deadline = ContinuousClock.now + .seconds(3)
-        // Check, then sleep briefly so events can be delivered on the main queue.
-        while !condition() {
-            // Too late.
-            if ContinuousClock.now >= deadline { return false }
+        // Counted in looks and not in seconds: a busy Mac takes longer for both sides.
+        for _ in 0..<1000 {
+            // It holds.
+            if condition() { return true }
             // Let the main queue run.
             try? await Task.sleep(for: .milliseconds(10))
         }
-        // It held.
-        return true
+        // It never did.
+        return false
     }
 
     /// Bullets, marks, indentation and nesting; front matter, code and lookalikes are skipped.

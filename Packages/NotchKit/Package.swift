@@ -17,7 +17,9 @@ let package = Package(
     // The single library the app and the Features package link against.
     products: [
         // Exposes the NotchKit target as a library product.
-        .library(name: "NotchKit", targets: ["NotchKit"])
+        .library(name: "NotchKit", targets: ["NotchKit"]),
+        // Settings in memory, for this package's tests and the features'; the app doesn't link it.
+        .library(name: "NotchTestSupport", targets: ["NotchTestSupport"]),
     ],
     // Other packages NotchKit builds on.
     dependencies: [
@@ -47,6 +49,8 @@ let package = Package(
             resources: [.process("Resources")]
         ),
         // Unit tests: geometry, state machine, settings, registry lifecycle, catalog search.
-        .testTarget(name: "NotchKitTests", dependencies: ["NotchKit"]),
+        .testTarget(name: "NotchKitTests", dependencies: ["NotchKit", "NotchTestSupport"]),
+        // What tests share.
+        .target(name: "NotchTestSupport", path: "Tests/TestSupport"),
     ]
 )

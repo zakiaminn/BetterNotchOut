@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context and commands.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the sensor doubles.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -306,7 +308,7 @@ struct KnockTests {
             // Settings of its own.
             let context = FeatureContext(
                 featureID: KnockFeature.id,
-                settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                settings: SettingsStore(defaults: MemoryDefaults()),
                 permissions: await permissions.center(knowing: [.inputMonitoring]), tabs: TabRegistry(),
                 activities: popups.center())
             // A command per count.

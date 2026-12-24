@@ -1,5 +1,7 @@
 // Foundation provides UserDefaults and UUID.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -16,8 +18,8 @@ enum TestFruit: String, SettingValue {
 
 /// Makes a fresh, empty defaults suite so tests never touch the real app's settings.
 func makeTestDefaults() throws -> UserDefaults {
-    // A unique suite per call keeps tests isolated from each other.
-    try #require(UserDefaults(suiteName: "NotchKitTests.\(UUID().uuidString)"))
+    // Settings of its own, in memory only.
+    MemoryDefaults()
 }
 
 /// Tests for typed keys, change subscriptions and migrations.

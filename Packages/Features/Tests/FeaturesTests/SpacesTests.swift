@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the Spaces and typing doubles.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -85,7 +87,7 @@ struct SpacesTests {
         // Settings of its own.
         let context = FeatureContext(
             featureID: SpacesFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center())
         // The feature.
         let feature = SpacesFeature(

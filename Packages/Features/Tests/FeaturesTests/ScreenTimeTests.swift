@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the feature context and data files.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 
@@ -188,7 +190,7 @@ struct ScreenTimeTests {
         // A context.
         let context = FeatureContext(
             featureID: ScreenTimeFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = ScreenTimeFeature(context: context, file: file, presence: FakePresence())

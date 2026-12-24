@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the audio double.
 import SystemBridge
 // Swift Testing.
@@ -39,7 +41,7 @@ struct MicMuteTests {
         // The context.
         let context = FeatureContext(
             featureID: MicMuteFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), status: status, activities: popups.center())
         // The feature.
         let feature = MicMuteFeature(context: context, audio: audio)
@@ -91,7 +93,7 @@ struct MicMuteTests {
         // The context.
         let context = FeatureContext(
             featureID: MicMuteFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = MicMuteFeature(context: context, audio: audio)

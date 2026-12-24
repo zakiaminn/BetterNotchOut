@@ -1,5 +1,7 @@
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import SystemBridge
 import Testing
 
@@ -80,7 +82,7 @@ struct ScreenRecorderTests {
         // Made.
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         // Settings of its own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Saved there.
         settings.set(folder.path, for: CaptureSettings.folder)
         // A fixed name.

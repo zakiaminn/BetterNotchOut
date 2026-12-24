@@ -1,5 +1,7 @@
 // Foundation provides regular expressions and files.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // NotchUI provides the motion the island's services carry.
 import NotchUI
 // Swift Testing provides @Test, @Suite and #expect.
@@ -29,7 +31,7 @@ struct SettingsPagesTests {
     /// - Returns: The services, with none of the features running.
     static func makeServices() -> CoreSettingsServices {
         // Throwaway settings.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Nothing granted.
         let permissions = PermissionsCenter()
         // An empty tab bar.

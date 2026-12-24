@@ -33,6 +33,8 @@ struct TextActionsEnvironment {
     var settleDelay: Duration
     /// How long the bar stays when it isn't used.
     var lifetime: Duration
+    /// Tells when another app comes to the front.
+    var workspace = NSWorkspace.shared.notificationCenter
 
     /// The real world.
     @MainActor static var live: TextActionsEnvironment {
@@ -133,7 +135,7 @@ final class TextActionsFeature: Feature {
         context.onShortcut(Self.showShortcut) { [weak self] in self?.showForSelection() }
         // Another app came to the front: its selection is another one.
         context.resources.observe(
-            NSWorkspace.didActivateApplicationNotification, in: NSWorkspace.shared.notificationCenter
+            NSWorkspace.didActivateApplicationNotification, in: environment.workspace
         ) { [weak self] in self?.hide() }
         // The mouse, while allowed.
         gate = context.whileGranted(

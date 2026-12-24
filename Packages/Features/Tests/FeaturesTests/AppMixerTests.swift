@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the doubles.
 import SystemBridge
 // Swift Testing.
@@ -52,7 +54,7 @@ struct AppMixerTests {
         // The context.
         let context = FeatureContext(
             featureID: AppMixerFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = AppMixerFeature(

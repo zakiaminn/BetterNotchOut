@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context and web fixtures.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -221,7 +223,7 @@ struct PaletteTests {
         // Settings of its own.
         let context = FeatureContext(
             featureID: PaletteFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
         // Two commands.
         context.commands.add(

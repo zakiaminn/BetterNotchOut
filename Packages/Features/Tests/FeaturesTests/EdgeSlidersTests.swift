@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import SystemBridge
 import Testing
 
@@ -92,7 +94,7 @@ struct EdgeSlidersTests {
         // Popups shown.
         let popups = PopupRecorder()
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: EdgeSlidersFeature.id, settings: settings, permissions: PermissionsCenter(), tabs: TabRegistry(),
