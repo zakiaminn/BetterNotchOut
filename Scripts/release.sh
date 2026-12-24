@@ -27,7 +27,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # The public repo: where the source comes from and where releases go.
 REPO="zakiaminn/BetterNotchOut"
-# The certificate to sign with; a test can name another one.
+# The certificate to sign with; a test can name another one, or "-" for a signature without any (--local only).
 IDENTITY="${BNO_SIGNING_IDENTITY:-BetterNotchOut Release}"
 # The released app's identifier. Permissions and settings belong to it, so it never changes; builds
 # from source have another one (Config/App.xcconfig).
@@ -86,8 +86,8 @@ build() {
     local identities
     # Read all of it before searching.
     identities="$(security find-identity -p codesigning)"
-    # Without the release certificate there's nothing to sign with.
-    [[ "$identities" == *"\"$IDENTITY\""* ]] \
+    # Without the release certificate there's nothing to sign with. A trial can do without.
+    [[ "$identities" == *"\"$IDENTITY\""* || ( "$IDENTITY" == - && "$origin" == local ) ]] \
         || fail "no certificate named \"$IDENTITY\" (run Scripts/make-signing-cert.sh once)"
 
     # A scratch folder outside the home folder, so no personal path ends up inside the app.
@@ -207,10 +207,13 @@ build() {
     requirement="$(codesign -d -r- "$app" 2>/dev/null | sed -n 's/^designated => //p')"
     # Show it.
     echo "requirement: $requirement"
-    # It must name the certificate, not this exact build, or permissions won't survive updates.
-    [[ "$requirement" == *"certificate leaf"* ]] || fail "the signature isn't tied to the certificate"
-    # It must name the released app too, or an update would start without permissions and settings.
-    [[ "$requirement" == "identifier \"$BUNDLE_ID\" "* ]] || fail "the app isn't signed as $BUNDLE_ID"
+    # A signature without a certificate only ever names this exact build.
+    if [[ "$IDENTITY" != - ]]; then
+        # It must name the certificate, not this exact build, or permissions won't survive updates.
+        [[ "$requirement" == *"certificate leaf"* ]] || fail "the signature isn't tied to the certificate"
+        # It must name the released app too, or an update would start without permissions and settings.
+        [[ "$requirement" == "identifier \"$BUNDLE_ID\" "* ]] || fail "the app isn't signed as $BUNDLE_ID"
+    fi
     # The signature's details.
     local signature
     # Printed on stderr.
