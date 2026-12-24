@@ -120,6 +120,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Keep it.
         self.settingsWindow = settingsWindow
+        // Features point at settings too.
+        activities.settingsHandler = { settingsWindow.show(pageID: $0) }
         // Shown once per version, or on request from the guide.
         welcome = WelcomeController(
             settings: settings, features: features, permissions: permissions, loginItem: loginItem, updates: updates,

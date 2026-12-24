@@ -9,6 +9,8 @@ import Testing
 @testable import Features
 // The settings window's catalog.
 @testable import NotchKit
+// The tips, which lead to settings too.
+@testable import Tips
 
 /// Checks that apply to every page in the settings window (APP-01).
 @MainActor
@@ -80,23 +82,27 @@ struct SettingsPagesTests {
     @Test func guideLeadsSomewhere() {
         // The real pages.
         let pages = Self.makeCatalog().pages
-        // Each goal.
-        for goal in SettingsGuide.groups.flatMap(\.goals) {
+        // Each goal, and each tip.
+        for place in SettingsGuide.groups.flatMap(\.goals).map(\.place) + Tip.all.map(\.place) {
             // The page and the row.
-            let parts = goal.place.split(separator: "#").map(String.init)
+            let parts = place.split(separator: "#").map(String.init)
             // Uninstalling has its page only in the app itself.
             guard parts[0] != CorePageID.backup else { continue }
             // The page.
             let page = pages.first { $0.id == parts[0] }
             // There.
-            #expect(page != nil, "\(goal.place)")
+            #expect(page != nil, "\(place)")
             // The row, if one's named.
-            if parts.count > 1 { #expect(page?.rows.contains { $0.id == parts[1] } == true, "\(goal.place)") }
+            if parts.count > 1 { #expect(page?.rows.contains { $0.id == parts[1] } == true, "\(place)") }
         }
         // Every feature there is.
         let ids = Set(BuiltInFeatures.all().map { $0.id })
         // All suggestions are among them.
-        #expect(Set(WelcomeTourView.suggestions).subtracting(ids).isEmpty)
+        #expect(Set(WelcomeTourView.suggestions + WelcomeTourView.extras).subtracting(ids).isEmpty)
+        // Tips are only about features that are off until the user turns them on.
+        let quiet = Set(BuiltInFeatures.all().filter { !$0.isEnabledByDefault }.map { $0.id.rawValue })
+        // All of them.
+        #expect(Set(Tip.all.compactMap(\.feature)).subtracting(quiet) == [])
     }
 
     /// Every setting a feature has can be put back by a page, or is something the user made.

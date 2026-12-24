@@ -9,8 +9,12 @@ import Testing
 
 // The umbrella, which knows every feature.
 @testable import Features
+// The greeting's card.
+@testable import Greeting
 // The pages.
 @testable import NotchKit
+// The tips' card.
+@testable import Tips
 
 /// Draws the tour and the settings pages into picture files, without showing a window: to look at them while
 /// somebody uses the Mac, and in languages that are read from the right.
@@ -94,6 +98,24 @@ struct PagePictures {
         )
         // The list.
         try await draw(WhatsNewView(notes: notes, close: {}), as: "whats-new", size: WelcomeLayout.size)
+    }
+
+    /// The cards that come up on the island.
+    @Test func cards() async throws {
+        // Every tip, one below the other.
+        try await draw(
+            VStack(spacing: 6) {
+                // Each on a black card of its own.
+                ForEach(Tip.all) { tip in
+                    // As large as on the island.
+                    TipCard(tip: tip, open: {}).frame(width: TipCard.size.width, height: TipCard.size.height)
+                        // The island.
+                        .background(.black, in: .rect(cornerRadius: 16))
+                }
+            }, as: "tips", size: CGSize(width: 440, height: 1330))
+        // The greeting's first word.
+        try await draw(
+            GreetingView(words: GreetingWords.all).background(.black), as: "greeting", size: GreetingView.size)
     }
 
     /// Every settings page, or the ones asked for.

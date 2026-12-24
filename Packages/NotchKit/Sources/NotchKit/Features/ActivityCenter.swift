@@ -225,6 +225,8 @@ public final class ActivityCenter {
     @ObservationIgnored public var typingHandler: (@MainActor () -> Void)?
     /// Closes the island under the pointer; set by the app, nil in tests.
     @ObservationIgnored public var closeIslandHandler: (@MainActor () -> Void)?
+    /// Opens the settings window at a page, or a row of it ("island#openOnHover"); set by the app, nil in tests.
+    @ObservationIgnored public var settingsHandler: (@MainActor (String) -> Void)?
     /// Where files dragged onto the island go (FILE-01), or nil when no feature takes them.
     public internal(set) var fileDropTarget: IslandFileDropTarget?
 

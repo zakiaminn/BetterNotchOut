@@ -382,6 +382,13 @@ public final class FeatureContext {
         return resources.track(.registration) { [activities] in activities.paletteKeyHandler = nil }
     }
 
+    /// Opens the settings window.
+    /// - Parameter place: A page, with a row after a "#" if there's one to point at: "island#openOnHover".
+    public func openSettings(_ place: String) {
+        // Hand it to the app, when there is one.
+        activities.settingsHandler?(place)
+    }
+
     /// Closes the island under the pointer, e.g. after pasting from it so the result shows.
     public func closeIsland() {
         // Hand it to the displays.
