@@ -4,8 +4,18 @@ name: CI
 
 # When to run.
 on:
-  # Every pull request.
+  # Every pull request that changes more than documents.
   pull_request:
+    # The last line that matches a file decides, and one file that counts is enough to run.
+    paths:
+      # Everything counts,
+      - "**"
+      # but not the documents in docs: no build or test reads them.
+      - "!docs/**"
+      # Nor the ones at the top level, like the README.
+      - "!*.md"
+      # The changelog does, because the app shows it as "What's New".
+      - "CHANGELOG.md"
   # The "Run workflow" button.
   workflow_dispatch:
 
