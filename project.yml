@@ -218,6 +218,8 @@ targets:
         INFOPLIST_KEY_LSUIElement: YES
         # The name in windows.
         INFOPLIST_KEY_CFBundleDisplayName: BetterNotchOut
+        # The same category as the app.
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         # Hardened runtime, like the app.
         ENABLE_HARDENED_RUNTIME: YES
         # The one exception: loading Sparkle.

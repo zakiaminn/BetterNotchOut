@@ -218,8 +218,8 @@ build() {
     local signature
     # Printed on stderr.
     signature="$(codesign -dv "$app" 2>&1)"
-    # The hardened runtime must be on.
-    [[ "$signature" == *"(runtime)"* ]] || fail "hardened runtime is off"
+    # The hardened runtime must be on: "(runtime)", or "(adhoc,runtime)" in a trial.
+    [[ "$signature" == *"runtime)"* ]] || fail "hardened runtime is off"
     # The main program.
     local program="$app/Contents/MacOS/BetterNotchOut"
     # The architectures in it.
