@@ -11,6 +11,8 @@ So far they were translated by a machine, and nobody who speaks the language has
 
 Some texts have placeholders: `%@` stands for a word, `%lld` for a number. Keep all of them. If your language needs another order, number them: `%2$@ (%1$lld)`.
 
+If the English text ends in "password", its translation is on the next line. Leave it there: on one line, tools that look for passwords in source code take it for a real one.
+
 ## Numbers
 
 If a text changes with its number, write one text for each form your language has. `other` is always needed:

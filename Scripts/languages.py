@@ -29,6 +29,8 @@ PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?([-+0#]*\d*(?:\.\d+)?)(@|lld|llu|ld|lf|d
 KEYS = re.compile(r"[⌃⌥⇧⌘⎋]+[A-Z0-9+−]|[⌃⌥⇧⌘⎋]{2,}")
 # The languages that are read from the right.
 FROM_THE_RIGHT = {"ar", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur", "yi"}
+# A text about a password with its translation on the same line: tools that look for secrets take it for one.
+LIKE_A_SECRET = re.compile(r"""(?i)((?:password|passwd|secret|api[_-]?key)["']?\s*[:=])\s*(?=["'])""")
 # The plural forms that a language can have.
 FORMS = {"zero", "one", "two", "few", "many", "other"}
 
@@ -148,7 +150,9 @@ def todo(code):
     texts = {key: "" for module, keys in catalogs().items() for key in keys if translated(language, module, key) is None}
     # The purposes, with the English text as a start.
     plist = {key: text for key, text in reasons().items() if key not in language.get("infoPlist", {})}
-    print(json.dumps({"infoPlist": plist, "texts": dict(sorted(texts.items()))}, ensure_ascii=False, indent=2))
+    lines = json.dumps({"infoPlist": plist, "texts": dict(sorted(texts.items()))}, ensure_ascii=False, indent=2)
+    # A translation that could look like a secret gets a line of its own.
+    print(LIKE_A_SECRET.sub(r"\1\n      ", lines))
 
 
 def check():
@@ -175,6 +179,10 @@ def check():
                 found += [f"{place}: “{key}” {problem}" for problem in problems(key, value)]
         # Purposes that macOS doesn't know.
         found += [f"infoPlist: {key} isn't used" for key in language.get("infoPlist", {}).keys() - reasons().keys()]
+        # Nothing that looks like a password in the source, line by line as such tools read it.
+        for number, line in enumerate((LANGUAGES / f"{code}.json").read_text(encoding="utf-8").splitlines(), 1):
+            if LIKE_A_SECRET.search(line):
+                found.append(f"line {number}: put the translation on a line of its own, it looks like a password")
         if language.get("origin") not in ("machine", "people"):
             found.append("“origin” must be “machine” or “people”")
         # Said for each language.
