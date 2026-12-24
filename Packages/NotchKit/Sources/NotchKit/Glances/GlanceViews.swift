@@ -119,14 +119,16 @@ public struct GlanceMusicButtons: View {
         // Apart enough to hit.
         HStack(spacing: size * 0.7) {
             // Back.
-            button("backward.fill", scale: 0.8, label: Text("Previous track", bundle: .module), .previous)
+            button("backward.fill", scale: 0.8, label: Text("Previous track", bundle: .texts), .previous)
             // Pause or go on.
             button(
                 music.isPlaying ? "pause.fill" : "play.fill", scale: 1,
-                label: music.isPlaying ? Text("Pause", bundle: .module) : Text("Play", bundle: .module), .playPause)
+                label: music.isPlaying ? Text("Pause", bundle: .texts) : Text("Play", bundle: .texts), .playPause)
             // Forward.
-            button("forward.fill", scale: 0.8, label: Text("Next track", bundle: .module), .next)
+            button("forward.fill", scale: 0.8, label: Text("Next track", bundle: .texts), .next)
         }
+        // Back is on the left everywhere.
+        .keepsLeftOnLeft()
     }
 
     /// One button.
@@ -362,7 +364,7 @@ public enum GlanceText {
     ///   - calendar: The calendar that knows days.
     public static func time(of event: EventGlance, now: Date, calendar: Calendar = .current) -> String {
         // It's on.
-        if event.start <= now && now < event.end { return String(localized: "Now", bundle: .module) }
+        if event.start <= now && now < event.end { return String(localized: "Now", bundle: .texts) }
         // Its time.
         let time = event.start.formatted(date: .omitted, time: .shortened)
         // Today.
@@ -384,13 +386,13 @@ public enum GlanceText {
         // Too late.
         if reminder.hasTime ? due < now : due < calendar.startOfDay(for: now) {
             // Said plainly.
-            return String(localized: "Overdue", bundle: .module)
+            return String(localized: "Overdue", bundle: .texts)
         }
         // Today: the time, or the word.
         if calendar.isDate(due, inSameDayAs: now) {
             // The time if there is one.
             return reminder.hasTime
-                ? due.formatted(date: .omitted, time: .shortened) : String(localized: "Today", bundle: .module)
+                ? due.formatted(date: .omitted, time: .shortened) : String(localized: "Today", bundle: .texts)
         }
         // Another day.
         return due.formatted(.dateTime.weekday(.abbreviated))
@@ -411,7 +413,7 @@ public enum GlanceText {
         let time = next.date.formatted(style)
         // Up or down.
         return next.isRise
-            ? (String(localized: "Sunrise \(time)", bundle: .module), "sunrise.fill")
-            : (String(localized: "Sunset \(time)", bundle: .module), "sunset.fill")
+            ? (String(localized: "Sunrise \(time)", bundle: .texts), "sunrise.fill")
+            : (String(localized: "Sunset \(time)", bundle: .texts), "sunset.fill")
     }
 }

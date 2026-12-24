@@ -48,7 +48,7 @@ struct UninstallerTab: View {
         // Under each other.
         VStack(spacing: 6) {
             // What to find.
-            IslandSearchField(text: $model.query, prompt: String(localized: "Find an app", bundle: .module))
+            IslandSearchField(text: $model.query, prompt: String(localized: "Find an app", bundle: .texts))
             // Any number of them.
             ScrollView {
                 // Only the ones on screen are drawn.
@@ -97,19 +97,19 @@ struct UninstallerTab: View {
                     onPick(nil)
                 } label: {
                     // As everywhere.
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.backward")
                 }
                 // Bare.
                 .buttonStyle(.plain)
                 // For VoiceOver.
-                .accessibilityLabel(Text("Back to all apps", bundle: .module))
+                .accessibilityLabel(Text("Back to all apps", bundle: .texts))
                 // Which app.
                 Text(app.name).font(theme.font(.header))
                 // Apart.
                 Spacer()
                 // Moves them.
                 Button(
-                    String(localized: "Move to Trash (\(ReadingText.data(model.chosenSize)))", bundle: .module)
+                    String(localized: "Move to Trash (\(ReadingText.data(model.chosenSize)))", bundle: .texts)
                 ) { onTrash() }
                 // The thing to do.
                 .buttonStyle(IslandPillButtonStyle(isProminent: true))
@@ -122,7 +122,7 @@ struct UninstallerTab: View {
                 IslandNote(
                     Text(
                         "These need an administrator or are in use. Click one to show it in Finder and move it there.",
-                        bundle: .module))
+                        bundle: .texts))
             }
             // Found.
             if let leftovers = model.leftovers {

@@ -144,7 +144,7 @@ struct OpenPanelView: View {
     ///   - arrangement: Which tabs go where.
     private func title(of selectedID: String?, in arrangement: TabArrangement) -> String {
         // All Tools has its own name.
-        if selectedID == TabArrangement.allToolsID { return String(localized: "All Tools", bundle: .module) }
+        if selectedID == TabArrangement.allToolsID { return String(localized: "All Tools", bundle: .texts) }
         // Otherwise the tab's title, or nothing.
         return arrangement.ordered.first { $0.id == selectedID }?.title ?? ""
     }
@@ -205,7 +205,7 @@ struct TabBarView: View {
                     || (selectedID.map { id in !tabs.contains { $0.id == id } } ?? false)
                 // The button.
                 TabBarButton(
-                    title: String(localized: "All Tools", bundle: .module), systemImage: "square.grid.2x2",
+                    title: String(localized: "All Tools", bundle: .texts), systemImage: "square.grid.2x2",
                     isSelected: isSelected, showLabel: showLabels, width: buttonWidth
                 ) {
                     // Show the grid.
@@ -228,19 +228,19 @@ struct TabContextMenu: View {
         // In or out of the bar.
         if services.isFavorite(tabID) {
             // Move it to All Tools.
-            Button(String(localized: "Move to All Tools", bundle: .module)) {
+            Button(String(localized: "Move to All Tools", bundle: .texts)) {
                 // Save.
                 services.setFavorite(tabID, false)
             }
         } else {
             // Move it to the bar.
-            Button(String(localized: "Add to Favorites", bundle: .module)) {
+            Button(String(localized: "Add to Favorites", bundle: .texts)) {
                 // Save.
                 services.setFavorite(tabID, true)
             }
         }
         // Out of the island into its own menu bar item.
-        Button(String(localized: "Move to Menu Bar", bundle: .module)) {
+        Button(String(localized: "Move to Menu Bar", bundle: .texts)) {
             // Save.
             services.setInMenuBar(tabID, true)
         }
@@ -495,6 +495,8 @@ struct PanelResizeHandle: View {
     @State private var isHovering = false
     /// The theme.
     @Environment(\.islandTheme) private var theme
+    /// Which way the language is read.
+    @Environment(\.layoutDirection) private var direction
 
     /// A short curve along the rounded corner.
     var body: some View {
@@ -518,7 +520,7 @@ struct PanelResizeHandle: View {
             // Only while a tab is showing.
             .opacity(tabID == nil ? 0 : 1)
             // VoiceOver label.
-            .accessibilityLabel(Text("Resize panel", bundle: .module))
+            .accessibilityLabel(Text("Resize panel", bundle: .texts))
     }
 
     /// Follows the pointer during a drag.
@@ -530,8 +532,10 @@ struct PanelResizeHandle: View {
             dragStart ?? (pointer, CGSize(width: layout.bodySize(for: .open).width, height: layout.openContentHeight))
         // Remember it on the first change.
         if dragStart == nil { dragStart = start }
-        // The panel is centered, so each point right widens it by two.
-        let width = start.size.width + 2 * (pointer.x - start.pointer.x)
+        // The grip is at the end of the line: on the right, or on the left in Arabic.
+        let outward = direction == .rightToLeft ? start.pointer.x - pointer.x : pointer.x - start.pointer.x
+        // The panel is centered, so each point outward widens it by two.
+        let width = start.size.width + 2 * outward
         // Dragging down (y falls) makes it taller.
         let height = start.size.height + (start.pointer.y - pointer.y)
         // Clamp to the allowed sizes.
@@ -632,11 +636,11 @@ struct EmptyTabsView: View {
                 // Space below it.
                 .padding(.bottom, 2)
             // The headline.
-            Text("No tabs yet", bundle: .module)
+            Text("No tabs yet", bundle: .texts)
                 // Semibold body.
                 .font(theme.font(.body).weight(.semibold))
             // The explanation.
-            Text("Turn on features in Settings and their tabs show up here.", bundle: .module)
+            Text("Turn on features in Settings and their tabs show up here.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Dimmed.
@@ -647,7 +651,7 @@ struct EmptyTabsView: View {
                 actions.openSettings(CorePageID.features)
             } label: {
                 // Label text.
-                Text("Open Settings", bundle: .module)
+                Text("Open Settings", bundle: .texts)
                     // Small and semibold.
                     .font(theme.font(.caption).weight(.semibold))
                     // Pill padding.

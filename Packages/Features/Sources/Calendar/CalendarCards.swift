@@ -85,14 +85,14 @@ struct MonthGridView: View {
                         offset -= 1
                     } label: {
                         // Arrow.
-                        Image(systemName: "chevron.left")
+                        Image(systemName: "chevron.backward")
                     }
                     // Explained.
-                    .accessibilityLabel(Text("Previous Month", bundle: .module))
+                    .accessibilityLabel(Text("Previous Month", bundle: .texts))
                     // Back to today.
                     if offset != 0 {
                         // Today.
-                        Button(String(localized: "Today", bundle: .module)) { offset = 0 }
+                        Button(String(localized: "Today", bundle: .texts)) { offset = 0 }
                     }
                     // On a month.
                     Button {
@@ -100,10 +100,10 @@ struct MonthGridView: View {
                         offset += 1
                     } label: {
                         // Arrow.
-                        Image(systemName: "chevron.right")
+                        Image(systemName: "chevron.forward")
                     }
                     // Explained.
-                    .accessibilityLabel(Text("Next Month", bundle: .module))
+                    .accessibilityLabel(Text("Next Month", bundle: .texts))
                 }
                 // Plain small buttons.
                 .buttonStyle(.plain)
@@ -184,7 +184,7 @@ struct UpNextCard: View {
                 // The heading.
                 Label {
                     // "Up Next".
-                    Text("Up Next", bundle: .module)
+                    Text("Up Next", bundle: .texts)
                 } icon: {
                     // A calendar.
                     Image(systemName: "calendar")
@@ -198,8 +198,8 @@ struct UpNextCard: View {
                     // Nothing coming.
                     Text(
                         model.access == .granted || model.hasRemoteSources
-                            ? String(localized: "Nothing coming up.", bundle: .module)
-                            : String(localized: "Allow Calendar access in the Calendar tab.", bundle: .module)
+                            ? String(localized: "Nothing coming up.", bundle: .texts)
+                            : String(localized: "Allow Calendar access in the Calendar tab.", bundle: .texts)
                     )
                     // Caption, so the hint fits a wide card.
                     .font(theme.font(.caption))

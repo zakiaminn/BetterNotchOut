@@ -1,4 +1,6 @@
 import AppKit
+// NotchUI keeps the picture from being mirrored.
+import NotchUI
 import Observation
 import SwiftUI
 import UniformTypeIdentifiers
@@ -44,15 +46,15 @@ enum MarkupTool: String, CaseIterable, Identifiable {
         // Each tool's name.
         switch self {
         // Arrow.
-        case .arrow: String(localized: "Arrow", bundle: .module)
+        case .arrow: String(localized: "Arrow", bundle: .texts)
         // Box.
-        case .box: String(localized: "Box", bundle: .module)
+        case .box: String(localized: "Box", bundle: .texts)
         // Highlighter.
-        case .highlight: String(localized: "Highlighter", bundle: .module)
+        case .highlight: String(localized: "Highlighter", bundle: .texts)
         // Text.
-        case .text: String(localized: "Text", bundle: .module)
+        case .text: String(localized: "Text", bundle: .texts)
         // Redact.
-        case .redaction: String(localized: "Redact", bundle: .module)
+        case .redaction: String(localized: "Redact", bundle: .texts)
         }
     }
 }
@@ -75,7 +77,7 @@ final class MarkupEditorState {
     /// Text size in pixels.
     var textSize: CGFloat = 36
     /// The text the text tool places.
-    var text = String(localized: "Text", bundle: .module)
+    var text = String(localized: "Text", bundle: .texts)
     /// The watermark's loaded image, for an image watermark.
     var watermarkImage: CGImage? {
         // Draw again.
@@ -234,7 +236,7 @@ final class MarkupEditorState {
             // Atomically.
             try data.write(to: url, options: .atomic)
             // Say so.
-            note = String(localized: "Saved", bundle: .module)
+            note = String(localized: "Saved", bundle: .texts)
             // Let the tab reload its thumbnail.
             onSave()
         } catch {
@@ -256,7 +258,7 @@ final class MarkupEditorState {
         // As PNG.
         pasteboard.setData(data, forType: .png)
         // Say so.
-        note = String(localized: "Copied", bundle: .module)
+        note = String(localized: "Copied", bundle: .texts)
     }
 
     /// Lets the person choose a watermark image.
@@ -402,6 +404,8 @@ struct MarkupEditorView: View {
                     state.endDrag()
                 })
         }
+        // A picture isn't mirrored.
+        .keepsLeftOnLeft()
     }
 
     /// The controls.
@@ -409,7 +413,7 @@ struct MarkupEditorView: View {
         // Sections, top to bottom.
         VStack(alignment: .leading, spacing: 14) {
             // The tools.
-            Picker(String(localized: "Tool", bundle: .module), selection: $state.tool) {
+            Picker(String(localized: "Tool", bundle: .texts), selection: $state.tool) {
                 // One per tool.
                 ForEach(MarkupTool.allCases) { tool in
                     // Icon and name.
@@ -423,7 +427,7 @@ struct MarkupEditorView: View {
                 // What it does.
                 Text(
                     "Redaction replaces the pixels with solid black when saved; nothing underneath is kept.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small and dim.
                 .font(.caption).foregroundStyle(.secondary)
@@ -449,55 +453,55 @@ struct MarkupEditorView: View {
                 }
             }
             // Line width.
-            labeledSlider(String(localized: "Line", bundle: .module), value: $state.lineWidth, range: 2...24)
+            labeledSlider(String(localized: "Line", bundle: .texts), value: $state.lineWidth, range: 2...24)
             // The text tool's settings.
             if state.tool == .text {
                 // What to place.
-                TextField(String(localized: "Text", bundle: .module), text: $state.text)
+                TextField(String(localized: "Text", bundle: .texts), text: $state.text)
                 // How big.
-                labeledSlider(String(localized: "Size", bundle: .module), value: $state.textSize, range: 12...160)
+                labeledSlider(String(localized: "Size", bundle: .texts), value: $state.textSize, range: 12...160)
             }
             // The frame.
             Divider()
             // Its heading.
-            Text("Frame", bundle: .module).font(.headline)
+            Text("Frame", bundle: .texts).font(.headline)
             // The background.
-            Picker(String(localized: "Background", bundle: .module), selection: $state.document.frame.background) {
+            Picker(String(localized: "Background", bundle: .texts), selection: $state.document.frame.background) {
                 // No frame.
-                Text("None", bundle: .module).tag(MarkupBackground.none)
+                Text("None", bundle: .texts).tag(MarkupBackground.none)
                 // White.
-                Text("White", bundle: .module).tag(MarkupBackground.white)
+                Text("White", bundle: .texts).tag(MarkupBackground.white)
                 // Blue to purple.
-                Text("Dusk", bundle: .module).tag(MarkupBackground.dusk)
+                Text("Dusk", bundle: .texts).tag(MarkupBackground.dusk)
                 // Orange to pink.
-                Text("Sunset", bundle: .module).tag(MarkupBackground.sunset)
+                Text("Sunset", bundle: .texts).tag(MarkupBackground.sunset)
                 // Grays.
-                Text("Mist", bundle: .module).tag(MarkupBackground.mist)
+                Text("Mist", bundle: .texts).tag(MarkupBackground.mist)
             }
             // Only with a frame.
             if state.document.frame.isFramed {
                 // Padding.
                 labeledSlider(
-                    String(localized: "Padding", bundle: .module), value: $state.document.frame.padding, range: 0...240)
+                    String(localized: "Padding", bundle: .texts), value: $state.document.frame.padding, range: 0...240)
                 // Corners.
                 labeledSlider(
-                    String(localized: "Corners", bundle: .module), value: $state.document.frame.cornerRadius,
+                    String(localized: "Corners", bundle: .texts), value: $state.document.frame.cornerRadius,
                     range: 0...60)
                 // Shadow.
-                Toggle(String(localized: "Shadow", bundle: .module), isOn: $state.document.frame.shadow)
+                Toggle(String(localized: "Shadow", bundle: .texts), isOn: $state.document.frame.shadow)
             }
             // The watermark.
             Divider()
             // Its heading.
-            Text("Watermark", bundle: .module).font(.headline)
+            Text("Watermark", bundle: .texts).font(.headline)
             // Its text.
-            TextField(String(localized: "Watermark text", bundle: .module), text: watermarkText)
+            TextField(String(localized: "Watermark text", bundle: .texts), text: watermarkText)
             // Or an image.
             HStack {
                 // Pick one.
-                Button(String(localized: "Choose Image…", bundle: .module)) { state.chooseWatermarkImage() }
+                Button(String(localized: "Choose Image…", bundle: .texts)) { state.chooseWatermarkImage() }
                 // Or none.
-                Button(String(localized: "Remove", bundle: .module)) {
+                Button(String(localized: "Remove", bundle: .texts)) {
                     // No content.
                     state.document.watermark.content = .none
                     // No image.
@@ -507,7 +511,7 @@ struct MarkupEditorView: View {
             // Only with a watermark.
             if state.document.watermark.content != .none {
                 // Where.
-                Picker(String(localized: "Position", bundle: .module), selection: $state.document.watermark.position) {
+                Picker(String(localized: "Position", bundle: .texts), selection: $state.document.watermark.position) {
                     // Each place.
                     ForEach(WatermarkPosition.allCases, id: \.self) { position in
                         // Named.
@@ -516,15 +520,15 @@ struct MarkupEditorView: View {
                 }
                 // Size.
                 labeledSlider(
-                    String(localized: "Size", bundle: .module), value: $state.document.watermark.size, range: 0.05...0.8
+                    String(localized: "Size", bundle: .texts), value: $state.document.watermark.size, range: 0.05...0.8
                 )
                 // Opacity.
                 labeledSlider(
-                    String(localized: "Opacity", bundle: .module), value: $state.document.watermark.opacity,
+                    String(localized: "Opacity", bundle: .texts), value: $state.document.watermark.opacity,
                     range: 0.05...1)
                 // Rotation.
                 labeledSlider(
-                    String(localized: "Rotation", bundle: .module), value: $state.document.watermark.rotation,
+                    String(localized: "Rotation", bundle: .texts), value: $state.document.watermark.rotation,
                     range: -90...90)
             }
             // The actions.
@@ -532,13 +536,13 @@ struct MarkupEditorView: View {
             // Undo and redo.
             HStack {
                 // Undo.
-                Button(String(localized: "Undo", bundle: .module), action: state.undo)
+                Button(String(localized: "Undo", bundle: .texts), action: state.undo)
                     // Only when possible.
                     .disabled(!state.canUndo)
                     // ⌘Z.
                     .keyboardShortcut("z", modifiers: .command)
                 // Redo.
-                Button(String(localized: "Redo", bundle: .module), action: state.redo)
+                Button(String(localized: "Redo", bundle: .texts), action: state.redo)
                     // Only when possible.
                     .disabled(!state.canRedo)
                     // ⇧⌘Z.
@@ -547,11 +551,11 @@ struct MarkupEditorView: View {
             // Copy and save.
             HStack {
                 // Copy.
-                Button(String(localized: "Copy", bundle: .module), action: state.copy)
+                Button(String(localized: "Copy", bundle: .texts), action: state.copy)
                     // ⌘C.
                     .keyboardShortcut("c", modifiers: .command)
                 // Save over the file.
-                Button(String(localized: "Save", bundle: .module), action: state.save)
+                Button(String(localized: "Save", bundle: .texts), action: state.save)
                     // ⌘S.
                     .keyboardShortcut("s", modifiers: .command)
                     // The main action.
@@ -600,23 +604,23 @@ struct MarkupEditorView: View {
         // Each place.
         switch position {
         // Top left.
-        case .topLeading: String(localized: "Top left", bundle: .module)
+        case .topLeading: String(localized: "Top left", bundle: .texts)
         // Top.
-        case .top: String(localized: "Top", bundle: .module)
+        case .top: String(localized: "Top", bundle: .texts)
         // Top right.
-        case .topTrailing: String(localized: "Top right", bundle: .module)
+        case .topTrailing: String(localized: "Top right", bundle: .texts)
         // Left.
-        case .leading: String(localized: "Left", bundle: .module)
+        case .leading: String(localized: "Left", bundle: .texts)
         // Center.
-        case .center: String(localized: "Center", bundle: .module)
+        case .center: String(localized: "Center", bundle: .texts)
         // Right.
-        case .trailing: String(localized: "Right", bundle: .module)
+        case .trailing: String(localized: "Right", bundle: .texts)
         // Bottom left.
-        case .bottomLeading: String(localized: "Bottom left", bundle: .module)
+        case .bottomLeading: String(localized: "Bottom left", bundle: .texts)
         // Bottom.
-        case .bottom: String(localized: "Bottom", bundle: .module)
+        case .bottom: String(localized: "Bottom", bundle: .texts)
         // Bottom right.
-        case .bottomTrailing: String(localized: "Bottom right", bundle: .module)
+        case .bottomTrailing: String(localized: "Bottom right", bundle: .texts)
         }
     }
 }

@@ -120,6 +120,8 @@ struct PetRoomView: View {
         }
         // As large as the room.
         .frame(width: width, height: height, alignment: .topLeading)
+        // The furniture has its places.
+        .keepsLeftOnLeft()
         // Round corners.
         .clipShape(.rect(cornerRadius: 12))
         // One picture for VoiceOver.
@@ -150,13 +152,13 @@ struct PetTabView: View {
             // One each.
             switch self {
             // Who.
-            case .pet: String(localized: "Pets", bundle: .module)
+            case .pet: String(localized: "Pets", bundle: .texts)
             // What it wears.
-            case .hats: String(localized: "Hats", bundle: .module)
+            case .hats: String(localized: "Hats", bundle: .texts)
             // Where it lives.
-            case .room: String(localized: "Room", bundle: .module)
+            case .room: String(localized: "Room", bundle: .texts)
             // What can happen.
-            case .guide: String(localized: "Field Guide", bundle: .module)
+            case .guide: String(localized: "Field Guide", bundle: .texts)
             }
         }
     }
@@ -184,7 +186,7 @@ struct PetTabView: View {
                     ForEach(Page.allCases) { page in Text(verbatim: page.title).tag(page) }
                 } label: {
                     // For VoiceOver.
-                    Text("Section", bundle: .module)
+                    Text("Section", bundle: .texts)
                 }
                 // Side by side.
                 .pickerStyle(.segmented).labelsHidden()
@@ -207,7 +209,7 @@ struct PetTabView: View {
             // Patted here, too.
             .onTapGesture { feature.care(.pat) }
             // Said.
-            .accessibilityAddTraits(.isButton).accessibilityHint(Text("Pats your pet", bundle: .module))
+            .accessibilityAddTraits(.isButton).accessibilityHint(Text("Pats your pet", bundle: .texts))
         // Its name and level.
         HStack {
             // Its name.
@@ -215,7 +217,7 @@ struct PetTabView: View {
             // Apart.
             Spacer()
             // Its level.
-            Text("Level \(book.pet.level)", bundle: .module)
+            Text("Level \(book.pet.level)", bundle: .texts)
                 // Smaller.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         }
@@ -224,15 +226,15 @@ struct PetTabView: View {
         // Two buttons.
         HStack(spacing: 8) {
             // Food.
-            Button(String(localized: "Feed", bundle: .module)) { feature.care(.meal) }
+            Button(String(localized: "Feed", bundle: .texts)) { feature.care(.meal) }
             // The ball.
-            Button(String(localized: "Play", bundle: .module)) { feature.care(.game) }
+            Button(String(localized: "Play", bundle: .texts)) { feature.care(.game) }
             // Apart.
             Spacer()
             // Out or home.
             Button(
                 feature.isOut
-                    ? String(localized: "Send Home", bundle: .module) : String(localized: "Let Out", bundle: .module)
+                    ? String(localized: "Send Home", bundle: .texts) : String(localized: "Let Out", bundle: .texts)
             ) { feature.isOut.toggle() }
         }
         // Like all buttons in the island.
@@ -253,7 +255,7 @@ struct PetTabView: View {
             PetGrid {
                 // Without one.
                 PetTile(
-                    title: String(localized: "None", bundle: .module), level: nil, isOn: book.pet.hat == nil,
+                    title: String(localized: "None", bundle: .texts), level: nil, isOn: book.pet.hat == nil,
                     action: { feature.edit { $0.pet.hat = nil } }, picture: { Image(systemName: "nosign") })
                 // Each hat.
                 ForEach(PetHat.allCases) { hat in
@@ -287,7 +289,7 @@ struct PetTabView: View {
                 }
                 // The walls.
                 PetSwatches(
-                    title: String(localized: "Walls", bundle: .module), colors: PetWall.colors.map(\.wall),
+                    title: String(localized: "Walls", bundle: .texts), colors: PetWall.colors.map(\.wall),
                     selection: book.wall
                 ) { index in feature.edit { $0.wall = index } }
             }
@@ -391,7 +393,7 @@ private struct PetTile<Picture: View>: View {
                     // Pale until it's here.
                     .opacity(level == nil ? 1 : 0.3)
                 // Its name, or when it comes.
-                Text(verbatim: level.map { String(localized: "Level \($0)", bundle: .module) } ?? title)
+                Text(verbatim: level.map { String(localized: "Level \($0)", bundle: .texts) } ?? title)
                     // Small.
                     .font(theme.font(.caption)).lineLimit(1).minimumScaleFactor(0.8)
                     // Paler until it's here.
@@ -411,7 +413,7 @@ private struct PetTile<Picture: View>: View {
         // Its name, also if it isn't here yet.
         .accessibilityLabel(Text(verbatim: title))
         // When it comes.
-        .accessibilityValue(Text(verbatim: level.map { String(localized: "Level \($0)", bundle: .module) } ?? ""))
+        .accessibilityValue(Text(verbatim: level.map { String(localized: "Level \($0)", bundle: .texts) } ?? ""))
         // Chosen.
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -449,7 +451,7 @@ struct PetSwatches: View {
                 // Without a frame.
                 .buttonStyle(.plain)
                 // They have no names.
-                .accessibilityLabel(Text("\(title) \(index + 1)", bundle: .module))
+                .accessibilityLabel(Text("\(title) \(index + 1)", bundle: .texts))
                 // Chosen.
                 .accessibilityAddTraits(index == selection ? .isSelected : [])
             }
@@ -483,12 +485,12 @@ private struct PetChooser: View {
             }
             // Its coats.
             PetSwatches(
-                title: String(localized: "Coat", bundle: .module), colors: book.pet.species.coatColors,
+                title: String(localized: "Coat", bundle: .texts), colors: book.pet.species.coatColors,
                 selection: book.pet.coat
             ) { index in feature.edit { $0.pet.coat = index } }
             // What a new one means.
             IslandNote(
-                Text("Every kind of pet has its own name, coat and level. The others wait at home.", bundle: .module))
+                Text("Every kind of pet has its own name, coat and level. The others wait at home.", bundle: .texts))
         }
     }
 }
@@ -515,7 +517,7 @@ private struct PetGuide: View {
         // From the top.
         VStack(alignment: .leading, spacing: 8) {
             // How many.
-            IslandNote(Text("\(seen.count) of \(PetMoment.allCases.count) seen", bundle: .module))
+            IslandNote(Text("\(seen.count) of \(PetMoment.allCases.count) seen", bundle: .texts))
             // Each page.
             ForEach(PetMoment.allCases) { moment in
                 // Side by side.
@@ -540,7 +542,7 @@ private struct PetGuide: View {
                     // Again.
                     if seen.contains(moment) {
                         // On the screen.
-                        Button(String(localized: "Show Me", bundle: .module)) { feature.show(moment) }
+                        Button(String(localized: "Show Me", bundle: .texts)) { feature.show(moment) }
                             // Like all buttons in the island. It has to be out for it.
                             .buttonStyle(IslandPillButtonStyle()).disabled(!feature.model.isAwake)
                     }

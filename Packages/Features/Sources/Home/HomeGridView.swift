@@ -48,6 +48,20 @@ struct HomeGridMetrics: Equatable {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// Where the pointer is, counted from the first column. SwiftUI mirrors the cards in languages that are read from
+    /// the right, but tells the pointer's place from the left.
+    /// - Parameters:
+    ///   - point: The pointer in the grid.
+    ///   - direction: Which way the language is read.
+    func gridPoint(_ point: CGPoint, _ direction: LayoutDirection) -> CGPoint {
+        // As it is.
+        guard direction == .rightToLeft else { return point }
+        // All columns with the gaps between them.
+        let width = CGFloat(columns) * (cellWidth + HomeGrid.spacing) - HomeGrid.spacing
+        // From the other side.
+        return CGPoint(x: width - point.x, y: point.y)
+    }
+
     /// The grid's total height for a number of rows.
     /// - Parameter rows: Rows in use.
     func height(rows: Int) -> CGFloat {
@@ -83,6 +97,8 @@ struct HomeGridView: View {
     @Environment(\.islandTheme) private var theme
     /// The system's Reduce Motion setting.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Which way the language is read.
+    @Environment(\.layoutDirection) private var direction
     /// The layout being edited by a drag, shown live instead of the saved one.
     @State private var draft: HomeLayout?
     /// The card being dragged, if any.
@@ -261,6 +277,10 @@ struct HomeGridView: View {
             .onChanged { value in
                 // Only once the hold succeeded and the drag has a location.
                 guard case .second(true, let drag?) = value else { return }
+                // Where the pointer is in the grid, and where it began.
+                let (location, beginning) = (
+                    metrics.gridPoint(drag.location, direction), metrics.gridPoint(drag.startLocation, direction)
+                )
                 // The first change starts the drag.
                 if dragging?.id != card.id {
                     // Edit a copy of the saved layout.
@@ -269,19 +289,19 @@ struct HomeGridView: View {
                     dragging = DragState(
                         id: card.id,
                         grabOffset: CGSize(
-                            width: drag.startLocation.x - frame.minX, height: drag.startLocation.y - frame.minY),
-                        location: drag.location)
+                            width: beginning.x - frame.minX, height: beginning.y - frame.minY),
+                        location: location)
                     // Above the others from now on.
                     raisedID = card.id
                 }
                 // Follow the pointer.
-                dragging?.location = drag.location
+                dragging?.location = location
                 // Both were set above.
                 guard let grab = dragging?.grabOffset, let layout = draft else { return }
                 // The middle of the card where it's held.
                 let center = CGPoint(
-                    x: drag.location.x - grab.width + frame.width / 2,
-                    y: drag.location.y - grab.height + frame.height / 2)
+                    x: location.x - grab.width + frame.width / 2,
+                    y: location.y - grab.height + frame.height / 2)
                 // What's on Home, in the order so far.
                 let items = layout.visibleCards(registry.cards).map { card in
                     // With the sizes on screen.
@@ -326,10 +346,11 @@ struct HomeGridView: View {
                 let layout = HomeLayout.decode(settings[HomeSettings.layout])
                 // The size at the start of the drag.
                 let start = resizing?.startSpan ?? layout.span(of: card, columns: metrics.columns)
+                // Away from the card's beginning.
+                let outward = direction == .rightToLeft ? -value.translation.width : value.translation.width
                 // Whole columns dragged, unless only rows move.
                 let columns =
-                    edge == .bottom
-                    ? 0 : Int((value.translation.width / (metrics.cellWidth + HomeGrid.spacing)).rounded())
+                    edge == .bottom ? 0 : Int((outward / (metrics.cellWidth + HomeGrid.spacing)).rounded())
                 // Whole rows dragged, unless only columns move.
                 let rows =
                     edge == .trailing
@@ -371,7 +392,7 @@ struct HomeGridView: View {
             // One button per size.
             ForEach(presets, id: \.self) { preset in
                 // "Size 2×1".
-                Button(String(localized: "Size \(preset.description)", bundle: .module)) {
+                Button(String(localized: "Size \(preset.description)", bundle: .texts)) {
                     // The saved layout.
                     var layout = HomeLayout.decode(settings[HomeSettings.layout])
                     // Record the size.
@@ -384,7 +405,7 @@ struct HomeGridView: View {
             Divider()
         }
         // Take the card off Home; Settings → Home brings it back.
-        Button(String(localized: "Remove from Home", bundle: .module)) {
+        Button(String(localized: "Remove from Home", bundle: .texts)) {
             // The saved layout.
             var layout = HomeLayout.decode(settings[HomeSettings.layout])
             // Hide the card.
@@ -465,7 +486,7 @@ struct HomeCardChrome<ResizeGesture: Gesture>: View {
                     // Corner drags resize both ways.
                     .highPriorityGesture(resizeGesture(.corner))
                     // Named for VoiceOver.
-                    .accessibilityLabel(Text("Resize \(card.title)", bundle: .module))
+                    .accessibilityLabel(Text("Resize \(card.title)", bundle: .texts))
             }
             // Lift the card in hand a little.
             .scaleEffect(isLifted ? 1.03 : 1)
@@ -527,13 +548,13 @@ struct HomeEmptyView: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
             // The headline.
-            Text("Nothing on Home yet", bundle: .module)
+            Text("Nothing on Home yet", bundle: .texts)
                 // Body size, semibold.
                 .font(theme.font(.body).weight(.semibold))
             // How to add cards.
             Text(
                 "Cards appear here when you turn on features such as Calendar, Weather or World Clock. Choose them in Settings → Home.",
-                bundle: .module
+                bundle: .texts
             )
             // Caption size.
             .font(theme.font(.caption))

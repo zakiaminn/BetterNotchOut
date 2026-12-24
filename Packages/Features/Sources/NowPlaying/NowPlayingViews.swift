@@ -231,7 +231,7 @@ struct NowPlayingLeadingWing: View {
         // One element for VoiceOver.
         .accessibilityElement(children: .ignore)
         // What's playing.
-        .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .module))
+        .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .texts))
     }
 }
 
@@ -274,7 +274,7 @@ struct NowPlayingMinimal: View {
             // One element for VoiceOver.
             .accessibilityElement(children: .ignore)
             // What's playing.
-            .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .module))
+            .accessibilityLabel(Text("Now playing: \(model.displayTitle)", bundle: .texts))
     }
 }
 
@@ -307,11 +307,11 @@ struct SpeedButton: View {
         // Accent when not at normal speed.
         .foregroundStyle(abs(model.speed - 1) > 0.01 ? theme.accent : theme.primary)
         // What VoiceOver reads.
-        .accessibilityLabel(Text("Playback speed", bundle: .module))
+        .accessibilityLabel(Text("Playback speed", bundle: .texts))
         // And the current value.
         .accessibilityValue(Text(Self.label(model.speed)))
         // The tooltip.
-        .help(Text("Playback speed", bundle: .module))
+        .help(Text("Playback speed", bundle: .texts))
     }
 
     /// The speed after `speed` in the cycle, back to 1× after 2×.
@@ -382,13 +382,13 @@ struct TransportControls: View {
             if model.isSpokenWord {
                 // 15 seconds back.
                 TransportButton(
-                    systemImage: "gobackward.15", label: String(localized: "Back 15 Seconds", bundle: .module),
+                    systemImage: "gobackward.15", label: String(localized: "Back 15 Seconds", bundle: .texts),
                     size: size * 0.8
                 ) { model.send(.skipBackward) }
             } else {
                 // Previous track.
                 TransportButton(
-                    systemImage: "backward.fill", label: String(localized: "Previous", bundle: .module),
+                    systemImage: "backward.fill", label: String(localized: "Previous", bundle: .texts),
                     size: size * 0.8
                 ) { model.send(.previousTrack) }
             }
@@ -396,7 +396,7 @@ struct TransportControls: View {
             TransportButton(
                 systemImage: model.isPlaying ? "pause.fill" : "play.fill",
                 label: model.isPlaying
-                    ? String(localized: "Pause", bundle: .module) : String(localized: "Play", bundle: .module),
+                    ? String(localized: "Pause", bundle: .texts) : String(localized: "Play", bundle: .texts),
                 size: size
             ) {
                 // Something loaded: toggle it.
@@ -406,16 +406,18 @@ struct TransportControls: View {
             if model.isSpokenWord {
                 // 15 seconds forward.
                 TransportButton(
-                    systemImage: "goforward.15", label: String(localized: "Forward 15 Seconds", bundle: .module),
+                    systemImage: "goforward.15", label: String(localized: "Forward 15 Seconds", bundle: .texts),
                     size: size * 0.8
                 ) { model.send(.skipForward) }
             } else {
                 // Next track.
                 TransportButton(
-                    systemImage: "forward.fill", label: String(localized: "Next", bundle: .module), size: size * 0.8
+                    systemImage: "forward.fill", label: String(localized: "Next", bundle: .texts), size: size * 0.8
                 ) { model.send(.nextTrack) }
             }
         }
+        // Back is on the left everywhere.
+        .keepsLeftOnLeft()
     }
 }
 
@@ -517,12 +519,14 @@ struct ProgressScrubber: View {
         }
         // A comfortable hit area.
         .frame(height: 14)
+        // Songs run from the left everywhere.
+        .keepsLeftOnLeft()
         // VoiceOver adjusts it like a slider.
         .accessibilityElement()
         // Its name.
-        .accessibilityLabel(Text("Position", bundle: .module))
+        .accessibilityLabel(Text("Position", bundle: .texts))
         // Its value.
-        .accessibilityValue(Text("\(Int(fraction * 100)) percent", bundle: .module))
+        .accessibilityValue(Text("\(Int(fraction * 100)) percent", bundle: .texts))
     }
 }
 
@@ -564,7 +568,7 @@ struct NowPlayingTabView: View {
             VStack(spacing: 10) {
                 // Explain.
                 message(
-                    systemImage: "music.note", text: String(localized: "Nothing is playing", bundle: .module))
+                    systemImage: "music.note", text: String(localized: "Nothing is playing", bundle: .texts))
                 // A play button opens the default player.
                 TransportControls(model: model, size: 18 * theme.layoutScale)
             }
@@ -611,7 +615,7 @@ struct NowPlayingTabView: View {
                     if let shuffle = model.info?.shuffleMode, shuffle > 0 {
                         // Shuffle.
                         TransportButton(
-                            systemImage: "shuffle", label: String(localized: "Shuffle", bundle: .module), size: 12,
+                            systemImage: "shuffle", label: String(localized: "Shuffle", bundle: .texts), size: 12,
                             isActive: shuffle >= 2
                         ) { model.send(.advanceShuffle) }
                     }
@@ -626,7 +630,7 @@ struct NowPlayingTabView: View {
                         // Filled when liked.
                         TransportButton(
                             systemImage: like == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
-                            label: String(localized: "Like", bundle: .module), size: 12, isActive: like == .like
+                            label: String(localized: "Like", bundle: .texts), size: 12, isActive: like == .like
                         ) { model.toggleLike() }
                     }
                     // Saving and playlists in Spotify, once its API knows the song (MUS-08).
@@ -637,15 +641,15 @@ struct NowPlayingTabView: View {
                             TransportButton(
                                 systemImage: isSaved ? "heart.fill" : "heart",
                                 label: isSaved
-                                    ? String(localized: "Remove from your Spotify library", bundle: .module)
-                                    : String(localized: "Save to your Spotify library", bundle: .module),
+                                    ? String(localized: "Remove from your Spotify library", bundle: .texts)
+                                    : String(localized: "Save to your Spotify library", bundle: .texts),
                                 size: 12, isActive: isSaved
                             ) { model.toggleSpotifySave() }
                         }
                         // The playlist list.
                         TransportButton(
                             systemImage: "text.badge.plus",
-                            label: String(localized: "Add to a Spotify playlist", bundle: .module), size: 12
+                            label: String(localized: "Add to a Spotify playlist", bundle: .texts), size: 12
                         ) { showsPlaylists = true }
                     }
                     // Playback speed, where it can change (MUS-11).
@@ -658,7 +662,7 @@ struct NowPlayingTabView: View {
                         // Repeat one or all.
                         TransportButton(
                             systemImage: repeatMode == 2 ? "repeat.1" : "repeat",
-                            label: String(localized: "Repeat", bundle: .module), size: 12, isActive: repeatMode >= 2
+                            label: String(localized: "Repeat", bundle: .texts), size: 12, isActive: repeatMode >= 2
                         ) { model.send(.advanceRepeat) }
                     }
                 }
