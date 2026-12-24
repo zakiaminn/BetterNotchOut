@@ -422,7 +422,8 @@ struct FinishingTouch {
             // Where it should be.
             url.standardizedFileURL.path.hasPrefix(library)
                 // And ours.
-                && (url.lastPathComponent == places.folderName || url.lastPathComponent.hasPrefix(places.defaultsDomain))
+                && (url.lastPathComponent == places.folderName
+                    || url.lastPathComponent.hasPrefix(places.defaultsDomain))
         }
     }
 

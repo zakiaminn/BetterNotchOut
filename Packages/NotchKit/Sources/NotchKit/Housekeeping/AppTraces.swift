@@ -56,10 +56,6 @@ public enum AppTraces {
         AppFileTrace("desktopPet/pets.json", .choice),
         // The desktop widgets and where they are.
         AppFileTrace("desktopWidgets/widgets.json", .choice),
-        // Crash reports from macOS, kept until the user attaches or deletes them.
-        AppFileTrace("feedback", .history),
-        // Translations unpacked for the chosen language.
-        AppFileTrace("languages", .cache),
         // Bytes per day.
         AppFileTrace("networkHistory/traffic.json", .history),
         // Exchange rates.
@@ -76,10 +72,6 @@ public enum AppTraces {
         AppFileTrace("songID/library.json", .history),
         // The teleprompter's script.
         AppFileTrace("teleprompter/script.json", .choice),
-        // What the user has done with the app, for tips.
-        AppFileTrace("tips/seen.json", .history),
-        // Totals per month.
-        AppFileTrace("yearInReview/months.json", .history),
     ]
 
     /// Names of Keychain entries, or how they begin. All of them are filed under the app's own service.
@@ -92,9 +84,10 @@ public enum AppTraces {
     /// How the names of our settings begin: everything before the first dot.
     public static let settingAreas: Set<String> = [
         "activities", "activity", "airPods", "alertSounds", "app", "appUpdates", "bannerPosition", "battery", "beh",
-        "breaks", "SystemBridge", "calculator", "calendar", "calls", "cameraGuard", "cameraMirror", "capture", "chargeLimit",
-        "clipboard", "colorPicker", "cursorEffects", "debug", "desktopPet", "desktopWidgets", "deviceBatteries",
-        "dictation", "display", "displays", "downloads", "drives", "edgeSliders", "emoji", "extraBrightness",
+        "breaks", "SystemBridge", "calculator", "calendar", "calls", "cameraGuard", "cameraMirror", "capture",
+        "chargeLimit", "clipboard", "colorPicker", "cursorEffects", "debug", "desktopPet", "desktopWidgets",
+        "deviceBatteries", "dictation", "display", "displays", "downloads", "drives", "edgeSliders", "emoji",
+        "extraBrightness",
         "faceUnlock", "fans", "feature", "focusModes", "focusSounds", "greeting", "header", "home", "homecontrols",
         "huds", "hyperKey", "island", "keepAwake", "keyboardCleaner", "keystrokes", "knock", "language", "launcher",
         "lidAwake", "localAPI", "lockScreen", "lockWidgets", "look", "meetingCalls", "menuBarIcons", "messageReply",
@@ -115,7 +108,6 @@ public enum AppTraces {
         "feature.faceUnlock.enabled", "feature.agents.enabled", "feature.longCommands.enabled",
         "feature.localAPI.enabled", "localAPI.tokenDate", "chargeLimit.keeper", "calls.isMutedForCall",
         "micMute.savedVolumes", "app.onlyFeature", "appUpdates.lastCheck", "tabs.lastUsed", "settings.schemaVersion",
-        "updates.lastCheck",
     ]
     /// Whole areas a backup leaves out.
     static let neverCopiedAreas: Set<String> = [
@@ -129,7 +121,6 @@ public enum AppTraces {
         "typingSounds.customFile", "calendar.hiddenCalendars", "calendar.defaultCalendar", "reminders.list",
         "desktopPet.display", "desktopPet.place", "desktopPet.isOut", "quicknotes.draft", "feature.chargeLimit.enabled",
         "feature.fans.enabled", "feature.lidAwake.enabled", "feature.lowPower.enabled", "feature.terminal.app",
-        "feature.settingsSync.enabled", "language.code",
     ]
     /// Whole areas that stay on their Mac.
     static let perMacAreas: Set<String> = ["display", "displays", "chargeLimit", "fans", "lidAwake"]
