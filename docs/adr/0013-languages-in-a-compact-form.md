@@ -48,7 +48,9 @@ This is the owner's decision. The numbers, with 48 kB on disk per language (36 f
 | About 20 large languages | about 1 MB | About 1.7 million characters to translate |
 | All 134 | about 6.4 MB | About 11.6 million characters to translate, and about 34 MB in the repository |
 
-All 134 fit into the app, so nothing has to be downloaded. The cost is in the quality: nobody here can check most of them. The advice is to ship a few languages whose speakers can be asked, and to add more when somebody offers to read them.
+The app may have 50 MB and has 48.2 MB now, so **there's room for about 35 more languages**. All 134 fit only if the app is built for size instead of speed (`SWIFT_OPTIMIZATION_LEVEL=-Osize`): a trial build that way had 42.5 MB. That switch is off, because nobody has compared how smooth the animations are with it. Either way nothing has to be downloaded.
+
+The larger cost is in the quality: nobody here can check most of them. The advice is to ship a few languages whose speakers can be asked, and to add more when somebody offers to read them.
 
 ## Alternatives
 
