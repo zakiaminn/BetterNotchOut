@@ -24,10 +24,48 @@
 
     },
     "%lld USB devices connected" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld USB device connected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld USB devices connected"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld USB devices disconnected" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld USB device disconnected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld USB devices disconnected"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Nothing is plugged into USB." : {
 

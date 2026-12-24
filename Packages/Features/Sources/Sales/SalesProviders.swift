@@ -552,9 +552,9 @@ enum SalesFailure: Error, Equatable, Sendable {
         // One line per case.
         switch self {
         // Shouldn't happen in practice.
-        case .notSupported: String(localized: "This store isn't supported.", bundle: .module)
+        case .notSupported: String(localized: "This store isn't supported.", bundle: .texts)
         // Point to Settings.
-        case .noKey: String(localized: "No API key saved. Add one in Settings → Sales.", bundle: .module)
+        case .noKey: String(localized: "No API key saved. Add one in Settings → Sales.", bundle: .texts)
         // Already in words.
         case .request(let message): message
         }
@@ -569,10 +569,10 @@ enum SalesFailure: Error, Equatable, Sendable {
             switch error {
             // A wrong, revoked or under-permissioned key.
             case .status(401), .status(403):
-                return String(localized: "The API key was refused. Check it in Settings → Sales.", bundle: .module)
+                return String(localized: "The API key was refused. Check it in Settings → Sales.", bundle: .texts)
             // Rate limited.
             case .status(429):
-                return String(localized: "The store asked to slow down. Trying again later.", bundle: .module)
+                return String(localized: "The store asked to slow down. Trying again later.", bundle: .texts)
             // Anything else.
             default:
                 return error.localizedDescription
@@ -581,7 +581,7 @@ enum SalesFailure: Error, Equatable, Sendable {
         // No connection.
         if let error = error as? URLError, error.code == .notConnectedToInternet {
             // Say so.
-            return String(localized: "You're offline.", bundle: .module)
+            return String(localized: "You're offline.", bundle: .texts)
         }
         // Anything else, in the system's words.
         return error.localizedDescription

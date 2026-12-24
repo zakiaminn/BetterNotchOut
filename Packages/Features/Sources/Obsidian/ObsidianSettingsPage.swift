@@ -13,7 +13,7 @@ extension ObsidianFeature {
         // Shorthand.
         let settings = context.settings
         // The note heading.
-        let note = String(localized: "Note", bundle: .module)
+        let note = String(localized: "Note", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -25,7 +25,7 @@ extension ObsidianFeature {
                 context.enabledRow(),
                 // The vault.
                 SettingsRow(
-                    id: "vault", title: String(localized: "Vault", bundle: .module), section: note,
+                    id: "vault", title: String(localized: "Vault", bundle: .texts), section: note,
                     keywords: ["vault", "folder", "obsidian", "markdown"]
                 ) {
                     // The path and a Choose button.
@@ -33,7 +33,7 @@ extension ObsidianFeature {
                 },
                 // The note.
                 SettingsRow(
-                    id: "note", title: String(localized: "Note", bundle: .module), section: note,
+                    id: "note", title: String(localized: "Note", bundle: .texts), section: note,
                     keywords: ["note", "file", "tasks", "checkboxes", "todo"]
                 ) {
                     // A menu of the vault's notes.
@@ -60,15 +60,15 @@ struct ObsidianVaultRow: View {
                 chooseVault()
             } label: {
                 // Label.
-                Text("Choose…", bundle: .module)
+                Text("Choose…", bundle: .texts)
             }
         } label: {
             // The heading.
-            Text("Vault", bundle: .module)
+            Text("Vault", bundle: .texts)
             // The folder, shortened with "~", or that none is chosen.
             Text(
                 path.isEmpty
-                    ? String(localized: "No vault chosen.", bundle: .module)
+                    ? String(localized: "No vault chosen.", bundle: .texts)
                     : (path as NSString).abbreviatingWithTildeInPath)
         }
     }
@@ -84,9 +84,9 @@ struct ObsidianVaultRow: View {
         // Just one.
         panel.allowsMultipleSelection = false
         // The button's wording.
-        panel.prompt = String(localized: "Choose Vault", bundle: .module)
+        panel.prompt = String(localized: "Choose Vault", bundle: .texts)
         // What to pick.
-        panel.message = String(localized: "Choose the folder of your Obsidian vault.", bundle: .module)
+        panel.message = String(localized: "Choose the folder of your Obsidian vault.", bundle: .texts)
         // Start at the current vault, if any.
         let current = settings[ObsidianSettings.vaultPath]
         // Only when one is chosen.
@@ -118,7 +118,7 @@ struct ObsidianNotePickerRow: View {
         // Bound to the setting.
         Picker(selection: settings.binding(ObsidianSettings.notePath)) {
             // Nothing chosen.
-            Text("None", bundle: .module).tag("")
+            Text("None", bundle: .texts).tag("")
             // A saved note that isn't listed (yet) still has a matching item.
             if !note.isEmpty, list?.paths.contains(note) != true {
                 // Its path.
@@ -131,7 +131,7 @@ struct ObsidianNotePickerRow: View {
             }
         } label: {
             // The heading.
-            Text("Note", bundle: .module)
+            Text("Note", bundle: .texts)
             // What happens, or what's in the way.
             Text(detail(vault: vault))
         }
@@ -152,21 +152,21 @@ struct ObsidianNotePickerRow: View {
     /// - Parameter vault: The chosen vault.
     private func detail(vault: String) -> String {
         // No vault yet.
-        guard !vault.isEmpty else { return String(localized: "Choose a vault first.", bundle: .module) }
+        guard !vault.isEmpty else { return String(localized: "Choose a vault first.", bundle: .texts) }
         // Still listing.
-        guard let list else { return String(localized: "Looking for notes…", bundle: .module) }
+        guard let list else { return String(localized: "Looking for notes…", bundle: .texts) }
         // Nothing found.
         guard !list.paths.isEmpty else {
             // Say so.
-            return String(localized: "This folder has no Markdown notes.", bundle: .module)
+            return String(localized: "This folder has no Markdown notes.", bundle: .texts)
         }
         // Cut short.
         if list.isTruncated {
             // How many are shown.
-            return String(localized: "Showing the first \(list.paths.count) notes.", bundle: .module)
+            return String(localized: "Showing the first \(list.paths.count) notes.", bundle: .texts)
         }
         // What the card does with it.
         return String(
-            localized: "The card shows this note's - [ ] and - [x] lines; ticking one saves the note.", bundle: .module)
+            localized: "The card shows this note's - [ ] and - [x] lines; ticking one saves the note.", bundle: .texts)
     }
 }

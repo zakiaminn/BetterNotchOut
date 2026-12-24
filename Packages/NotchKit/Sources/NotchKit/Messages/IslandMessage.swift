@@ -21,25 +21,25 @@ public enum IslandMessageError: Error, Equatable, LocalizedError {
         // Each one.
         switch self {
         // Empty.
-        case .noTitle: String(localized: "The message needs a title.", bundle: .module)
+        case .noTitle: String(localized: "The message needs a title.", bundle: .texts)
         // Long.
         case .titleTooLong:
             // How long it may be.
-            String(localized: "The title can have at most \(IslandMessage.titleLimit) characters.", bundle: .module)
+            String(localized: "The title can have at most \(IslandMessage.titleLimit) characters.", bundle: .texts)
         // Long.
         case .messageTooLong:
             // How long it may be.
-            String(localized: "The message can have at most \(IslandMessage.textLimit) characters.", bundle: .module)
+            String(localized: "The message can have at most \(IslandMessage.textLimit) characters.", bundle: .texts)
         // Short or long.
-        case .badDuration: String(localized: "A message can show for 1 to 10 seconds.", bundle: .module)
+        case .badDuration: String(localized: "A message can show for 1 to 10 seconds.", bundle: .texts)
         // Off.
         case .notAllowed:
             // Where to turn it on.
             String(
                 localized: "Turn on Links and Shortcuts in BetterNotchOut's settings to show messages.",
-                bundle: .module)
+                bundle: .texts)
         // Slow down.
-        case .tooMany: String(localized: "Too many messages. Try again in a moment.", bundle: .module)
+        case .tooMany: String(localized: "Too many messages. Try again in a moment.", bundle: .texts)
         }
     }
 }
@@ -63,11 +63,11 @@ public struct IslandMessage: Equatable, Sendable {
             // Each one.
             switch self {
             // A link.
-            case .link: String(localized: "From a link", bundle: .module)
+            case .link: String(localized: "From a link", bundle: .texts)
             // A Shortcut.
-            case .shortcut: String(localized: "From Shortcuts", bundle: .module)
+            case .shortcut: String(localized: "From Shortcuts", bundle: .texts)
             // A program.
-            case .program: String(localized: "From a program on this Mac", bundle: .module)
+            case .program: String(localized: "From a program on this Mac", bundle: .texts)
             }
         }
     }

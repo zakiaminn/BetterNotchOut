@@ -21,7 +21,7 @@ struct EmojiTabView: View {
             // Nothing found.
             if model.entries.isEmpty, !model.query.isEmpty {
                 // Say so.
-                Text("No emoji called “\(model.query)”.", bundle: .module)
+                Text("No emoji called “\(model.query)”.", bundle: .texts)
                     // Small.
                     .font(theme.font(.caption))
                     // Quiet.
@@ -61,9 +61,9 @@ struct EmojiTabView: View {
                 // The field says it.
                 .accessibilityHidden(true)
             // The text.
-            TextField(text: $model.query, prompt: Text("Search emoji", bundle: .module)) {
+            TextField(text: $model.query, prompt: Text("Search emoji", bundle: .texts)) {
                 // For VoiceOver.
-                Text("Search emoji", bundle: .module)
+                Text("Search emoji", bundle: .texts)
             }
             // No box of its own.
             .textFieldStyle(.plain)

@@ -9,17 +9,17 @@ extension DesktopWidgetsFeature {
         // The settings.
         let settings = context.settings
         // The page's sections.
-        let list = String(localized: "Widgets", bundle: .module)
+        let list = String(localized: "Widgets", bundle: .texts)
         // How they look.
-        let look = String(localized: "Look", bundle: .module)
+        let look = String(localized: "Look", bundle: .texts)
         // The rows' titles.
-        let plate = String(localized: "Background", bundle: .module)
+        let plate = String(localized: "Background", bundle: .texts)
         // Not by accident.
-        let locked = String(localized: "Lock positions", bundle: .module)
+        let locked = String(localized: "Lock positions", bundle: .texts)
         // The song's words.
-        let lyrics = String(localized: "Show the lyric line in Now Playing", bundle: .module)
+        let lyrics = String(localized: "Show the lyric line in Now Playing", bundle: .texts)
         // How often.
-        let pace = String(localized: "Next photo of a folder", bundle: .module)
+        let pace = String(localized: "Next photo of a folder", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "rectangle.3.group",
@@ -37,7 +37,7 @@ extension DesktopWidgetsFeature {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: DesktopWidgetsSettings.isLocked, title: locked,
-                        detail: String(localized: "Buttons and the right-click menu still work.", bundle: .module))
+                        detail: String(localized: "Buttons and the right-click menu still work.", bundle: .texts))
                 },
                 // Glass or solid.
                 SettingsRow(id: "plate", title: plate, section: look, keywords: ["glass", "solid"]) {
@@ -45,8 +45,8 @@ extension DesktopWidgetsFeature {
                     ChoicePickerRow(
                         settings: settings, key: DesktopWidgetsSettings.plate, title: plate, detail: nil,
                         choices: [
-                            SettingChoice(.glass, String(localized: "Glass", bundle: .module)),
-                            SettingChoice(.solid, String(localized: "Solid", bundle: .module)),
+                            SettingChoice(.glass, String(localized: "Glass", bundle: .texts)),
+                            SettingChoice(.solid, String(localized: "Solid", bundle: .texts)),
                         ], segmented: true)
                 },
                 // The song's words.
@@ -79,7 +79,7 @@ private struct DesktopWidgetsListRow: View {
                     DesktopWidgetLine(widget: widget, feature: feature)
                 }
                 // One more.
-                Menu(String(localized: "Add Widget", bundle: .module)) {
+                Menu(String(localized: "Add Widget", bundle: .texts)) {
                     // Every kind, as often as wanted.
                     ForEach(DesktopWidgetKind.allCases) { kind in
                         // By name.
@@ -91,14 +91,14 @@ private struct DesktopWidgetsListRow: View {
                 // How to go on.
                 Text(
                     "Drag widgets where you want them. They line up with each other. Right-click one to change or remove it.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Smaller.
                 .font(.caption).foregroundStyle(.secondary)
             }
         } else {
             // It has to run to show something.
-            Text("Turn on Desktop Widgets to add some.", bundle: .module).foregroundStyle(.secondary)
+            Text("Turn on Desktop Widgets to add some.", bundle: .texts).foregroundStyle(.secondary)
         }
     }
 }
@@ -121,11 +121,11 @@ private struct DesktopWidgetLine: View {
             // For photos.
             if widget.kind == .photo {
                 // Another one.
-                Button(String(localized: "Choose…", bundle: .module)) { feature.choosePhoto(for: widget.id) }
+                Button(String(localized: "Choose…", bundle: .texts)) { feature.choosePhoto(for: widget.id) }
             }
             // How large.
             Picker(
-                String(localized: "Size", bundle: .module),
+                String(localized: "Size", bundle: .texts),
                 selection: Binding(get: { widget.size }, set: { feature.resize(widget.id, to: $0) })
             ) {
                 // Those that fit the kind, from small to large.
@@ -145,7 +145,7 @@ private struct DesktopWidgetLine: View {
                 Image(systemName: "minus.circle")
             }
             // Without a frame.
-            .buttonStyle(.borderless).accessibilityLabel(Text("Remove Widget", bundle: .module))
+            .buttonStyle(.borderless).accessibilityLabel(Text("Remove Widget", bundle: .texts))
         }
     }
 }

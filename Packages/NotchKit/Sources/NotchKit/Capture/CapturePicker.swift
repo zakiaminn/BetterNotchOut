@@ -527,12 +527,12 @@ private final class CapturePickerView: NSView {
         switch mode {
         // Dragging.
         case .area:
-            text = String(localized: "Drag to capture an area · Space for windows · Esc to cancel", bundle: .module)
+            text = String(localized: "Drag to capture an area · Space for windows · Esc to cancel", bundle: .texts)
         // Clicking windows.
         case .window:
-            text = String(localized: "Click a window · Space to drag an area · Esc to cancel", bundle: .module)
+            text = String(localized: "Click a window · Space to drag an area · Esc to cancel", bundle: .texts)
         // Clicking displays.
-        case .screen: text = String(localized: "Click a display to capture it · Esc to cancel", bundle: .module)
+        case .screen: text = String(localized: "Click a display to capture it · Esc to cancel", bundle: .texts)
         }
         // Small white text.
         let attributes: [NSAttributedString.Key: Any] = [

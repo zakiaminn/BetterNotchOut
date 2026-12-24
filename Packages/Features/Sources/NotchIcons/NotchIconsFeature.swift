@@ -55,12 +55,12 @@ final class NotchIconsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Icons Behind the Notch", bundle: .module)
+        String(localized: "Icons Behind the Notch", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Find and click menu bar icons that don't fit beside the notch.", bundle: .module)
+        String(localized: "Find and click menu bar icons that don't fit beside the notch.", bundle: .texts)
     }
     /// The tab's ID.
     static let tabID = "notchIcons"
@@ -123,7 +123,7 @@ final class NotchIconsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Menu Icons", bundle: .module),
+                id: Self.tabID, title: String(localized: "Menu Icons", bundle: .texts),
                 systemImage: "menubar.rectangle", order: 84
             ) { [weak self, model] in
                 // The list.
@@ -197,7 +197,7 @@ final class NotchIconsFeature: Feature {
             self?.context.showPopup(
                 IslandPopup(
                     systemImage: "exclamationmark.triangle",
-                    title: String(localized: "\(listed.app) didn't answer the click", bundle: .module), duration: 3))
+                    title: String(localized: "\(listed.app) didn't answer the click", bundle: .texts), duration: 3))
         }
     }
 
@@ -214,7 +214,7 @@ final class NotchIconsFeature: Feature {
     private func commands() -> [IslandCommand] {
         // Looking.
         let open = IslandCommand(
-            id: "notchIcons.open", title: String(localized: "Show Icons Behind the Notch", bundle: .module),
+            id: "notchIcons.open", title: String(localized: "Show Icons Behind the Notch", bundle: .texts),
             systemImage: "menubar.rectangle", keywords: ["menu bar", "hidden", "icons"]
         ) { [weak self] in self?.context.openTab(Self.tabID) }
         // Each icon of the last look.
@@ -223,7 +223,7 @@ final class NotchIconsFeature: Feature {
                 // Clicks it.
                 IslandCommand(
                     id: "notchIcons.press.\(listed.app).\(listed.icon.title)", title: listed.title,
-                    subtitle: String(localized: "Menu bar icon", bundle: .module), systemImage: "menubar.rectangle"
+                    subtitle: String(localized: "Menu bar icon", bundle: .texts), systemImage: "menubar.rectangle"
                 ) { [weak self] in self?.press(listed) }
             }
     }
@@ -242,17 +242,17 @@ final class NotchIconsFeature: Feature {
                 context.enabledRow(),
                 // All of them.
                 SettingsRow(
-                    id: "showsAll", title: String(localized: "List every icon", bundle: .module),
-                    section: String(localized: "Options", bundle: .module), keywords: ["all", "menu bar"]
+                    id: "showsAll", title: String(localized: "List every icon", bundle: .texts),
+                    section: String(localized: "Options", bundle: .texts), keywords: ["all", "menu bar"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: NotchIconsSettings.showsAll,
-                        title: String(localized: "List every icon", bundle: .module),
-                        detail: String(localized: "Otherwise only the ones you can't see.", bundle: .module))
+                        title: String(localized: "List every icon", bundle: .texts),
+                        detail: String(localized: "Otherwise only the ones you can't see.", bundle: .texts))
                 },
             ]
                 + context.permissionRows(
-                    [.accessibility], section: String(localized: "Permissions", bundle: .module)))
+                    [.accessibility], section: String(localized: "Permissions", bundle: .texts)))
     }
 }

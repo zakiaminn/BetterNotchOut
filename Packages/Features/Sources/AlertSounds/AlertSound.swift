@@ -124,31 +124,31 @@ enum AlertSoundsSettings {
         // Each one.
         switch kind {
         // Calls.
-        case .calls: String(localized: "Calls", bundle: .module)
+        case .calls: String(localized: "Calls", bundle: .texts)
         // Messages.
-        case .messages: String(localized: "Messages", bundle: .module)
+        case .messages: String(localized: "Messages", bundle: .texts)
         // Breaks.
-        case .breaks: String(localized: "Break reminders", bundle: .module)
+        case .breaks: String(localized: "Break reminders", bundle: .texts)
         // Batteries.
-        case .battery: String(localized: "Accessory batteries", bundle: .module)
+        case .battery: String(localized: "Accessory batteries", bundle: .texts)
         // Files.
-        case .files: String(localized: "Downloads and received files", bundle: .module)
+        case .files: String(localized: "Downloads and received files", bundle: .texts)
         // Devices.
-        case .devices: String(localized: "USB devices and drives", bundle: .module)
+        case .devices: String(localized: "USB devices and drives", bundle: .texts)
         // Updates.
-        case .updates: String(localized: "App updates", bundle: .module)
+        case .updates: String(localized: "App updates", bundle: .texts)
         // Money.
-        case .money: String(localized: "Sales and stock alerts", bundle: .module)
+        case .money: String(localized: "Sales and stock alerts", bundle: .texts)
         // Cameras.
-        case .camera: String(localized: "Camera turned on", bundle: .module)
+        case .camera: String(localized: "Camera turned on", bundle: .texts)
         // Links.
-        case .links: String(localized: "Links, Shortcuts and programs", bundle: .module)
+        case .links: String(localized: "Links, Shortcuts and programs", bundle: .texts)
         // Agents.
-        case .agents: String(localized: "Coding agents and their limits", bundle: .module)
+        case .agents: String(localized: "Coding agents and their limits", bundle: .texts)
         // Commands and builds.
-        case .builds: String(localized: "Finished commands and builds", bundle: .module)
+        case .builds: String(localized: "Finished commands and builds", bundle: .texts)
         // The rest.
-        case .other: String(localized: "Everything else", bundle: .module)
+        case .other: String(localized: "Everything else", bundle: .texts)
         }
     }
 }

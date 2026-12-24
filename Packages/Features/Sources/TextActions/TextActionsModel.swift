@@ -34,13 +34,13 @@ enum TextAction: String, CaseIterable, Identifiable, Sendable {
         // By kind.
         switch self {
         // Copy.
-        case .copy: String(localized: "Copy", bundle: .module)
+        case .copy: String(localized: "Copy", bundle: .texts)
         // Search.
-        case .search: String(localized: "Search", bundle: .module)
+        case .search: String(localized: "Search", bundle: .texts)
         // Look up.
-        case .lookUp: String(localized: "Look Up", bundle: .module)
+        case .lookUp: String(localized: "Look Up", bundle: .texts)
         // Translate.
-        case .translate: String(localized: "Translate", bundle: .module)
+        case .translate: String(localized: "Translate", bundle: .texts)
         }
     }
 

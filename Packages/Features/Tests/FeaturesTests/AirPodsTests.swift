@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing.
 import Testing
 
@@ -139,7 +141,7 @@ struct AirPodsTests {
         // The context.
         let context = FeatureContext(
             featureID: AirPodsFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center(),
             homeCards: HomeCardRegistry())
         // The feature.
@@ -197,7 +199,7 @@ struct AirPodsTests {
         // The context.
         let context = FeatureContext(
             featureID: AirPodsFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), homeCards: HomeCardRegistry())
         // The feature.
         let feature = AirPodsFeature(context: context, scanner: scanner, pairing: pairing, now: { Date() })

@@ -15,11 +15,11 @@ public enum HTTPError: Error, Equatable, LocalizedError {
         // One line per case.
         switch self {
         // 401, 404, 500…
-        case .status(let code): String(localized: "The server answered with error \(code).", bundle: .module)
+        case .status(let code): String(localized: "The server answered with error \(code).", bundle: .texts)
         // A non-HTTP URL or a broken connection.
-        case .notHTTP: String(localized: "The server didn't answer.", bundle: .module)
+        case .notHTTP: String(localized: "The server didn't answer.", bundle: .texts)
         // A parser rejected the data.
-        case .unreadable(let detail): String(localized: "The answer couldn't be read: \(detail)", bundle: .module)
+        case .unreadable(let detail): String(localized: "The answer couldn't be read: \(detail)", bundle: .texts)
         }
     }
 }

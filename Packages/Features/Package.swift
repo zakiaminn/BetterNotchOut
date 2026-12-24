@@ -125,6 +125,7 @@ let package = Package(
             name: "FeaturesTests",
             dependencies: [
                 "Features", .product(name: "NotchKit", package: "NotchKit"),
+                .product(name: "NotchTestSupport", package: "NotchKit"),
                 .product(name: "SystemBridge", package: "SystemBridge"),
             ] + featureNames.map { .target(name: $0) }),
     ]

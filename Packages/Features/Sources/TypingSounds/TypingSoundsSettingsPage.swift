@@ -15,11 +15,11 @@ extension TypingSoundsFeature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let sound = String(localized: "Sound", bundle: .module)
+        let sound = String(localized: "Sound", bundle: .texts)
         // Where.
-        let apps = String(localized: "Where", bundle: .module)
+        let apps = String(localized: "Where", bundle: .texts)
         // Permission.
-        let permission = String(localized: "Permission", bundle: .module)
+        let permission = String(localized: "Permission", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "keyboard.badge.ellipsis",
@@ -29,18 +29,18 @@ extension TypingSoundsFeature {
                 context.enabledRow(),
                 // The preset.
                 SettingsRow(
-                    id: "preset", title: String(localized: "Sound", bundle: .module), section: sound,
+                    id: "preset", title: String(localized: "Sound", bundle: .texts), section: sound,
                     keywords: ["typewriter", "mechanical", "click", "keyboard"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: TypingSoundsSettings.preset,
-                        title: String(localized: "Sound", bundle: .module),
+                        title: String(localized: "Sound", bundle: .texts),
                         choices: KeySoundPreset.allCases.map { SettingChoice($0, TypingSoundNames.name($0)) })
                 },
                 // The user's own file.
                 SettingsRow(
-                    id: "customFile", title: String(localized: "Your own sound", bundle: .module), section: sound,
+                    id: "customFile", title: String(localized: "Your own sound", bundle: .texts), section: sound,
                     keywords: ["custom", "file", "own"]
                 ) {
                     // Path and button.
@@ -48,36 +48,36 @@ extension TypingSoundsFeature {
                 },
                 // The volume.
                 SettingsRow(
-                    id: "volume", title: String(localized: "Volume", bundle: .module), section: sound,
+                    id: "volume", title: String(localized: "Volume", bundle: .texts), section: sound,
                     keywords: ["volume", "loud"]
                 ) {
                     // A slider in percent.
                     NumberSliderRow(
                         settings: settings, key: TypingSoundsSettings.volume,
-                        title: String(localized: "Volume", bundle: .module), range: 0...1, step: 0.05,
+                        title: String(localized: "Volume", bundle: .texts), range: 0...1, step: 0.05,
                         format: { "\(Int(($0 * 100).rounded())) %" })
                 },
                 // Music pause.
                 SettingsRow(
-                    id: "pauseForAudio", title: String(localized: "Quiet while other audio plays", bundle: .module),
+                    id: "pauseForAudio", title: String(localized: "Quiet while other audio plays", bundle: .texts),
                     section: apps, keywords: ["music", "pause", "audio", "call"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: TypingSoundsSettings.pauseForAudio,
-                        title: String(localized: "Quiet while other audio plays", bundle: .module),
+                        title: String(localized: "Quiet while other audio plays", bundle: .texts),
                         detail: String(
-                            localized: "Key sounds are always silent in password fields.", bundle: .module))
+                            localized: "Key sounds are always silent in password fields.", bundle: .texts))
                 },
                 // The allow list.
                 SettingsRow(
-                    id: "apps", title: String(localized: "Only in these apps", bundle: .module), section: apps,
+                    id: "apps", title: String(localized: "Only in these apps", bundle: .texts), section: apps,
                     keywords: ["apps", "allow", "list"]
                 ) {
                     // Add and remove apps; empty means every app.
                     AppListRow(
                         settings: settings, key: TypingSoundsSettings.apps,
-                        title: String(localized: "Only in these apps (empty: every app)", bundle: .module))
+                        title: String(localized: "Only in these apps (empty: every app)", bundle: .texts))
                 },
             ] + context.permissionRows(Array(requiredPermissions).sorted(), section: permission))
     }
@@ -95,19 +95,19 @@ struct CustomKeySoundRow: View {
         // Label left, buttons right.
         LabeledContent {
             // Pick a file.
-            Button(String(localized: "Choose…", bundle: .module)) { choose() }
+            Button(String(localized: "Choose…", bundle: .texts)) { choose() }
             // Forget it.
             if !path.isEmpty {
                 // Clear.
-                Button(String(localized: "Clear", bundle: .module)) { settings[TypingSoundsSettings.customFile] = "" }
+                Button(String(localized: "Clear", bundle: .texts)) { settings[TypingSoundsSettings.customFile] = "" }
             }
         } label: {
             // The heading.
-            Text("Your own sound", bundle: .module)
+            Text("Your own sound", bundle: .texts)
             // The file's name, or a hint.
             Text(
                 path.isEmpty
-                    ? String(localized: "A short audio file; pick “Your own sound” above to use it.", bundle: .module)
+                    ? String(localized: "A short audio file; pick “Your own sound” above to use it.", bundle: .texts)
                     : URL(fileURLWithPath: path).lastPathComponent)
         }
     }
@@ -138,31 +138,31 @@ enum TypingSoundNames {
         switch preset {
         case .typewriter:
             // Typewriter.
-            return String(localized: "Typewriter", bundle: .module)
+            return String(localized: "Typewriter", bundle: .texts)
         case .tactile:
             // Tactile.
-            return String(localized: "Tactile", bundle: .module)
+            return String(localized: "Tactile", bundle: .texts)
         case .clicky:
             // Clicky.
-            return String(localized: "Clicky", bundle: .module)
+            return String(localized: "Clicky", bundle: .texts)
         case .linear:
             // Linear.
-            return String(localized: "Linear", bundle: .module)
+            return String(localized: "Linear", bundle: .texts)
         case .softDome:
             // Soft dome.
-            return String(localized: "Soft dome", bundle: .module)
+            return String(localized: "Soft dome", bundle: .texts)
         case .wooden:
             // Wooden.
-            return String(localized: "Wooden", bundle: .module)
+            return String(localized: "Wooden", bundle: .texts)
         case .bubble:
             // Bubble.
-            return String(localized: "Bubble", bundle: .module)
+            return String(localized: "Bubble", bundle: .texts)
         case .retro:
             // Retro.
-            return String(localized: "Retro", bundle: .module)
+            return String(localized: "Retro", bundle: .texts)
         case .custom:
             // The user's file.
-            return String(localized: "Your own sound", bundle: .module)
+            return String(localized: "Your own sound", bundle: .texts)
         }
     }
 }

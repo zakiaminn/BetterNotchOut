@@ -119,9 +119,9 @@ struct NetworkTotals: View {
     static var spans: [(String, Calendar.Component)] {
         // From short to long.
         [
-            (String(localized: "Today", bundle: .module), .day),
-            (String(localized: "This month", bundle: .module), .month),
-            (String(localized: "This year", bundle: .module), .year),
+            (String(localized: "Today", bundle: .texts), .day),
+            (String(localized: "This month", bundle: .texts), .month),
+            (String(localized: "This year", bundle: .texts), .year),
         ]
     }
 
@@ -134,9 +134,9 @@ struct NetworkTotals: View {
                 // Above the spans.
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                 // Wi-Fi.
-                Text("Wi-Fi", bundle: .module)
+                Text("Wi-Fi", bundle: .texts)
                 // A cable.
-                Text("Ethernet", bundle: .module)
+                Text("Ethernet", bundle: .texts)
             }
             // Dim.
             .foregroundStyle(theme.secondary)

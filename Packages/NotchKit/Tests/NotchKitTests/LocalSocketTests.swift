@@ -40,6 +40,10 @@ import Testing
         var address = try LocalSocketServer.address(of: path)
         // The socket.
         let descriptor = socket(AF_UNIX, SOCK_STREAM, 0)
+        // Writing after the server hung up is an error, not a signal that would end the whole test run.
+        var on: Int32 = 1
+        // Set.
+        setsockopt(descriptor, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
         // Connected.
         let result = withUnsafePointer(to: &address) { pointer in
             // As the general kind of address.

@@ -152,7 +152,7 @@ struct WorldClockEmptyView: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
             // Where to add cities.
-            Text("Add cities in Settings → World Clock.", bundle: .module)
+            Text("Add cities in Settings → World Clock.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Dimmed.

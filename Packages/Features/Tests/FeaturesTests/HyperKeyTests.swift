@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context and tap center.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the remapping and typing doubles.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -103,7 +105,7 @@ struct HyperKeyTests {
             // Settings of its own.
             let context = FeatureContext(
                 featureID: HyperKeyFeature.id,
-                settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                settings: SettingsStore(defaults: MemoryDefaults()),
                 permissions: await permissions.center(knowing: [.accessibility]), tabs: TabRegistry(),
                 activities: ActivityCenter())
             // The feature.

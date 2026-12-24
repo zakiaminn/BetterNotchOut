@@ -122,7 +122,7 @@ final class SpotifyAccount {
         // No app to sign in to.
         guard let clientID = await client.clientID() else {
             // Say so.
-            lastError = String(localized: "Paste your Spotify app's client ID first.", bundle: .module)
+            lastError = String(localized: "Paste your Spotify app's client ID first.", bundle: .texts)
             // Done.
             return
         }
@@ -172,7 +172,7 @@ final class SpotifyAccount {
                 lastError = String(
                     localized:
                         "Signed in, but Spotify didn't answer. If the buttons don't appear, check that Web API is turned on for your Spotify app.",
-                    bundle: .module)
+                    bundle: .texts)
             }
         }
         // Tell the feature.
@@ -208,25 +208,25 @@ final class SpotifyAccount {
         switch error {
         case .noClientID:
             // No ID.
-            String(localized: "Paste your Spotify app's client ID first.", bundle: .module)
+            String(localized: "Paste your Spotify app's client ID first.", bundle: .texts)
         case .cancelled:
             // Closed.
-            String(localized: "Sign-in was cancelled.", bundle: .module)
+            String(localized: "Sign-in was cancelled.", bundle: .texts)
         case .stateMismatch:
             // Not ours.
-            String(localized: "Spotify's answer didn't match this sign-in. Try again.", bundle: .module)
+            String(localized: "Spotify's answer didn't match this sign-in. Try again.", bundle: .texts)
         case .refused(let reason):
             // Spotify said no.
             String(
                 localized:
                     "Spotify refused the sign-in (\(reason)). Check the client ID and that the redirect URI is added to your Spotify app.",
-                bundle: .module)
+                bundle: .texts)
         case .windowFailed:
             // No window.
-            String(localized: "The Spotify sign-in page couldn't open. Try again.", bundle: .module)
+            String(localized: "The Spotify sign-in page couldn't open. Try again.", bundle: .texts)
         case .tokenExchange(let reason):
             // The exchange failed.
-            String(localized: "Spotify didn't finish the sign-in (\(reason)). Try again.", bundle: .module)
+            String(localized: "Spotify didn't finish the sign-in (\(reason)). Try again.", bundle: .texts)
         }
     }
 }

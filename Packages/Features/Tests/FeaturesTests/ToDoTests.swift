@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the settings store and context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -35,12 +37,8 @@ struct ToDoTests {
     /// A throwaway settings store.
     /// - Parameter name: A per-test suffix.
     func makeSettings(_ name: String) -> SettingsStore {
-        // A unique suite name.
-        let suiteName = "ToDoTests.\(name).\(UUID().uuidString)"
-        // Fresh suites always exist; fall back to standard only to avoid a force unwrap.
-        let defaults = UserDefaults(suiteName: suiteName) ?? .standard
-        // Start empty.
-        defaults.removePersistentDomain(forName: suiteName)
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // Wrap it.
         return SettingsStore(defaults: defaults)
     }

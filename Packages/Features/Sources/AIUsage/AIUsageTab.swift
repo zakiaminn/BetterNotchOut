@@ -21,13 +21,13 @@ enum UsageList: String, CaseIterable, Sendable {
         // Short, for a segment.
         switch self {
         // Folders.
-        case .projects: String(localized: "Projects", bundle: .module)
+        case .projects: String(localized: "Projects", bundle: .texts)
         // Models.
-        case .models: String(localized: "Models", bundle: .module)
+        case .models: String(localized: "Models", bundle: .texts)
         // Agents.
-        case .tools: String(localized: "Agents", bundle: .module)
+        case .tools: String(localized: "Agents", bundle: .texts)
         // Companies.
-        case .accounts: String(localized: "Accounts", bundle: .module)
+        case .accounts: String(localized: "Accounts", bundle: .texts)
         }
     }
 }
@@ -55,7 +55,7 @@ struct AIUsageTab: View {
                     IslandNote(
                         Text(
                             "No coding agent has written a log on this Mac yet. Once you use Claude Code, Codex, Cursor, Copilot, Antigravity or Gemini CLI, its cost shows up here.",
-                            bundle: .module))
+                            bundle: .texts))
                 } else {
                     // Side by side.
                     HStack(alignment: .top, spacing: 18) {
@@ -71,7 +71,7 @@ struct AIUsageTab: View {
                     // Something moves.
                     ProgressView().controlSize(.small)
                     // What's going on.
-                    IslandNote(Text("Reading the logs of your coding agents…", bundle: .module))
+                    IslandNote(Text("Reading the logs of your coding agents…", bundle: .texts))
                 }
             }
         }
@@ -99,7 +99,7 @@ private struct TodayColumn: View {
                 // The number that matters.
                 VStack(alignment: .leading, spacing: 1) {
                     // What it is: a sum at list prices, not a bill.
-                    Text("Today, at API prices", bundle: .module)
+                    Text("Today, at API prices", bundle: .texts)
                         .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // Large.
                     Text(UsageText.money(summary.today))
@@ -116,7 +116,7 @@ private struct TodayColumn: View {
                         // Honest about it.
                         Text(
                             "Without \(UsageText.tokens(summary.unpricedToday)) tokens of models with no known price",
-                            bundle: .module
+                            bundle: .texts
                         )
                         .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +139,7 @@ private struct TodayColumn: View {
         // Both numbers.
         return String(
             localized: "About \(UsageText.money(forecast)) by tonight, normally \(UsageText.money(usual))",
-            bundle: .module)
+            bundle: .texts)
     }
 }
 
@@ -182,7 +182,7 @@ private struct DayBars: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(Text("Cost of the last \(days.count) days", bundle: .module))
+        .accessibilityLabel(Text("Cost of the last \(days.count) days", bundle: .texts))
         .accessibilityValue(days.map { UsageText.money($0.cost) }.joined(separator: ", "))
     }
 }
@@ -238,7 +238,7 @@ struct UsageListColumn: View {
             // The switches.
             HStack(spacing: 8) {
                 // Which list.
-                Picker(String(localized: "List", bundle: .module), selection: settings.binding(AIUsageSettings.list)) {
+                Picker(String(localized: "List", bundle: .texts), selection: settings.binding(AIUsageSettings.list)) {
                     // Each one.
                     ForEach(UsageList.allCases.filter { $0 != .accounts || !model.accounts.isEmpty }, id: \.rawValue) {
                         // By name.
@@ -250,14 +250,14 @@ struct UsageListColumn: View {
                 if list != .accounts {
                     // A small menu.
                     Picker(
-                        String(localized: "Time", bundle: .module), selection: settings.binding(AIUsageSettings.period)
+                        String(localized: "Time", bundle: .texts), selection: settings.binding(AIUsageSettings.period)
                     ) {
                         // Since midnight.
-                        Text("Today", bundle: .module).tag(UsagePeriod.today.rawValue)
+                        Text("Today", bundle: .texts).tag(UsagePeriod.today.rawValue)
                         // A week.
-                        Text("7 days", bundle: .module).tag(UsagePeriod.week.rawValue)
+                        Text("7 days", bundle: .texts).tag(UsagePeriod.week.rawValue)
                         // A month.
-                        Text("30 days", bundle: .module).tag(UsagePeriod.month.rawValue)
+                        Text("30 days", bundle: .texts).tag(UsagePeriod.month.rawValue)
                     }
                     .fixedSize()
                 }
@@ -308,7 +308,7 @@ struct UsageListColumn: View {
                 IslandNote(
                     Text(
                         "Cursor doesn't write token counts down, so its line is a low guess from the length of the text.",
-                        bundle: .module))
+                        bundle: .texts))
             }
         // Companies.
         case .accounts:
@@ -323,7 +323,7 @@ struct UsageListColumn: View {
     /// What an empty list says.
     private var empty: some View {
         // Nothing happened.
-        IslandNote(Text("Nothing used in this time.", bundle: .module))
+        IslandNote(Text("Nothing used in this time.", bundle: .texts))
     }
 
     /// The models of a line: "claude-opus-5-6 82%, claude-haiku-5-5 18%".
@@ -350,7 +350,7 @@ struct UsageListColumn: View {
             // Not known: some agents don't write it down.
             guard !folder.isEmpty else {
                 // Said so.
-                result[folder] = String(localized: "Unknown project", bundle: .module)
+                result[folder] = String(localized: "Unknown project", bundle: .texts)
                 // The next one.
                 return
             }
@@ -359,7 +359,7 @@ struct UsageListColumn: View {
                 // One up.
                 number += 1
                 // In the list's order.
-                result[folder] = String(localized: "Project \(number)", bundle: .module)
+                result[folder] = String(localized: "Project \(number)", bundle: .texts)
                 // The next one.
                 return
             }
@@ -448,7 +448,7 @@ private struct AccountRow: View {
         // Not asked yet.
         guard let report else { return "…" }
         // The key works, and that's all.
-        guard report.hasNumbers else { return String(localized: "Key works, no cost available", bundle: .module) }
+        guard report.hasNumbers else { return String(localized: "Key works, no cost available", bundle: .texts) }
         // The currency.
         let currency = report.currency
         // Whatever is known.
@@ -456,17 +456,17 @@ private struct AccountRow: View {
             // Today.
             report.today.map {
                 // With the amount.
-                String(localized: "\(UsageText.money($0, currency: currency)) today", bundle: .module)
+                String(localized: "\(UsageText.money($0, currency: currency)) today", bundle: .texts)
             },
             // This month.
             report.month.map {
                 // With the amount.
-                String(localized: "\(UsageText.money($0, currency: currency)) this month", bundle: .module)
+                String(localized: "\(UsageText.money($0, currency: currency)) this month", bundle: .texts)
             },
             // What's left.
             report.left.map {
                 // With the amount.
-                String(localized: "\(UsageText.money($0, currency: currency)) left", bundle: .module)
+                String(localized: "\(UsageText.money($0, currency: currency)) left", bundle: .texts)
             },
         ].compactMap { $0 }.joined(separator: " · ")
     }

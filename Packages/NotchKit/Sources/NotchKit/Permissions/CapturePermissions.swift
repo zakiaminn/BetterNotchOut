@@ -21,11 +21,11 @@ extension PermissionDescriptor {
     /// Screen Recording, asked for only when a capture feature is used.
     public static let screenRecording = PermissionDescriptor(
         permission: .screenRecording,
-        title: String(localized: "Screen Recording", bundle: .module),
+        title: String(localized: "Screen Recording", bundle: .texts),
         reason: String(
             localized:
                 "Lets BetterNotchOut take the screenshots and recordings you ask for, read QR codes and text from the area you pick, and show pictures of your windows when you switch between them. Nothing leaves your Mac unless you ask.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
             ?? settingsApp,
         suggestsRestartAfterGrant: true,
@@ -41,11 +41,11 @@ extension PermissionDescriptor {
     /// The camera, asked for when the mirror is first opened or Face Unlock is set up.
     public static let camera = PermissionDescriptor(
         permission: .camera,
-        title: String(localized: "Camera", bundle: .module),
+        title: String(localized: "Camera", bundle: .texts),
         reason: String(
             localized:
                 "Shows your camera in the notch while the mirror is open and, if you set up Face Unlock, looks for you when the locked Mac wakes up. The camera is off the rest of the time and nothing is recorded.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")
             ?? settingsApp,
         suggestsRestartAfterGrant: false,
@@ -63,11 +63,11 @@ extension PermissionDescriptor {
     /// The microphone, asked for when a feature that records the voice is used.
     public static let microphone = PermissionDescriptor(
         permission: .microphone,
-        title: String(localized: "Microphone", bundle: .module),
+        title: String(localized: "Microphone", bundle: .texts),
         reason: String(
             localized:
                 "Types what you dictate, adds your voice to screen recordings when you turn that on, lets the teleprompter follow your voice, and shows how loud you are in a meeting if you want. Nothing is kept except the recordings you make.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
             ?? settingsApp,
         suggestsRestartAfterGrant: false,
@@ -85,11 +85,11 @@ extension PermissionDescriptor {
     /// Speech recognition, asked for when the teleprompter is set to follow your voice.
     public static let speechRecognition = PermissionDescriptor(
         permission: .speechRecognition,
-        title: String(localized: "Speech Recognition", bundle: .module),
+        title: String(localized: "Speech Recognition", bundle: .texts),
         reason: String(
             localized:
                 "Types what you dictate and scrolls the teleprompter as you read. Speech is recognized on this Mac and never sent anywhere.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(
             string: "x-apple.systempreferences:com.apple.preference.security?Privacy_SpeechRecognition")
             ?? settingsApp,

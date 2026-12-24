@@ -32,12 +32,12 @@ final class USBDevicesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "USB Devices", bundle: .module)
+        String(localized: "USB Devices", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See what's plugged into USB, who made it and how fast it's connected.", bundle: .module)
+        String(localized: "See what's plugged into USB, who made it and how fast it's connected.", bundle: .texts)
     }
     /// How long to wait for a hub to finish announcing everything on it.
     static let settleTime: Duration = .milliseconds(700)
@@ -72,7 +72,7 @@ final class USBDevicesFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "usbDevices.card", title: String(localized: "USB", bundle: .module), systemImage: "cable.connector",
+                id: "usbDevices.card", title: String(localized: "USB", bundle: .texts), systemImage: "cable.connector",
                 order: 106, defaultSpan: .wide
             ) { [model] span in
                 // The list.
@@ -140,20 +140,20 @@ final class USBDevicesFeature: Feature {
             // The speed, when known.
             guard let megabits = device.megabits else {
                 // Only its name.
-                return String(localized: "\(device.name) connected", bundle: .module)
+                return String(localized: "\(device.name) connected", bundle: .texts)
             }
             // Both.
-            return String(localized: "\(device.name) connected at \(speed(megabits))", bundle: .module)
+            return String(localized: "\(device.name) connected at \(speed(megabits))", bundle: .texts)
         }
         // A hub or dock.
-        if added.count > 1 { return String(localized: "\(added.count) USB devices connected", bundle: .module) }
+        if added.count > 1 { return String(localized: "\(added.count) USB devices connected", bundle: .texts) }
         // One gone.
         if removed.count == 1, let device = removed.first {
             // Its name.
-            return String(localized: "\(device.name) disconnected", bundle: .module)
+            return String(localized: "\(device.name) disconnected", bundle: .texts)
         }
         // Several, or none.
-        return removed.isEmpty ? nil : String(localized: "\(removed.count) USB devices disconnected", bundle: .module)
+        return removed.isEmpty ? nil : String(localized: "\(removed.count) USB devices disconnected", bundle: .texts)
     }
 
     /// A link speed: "480 Mbps" or "10 Gbps".
@@ -163,9 +163,9 @@ final class USBDevicesFeature: Feature {
         megabits >= 1000
             ? String(
                 localized: "\((megabits / 1000).formatted(.number.precision(.fractionLength(0...1)))) Gbps",
-                bundle: .module)
+                bundle: .texts)
             : String(
-                localized: "\(megabits.formatted(.number.precision(.fractionLength(0...1)))) Mbps", bundle: .module)
+                localized: "\(megabits.formatted(.number.precision(.fractionLength(0...1)))) Mbps", bundle: .texts)
     }
 
     /// The page: the switch and the popup.
@@ -182,17 +182,17 @@ final class USBDevicesFeature: Feature {
                 context.enabledRow(),
                 // The popup.
                 SettingsRow(
-                    id: "announces", title: String(localized: "Say when something is plugged in", bundle: .module),
-                    section: String(localized: "Options", bundle: .module),
+                    id: "announces", title: String(localized: "Say when something is plugged in", bundle: .texts),
+                    section: String(localized: "Options", bundle: .texts),
                     keywords: ["popup", "connected", "unplugged", "notification"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: USBDevicesSettings.announces,
-                        title: String(localized: "Say when something is plugged in", bundle: .module),
+                        title: String(localized: "Say when something is plugged in", bundle: .texts),
                         detail: String(
                             localized: "Shows its name and speed on the island, and when it's unplugged.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }
@@ -212,7 +212,7 @@ struct USBDevicesCard: View {
         // Nothing to show.
         if model.devices.isEmpty {
             // Say so.
-            IslandNote(Text("Nothing is plugged into USB.", bundle: .module))
+            IslandNote(Text("Nothing is plugged into USB.", bundle: .texts))
         } else {
             // Under each other.
             VStack(alignment: .leading, spacing: 3) {

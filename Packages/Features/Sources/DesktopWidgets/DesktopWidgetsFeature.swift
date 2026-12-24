@@ -54,14 +54,14 @@ final class DesktopWidgetsFeature: Feature, DesktopWidgetActions {
     /// The name.
     static var displayName: String {
         // Localized.
-        String(localized: "Desktop Widgets", bundle: .module)
+        String(localized: "Desktop Widgets", bundle: .texts)
     }
     /// What it does, in a sentence.
     static var summary: String {
         // Localized.
         String(
             localized: "Clock, music, weather, calendar, batteries and photos on your desktop, in glass or solid.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The one that runs, for the settings page.
     private(set) static weak var running: DesktopWidgetsFeature?
@@ -172,8 +172,8 @@ final class DesktopWidgetsFeature: Feature, DesktopWidgetActions {
             IslandCommand(
                 id: "desktopWidgets.lock",
                 title: isLocked
-                    ? String(localized: "Unlock Desktop Widgets", bundle: .module)
-                    : String(localized: "Lock Desktop Widgets", bundle: .module),
+                    ? String(localized: "Unlock Desktop Widgets", bundle: .texts)
+                    : String(localized: "Lock Desktop Widgets", bundle: .texts),
                 systemImage: isLocked ? "lock.open" : "lock", keywords: ["desktop", "widgets", "position"]
             ) { [context] in
                 // Turned around.
@@ -233,7 +233,7 @@ final class DesktopWidgetsFeature: Feature, DesktopWidgetActions {
         // One.
         panel.allowsMultipleSelection = false
         // What it's for.
-        panel.message = String(localized: "Choose a photo, or a folder of photos", bundle: .module)
+        panel.message = String(localized: "Choose a photo, or a folder of photos", bundle: .texts)
         // To the front; this app has no Dock icon.
         NSApp.activate()
         // When the user is done.

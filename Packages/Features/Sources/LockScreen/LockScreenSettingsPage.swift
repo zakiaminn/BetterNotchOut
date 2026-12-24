@@ -9,13 +9,13 @@ extension LockSound {
         // Our own names.
         switch self {
         // Silence.
-        case .none: String(localized: "None", bundle: .module)
+        case .none: String(localized: "None", bundle: .texts)
         // The bolt.
-        case .latch: String(localized: "Latch", bundle: .module)
+        case .latch: String(localized: "Latch", bundle: .texts)
         // Down.
-        case .dusk: String(localized: "Dusk", bundle: .module)
+        case .dusk: String(localized: "Dusk", bundle: .texts)
         // Wood.
-        case .drum: String(localized: "Drum", bundle: .module)
+        case .drum: String(localized: "Drum", bundle: .texts)
         }
     }
 }
@@ -26,13 +26,13 @@ extension UnlockSound {
         // Our own names.
         switch self {
         // Silence.
-        case .none: String(localized: "None", bundle: .module)
+        case .none: String(localized: "None", bundle: .texts)
         // The bolt.
-        case .release: String(localized: "Release", bundle: .module)
+        case .release: String(localized: "Release", bundle: .texts)
         // Up.
-        case .dawn: String(localized: "Dawn", bundle: .module)
+        case .dawn: String(localized: "Dawn", bundle: .texts)
         // Glass.
-        case .ripple: String(localized: "Ripple", bundle: .module)
+        case .ripple: String(localized: "Ripple", bundle: .texts)
         }
     }
 }
@@ -46,19 +46,19 @@ extension LockScreenFeature {
         // The way onto the lock screen.
         let screenLock = context.island.screenLock
         // The headings.
-        let island = String(localized: "Island", bundle: .module)
+        let island = String(localized: "Island", bundle: .texts)
         // The second one.
-        let sounds = String(localized: "Sounds", bundle: .module)
+        let sounds = String(localized: "Sounds", bundle: .texts)
         // The titles, which are also what the search finds.
-        let pill = String(localized: "Show the pill on the lock screen", bundle: .module)
+        let pill = String(localized: "Show the pill on the lock screen", bundle: .texts)
         // The padlock.
-        let padlock = String(localized: "Padlock when locking and unlocking", bundle: .module)
+        let padlock = String(localized: "Padlock when locking and unlocking", bundle: .texts)
         // Locking.
-        let lock = String(localized: "Locking", bundle: .module)
+        let lock = String(localized: "Locking", bundle: .texts)
         // Unlocking.
-        let unlock = String(localized: "Unlocking", bundle: .module)
+        let unlock = String(localized: "Unlocking", bundle: .texts)
         // Both.
-        let volume = String(localized: "Volume", bundle: .module)
+        let volume = String(localized: "Volume", bundle: .texts)
         // Plays a sound as soon as it's chosen.
         let preview = SystemLockSoundPlayer()
         // The page.
@@ -79,7 +79,7 @@ extension LockScreenFeature {
                         detail: String(
                             localized:
                                 "And over the screen saver. Only music, timers and the padlock are shown there, and it can't be opened.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The padlock.
                 SettingsRow(id: "padlock", title: padlock, section: island, keywords: ["animation"]) {

@@ -21,12 +21,12 @@ final class BannerPositionFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Banner Position", bundle: .module)
+        String(localized: "Banner Position", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Moves the macOS notification banners to another corner or edge.", bundle: .module)
+        String(localized: "Moves the macOS notification banners to another corner or edge.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -120,7 +120,7 @@ final class BannerPositionFeature: Feature {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The heading.
-        let place = String(localized: "Place", bundle: .module)
+        let place = String(localized: "Place", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName,
@@ -136,7 +136,7 @@ final class BannerPositionFeature: Feature {
                 ) { BannerPlacePicker(settings: context.settings) },
             ]
                 + context.permissionRows(
-                    [.accessibility], section: String(localized: "Permission", bundle: .module)))
+                    [.accessibility], section: String(localized: "Permission", bundle: .texts)))
     }
 }
 
@@ -171,7 +171,7 @@ struct BannerPlacePicker: View {
             .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.5)))
             // What it's for.
             Text(
-                "Only while the macOS banners show. Notifications on the island are not affected.", bundle: .module
+                "Only while the macOS banners show. Notifications on the island are not affected.", bundle: .texts
             )
             // Small and dim.
             .font(.caption).foregroundStyle(.secondary)
@@ -219,21 +219,21 @@ struct BannerPlacePicker: View {
         // Each one.
         switch place {
         // The top row.
-        case .topLeft: String(localized: "Top left", bundle: .module)
+        case .topLeft: String(localized: "Top left", bundle: .texts)
         // Centered.
-        case .topCenter: String(localized: "Top center", bundle: .module)
+        case .topCenter: String(localized: "Top center", bundle: .texts)
         // macOS's own.
-        case .topRight: String(localized: "Top right", bundle: .module)
+        case .topRight: String(localized: "Top right", bundle: .texts)
         // The sides.
-        case .left: String(localized: "Left edge", bundle: .module)
+        case .left: String(localized: "Left edge", bundle: .texts)
         // The other side.
-        case .right: String(localized: "Right edge", bundle: .module)
+        case .right: String(localized: "Right edge", bundle: .texts)
         // The bottom row.
-        case .bottomLeft: String(localized: "Bottom left", bundle: .module)
+        case .bottomLeft: String(localized: "Bottom left", bundle: .texts)
         // Centered.
-        case .bottomCenter: String(localized: "Bottom center", bundle: .module)
+        case .bottomCenter: String(localized: "Bottom center", bundle: .texts)
         // The last corner.
-        case .bottomRight: String(localized: "Bottom right", bundle: .module)
+        case .bottomRight: String(localized: "Bottom right", bundle: .texts)
         }
     }
 }

@@ -145,7 +145,7 @@ struct AirPodsAdvert: Equatable, Sendable {
         // Right.
         if let right { parts.append("R \(right)%") }
         // Case.
-        if let caseLevel { parts.append(String(localized: "Case \(caseLevel)%", bundle: .module)) }
+        if let caseLevel { parts.append(String(localized: "Case \(caseLevel)%", bundle: .texts)) }
         // Joined.
         return parts.joined(separator: " · ")
     }

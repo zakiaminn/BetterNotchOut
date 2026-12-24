@@ -17,6 +17,29 @@
 			<string>Viewer</string>
 		</dict>
 	</array>
+	<!-- Updates (APP-07): where the list of versions is, and the key it's signed with. Sparkle reads these from the app; the app itself never asks the network (docs/adr/0012). -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/zakiaminn/BetterNotchOut/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>$(BNO_SPARKLE_PUBLIC_KEY)</string>
+	<!-- The app decides when to look, so Sparkle neither asks nor plans anything. -->
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<!-- Installing without asking is a switch in Settings. -->
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
+	<!-- Nothing is unpacked before its signature was checked. -->
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<!-- The list of versions has to be signed too, so nobody else can put words or links into it. -->
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<!-- And without a time after which an unsigned list would do. -->
+	<key>SUSignedFeedFailureExpirationInterval</key>
+	<integer>0</integer>
+	<!-- The list names the app it's for, so a build from source never turns into a release. -->
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
 	<!-- Why the app asks for System Audio Recording (the live visualizer, MUS-07). -->
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>BetterNotchOut listens to what your Mac plays to move the bars beside the notch. Nothing is recorded or kept.</string>

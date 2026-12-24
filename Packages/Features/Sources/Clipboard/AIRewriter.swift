@@ -29,13 +29,13 @@ enum RewriteStyle: String, CaseIterable, Sendable, Identifiable {
         // Per style.
         switch self {
         // Proofread.
-        case .proofread: return String(localized: "Proofread", bundle: .module)
+        case .proofread: return String(localized: "Proofread", bundle: .texts)
         // Friendly.
-        case .friendly: return String(localized: "Make Friendlier", bundle: .module)
+        case .friendly: return String(localized: "Make Friendlier", bundle: .texts)
         // Professional.
-        case .professional: return String(localized: "Make Professional", bundle: .module)
+        case .professional: return String(localized: "Make Professional", bundle: .texts)
         // Concise.
-        case .concise: return String(localized: "Make Shorter", bundle: .module)
+        case .concise: return String(localized: "Make Shorter", bundle: .texts)
         }
     }
 

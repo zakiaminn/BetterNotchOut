@@ -27,12 +27,12 @@ final class QuietPopupsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Quiet Popups", bundle: .module)
+        String(localized: "Quiet Popups", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Holds popups that can wait while a Focus is on.", bundle: .module)
+        String(localized: "Holds popups that can wait while a Focus is on.", bundle: .texts)
     }
     /// How many held popups are remembered; the oldest go first.
     static let limit = 20
@@ -125,7 +125,7 @@ final class QuietPopupsFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: "moon.zzz.fill",
-                title: String(localized: "\(popups.count) alerts during your Focus", bundle: .module), duration: 8,
+                title: String(localized: "\(popups.count) alerts during your Focus", bundle: .texts), duration: 8,
                 card: card))
     }
 
@@ -133,9 +133,9 @@ final class QuietPopupsFeature: Feature {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The heading.
-        let after = String(localized: "Afterwards", bundle: .module)
+        let after = String(localized: "Afterwards", bundle: .texts)
         // The row's name.
-        let title = String(localized: "Say what was held when the Focus ends", bundle: .module)
+        let title = String(localized: "Say what was held when the Focus ends", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "moon.zzz",
@@ -150,11 +150,11 @@ final class QuietPopupsFeature: Feature {
                         settings: context.settings, key: QuietPopupsSettings.summary, title: title,
                         detail: String(
                             localized: "Calls, timers, warnings and volume or brightness levels always show.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ]
                 + context.permissionRows(
-                    [.fullDiskAccess], section: String(localized: "Permission", bundle: .module)))
+                    [.fullDiskAccess], section: String(localized: "Permission", bundle: .texts)))
     }
 }
 
@@ -180,7 +180,7 @@ struct QuietSummaryView: View {
         // A column.
         VStack(alignment: .leading, spacing: 4) {
             // What this is.
-            Text("While your Focus was on", bundle: .module)
+            Text("While your Focus was on", bundle: .texts)
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             // The newest few.

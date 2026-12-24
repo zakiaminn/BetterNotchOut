@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context, the tap and popups.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the hardware doubles.
 import SystemBridge
 // Swift Testing.
@@ -76,7 +78,7 @@ struct HUDsTests {
         // The context.
         let context = FeatureContext(
             featureID: HUDsFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center())
         // Sounds on, so they can be counted.
         context.settings[HUDSettings.sounds] = true

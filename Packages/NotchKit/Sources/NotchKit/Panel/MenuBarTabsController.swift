@@ -172,7 +172,7 @@ public final class MenuBarTabsController: NSObject {
         let menu = NSMenu()
         // Move it back.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Move Back to Island", bundle: .module)) { [services] in
+            ClosureMenuItem(title: String(localized: "Move Back to Island", bundle: .texts)) { [services] in
                 // Save; the item disappears on the next sync.
                 services.setInMenuBar(tabID, false)
             })

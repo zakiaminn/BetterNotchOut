@@ -317,9 +317,9 @@ struct LocalAPITests {
 
     /// Bursts, guesses, endless lines and silent or many connections are cut off.
     @Test func limitsUse() async throws {
-        // Tight.
+        // Tight, except for the time: on a busy Mac everything below can take a while.
         let limits = LocalAPIServer.Limits(
-            line: 400, connections: 2, silence: .seconds(2), requests: (3, 0.01), wrongTokens: (2, 0.01))
+            line: 400, connections: 2, silence: .seconds(60), requests: (3, 0.01), wrongTokens: (2, 0.01))
         // Started.
         let rig = try await makeRig(limits: limits)
         // Listening.
@@ -345,9 +345,7 @@ struct LocalAPITests {
         #expect(await rig.harness.eventually { await rig.feature.server?.connectionCount == 2 })
         // The third is dropped.
         #expect(await ask(Self.request(#""command":"status""#), port: port) == [""])
-        // The silent ones are closed after a while.
-        #expect(await Task.detached { silent.map { $0?.line() } }.value == ["", ""])
-        // Closed here too.
+        // They leave.
         for client in silent { client?.hangUp() }
         // Then there's room again.
         #expect(
@@ -355,6 +353,18 @@ struct LocalAPITests {
                 // Answered, if only with "too many".
                 await ask(Self.request(#""command":"status""#), port: port).first??.contains("too many") == true
             })
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// A connection that says nothing is closed after a while.
+    @Test func closesSilentConnections() async throws {
+        // A short while.
+        let rig = try await makeRig(limits: LocalAPIServer.Limits(silence: .milliseconds(200)))
+        // Listening.
+        let port = try #require(rig.port)
+        // The server hangs up, without a word.
+        #expect(await Task.detached { Client(port: port)?.line() }.value == "")
         // Stopped.
         await rig.feature.stop()
     }

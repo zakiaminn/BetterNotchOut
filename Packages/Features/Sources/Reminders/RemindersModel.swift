@@ -131,7 +131,7 @@ final class RemindersModel {
         // The chosen one, then the default one, then the source's own word for it.
         destinations.first { $0.id == destinationID }?.name ?? destinations.first(where: \.isDefault)?.name
             ?? (source == .todoist
-                ? String(localized: "Inbox", bundle: .module) : String(localized: "Default list", bundle: .module))
+                ? String(localized: "Inbox", bundle: .texts) : String(localized: "Default list", bundle: .texts))
     }
 
     /// Picks where new tasks go.

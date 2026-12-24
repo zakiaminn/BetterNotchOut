@@ -271,14 +271,14 @@ final class NotchPanelController {
         if !services.settings[AppearanceSettings.notificationsOnly] {
             // Open the island.
             menu.addItem(
-                ClosureMenuItem(title: String(localized: "Open Island", bundle: .module)) { [weak island] in
+                ClosureMenuItem(title: String(localized: "Open Island", bundle: .texts)) { [weak island] in
                     // Same as the shortcut.
                     island?.send(.open)
                 })
         }
         // Settings, on the Appearance page.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Settings…", bundle: .module)) { [services] in
+            ClosureMenuItem(title: String(localized: "Settings…", bundle: .texts)) { [services] in
                 // Open the window.
                 services.actions.openSettings(CorePageID.appearance)
             })
@@ -286,7 +286,7 @@ final class NotchPanelController {
         menu.addItem(.separator())
         // Hide every island until the shortcut or the menu bar shows them again.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Hide Island", bundle: .module)) { [services] in
+            ClosureMenuItem(title: String(localized: "Hide Island", bundle: .texts)) { [services] in
                 // Hide.
                 services.actions.toggleHidden()
             })

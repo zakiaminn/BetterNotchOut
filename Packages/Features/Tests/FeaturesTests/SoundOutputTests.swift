@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the audio double.
 import SystemBridge
 // Swift Testing.
@@ -32,7 +34,7 @@ struct SoundOutputTests {
         // The context.
         let context = FeatureContext(
             featureID: SoundOutputFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: tabs)
         // The feature.
         let feature = SoundOutputFeature(context: context, audio: audio)

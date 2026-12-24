@@ -14,12 +14,12 @@ final class TranslateFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Translate", bundle: .module)
+        String(localized: "Translate", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Translates text on this Mac, without sending it anywhere. Needs macOS 15.", bundle: .module)
+        String(localized: "Translates text on this Mac, without sending it anywhere. Needs macOS 15.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -44,7 +44,7 @@ final class TranslateFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Translate", bundle: .module), systemImage: "character.bubble",
+                id: Self.tabID, title: String(localized: "Translate", bundle: .texts), systemImage: "character.bubble",
                 order: 64, preferredHeight: 150
             ) { [model] in
                 // The translator, or why it isn't available.

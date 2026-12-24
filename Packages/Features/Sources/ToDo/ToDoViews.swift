@@ -21,7 +21,7 @@ struct ToDoTabView: View {
                 // Where new lines are typed.
                 TextField(text: $model.draft) {
                     // Placeholder.
-                    Text("Add a to-do", bundle: .module)
+                    Text("Add a to-do", bundle: .texts)
                 }
                 // No bezel on the dark island.
                 .textFieldStyle(.plain)
@@ -34,7 +34,7 @@ struct ToDoTabView: View {
                 }
                 // The add button.
                 ToDoIconButton(
-                    systemImage: "plus.circle.fill", label: String(localized: "Add", bundle: .module)
+                    systemImage: "plus.circle.fill", label: String(localized: "Add", bundle: .texts)
                 ) {
                     // Add the line.
                     model.addDraft()
@@ -47,7 +47,7 @@ struct ToDoTabView: View {
             // The list, or a note when it's empty.
             if model.list.items.isEmpty {
                 // Nothing yet.
-                Text("Nothing to do. Type above and press Return.", bundle: .module)
+                Text("Nothing to do. Type above and press Return.", bundle: .texts)
                     // Caption size.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -121,7 +121,7 @@ struct ToDoCardView: View {
             // Title and open count.
             HStack {
                 // The name.
-                Text("To-Do", bundle: .module)
+                Text("To-Do", bundle: .texts)
                     // Emphasized.
                     .font(theme.font(.caption).weight(.semibold))
                 // Push the count right.
@@ -138,7 +138,7 @@ struct ToDoCardView: View {
             // The lines, or a note.
             if model.list.items.isEmpty {
                 // Nothing yet.
-                Text("Nothing to do.", bundle: .module)
+                Text("Nothing to do.", bundle: .texts)
                     // Caption size.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -185,8 +185,8 @@ struct ToDoRow: View {
             ToDoIconButton(
                 systemImage: item.isDone ? "checkmark.circle.fill" : "circle",
                 label: item.isDone
-                    ? String(localized: "Mark as not done", bundle: .module)
-                    : String(localized: "Mark as done", bundle: .module),
+                    ? String(localized: "Mark as not done", bundle: .texts)
+                    : String(localized: "Mark as done", bundle: .texts),
                 tint: item.isDone ? theme.accent : theme.secondary,
                 action: toggle)
             // The title.
@@ -205,7 +205,7 @@ struct ToDoRow: View {
             if let delete {
                 // A small cross.
                 ToDoIconButton(
-                    systemImage: "xmark", label: String(localized: "Delete", bundle: .module), tint: theme.secondary,
+                    systemImage: "xmark", label: String(localized: "Delete", bundle: .texts), tint: theme.secondary,
                     size: 10, action: delete)
             }
         }

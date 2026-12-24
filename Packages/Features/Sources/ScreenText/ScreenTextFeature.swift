@@ -122,13 +122,13 @@ final class ScreenTextFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Screen Text", bundle: .module)
+        String(localized: "Screen Text", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
-            localized: "Copy text or codes from anywhere on screen, and ask Claude about what you see.", bundle: .module
+            localized: "Copy text or codes from anywhere on screen, and ask Claude about what you see.", bundle: .texts
         )
     }
     /// Copies the text in an area.
@@ -180,7 +180,7 @@ final class ScreenTextFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Text", bundle: .module), systemImage: "text.viewfinder",
+                id: Self.tabID, title: String(localized: "Text", bundle: .texts), systemImage: "text.viewfinder",
                 preferredHeight: 230
             ) {
                 [model, weak self] in
@@ -246,7 +246,7 @@ final class ScreenTextFeature: Feature {
             fail(
                 String(
                     localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }
@@ -305,7 +305,7 @@ final class ScreenTextFeature: Feature {
             // Said.
             context.showPopup(
                 IslandPopup(
-                    systemImage: "text.viewfinder", title: String(localized: "No text found", bundle: .module),
+                    systemImage: "text.viewfinder", title: String(localized: "No text found", bundle: .texts),
                     duration: 2))
             // Done.
             return
@@ -320,7 +320,7 @@ final class ScreenTextFeature: Feature {
         // Said.
         context.showPopup(
             IslandPopup(
-                systemImage: "doc.on.clipboard", title: String(localized: "Text copied", bundle: .module), duration: 2))
+                systemImage: "doc.on.clipboard", title: String(localized: "Text copied", bundle: .texts), duration: 2))
     }
 
     /// Finds codes in a picture, copies the first, and offers links in the tab (never opened unasked).
@@ -334,7 +334,7 @@ final class ScreenTextFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "qrcode.viewfinder",
-                    title: String(localized: "No code found on this screen", bundle: .module), duration: 2))
+                    title: String(localized: "No code found on this screen", bundle: .texts), duration: 2))
             // Done.
             return
         }
@@ -355,7 +355,7 @@ final class ScreenTextFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "qrcode",
-                    title: copied ? String(localized: "Code copied", bundle: .module) : first.payload,
+                    title: copied ? String(localized: "Code copied", bundle: .texts) : first.payload,
                     duration: 2))
         }
     }
@@ -404,7 +404,7 @@ final class ScreenTextFeature: Feature {
             model.hasKey = false
             // Said.
             model.problem = String(
-                localized: "Add your Anthropic API key in Settings → Screen Text to ask Claude.", bundle: .module)
+                localized: "Add your Anthropic API key in Settings → Screen Text to ask Claude.", bundle: .texts)
             // Done.
             return
         }
@@ -477,18 +477,18 @@ final class ScreenTextFeature: Feature {
             case .notAllowed:
                 return String(
                     localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                    bundle: .module)
+                    bundle: .texts)
             // Off screen.
-            case .nothingToCapture: return String(localized: "There was nothing to capture there.", bundle: .module)
+            case .nothingToCapture: return String(localized: "There was nothing to capture there.", bundle: .texts)
             // Anything else.
             case .failed(let reason):
-                return String(localized: "The picture couldn't be taken: \(reason)", bundle: .module)
+                return String(localized: "The picture couldn't be taken: \(reason)", bundle: .texts)
             }
         }
         // Vision errors.
         if case ScreenTextReader.Failure.vision(let reason) = error {
             // Said.
-            return String(localized: "The text couldn't be read: \(reason)", bundle: .module)
+            return String(localized: "The text couldn't be read: \(reason)", bundle: .texts)
         }
         // Claude errors.
         if let error = error as? ClaudeError { return error.message(page: Self.displayName) }

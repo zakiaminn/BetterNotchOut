@@ -4,6 +4,8 @@ import AVFoundation
 import Foundation
 // NotchKit provides the feature context and the event tap.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 
@@ -91,7 +93,7 @@ struct TypingSoundsTests {
         // Nothing else playing.
         let audio = FakeAudio()
         // Settings of its own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: TypingSoundsFeature.id, settings: settings, permissions: PermissionsCenter(),
@@ -137,7 +139,7 @@ struct TypingSoundsTests {
         // The parts.
         let clicker = RecordingClicker()
         // Settings of its own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // The context.
         let context = FeatureContext(
             featureID: TypingSoundsFeature.id, settings: settings, permissions: PermissionsCenter(),

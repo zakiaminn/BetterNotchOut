@@ -83,13 +83,13 @@ final class CursorEffectsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Cursor Effects", bundle: .module)
+        String(localized: "Cursor Effects", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
-            localized: "Click ripples, a halo, a trail and a spotlight to show where you're pointing.", bundle: .module)
+            localized: "Click ripples, a halo, a trail and a spotlight to show where you're pointing.", bundle: .texts)
     }
     /// Turns the effects on or off.
     static let toggleShortcut = FeatureShortcut(id, "toggleCursorEffects")
@@ -150,7 +150,7 @@ final class CursorEffectsFeature: Feature {
         // On or off from the header.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "cursorEffects.toggle", title: String(localized: "Cursor Effects", bundle: .module),
+                id: "cursorEffects.toggle", title: String(localized: "Cursor Effects", bundle: .texts),
                 systemImage: "cursorarrow.rays", activeSystemImage: "cursorarrow.motionlines",
                 isActive: { [model] _ in model.isOn }
             ) { [weak self] _ in self?.toggle() })

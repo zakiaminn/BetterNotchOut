@@ -13,12 +13,12 @@ final class CalculatorFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Calculator", bundle: .module)
+        String(localized: "Calculator", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A calculator tab with percentages, functions and a history.", bundle: .module)
+        String(localized: "A calculator tab with percentages, functions and a history.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -50,7 +50,7 @@ final class CalculatorFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Calculator", bundle: .module),
+                id: Self.tabID, title: String(localized: "Calculator", bundle: .texts),
                 systemImage: "plus.forwardslash.minus", order: 60, preferredHeight: 170
             ) { [model] in
                 // The field and history.

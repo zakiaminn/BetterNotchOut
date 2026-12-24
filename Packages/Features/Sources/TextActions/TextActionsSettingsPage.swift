@@ -10,17 +10,17 @@ extension TextActionsFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // When it shows.
-        let showing = String(localized: "Showing", bundle: .module)
+        let showing = String(localized: "Showing", bundle: .texts)
         // What's on it.
-        let actions = String(localized: "Actions", bundle: .module)
+        let actions = String(localized: "Actions", bundle: .texts)
         // Row titles.
-        let appears = String(localized: "Appear after selecting text", bundle: .module)
+        let appears = String(localized: "Appear after selecting text", bundle: .texts)
         // The shortcut.
-        let show = String(localized: "Show for the selected text", bundle: .module)
+        let show = String(localized: "Show for the selected text", bundle: .texts)
         // Where not.
-        let ignored = String(localized: "Never appear in", bundle: .module)
+        let ignored = String(localized: "Never appear in", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "character.cursor.ibeam",
@@ -34,7 +34,7 @@ extension TextActionsFeature {
                         detail: String(
                             localized:
                                 "The text stays on this Mac until you pick Search. Password fields are never read.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The shortcut.
                 SettingsRow(id: "show", title: show, section: showing, keywords: ["shortcut", "selection"]) {

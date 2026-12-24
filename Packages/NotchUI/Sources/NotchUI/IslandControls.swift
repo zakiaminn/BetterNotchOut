@@ -286,6 +286,14 @@ extension View {
         modifier(VisibleWork(interval: interval, work: work))
     }
 
+    /// Keeps left on the left, also in languages that are read from the right: for playback controls, which look the
+    /// same everywhere, and for pictures of the screen. SwiftUI would mirror what's drawn, but not where the
+    /// pointer is.
+    public func keepsLeftOnLeft() -> some View {
+        // For everything inside.
+        environment(\.layoutDirection, .leftToRight)
+    }
+
     /// How a feature's tab sits in the island: from the top, away from the sides.
     public func islandTabLayout() -> some View {
         // Away from the sides.

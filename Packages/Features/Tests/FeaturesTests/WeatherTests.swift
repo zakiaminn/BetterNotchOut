@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides FixtureFetcher, the context and the registries.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides OSAllocatedUnfairLock, to count requests from any thread.
@@ -395,10 +397,8 @@ struct WeatherTests {
     /// The running feature sends nothing until the card shows with a place set, fetches once,
     /// then waits 30 minutes; a new place starts over.
     @Test func featureFetchesOnlyWhenVisible() async throws {
-        // A throwaway defaults domain.
-        let suite = "WeatherTests.\(UUID().uuidString)"
         // Fresh settings.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Where cards go.
         let cards = HomeCardRegistry()
         // The feature's context.
@@ -447,8 +447,6 @@ struct WeatherTests {
         await feature.stop()
         // Nothing left behind.
         #expect(context.resources.isEmpty)
-        // Clean up the defaults domain.
-        UserDefaults.standard.removePersistentDomain(forName: suite)
     }
 
     /// Waits until the model isn't loading, up to two seconds.

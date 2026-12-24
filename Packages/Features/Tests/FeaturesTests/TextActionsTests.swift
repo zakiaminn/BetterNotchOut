@@ -1,7 +1,11 @@
+// AppKit names the notification about apps in front.
+import AppKit
 // Foundation provides UserDefaults.
 import Foundation
 // NotchKit provides the context and tap center.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the selection double.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -125,6 +129,8 @@ struct TextActionsTests {
             SelectedText(text: " hello world\n", frame: CGRect(x: 350, y: 350, width: 100, height: 20)))
         /// The tap.
         let tap = EventTapCenter.detached()
+        /// Tells about other apps; the real one would close the bar whenever somebody uses the Mac meanwhile.
+        let workspace = NotificationCenter()
         /// Opened pages.
         var opened: [URL] = []
         /// Copied text.
@@ -133,6 +139,20 @@ struct TextActionsTests {
         var quiet: TimeInterval = 1000
         /// Whether the pointer is on one of our windows.
         var isOurs = false
+
+        /// Waits until something is true.
+        func eventually(_ condition: () -> Bool) async -> Bool {
+            // Counted in looks, so a busy Mac gets more time.
+            for _ in 0..<1000 {
+                // It is.
+                if condition() { return true }
+                // Everybody else first.
+                try? await Task.sleep(for: .milliseconds(10))
+            }
+            // It never was.
+            return false
+        }
+
         /// The permissions.
         let permissions = TestPermissions(granted: [.accessibility])
         /// Popups.
@@ -144,7 +164,7 @@ struct TextActionsTests {
             // Settings of its own.
             let context = FeatureContext(
                 featureID: TextActionsFeature.id,
-                settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+                settings: SettingsStore(defaults: MemoryDefaults()),
                 permissions: await permissions.center(knowing: [.accessibility]), tabs: TabRegistry(),
                 activities: popups.center())
             // The feature.
@@ -155,7 +175,7 @@ struct TextActionsTests {
                     frontApp: { OtherApp(processID: 42, name: "Notes", bundleID: "com.example.notes", path: nil) },
                     isOurs: { [unowned self] _ in isOurs }, pointer: { .zero }, quiet: { [unowned self] in quiet },
                     open: { [unowned self] in opened.append($0) }, copy: { [unowned self] in copied.append($0) },
-                    settleDelay: .zero, lifetime: lifetime))
+                    settleDelay: .zero, lifetime: lifetime, workspace: workspace))
             // Started.
             try await feature.start()
             // Ready.
@@ -261,12 +281,12 @@ struct TextActionsTests {
         await feature.stop()
     }
 
-    /// Clicking elsewhere, typing or leaving it alone closes the bar.
+    /// Clicking elsewhere, typing or going to another app closes the bar.
     @Test func closes() async throws {
         // Everything.
         let setup = Setup()
-        // Started, with a short life.
-        let (feature, _) = try await setup.start(lifetime: .milliseconds(300))
+        // Started; it wouldn't close by itself for a minute.
+        let (feature, _) = try await setup.start()
         // Shown.
         await setup.drag(feature)
         // Pressed on the bar itself.
@@ -291,6 +311,34 @@ struct TextActionsTests {
         await setup.drag(feature)
         // Shown.
         #expect(setup.bar.frame != nil)
+        // Another app comes to the front.
+        setup.workspace.post(name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        // Gone.
+        #expect(await setup.eventually { setup.bar.frame == nil })
+        // Again.
+        await setup.drag(feature)
+        // Shown.
+        #expect(setup.bar.frame != nil)
+        // Somebody types.
+        setup.quiet = 0
+        // Noticed.
+        await feature.fading?.value
+        // Gone.
+        #expect(setup.bar.frame == nil)
+        // Stopped.
+        await feature.stop()
+    }
+
+    /// Left alone, the bar goes away by itself.
+    @Test func fades() async throws {
+        // Everything.
+        let setup = Setup()
+        // Started, with a short life.
+        let (feature, _) = try await setup.start(lifetime: .milliseconds(1))
+        // Shown.
+        await setup.drag(feature)
+        // Once; on a busy Mac it may be gone already.
+        #expect(setup.bar.shows == 1)
         // Left alone.
         await feature.fading?.value
         // Gone.

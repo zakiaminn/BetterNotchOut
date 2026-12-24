@@ -70,12 +70,12 @@ final class ColorPickerFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Color Picker", bundle: .module)
+        String(localized: "Color Picker", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Pick any color on screen and copy it as hex, CSS or code.", bundle: .module)
+        String(localized: "Pick any color on screen and copy it as hex, CSS or code.", bundle: .texts)
     }
     /// Starts picking.
     static let pickShortcut = FeatureShortcut(id, "pickColor")
@@ -114,7 +114,7 @@ final class ColorPickerFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "colorPicker", title: String(localized: "Colors", bundle: .module),
+                id: "colorPicker", title: String(localized: "Colors", bundle: .texts),
                 systemImage: "eyedropper.halffull", preferredHeight: 150
             ) {
                 [model, settings = context.settings, weak self] in
@@ -188,7 +188,7 @@ final class ColorPickerFeature: Feature {
         // Said.
         context.showPopup(
             IslandPopup(
-                systemImage: "eyedropper", title: String(localized: "\(text) copied", bundle: .module), duration: 2))
+                systemImage: "eyedropper", title: String(localized: "\(text) copied", bundle: .texts), duration: 2))
     }
 
     /// Forgets the recent colors.

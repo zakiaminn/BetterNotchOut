@@ -42,13 +42,13 @@ final class AppUpdatesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "App Updates", bundle: .module)
+        String(localized: "App Updates", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
-            localized: "See updates from the App Store, apps' own updaters and Homebrew in one list.", bundle: .module)
+            localized: "See updates from the App Store, apps' own updaters and Homebrew in one list.", bundle: .texts)
     }
     /// The tab's ID.
     static let tabID = "appUpdates"
@@ -89,7 +89,7 @@ final class AppUpdatesFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Updates", bundle: .module),
+                id: Self.tabID, title: String(localized: "Updates", bundle: .texts),
                 systemImage: "arrow.down.app", order: 80, preferredHeight: 220
             ) { [weak self, model] in
                 // The list.
@@ -102,7 +102,7 @@ final class AppUpdatesFeature: Feature {
             // One command.
             [
                 IslandCommand(
-                    id: "appUpdates.check", title: String(localized: "Check for App Updates", bundle: .module),
+                    id: "appUpdates.check", title: String(localized: "Check for App Updates", bundle: .texts),
                     systemImage: "arrow.down.app", keywords: ["update", "upgrade", "sparkle", "app store"]
                 ) {
                     // Look.
@@ -168,8 +168,8 @@ final class AppUpdatesFeature: Feature {
                 IslandPopup(
                     systemImage: "arrow.down.app",
                     title: count == 1
-                        ? String(localized: "1 app update", bundle: .module)
-                        : String(localized: "\(count) app updates", bundle: .module), duration: 4,
+                        ? String(localized: "1 app update", bundle: .texts)
+                        : String(localized: "\(count) app updates", bundle: .texts), duration: 4,
                     alert: .updates))
         }
     }
@@ -244,7 +244,7 @@ final class AppUpdatesFeature: Feature {
             } catch BrewFailure.needsTerminal(let command) {
                 // Only a terminal can ask for the password.
                 self?.model.problems[update.id] = String(
-                    localized: "Asks for your password. Run “\(command)” in Terminal.", bundle: .module)
+                    localized: "Asks for your password. Run “\(command)” in Terminal.", bundle: .texts)
             } catch BrewFailure.said(let reason) {
                 // Homebrew's own words.
                 self?.model.problems[update.id] = reason
@@ -271,18 +271,18 @@ final class AppUpdatesFeature: Feature {
                 context.enabledRow(),
                 // Daily checks.
                 SettingsRow(
-                    id: "checksDaily", title: String(localized: "Check every day", bundle: .module),
-                    section: String(localized: "Options", bundle: .module),
+                    id: "checksDaily", title: String(localized: "Check every day", bundle: .texts),
+                    section: String(localized: "Options", bundle: .texts),
                     keywords: ["daily", "automatic", "background"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: AppUpdatesSettings.checksDaily,
-                        title: String(localized: "Check every day", bundle: .module),
+                        title: String(localized: "Check every day", bundle: .texts),
                         detail: String(
                             localized:
                                 "Otherwise it checks when you open the tab. Checking asks Apple about your App Store apps, each other app's own update feed, and Homebrew.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

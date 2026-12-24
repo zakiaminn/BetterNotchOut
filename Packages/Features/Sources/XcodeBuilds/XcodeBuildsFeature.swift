@@ -24,14 +24,14 @@ final class XcodeBuildsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.
-        String(localized: "Xcode Builds", bundle: .module)
+        String(localized: "Xcode Builds", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // What it does.
         String(
             localized: "A clock in the island while Xcode builds, then the number of errors and warnings.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The activity's ID.
@@ -248,19 +248,19 @@ final class XcodeBuildsFeature: Feature {
             // One, or more.
             parts.append(
                 result.errors == 1
-                    ? String(localized: "1 error", bundle: .module)
-                    : String(localized: "\(result.errors) errors", bundle: .module))
+                    ? String(localized: "1 error", bundle: .texts)
+                    : String(localized: "\(result.errors) errors", bundle: .texts))
         }
         // With their number.
         if result.warnings > 0 {
             // One, or more.
             parts.append(
                 result.warnings == 1
-                    ? String(localized: "1 warning", bundle: .module)
-                    : String(localized: "\(result.warnings) warnings", bundle: .module))
+                    ? String(localized: "1 warning", bundle: .texts)
+                    : String(localized: "\(result.warnings) warnings", bundle: .texts))
         }
         // Stopped, or failed without a number.
-        if !result.isSuccess, result.errors == 0 { parts.append(String(localized: "failed", bundle: .module)) }
+        if !result.isSuccess, result.errors == 0 { parts.append(String(localized: "failed", bundle: .texts)) }
         // How long it took, if there's nothing worse to say.
         if result.isSuccess {
             // Rounded.
@@ -312,7 +312,7 @@ struct BuildDetails: View {
     /// One line.
     var body: some View {
         // What's being built.
-        Text("Building \(name)", bundle: .module).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1)
+        Text("Building \(name)", bundle: .texts).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.horizontal, 18)
     }
 }
@@ -325,7 +325,7 @@ extension XcodeBuildsFeature {
         // The settings.
         let settings = context.settings
         // How it works.
-        let how = String(localized: "How it works", bundle: .module)
+        let how = String(localized: "How it works", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "hammer",
@@ -335,21 +335,21 @@ extension XcodeBuildsFeature {
                 context.enabledRow(),
                 // Good news.
                 SettingsRow(
-                    id: "announcesSuccess", title: String(localized: "Say when a build worked", bundle: .module),
+                    id: "announcesSuccess", title: String(localized: "Say when a build worked", bundle: .texts),
                     keywords: ["popup", "success", "result", "warnings"]
                 ) {
                     // Its switch.
                     SettingToggleRow(
                         settings: settings, key: XcodeBuildsSettings.announcesSuccess,
-                        title: String(localized: "Say when a build worked", bundle: .module),
-                        detail: String(localized: "Builds that failed are always announced.", bundle: .module))
+                        title: String(localized: "Say when a build worked", bundle: .texts),
+                        detail: String(localized: "Builds that failed are always announced.", bundle: .texts))
                 },
                 // How it works.
                 SettingsRow(id: "how", title: how, section: how, keywords: ["deriveddata", "xcodebuild", "logs"]) {
                     // In words.
                     Text(
                         "It reads the notes Xcode leaves in its DerivedData folder and changes nothing there. Projects that build in a folder of their own aren't seen. For xcodebuild in a terminal, use Long Commands.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 },

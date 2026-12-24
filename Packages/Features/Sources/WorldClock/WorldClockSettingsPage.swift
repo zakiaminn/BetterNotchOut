@@ -13,9 +13,9 @@ extension WorldClockFeature {
         // Shorthand.
         let settings = context.settings
         // The cities heading.
-        let cities = String(localized: "Cities", bundle: .module)
+        let cities = String(localized: "Cities", bundle: .texts)
         // The pill heading.
-        let pill = String(localized: "Beside the notch", bundle: .module)
+        let pill = String(localized: "Beside the notch", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -27,7 +27,7 @@ extension WorldClockFeature {
                 context.enabledRow(),
                 // The city list and search.
                 SettingsRow(
-                    id: "cities", title: String(localized: "Cities", bundle: .module), section: cities,
+                    id: "cities", title: String(localized: "Cities", bundle: .texts), section: cities,
                     keywords: ["city", "cities", "time zone", "timezone", "world", "add"]
                 ) {
                     // Editable list plus search.
@@ -35,20 +35,20 @@ extension WorldClockFeature {
                 },
                 // The pill clock switch.
                 SettingsRow(
-                    id: "pillClock", title: String(localized: "Show a city's time beside the notch", bundle: .module),
+                    id: "pillClock", title: String(localized: "Show a city's time beside the notch", bundle: .texts),
                     section: pill, keywords: ["pill", "clock", "notch", "status", "time"]
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
                         settings: settings, key: WorldClockSettings.pillClock,
-                        title: String(localized: "Show a city's time beside the notch", bundle: .module),
+                        title: String(localized: "Show a city's time beside the notch", bundle: .texts),
                         detail: String(
                             localized: "The time sits on the left of the notch and changes once a minute.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Which city the pill shows.
                 SettingsRow(
-                    id: "pillCity", title: String(localized: "City beside the notch", bundle: .module), section: pill,
+                    id: "pillCity", title: String(localized: "City beside the notch", bundle: .texts), section: pill,
                     keywords: ["pill", "city", "notch"]
                 ) {
                     // A menu of the saved cities.
@@ -68,11 +68,11 @@ struct PillCityPickerRow: View {
         // The saved cities, read here so the menu redraws when they change.
         let cities = WorldCityList.decode(settings[WorldClockSettings.cities])
         // "First city" stands for the empty default.
-        let first = SettingChoice("", String(localized: "First city in the list", bundle: .module))
+        let first = SettingChoice("", String(localized: "First city in the list", bundle: .texts))
         // The menu.
         ChoicePickerRow(
             settings: settings, key: WorldClockSettings.pillCity,
-            title: String(localized: "City beside the notch", bundle: .module),
+            title: String(localized: "City beside the notch", bundle: .texts),
             choices: [first] + cities.map { SettingChoice($0.timeZoneID, $0.name) }
         )
         // Greyed out while the pill clock is off.
@@ -98,7 +98,7 @@ struct WorldCityEditor: View {
             // Nothing saved yet.
             if cities.isEmpty {
                 // Say so.
-                Text("No cities yet. Search below to add one.", bundle: .module)
+                Text("No cities yet. Search below to add one.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             } else {
@@ -110,7 +110,7 @@ struct WorldCityEditor: View {
                 // Only four fit on the card.
                 if cities.count > WorldClockFormat.cardLimit {
                     // Explain.
-                    Text("The Home card shows the first four.", bundle: .module)
+                    Text("The Home card shows the first four.", bundle: .texts)
                         // Small.
                         .font(.caption)
                         // Dimmed.
@@ -118,9 +118,9 @@ struct WorldCityEditor: View {
                 }
             }
             // The search field.
-            TextField(text: $query, prompt: Text("Search for a city or time zone", bundle: .module)) {
+            TextField(text: $query, prompt: Text("Search for a city or time zone", bundle: .texts)) {
                 // The label.
-                Text("Add a city", bundle: .module)
+                Text("Add a city", bundle: .texts)
             }
             // Results, when something is typed.
             ForEach(CitySearch.matches(for: query, in: entries)) { match in
@@ -169,7 +169,7 @@ struct WorldCityEditor: View {
             // Not for the first city.
             .disabled(index == 0)
             // Named for VoiceOver and the tooltip.
-            .help(Text("Move up", bundle: .module))
+            .help(Text("Move up", bundle: .texts))
             // Move down.
             Button {
                 // One place later.
@@ -183,7 +183,7 @@ struct WorldCityEditor: View {
             // Not for the last city.
             .disabled(index == count - 1)
             // Named for VoiceOver and the tooltip.
-            .help(Text("Move down", bundle: .module))
+            .help(Text("Move down", bundle: .texts))
             // Remove.
             Button {
                 // Take it off the list.
@@ -195,7 +195,7 @@ struct WorldCityEditor: View {
             // Borderless, like a list control.
             .buttonStyle(.borderless)
             // Named for VoiceOver and the tooltip.
-            .help(Text("Remove \(city.name)", bundle: .module))
+            .help(Text("Remove \(city.name)", bundle: .texts))
         }
     }
 
@@ -227,10 +227,10 @@ struct WorldCityEditor: View {
                 // "Added" once it's on the list.
                 if isAdded {
                     // Already there.
-                    Text("Added", bundle: .module)
+                    Text("Added", bundle: .texts)
                 } else {
                     // Not yet.
-                    Text("Add", bundle: .module)
+                    Text("Add", bundle: .texts)
                 }
             }
             // Once is enough.
@@ -244,7 +244,7 @@ struct WorldCityEditor: View {
         // Its region, from the identifier.
         let region = CitySearch.region(for: city.timeZoneID)
         // A zone macOS no longer knows.
-        guard let zone = city.timeZone else { return String(localized: "Unknown time zone", bundle: .module) }
+        guard let zone = city.timeZone else { return String(localized: "Unknown time zone", bundle: .texts) }
         // How far ahead or behind it is now.
         let offset = WorldClockFormat.offsetLabel(
             seconds: WorldClockFormat.offset(Date(), in: zone, from: .current))

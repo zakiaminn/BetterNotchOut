@@ -16,11 +16,11 @@ extension PermissionsCenter {
     /// Input Monitoring: activity counts, typing sounds (TIME-10, TIME-12) and brightness keys for other displays (DISP-03).
     static let inputMonitoringDescriptor = PermissionDescriptor(
         permission: .inputMonitoring,
-        title: String(localized: "Input Monitoring", bundle: .module),
+        title: String(localized: "Input Monitoring", bundle: .texts),
         reason: String(
             localized:
                 "Lets BetterNotchOut notice key presses for typing sounds, activity counts, modifier-key knocks, the dictation key and brightness keys for other displays. What you type is never recorded or sent.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
         suggestsRestartAfterGrant: true,
@@ -36,11 +36,11 @@ extension PermissionsCenter {
     /// Full Disk Access: the Focus mode list (TIME-09) and the uninstaller (SYS-12), later notification history.
     static let fullDiskAccessDescriptor = PermissionDescriptor(
         permission: .fullDiskAccess,
-        title: String(localized: "Full Disk Access", bundle: .module),
+        title: String(localized: "Full Disk Access", bundle: .texts),
         reason: String(
             localized:
                 "Lets BetterNotchOut read which Focus modes you have and which one is on, list notifications you missed, show new messages with a reply field, and find the files sandboxed apps leave behind when you uninstall one. Nothing is sent anywhere.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
         suggestsRestartAfterGrant: false,

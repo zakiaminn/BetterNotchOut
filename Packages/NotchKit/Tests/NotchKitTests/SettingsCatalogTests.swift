@@ -90,4 +90,26 @@ struct SettingsCatalogTests {
         // Row counts per group.
         #expect(page.sections.map(\.rows.count) == [1, 2])
     }
+
+    /// A link can name a page, or a page and one of its rows.
+    @Test func navigationGoesToRows() {
+        // Somebody is searching.
+        let navigation = SettingsNavigation(selectedPageID: "general")
+        // For this.
+        navigation.query = "delay"
+        // Jump.
+        navigation.go(to: "island#closeDelay")
+        // The page.
+        #expect(navigation.selectedPageID == "island")
+        // The row.
+        #expect(navigation.targetRowID == "closeDelay")
+        // The search is over.
+        #expect(navigation.query.isEmpty)
+        // A page alone.
+        navigation.go(to: "general")
+        // There.
+        #expect(navigation.selectedPageID == "general")
+        // At its top.
+        #expect(navigation.targetRowID == nil)
+    }
 }

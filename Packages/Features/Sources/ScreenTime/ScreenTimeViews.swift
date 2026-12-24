@@ -88,11 +88,11 @@ struct ScreenTimeTabView: View {
             // Span picker, total and clear.
             HStack {
                 // Today or this week.
-                Picker(String(localized: "Span", bundle: .module), selection: $span) {
+                Picker(String(localized: "Span", bundle: .texts), selection: $span) {
                     // Today.
-                    Text("Today", bundle: .module).tag(UsageSpan.today)
+                    Text("Today", bundle: .texts).tag(UsageSpan.today)
                     // This week.
-                    Text("This Week", bundle: .module).tag(UsageSpan.week)
+                    Text("This Week", bundle: .texts).tag(UsageSpan.week)
                 }
                 // Segmented.
                 .pickerStyle(.segmented)
@@ -108,7 +108,7 @@ struct ScreenTimeTabView: View {
                 // Clear, with a second click to confirm.
                 Button(
                     confirmingClear
-                        ? String(localized: "Clear All?", bundle: .module) : String(localized: "Clear", bundle: .module)
+                        ? String(localized: "Clear All?", bundle: .texts) : String(localized: "Clear", bundle: .texts)
                 ) {
                     // Second click clears.
                     if confirmingClear {
@@ -129,7 +129,7 @@ struct ScreenTimeTabView: View {
             // Nothing yet.
             if apps.isEmpty {
                 // A hint.
-                Text("Nothing counted yet.", bundle: .module).font(theme.font(.caption)).foregroundStyle(
+                Text("Nothing counted yet.", bundle: .texts).font(theme.font(.caption)).foregroundStyle(
                     theme.secondary)
             }
             // One line per app.
@@ -152,9 +152,9 @@ struct ScreenTimeTabView: View {
         // Whole minutes.
         let minutes = Int(seconds / 60)
         // Under an hour: minutes only.
-        guard minutes >= 60 else { return String(localized: "\(minutes)m", bundle: .module) }
+        guard minutes >= 60 else { return String(localized: "\(minutes)m", bundle: .texts) }
         // Hours and minutes.
-        return String(localized: "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m", bundle: .module)
+        return String(localized: "\(minutes / 60)h \(String(format: "%02d", minutes % 60))m", bundle: .texts)
     }
 }
 

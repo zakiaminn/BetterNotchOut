@@ -45,12 +45,12 @@ final class NotificationsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Notifications", bundle: .module)
+        String(localized: "Notifications", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Shows every app's notifications on the island and lists them in a tab.", bundle: .module)
+        String(localized: "Shows every app's notifications on the island and lists them in a tab.", bundle: .texts)
     }
     /// The number beside the notch.
     static let badgeID = "notifications.unread"
@@ -437,7 +437,7 @@ final class NotificationsFeature: Feature {
         let item = IslandStatusItem(
             id: Self.badgeID, systemImage: "bell.fill", tint: Self.badgeColor,
             badge: model.unread > 99 ? "99+" : "\(model.unread)", priority: 5,
-            accessibilityLabel: String(localized: "\(model.unread) new notifications", bundle: .module))
+            accessibilityLabel: String(localized: "\(model.unread) new notifications", bundle: .texts))
         // Changed in place, or shown.
         if badge != nil { context.updateStatus(item) } else { badge = context.showStatus(item) }
     }

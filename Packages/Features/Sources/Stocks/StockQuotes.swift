@@ -62,9 +62,9 @@ enum StockError: Error, Equatable, LocalizedError {
         // One line per case.
         switch self {
         // Unknown ticker.
-        case .notFound(let symbol): String(localized: "No quote for \(symbol).", bundle: .module)
+        case .notFound(let symbol): String(localized: "No quote for \(symbol).", bundle: .texts)
         // No key.
-        case .missingKey: String(localized: "Add your Finnhub key in Settings → Stocks.", bundle: .module)
+        case .missingKey: String(localized: "Add your Finnhub key in Settings → Stocks.", bundle: .texts)
         }
     }
 }

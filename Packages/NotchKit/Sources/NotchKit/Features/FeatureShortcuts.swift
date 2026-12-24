@@ -96,8 +96,8 @@ public struct FeatureShortcut: Hashable, Sendable {
         let shortcut = initial.map {
             KeyboardShortcuts.Shortcut(KeyboardShortcuts.Key(rawValue: $0.keyCode), modifiers: $0.modifiers)
         }
-        // Named, with its starting keys.
-        return KeyboardShortcuts.Name(rawValue, initial: shortcut)
+        // Named, with its starting keys, which "Restore Defaults" needs later.
+        return KnownShortcuts.remember(KeyboardShortcuts.Name(rawValue, initial: shortcut))
     }
 }
 

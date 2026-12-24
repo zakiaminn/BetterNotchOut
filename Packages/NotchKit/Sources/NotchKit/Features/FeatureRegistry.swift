@@ -135,6 +135,13 @@ public final class FeatureRegistry {
         settings[Self.enabledKey(for: type)]
     }
 
+    /// A permission's name as System Settings has it.
+    /// - Parameter permission: The permission.
+    func name(of permission: Permission) -> String {
+        // Its ID is better than nothing.
+        permissions.descriptor(for: permission)?.title ?? permission.id
+    }
+
     /// A feature's current status.
     /// - Parameter id: The feature's ID.
     public func status(of id: FeatureID) -> FeatureStatus {
@@ -182,8 +189,28 @@ public final class FeatureRegistry {
         await reconcile()
     }
 
-    /// Stops every running feature (on quit).
-    public func stopAll() async {
+    /// Stops every feature for good and takes back everything any of them changed outside the app, also the
+    /// ones that are off. Nothing starts again until the next launch.
+    /// - Parameter places: Where things are.
+    /// - Returns: What couldn't be taken back, in the user's words.
+    public func withdraw(places: AppPlaces) async -> [String] {
+        // As if every switch had been turned off.
+        await stopAll(isQuitting: false)
+        // What went wrong.
+        var problems: [String] = []
+        // Also the ones that weren't running.
+        for type in featureTypes {
+            // Most have nothing to do.
+            problems += await type.undoOutsideChanges(places: places, settings: settings)
+        }
+        // For the user.
+        return problems
+    }
+
+    /// Stops every running feature: on quit, and before the app's own data is replaced or deleted.
+    /// - Parameter isQuitting: Whether they'll come back at the next launch. Otherwise they stop as if they
+    ///   had been switched off, and take back what they changed.
+    public func stopAll(isQuitting: Bool = true) async {
         // Stop listening for permission changes.
         permissionSubscription?.cancel()
         // Forget the subscription.
@@ -196,8 +223,8 @@ public final class FeatureRegistry {
         await reconcileTask?.value
         // Stop each running feature.
         for id in active.keys.sorted() {
-            // Not switched off, just leaving.
-            active[id]?.context.isQuitting = true
+            // Just leaving, or switched off.
+            active[id]?.context.isQuitting = isQuitting
             // Stop and check its ledger.
             await stopFeature(id)
         }

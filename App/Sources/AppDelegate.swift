@@ -40,6 +40,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let catalog = SettingsCatalog()
     /// Starts and stops features to match their switches.
     private let features: FeatureRegistry
+    /// Clears, resets and uninstalls.
+    private let housekeeper: Housekeeper
+    /// Shares settings with the user's other Macs.
+    private let settingsSync: SettingsSync
+    /// Looks for updates, if the user wants that.
+    private let updates: UpdateController
+    /// Keeps macOS's reports about crashes of the app, on this Mac.
+    private let crashLogs: CrashLogs
+    /// The tour for new users and what's new after an update.
+    private let welcome: WelcomeController
     /// The Settings window, created on demand.
     private let settingsWindow: SettingsWindowController
     /// The services every island shares.
@@ -59,6 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Builds the object graph; nothing starts until the app finishes launching.
     override init() {
+        // Whether the app was here before; ask before the shortcuts store their first keys.
+        let hadSettings = WelcomeKind.hasSettings(domain: AppPlaces.current.defaultsDomain)
         // Local copies so the closures below don't capture self before init finishes.
         let settings = settings
         // The tab registry.
@@ -88,8 +100,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             screenLock: screenLock, glances: glances)
         // Keep it.
         self.features = features
+        // Where this copy of the app keeps its things.
+        let places = AppPlaces.current
+        // With macOS's own tools.
+        housekeeper = Housekeeper(
+            places: places, settings: settings, features: features, tools: .real(loginItem: loginItem))
+        // Features start and stop when a switch changes on another Mac.
+        settingsSync = SettingsSync(settings: settings, places: places) { await features.reconcile() }
+        // A program of its own does the work.
+        updates = UpdateController(settings: settings, language: { Languages.current == "en" ? "" : Languages.current })
+        // In the app's own folder.
+        crashLogs = CrashLogs(settings: settings)
         // Refresh live states whenever Settings opens.
-        let settingsWindow = SettingsWindowController(catalog: catalog) {
+        let settingsWindow = SettingsWindowController(catalog: catalog, settings: settings) {
             // Login items can change in System Settings behind our back.
             loginItem.refresh()
             // So can permissions.
@@ -97,6 +120,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Keep it.
         self.settingsWindow = settingsWindow
+        // Features point at settings too.
+        activities.settingsHandler = { settingsWindow.show(pageID: $0) }
+        // Shown once per version, or on request from the guide.
+        welcome = WelcomeController(
+            settings: settings, features: features, permissions: permissions, loginItem: loginItem, updates: updates,
+            activities: activities, hadSettings: hadSettings, openSettings: { settingsWindow.show(pageID: $0) })
         // The coordinator is made after the actions that call it, so they reach it through this.
         let relay = CoordinatorRelay()
         // The island's buttons and menus open Settings and hide the islands.
@@ -134,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onOpenSettings: { settingsWindow.show() })
         #if DEBUG
             // Terminal commands for on-device checks.
-            debugCommands = DebugCommands(displays: displays, services: services)
+            debugCommands = DebugCommands(displays: displays, services: services, welcome: welcome)
         #endif
         // NSObject's initializer.
         super.init()
@@ -180,7 +209,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             in: catalog,
             services: CoreSettingsServices(
                 settings: settings, features: features, permissions: permissions, loginItem: loginItem,
-                island: services, displays: directory))
+                island: services, displays: directory,
+                housekeeping: HousekeepingServices(housekeeper: housekeeper, sync: settingsSync), updates: updates,
+                welcome: welcome, crashLogs: crashLogs))
         // The app's own commands for the palette: tabs, settings and a few actions.
         CoreCommands.register(in: commands, services: services, catalog: catalog) { [displays] tabID in
             // Opens the island; never closes it.
@@ -192,6 +223,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await permissions.refresh()
             // Start features whose switches are on.
             await features.start()
+            // Settings from other Macs, if the user shares them.
+            settingsSync.start()
+            // The daily look for updates, if it's on.
+            updates.start()
+            // macOS hands over a report at the start after a crash.
+            crashLogs.start()
+            // The tour on the first start, or what's new after an update.
+            welcome.start()
         }
         // Note the launch.
         Log.app.info("launched with \(self.features.featureTypes.count) features")
@@ -201,6 +240,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Stop asynchronously, then tell AppKit to finish quitting.
         Task {
+            // Nothing changes from outside any more.
+            settingsSync.stop()
+            // No check any more.
+            updates.stop()
             // Every feature releases its resources.
             await features.stopAll()
             // Close the islands.

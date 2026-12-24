@@ -54,12 +54,12 @@ final class FocusModesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Focus Modes", bundle: .module)
+        String(localized: "Focus Modes", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See which Focus is on and switch modes from the notch with your Shortcuts.", bundle: .module)
+        String(localized: "See which Focus is on and switch modes from the notch with your Shortcuts.", bundle: .texts)
     }
     /// The ID of the symbol beside the notch.
     static let statusID = "focusModes.active"
@@ -128,7 +128,7 @@ final class FocusModesFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "focusModes", title: String(localized: "Focus", bundle: .module), systemImage: "moon.fill",
+                id: "focusModes", title: String(localized: "Focus", bundle: .texts), systemImage: "moon.fill",
                 preferredHeight: 120
             ) { [model, weak self] in
                 // The modes.
@@ -205,10 +205,10 @@ final class FocusModesFeature: Feature {
         if let active = snapshot.active {
             // Its symbol and name.
             context.showPopup(
-                IslandPopup(systemImage: active.symbol, title: String(localized: "\(active.name) on", bundle: .module)))
+                IslandPopup(systemImage: active.symbol, title: String(localized: "\(active.name) on", bundle: .texts)))
         } else {
             // Focus went off.
-            context.showPopup(IslandPopup(systemImage: "moon", title: String(localized: "Focus off", bundle: .module)))
+            context.showPopup(IslandPopup(systemImage: "moon", title: String(localized: "Focus off", bundle: .texts)))
         }
     }
 
@@ -308,6 +308,6 @@ final class FocusModesFeature: Feature {
         statusToken = context.showStatus(
             IslandStatusItem(
                 id: Self.statusID, systemImage: active.symbol, side: .leading,
-                accessibilityLabel: String(localized: "\(active.name) is on", bundle: .module)))
+                accessibilityLabel: String(localized: "\(active.name) is on", bundle: .texts)))
     }
 }

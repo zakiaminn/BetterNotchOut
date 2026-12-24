@@ -40,13 +40,13 @@ final class AirPodsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "AirPods", bundle: .module)
+        String(localized: "AirPods", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
-            localized: "See AirPods batteries when you open the case, and connect them in one click.", bundle: .module)
+            localized: "See AirPods batteries when you open the case, and connect them in one click.", bundle: .texts)
     }
     /// Weaker announcements come from someone else's AirPods.
     static let minimumSignal = -65
@@ -104,7 +104,7 @@ final class AirPodsFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "airPods.card", title: String(localized: "AirPods", bundle: .module), systemImage: "airpods",
+                id: "airPods.card", title: String(localized: "AirPods", bundle: .texts), systemImage: "airpods",
                 order: 55, defaultSpan: .wide
             ) { [model, weak self] _ in
                 // Batteries and the button.
@@ -181,8 +181,8 @@ final class AirPodsFeature: Feature {
             IslandPopup(
                 systemImage: "airpods",
                 title: started
-                    ? String(localized: "Connecting \(target.name)…", bundle: .module)
-                    : String(localized: "Couldn't connect \(target.name)", bundle: .module)))
+                    ? String(localized: "Connecting \(target.name)…", bundle: .texts)
+                    : String(localized: "Couldn't connect \(target.name)", bundle: .texts)))
     }
 
     /// A pair of headphones connected or disconnected.
@@ -203,8 +203,8 @@ final class AirPodsFeature: Feature {
             IslandPopup(
                 systemImage: "airpods",
                 title: connected
-                    ? String(localized: "\(name) connected", bundle: .module)
-                    : String(localized: "\(name) disconnected", bundle: .module)))
+                    ? String(localized: "\(name) connected", bundle: .texts)
+                    : String(localized: "\(name) disconnected", bundle: .texts)))
     }
 }
 
@@ -224,7 +224,7 @@ struct AirPodsCard: View {
             // Bluetooth refused: nothing else works.
             if !model.bluetoothAvailable {
                 // Where to allow it.
-                Text("Allow Bluetooth for BetterNotchOut in System Settings → Privacy & Security.", bundle: .module)
+                Text("Allow Bluetooth for BetterNotchOut in System Settings → Privacy & Security.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else if let latest = model.latest {
@@ -234,12 +234,12 @@ struct AirPodsCard: View {
                 Text(latest.summary).font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else if model.paired.isEmpty {
                 // Nothing paired.
-                Text("Pair AirPods with this Mac to see them here.", bundle: .module)
+                Text("Pair AirPods with this Mac to see them here.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else {
                 // Paired but not heard.
-                Text("Open the case near your Mac to see the batteries.", bundle: .module)
+                Text("Open the case near your Mac to see the batteries.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             }
@@ -251,7 +251,7 @@ struct AirPodsCard: View {
                     onConnect()
                 } label: {
                     // Its label.
-                    Text("Connect \(target.name)", bundle: .module).lineLimit(1)
+                    Text("Connect \(target.name)", bundle: .texts).lineLimit(1)
                 }
                 // Island style.
                 .buttonStyle(.plain).padding(.horizontal, 10).padding(.vertical, 4)

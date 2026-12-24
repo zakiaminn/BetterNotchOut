@@ -11,13 +11,13 @@ extension HUDsFeature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let replace = String(localized: "Replace", bundle: .module)
+        let replace = String(localized: "Replace", bundle: .texts)
         // Look.
-        let look = String(localized: "Look", bundle: .module)
+        let look = String(localized: "Look", bundle: .texts)
         // Sound.
-        let sound = String(localized: "Sound", bundle: .module)
+        let sound = String(localized: "Sound", bundle: .texts)
         // Permission.
-        let permission = String(localized: "Permission", bundle: .module)
+        let permission = String(localized: "Permission", bundle: .texts)
         // One toggle row.
         func toggle(_ id: String, _ key: SettingKey<Bool>, _ title: String, _ section: String, _ keywords: [String])
             -> SettingsRow
@@ -37,55 +37,55 @@ extension HUDsFeature {
                 context.enabledRow(),
                 // Volume.
                 toggle(
-                    "volume", HUDSettings.volume, String(localized: "Volume", bundle: .module), replace,
+                    "volume", HUDSettings.volume, String(localized: "Volume", bundle: .texts), replace,
                     ["volume", "sound", "mute", "overlay", "hud"]),
                 // Brightness.
                 toggle(
-                    "brightness", HUDSettings.brightness, String(localized: "Display brightness", bundle: .module),
+                    "brightness", HUDSettings.brightness, String(localized: "Display brightness", bundle: .texts),
                     replace, ["brightness", "display", "screen", "overlay", "hud"]),
                 // Keyboard backlight.
                 toggle(
-                    "backlight", HUDSettings.backlight, String(localized: "Keyboard backlight", bundle: .module),
+                    "backlight", HUDSettings.backlight, String(localized: "Keyboard backlight", bundle: .texts),
                     replace, ["keyboard", "backlight", "illumination", "overlay", "hud"]),
                 // Caps Lock.
                 toggle(
-                    "capsLock", HUDSettings.capsLock, String(localized: "Caps Lock", bundle: .module), replace,
+                    "capsLock", HUDSettings.capsLock, String(localized: "Caps Lock", bundle: .texts), replace,
                     ["caps lock", "capital", "indicator"]),
                 // Style.
                 SettingsRow(
-                    id: "style", title: String(localized: "Level", bundle: .module), section: look,
+                    id: "style", title: String(localized: "Level", bundle: .texts), section: look,
                     keywords: ["steps", "bar", "segments", "style"]
                 ) {
                     // Steps or a bar.
                     ChoicePickerRow(
-                        settings: settings, key: HUDSettings.style, title: String(localized: "Level", bundle: .module),
+                        settings: settings, key: HUDSettings.style, title: String(localized: "Level", bundle: .texts),
                         detail: String(
                             localized:
                                 "Keys that can't be handled here, like volume on a display's speakers, still show the macOS overlay.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [
                             // 16 segments.
-                            SettingChoice(HUDStyle.steps.rawValue, String(localized: "16 steps", bundle: .module)),
+                            SettingChoice(HUDStyle.steps.rawValue, String(localized: "16 steps", bundle: .texts)),
                             // One bar.
-                            SettingChoice(HUDStyle.bar.rawValue, String(localized: "Single bar", bundle: .module)),
+                            SettingChoice(HUDStyle.bar.rawValue, String(localized: "Single bar", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Feedback sound.
                 toggle(
                     "sounds", HUDSettings.sounds,
-                    String(localized: "Play feedback when the volume changes", bundle: .module),
+                    String(localized: "Play feedback when the volume changes", bundle: .texts),
                     sound, ["sound", "feedback", "click"]),
                 // Quiet in Focus.
                 SettingsRow(
-                    id: "quietInFocus", title: String(localized: "Quiet while a Focus is on", bundle: .module),
+                    id: "quietInFocus", title: String(localized: "Quiet while a Focus is on", bundle: .texts),
                     section: sound, keywords: ["focus", "quiet", "do not disturb"]
                 ) {
                     // The toggle, explaining what it needs.
                     SettingToggleRow(
                         settings: settings, key: HUDSettings.quietInFocus,
-                        title: String(localized: "Quiet while a Focus is on", bundle: .module),
+                        title: String(localized: "Quiet while a Focus is on", bundle: .texts),
                         detail: String(
-                            localized: "Needs the Focus Modes feature to know when a Focus is on.", bundle: .module))
+                            localized: "Needs the Focus Modes feature to know when a Focus is on.", bundle: .texts))
                 },
             ] + context.permissionRows(Array(requiredPermissions).sorted(), section: permission))
     }

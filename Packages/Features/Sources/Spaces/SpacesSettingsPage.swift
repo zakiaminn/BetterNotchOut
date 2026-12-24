@@ -10,19 +10,19 @@ extension SpacesFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // Shortcuts.
-        let keyboard = String(localized: "Keyboard", bundle: .module)
+        let keyboard = String(localized: "Keyboard", bundle: .texts)
         // The island.
-        let island = String(localized: "Island", bundle: .module)
+        let island = String(localized: "Island", bundle: .texts)
         // Row titles.
-        let previous = String(localized: "Previous desktop", bundle: .module)
+        let previous = String(localized: "Previous desktop", bundle: .texts)
         // The other way.
-        let next = String(localized: "Next desktop", bundle: .module)
+        let next = String(localized: "Next desktop", bundle: .texts)
         // How it works.
-        let how = String(localized: "How switching works", bundle: .module)
+        let how = String(localized: "How switching works", bundle: .texts)
         // The note.
-        let announces = String(localized: "Show the desktop's name after switching", bundle: .module)
+        let announces = String(localized: "Show the desktop's name after switching", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "squares.leading.rectangle",
@@ -43,7 +43,7 @@ extension SpacesFeature {
                     // Which system switches matter.
                     Text(
                         "BetterNotchOut presses your own Mission Control shortcuts. Turn on “Switch to Desktop 1”, “2” and so on in System Settings → Keyboard → Keyboard Shortcuts → Mission Control to jump straight to a desktop instead of passing the ones between.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Smaller.
                     .font(.callout)

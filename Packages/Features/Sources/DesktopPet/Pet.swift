@@ -24,17 +24,17 @@ enum PetSpecies: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // A cat.
-        case .cat: String(localized: "Cat", bundle: .module)
+        case .cat: String(localized: "Cat", bundle: .texts)
         // A dog.
-        case .dog: String(localized: "Dog", bundle: .module)
+        case .dog: String(localized: "Dog", bundle: .texts)
         // A fox.
-        case .fox: String(localized: "Fox", bundle: .module)
+        case .fox: String(localized: "Fox", bundle: .texts)
         // A frog.
-        case .frog: String(localized: "Frog", bundle: .module)
+        case .frog: String(localized: "Frog", bundle: .texts)
         // An owl.
-        case .owl: String(localized: "Owl", bundle: .module)
+        case .owl: String(localized: "Owl", bundle: .texts)
         // Our own invention.
-        case .islet: String(localized: "Islet", bundle: .module)
+        case .islet: String(localized: "Islet", bundle: .texts)
         }
     }
 
@@ -108,21 +108,21 @@ enum PetHat: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // A flower.
-        case .flower: String(localized: "Flower", bundle: .module)
+        case .flower: String(localized: "Flower", bundle: .texts)
         // A bow.
-        case .bow: String(localized: "Bow", bundle: .module)
+        case .bow: String(localized: "Bow", bundle: .texts)
         // A cap.
-        case .cap: String(localized: "Cap", bundle: .module)
+        case .cap: String(localized: "Cap", bundle: .texts)
         // Wool.
-        case .beanie: String(localized: "Woolen Hat", bundle: .module)
+        case .beanie: String(localized: "Woolen Hat", bundle: .texts)
         // Paper.
-        case .party: String(localized: "Party Hat", bundle: .module)
+        case .party: String(localized: "Party Hat", bundle: .texts)
         // Silk.
-        case .top: String(localized: "Top Hat", bundle: .module)
+        case .top: String(localized: "Top Hat", bundle: .texts)
         // Stars.
-        case .wizard: String(localized: "Wizard Hat", bundle: .module)
+        case .wizard: String(localized: "Wizard Hat", bundle: .texts)
         // Gold.
-        case .crown: String(localized: "Crown", bundle: .module)
+        case .crown: String(localized: "Crown", bundle: .texts)
         }
     }
 }
@@ -177,21 +177,21 @@ enum PetFurniture: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // On the floor.
-        case .rug: String(localized: "Rug", bundle: .module)
+        case .rug: String(localized: "Rug", bundle: .texts)
         // To play with.
-        case .ball: String(localized: "Ball", bundle: .module)
+        case .ball: String(localized: "Ball", bundle: .texts)
         // Green.
-        case .plant: String(localized: "Plant", bundle: .module)
+        case .plant: String(localized: "Plant", bundle: .texts)
         // Soft.
-        case .bed: String(localized: "Bed", bundle: .module)
+        case .bed: String(localized: "Bed", bundle: .texts)
         // On the wall.
-        case .picture: String(localized: "Picture", bundle: .module)
+        case .picture: String(localized: "Picture", bundle: .texts)
         // Bright.
-        case .lamp: String(localized: "Lamp", bundle: .module)
+        case .lamp: String(localized: "Lamp", bundle: .texts)
         // A view.
-        case .window: String(localized: "Window", bundle: .module)
+        case .window: String(localized: "Window", bundle: .texts)
         // Books.
-        case .shelf: String(localized: "Bookshelf", bundle: .module)
+        case .shelf: String(localized: "Bookshelf", bundle: .texts)
         }
     }
 }
@@ -273,35 +273,35 @@ enum PetMoment: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // Walking.
-        case .stroll: String(localized: "A stroll", bundle: .module)
+        case .stroll: String(localized: "A stroll", bundle: .texts)
         // Lying.
-        case .rest: String(localized: "A break", bundle: .module)
+        case .rest: String(localized: "A break", bundle: .texts)
         // Sleeping.
-        case .nap: String(localized: "A nap", bundle: .module)
+        case .nap: String(localized: "A nap", bundle: .texts)
         // A hand.
-        case .pat: String(localized: "A friendly hand", bundle: .module)
+        case .pat: String(localized: "A friendly hand", bundle: .texts)
         // Food.
-        case .meal: String(localized: "Dinner", bundle: .module)
+        case .meal: String(localized: "Dinner", bundle: .texts)
         // The ball.
-        case .game: String(localized: "The red ball", bundle: .module)
+        case .game: String(localized: "The red ball", bundle: .texts)
         // Music.
-        case .music: String(localized: "A good song", bundle: .module)
+        case .music: String(localized: "A good song", bundle: .texts)
         // Heat.
-        case .heat: String(localized: "Warm feet", bundle: .module)
+        case .heat: String(localized: "Warm feet", bundle: .texts)
         // The battery.
-        case .lowBattery: String(localized: "Running low", bundle: .module)
+        case .lowBattery: String(localized: "Running low", bundle: .texts)
         // The charger.
-        case .charger: String(localized: "Fresh power", bundle: .module)
+        case .charger: String(localized: "Fresh power", bundle: .texts)
         // Quiet.
-        case .quiet: String(localized: "Quiet, please", bundle: .module)
+        case .quiet: String(localized: "Quiet, please", bundle: .texts)
         // Night.
-        case .night: String(localized: "Bedtime", bundle: .module)
+        case .night: String(localized: "Bedtime", bundle: .texts)
         // Hello.
-        case .greeting: String(localized: "Welcome back", bundle: .module)
+        case .greeting: String(localized: "Welcome back", bundle: .texts)
         // On a window.
-        case .ride: String(localized: "High up", bundle: .module)
+        case .ride: String(localized: "High up", bundle: .texts)
         // On another display.
-        case .visit: String(localized: "Travels", bundle: .module)
+        case .visit: String(localized: "Travels", bundle: .texts)
         }
     }
 
@@ -310,36 +310,36 @@ enum PetMoment: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // Walking.
-        case .stroll: String(localized: "It walks along the edge of your screen, just because.", bundle: .module)
+        case .stroll: String(localized: "It walks along the edge of your screen, just because.", bundle: .texts)
         // Lying.
-        case .rest: String(localized: "It lies down and watches you work.", bundle: .module)
+        case .rest: String(localized: "It lies down and watches you work.", bundle: .texts)
         // Sleeping.
-        case .nap: String(localized: "It sleeps for a few minutes.", bundle: .module)
+        case .nap: String(localized: "It sleeps for a few minutes.", bundle: .texts)
         // A hand.
-        case .pat: String(localized: "It likes being patted. Click it.", bundle: .module)
+        case .pat: String(localized: "It likes being patted. Click it.", bundle: .texts)
         // Food.
-        case .meal: String(localized: "It's hungry three times a day.", bundle: .module)
+        case .meal: String(localized: "It's hungry three times a day.", bundle: .texts)
         // The ball.
-        case .game: String(localized: "It runs after its ball.", bundle: .module)
+        case .game: String(localized: "It runs after its ball.", bundle: .texts)
         // Music.
-        case .music: String(localized: "It dances when music is playing.", bundle: .module)
+        case .music: String(localized: "It dances when music is playing.", bundle: .texts)
         // Heat.
-        case .heat: String(localized: "It sweats because your Mac is running hot.", bundle: .module)
+        case .heat: String(localized: "It sweats because your Mac is running hot.", bundle: .texts)
         // The battery.
-        case .lowBattery: String(localized: "It shivers because the battery is nearly empty.", bundle: .module)
+        case .lowBattery: String(localized: "It shivers because the battery is nearly empty.", bundle: .texts)
         // The charger.
-        case .charger: String(localized: "It jumps for joy when you plug in the charger.", bundle: .module)
+        case .charger: String(localized: "It jumps for joy when you plug in the charger.", bundle: .texts)
         // Quiet.
         case .quiet:
-            String(localized: "It waits in its corner while you're in a Focus or a Pomodoro.", bundle: .module)
+            String(localized: "It waits in its corner while you're in a Focus or a Pomodoro.", bundle: .texts)
         // Night.
-        case .night: String(localized: "It sleeps late at night. You could, too.", bundle: .module)
+        case .night: String(localized: "It sleeps late at night. You could, too.", bundle: .texts)
         // Hello.
-        case .greeting: String(localized: "It's glad when you unlock your Mac.", bundle: .module)
+        case .greeting: String(localized: "It's glad when you unlock your Mac.", bundle: .texts)
         // On a window.
-        case .ride: String(localized: "It climbs onto a window and rides along when you move it.", bundle: .module)
+        case .ride: String(localized: "It climbs onto a window and rides along when you move it.", bundle: .texts)
         // On another display.
-        case .visit: String(localized: "It walks over to your other display.", bundle: .module)
+        case .visit: String(localized: "It walks over to your other display.", bundle: .texts)
         }
     }
 
@@ -348,31 +348,31 @@ enum PetMoment: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // They come by themselves.
-        case .stroll, .rest, .nap: String(localized: "Just wait a little.", bundle: .module)
+        case .stroll, .rest, .nap: String(localized: "Just wait a little.", bundle: .texts)
         // A click.
-        case .pat: String(localized: "It has soft ears.", bundle: .module)
+        case .pat: String(localized: "It has soft ears.", bundle: .texts)
         // A button.
-        case .meal: String(localized: "What's in the bowl?", bundle: .module)
+        case .meal: String(localized: "What's in the bowl?", bundle: .texts)
         // A button.
-        case .game: String(localized: "It looks bored.", bundle: .module)
+        case .game: String(localized: "It looks bored.", bundle: .texts)
         // A song.
-        case .music: String(localized: "It has rhythm.", bundle: .module)
+        case .music: String(localized: "It has rhythm.", bundle: .texts)
         // Work.
-        case .heat: String(localized: "What if your Mac worked very hard?", bundle: .module)
+        case .heat: String(localized: "What if your Mac worked very hard?", bundle: .texts)
         // No charger.
-        case .lowBattery: String(localized: "Batteries don't last forever.", bundle: .module)
+        case .lowBattery: String(localized: "Batteries don't last forever.", bundle: .texts)
         // A charger.
-        case .charger: String(localized: "It likes a certain cable.", bundle: .module)
+        case .charger: String(localized: "It likes a certain cable.", bundle: .texts)
         // A Focus.
-        case .quiet: String(localized: "It knows when to be quiet.", bundle: .module)
+        case .quiet: String(localized: "It knows when to be quiet.", bundle: .texts)
         // Late.
-        case .night: String(localized: "Are you still up?", bundle: .module)
+        case .night: String(localized: "Are you still up?", bundle: .texts)
         // A lock.
-        case .greeting: String(localized: "It misses you when you're away.", bundle: .module)
+        case .greeting: String(localized: "It misses you when you're away.", bundle: .texts)
         // A setting.
-        case .ride: String(localized: "It isn't afraid of heights. See Settings.", bundle: .module)
+        case .ride: String(localized: "It isn't afraid of heights. See Settings.", bundle: .texts)
         // A setting.
-        case .visit: String(localized: "Is there more world out there? See Settings.", bundle: .module)
+        case .visit: String(localized: "Is there more world out there? See Settings.", bundle: .texts)
         }
     }
 }

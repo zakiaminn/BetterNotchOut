@@ -395,14 +395,14 @@ final class CalendarModel {
         // Nothing to save without one.
         guard !title.isEmpty else {
             // Explain.
-            lastError = String(localized: "Give the event a title.", bundle: .module)
+            lastError = String(localized: "Give the event a title.", bundle: .texts)
             // Not saved.
             return false
         }
         // The end can't come before the start.
         guard draft.end >= draft.start else {
             // Explain.
-            lastError = String(localized: "The event ends before it starts.", bundle: .module)
+            lastError = String(localized: "The event ends before it starts.", bundle: .texts)
             // Not saved.
             return false
         }

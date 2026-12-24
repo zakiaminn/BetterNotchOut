@@ -16,12 +16,12 @@ final class TimerFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Timers", bundle: .module)
+        String(localized: "Timers", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A timer, a stopwatch and Pomodoro, live in the notch.", bundle: .module)
+        String(localized: "A timer, a stopwatch and Pomodoro, live in the notch.", bundle: .texts)
     }
     /// On for new installs: it costs nothing until a timer runs.
     static var isEnabledByDefault: Bool {
@@ -93,7 +93,7 @@ final class TimerFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Timer", bundle: .module), systemImage: "timer",
+                id: Self.tabID, title: String(localized: "Timer", bundle: .texts), systemImage: "timer",
                 preferredHeight: 170
             ) { [model, settings] in
                 // The tab reads the shared model and its settings.
@@ -151,7 +151,7 @@ final class TimerFeature: Feature {
         // Pomodoro: start or pause, and show it.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "timer.pomodoro", title: String(localized: "Pomodoro", bundle: .module),
+                id: "timer.pomodoro", title: String(localized: "Pomodoro", bundle: .texts),
                 systemImage: "leaf", activeSystemImage: "leaf.fill",
                 isActive: { [model] _ in model.pomodoro.isRunning },
                 action: { [weak self] button in
@@ -163,7 +163,7 @@ final class TimerFeature: Feature {
         // Stopwatch: start or pause, and show it.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "timer.stopwatch", title: String(localized: "Stopwatch", bundle: .module),
+                id: "timer.stopwatch", title: String(localized: "Stopwatch", bundle: .texts),
                 systemImage: "stopwatch", activeSystemImage: "stopwatch.fill",
                 isActive: { [model] _ in model.stopwatch.isRunning },
                 action: { [weak self] button in
@@ -175,7 +175,7 @@ final class TimerFeature: Feature {
         // Timer: show it; pause or resume one that's already set.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "timer.timer", title: String(localized: "Timer", bundle: .module),
+                id: "timer.timer", title: String(localized: "Timer", bundle: .texts),
                 systemImage: "timer", activeSystemImage: "timer.circle.fill",
                 isActive: { [model] _ in model.countdown.isRunning },
                 action: { [weak self] button in
@@ -260,7 +260,7 @@ final class TimerFeature: Feature {
             // Say so on the island.
             context.showPopup(
                 IslandPopup(
-                    systemImage: "bell.fill", title: String(localized: "Time's up", bundle: .module), duration: 3))
+                    systemImage: "bell.fill", title: String(localized: "Time's up", bundle: .texts), duration: 3))
             // Log it (no user data).
             context.logger.info("timer ended")
         case .timerRepeated:
@@ -276,8 +276,8 @@ final class TimerFeature: Feature {
                 IslandPopup(
                     systemImage: transition.next == .focus ? "leaf.fill" : "cup.and.saucer.fill",
                     title: transition.next == .focus
-                        ? String(localized: "Back to focus", bundle: .module)
-                        : String(localized: "Time for a break", bundle: .module), duration: 3))
+                        ? String(localized: "Back to focus", bundle: .texts)
+                        : String(localized: "Time for a break", bundle: .texts), duration: 3))
             // Log it (no user data).
             context.logger.info("pomodoro \(transition.ended.rawValue, privacy: .public) ended")
         }

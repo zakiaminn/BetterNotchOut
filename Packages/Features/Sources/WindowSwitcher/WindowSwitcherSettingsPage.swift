@@ -10,21 +10,21 @@ extension WindowSwitcherFeature {
         // The previews' permission, known even before the feature first runs.
         context.permissions.register(.screenRecording)
         // The sections.
-        let access = String(localized: "Permissions", bundle: .module)
+        let access = String(localized: "Permissions", bundle: .texts)
         // Shortcuts.
-        let keyboard = String(localized: "Keyboard", bundle: .module)
+        let keyboard = String(localized: "Keyboard", bundle: .texts)
         // What's listed.
-        let list = String(localized: "List", bundle: .module)
+        let list = String(localized: "List", bundle: .texts)
         // Row titles.
-        let all = String(localized: "Every window", bundle: .module)
+        let all = String(localized: "Every window", bundle: .texts)
         // The front app's.
-        let app = String(localized: "The front app's windows", bundle: .module)
+        let app = String(localized: "The front app's windows", bundle: .texts)
         // Staying open.
-        let stays = String(localized: "Stay open after letting go", bundle: .module)
+        let stays = String(localized: "Stay open after letting go", bundle: .texts)
         // Pictures.
-        let previews = String(localized: "Live previews", bundle: .module)
+        let previews = String(localized: "Live previews", bundle: .texts)
         // The Dock's.
-        let minimized = String(localized: "Windows in the Dock", bundle: .module)
+        let minimized = String(localized: "Windows in the Dock", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "macwindow.on.rectangle",
@@ -47,7 +47,7 @@ extension WindowSwitcherFeature {
                         SettingToggleRow(
                             settings: settings, key: WindowSwitcherSettings.staysOpen, title: stays,
                             detail: String(
-                                localized: "Then pick with the arrow keys and Return, or a click.", bundle: .module))
+                                localized: "Then pick with the arrow keys and Return, or a click.", bundle: .texts))
                     },
                     // Pictures.
                     SettingsRow(id: "previews", title: previews, section: list, keywords: ["thumbnail", "picture"]) {
@@ -57,7 +57,7 @@ extension WindowSwitcherFeature {
                             detail: String(
                                 localized:
                                     "Needs Screen Recording. Pictures are taken only while the switcher is open and never saved; without it, icons and titles are shown.",
-                                bundle: .module))
+                                bundle: .texts))
                     },
                     // The Dock's.
                     SettingsRow(id: "minimized", title: minimized, section: list, keywords: ["minimized", "hidden"]) {

@@ -101,7 +101,7 @@ final class LimitMenuBarItem: NSObject, NSMenuDelegate {
         // Apart from the limits.
         menu.addItem(.separator())
         // The way to the tab.
-        menu.addItem(ClosureMenuItem(title: String(localized: "Open AI Usage", bundle: .module)) { [open] in open() })
+        menu.addItem(ClosureMenuItem(title: String(localized: "Open AI Usage", bundle: .texts)) { [open] in open() })
     }
 
     /// A limit's line in the menu.
@@ -114,6 +114,6 @@ final class LimitMenuBarItem: NSObject, NSMenuDelegate {
         // When it starts again, if that's known.
         guard let resets = limit.resets, limit.used > 0 else { return start }
         // With the time.
-        return start + " – " + String(localized: "resets \(UsageLimit.time(resets, now: now))", bundle: .module)
+        return start + " – " + String(localized: "resets \(UsageLimit.time(resets, now: now))", bundle: .texts)
     }
 }

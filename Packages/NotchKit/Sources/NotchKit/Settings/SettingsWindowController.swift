@@ -13,12 +13,27 @@ public final class SettingsNavigation {
     public var selectedPageID: String?
     /// The search field's text.
     public var query = ""
+    /// The row to scroll to and light up for a moment, on the selected page.
+    public var targetRowID: String?
 
     /// Creates the navigation state.
     /// - Parameter selectedPageID: The page shown first.
     public init(selectedPageID: String? = nil) {
         // Start on the given page.
         self.selectedPageID = selectedPageID
+    }
+
+    /// Shows a page, and one of its rows if there's one after a "#".
+    /// - Parameter place: "general", or "island#hoverOpenDelay".
+    public func go(to place: String) {
+        // The page and the row.
+        let parts = place.split(separator: "#", maxSplits: 1).map(String.init)
+        // Leave the search, so the page itself shows.
+        query = ""
+        // The page.
+        selectedPageID = parts.first
+        // The row, if any.
+        targetRowID = parts.count > 1 ? parts[1] : nil
     }
 }
 
@@ -30,6 +45,8 @@ public final class SettingsNavigation {
 public final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// The pages to show.
     private let catalog: SettingsCatalog
+    /// The settings, for "Restore Defaults".
+    private let settings: SettingsStore
     /// Runs every time the window opens (e.g. to refresh permission and login-item states).
     private let onOpen: @MainActor () -> Void
     /// The open window, or nil while closed.
@@ -40,10 +57,13 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// Creates the controller.
     /// - Parameters:
     ///   - catalog: The pages to show.
+    ///   - settings: The settings, for "Restore Defaults".
     ///   - onOpen: Runs every time the window opens.
-    public init(catalog: SettingsCatalog, onOpen: @escaping @MainActor () -> Void = {}) {
+    public init(catalog: SettingsCatalog, settings: SettingsStore, onOpen: @escaping @MainActor () -> Void = {}) {
         // Store the catalog.
         self.catalog = catalog
+        // Store the settings.
+        self.settings = settings
         // Store the hook.
         self.onOpen = onOpen
         // Start on the first page.
@@ -59,15 +79,11 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     /// Opens the window (creating it if needed), optionally on a given page.
-    /// - Parameter pageID: The page to show; nil keeps the current one.
+    /// - Parameter pageID: The page to show, with a row after a "#" if there's one to point at; nil keeps the
+    ///   current page.
     public func show(pageID: String? = nil) {
         // Switch page if asked.
-        if let pageID {
-            // Clear the search so the page itself shows.
-            navigation.query = ""
-            // Select it.
-            navigation.selectedPageID = pageID
-        }
+        if let pageID { navigation.go(to: pageID) }
         // Fall back to the first page if nothing is selected.
         if navigation.selectedPageID == nil {
             // First page.
@@ -94,13 +110,13 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// Builds the window.
     private func makeWindow() -> NSWindow {
         // The SwiftUI content.
-        let root = SettingsRootView(catalog: catalog, navigation: navigation)
+        let root = SettingsRootView(catalog: catalog, navigation: navigation, settings: settings)
         // Hosted in a controller so the toolbar and sidebar behave like a standard Settings window.
         let controller = NSHostingController(rootView: root)
         // A standard titled window.
         let window = NSWindow(contentViewController: controller)
         // The window title.
-        window.title = String(localized: "BetterNotchOut Settings", bundle: .module)
+        window.title = String(localized: "BetterNotchOut Settings", bundle: .texts)
         // Close, minimize and resize, with the sidebar running full height.
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         // A compact unified toolbar suits a sidebar window.

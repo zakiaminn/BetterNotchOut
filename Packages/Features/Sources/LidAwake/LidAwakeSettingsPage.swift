@@ -10,7 +10,7 @@ enum LidAwakeSettingsPage {
         // Shorthand.
         let settings = context.settings
         // While it's on.
-        let section = String(localized: "While it's on", bundle: .module)
+        let section = String(localized: "While it's on", bundle: .texts)
         /// A row with a switch.
         /// - Parameters:
         ///   - key: The setting.
@@ -34,44 +34,44 @@ enum LidAwakeSettingsPage {
                 // The battery.
                 toggle(
                     LidAwakeSettings.stopsWhenLow,
-                    String(localized: "Let your Mac sleep when the battery runs low", bundle: .module), detail: nil,
+                    String(localized: "Let your Mac sleep when the battery runs low", bundle: .texts), detail: nil,
                     keywords: ["battery", "low"]),
                 // How low.
                 SettingsRow(
-                    id: "lowLevel", title: String(localized: "Low is", bundle: .module), section: section,
+                    id: "lowLevel", title: String(localized: "Low is", bundle: .texts), section: section,
                     keywords: ["battery", "percent"]
                 ) {
                     // From nearly empty to half.
                     NumberSliderRow(
                         settings: settings, key: LidAwakeSettings.lowLevel,
-                        title: String(localized: "Low is", bundle: .module), range: 5...50, step: 5,
+                        title: String(localized: "Low is", bundle: .texts), range: 5...50, step: 5,
                         format: { "\(Int($0))%" })
                 },
                 // Mice and keyboards.
                 toggle(
                     LidAwakeSettings.disconnectsInputs,
                     String(
-                        localized: "Disconnect Bluetooth mice and keyboards while the lid is closed", bundle: .module),
+                        localized: "Disconnect Bluetooth mice and keyboards while the lid is closed", bundle: .texts),
                     detail: String(
                         localized:
                             "So nothing in your bag moves the pointer or types. They're connected again when you open the lid.",
-                        bundle: .module), keywords: ["bluetooth", "mouse", "keyboard", "trackpad"]),
+                        bundle: .texts), keywords: ["bluetooth", "mouse", "keyboard", "trackpad"]),
                 // The icon.
                 toggle(
-                    LidAwakeSettings.showsStatus, String(localized: "Show an icon beside the notch", bundle: .module),
+                    LidAwakeSettings.showsStatus, String(localized: "Show an icon beside the notch", bundle: .texts),
                     detail: nil, keywords: ["status", "icon"]),
                 // The shortcut.
                 SettingsRow(
-                    id: "shortcut", title: String(localized: "Stay awake with the lid closed", bundle: .module),
-                    section: String(localized: "Shortcut", bundle: .module), keywords: ["hotkey", "keyboard"]
+                    id: "shortcut", title: String(localized: "Stay awake with the lid closed", bundle: .texts),
+                    section: String(localized: "Shortcut", bundle: .texts), keywords: ["hotkey", "keyboard"]
                 ) {
                     // The recorder.
                     FeatureShortcutRow(
                         LidAwakeFeature.shortcut,
-                        title: String(localized: "Stay awake with the lid closed", bundle: .module))
+                        title: String(localized: "Stay awake with the lid closed", bundle: .texts))
                 },
                 // The helper.
-                context.helperRow(section: String(localized: "Helper", bundle: .module)),
+                context.helperRow(section: String(localized: "Helper", bundle: .texts)),
             ])
     }
 }

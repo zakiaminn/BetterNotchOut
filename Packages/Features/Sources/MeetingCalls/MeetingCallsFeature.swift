@@ -75,12 +75,12 @@ final class MeetingCallsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Meeting Calls", bundle: .module)
+        String(localized: "Meeting Calls", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Shows Zoom, Teams, Slack, Discord and browser meetings while they last.", bundle: .module)
+        String(localized: "Shows Zoom, Teams, Slack, Discord and browser meetings while they last.", bundle: .texts)
     }
     /// The activity.
     static let activityID = "meetingCalls.meeting"
@@ -229,7 +229,7 @@ final class MeetingCallsFeature: Feature {
         }
         // The meeting.
         let meeting = OngoingCall(
-            title: service?.rawValue ?? String(localized: "In a meeting", bundle: .module), detail: app,
+            title: service?.rawValue ?? String(localized: "In a meeting", bundle: .texts), detail: app,
             picture: environment.apps.icon(of: user.bundleID), start: resumed ?? Date())
         // Its buttons.
         meeting.onMute = { [weak self] in self?.microphone.toggle() }
@@ -316,13 +316,13 @@ final class MeetingCallsFeature: Feature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let meetings = String(localized: "Meetings", bundle: .module)
+        let meetings = String(localized: "Meetings", bundle: .texts)
         // The rows' names.
-        let apps = String(localized: "Apps", bundle: .module)
+        let apps = String(localized: "Apps", bundle: .texts)
         // Browsers.
-        let browsers = String(localized: "Meetings in a browser", bundle: .module)
+        let browsers = String(localized: "Meetings in a browser", bundle: .texts)
         // The level.
-        let level = String(localized: "Show how loud the microphone is", bundle: .module)
+        let level = String(localized: "Show how loud the microphone is", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "person.2.wave.2",
@@ -345,7 +345,7 @@ final class MeetingCallsFeature: Feature {
                         settings: settings, key: MeetingCallsSettings.browsers, title: browsers,
                         detail: String(
                             localized: "Any page that uses the microphone and plays sound for a few seconds.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The level.
                 SettingsRow(
@@ -356,10 +356,10 @@ final class MeetingCallsFeature: Feature {
                         settings: settings, key: MeetingCallsSettings.showsLevel, title: level,
                         detail: String(
                             localized: "Listens while a meeting lasts. Nothing is recorded. Needs the Microphone.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ]
                 + context.permissionRows(
-                    [.accessibility, .microphone], section: String(localized: "Permission", bundle: .module)))
+                    [.accessibility, .microphone], section: String(localized: "Permission", bundle: .texts)))
     }
 }

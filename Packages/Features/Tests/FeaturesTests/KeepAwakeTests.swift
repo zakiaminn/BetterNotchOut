@@ -4,6 +4,8 @@ import Foundation
 import IOKit.pwr_mgt
 // NotchKit provides the context and registries.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -132,7 +134,7 @@ struct KeepAwakeTests {
         // The context.
         let context = FeatureContext(
             featureID: KeepAwakeFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = KeepAwakeFeature(context: context, controller: KeepAwakeController(holder: holder))

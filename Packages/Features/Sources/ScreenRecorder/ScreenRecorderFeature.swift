@@ -74,12 +74,12 @@ final class ScreenRecorderFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Screen Recorder", bundle: .module)
+        String(localized: "Screen Recorder", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Record the screen or an area from the notch, with a timer beside it.", bundle: .module)
+        String(localized: "Record the screen or an area from the notch, with a timer beside it.", bundle: .texts)
     }
     /// Starts or stops a recording of the whole screen.
     static let screenShortcut = FeatureShortcut(id, "recordScreen")
@@ -126,7 +126,7 @@ final class ScreenRecorderFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "screenRecorder", title: String(localized: "Record", bundle: .module), systemImage: "record.circle",
+                id: "screenRecorder", title: String(localized: "Record", bundle: .texts), systemImage: "record.circle",
                 preferredHeight: 130
             ) {
                 [model, settings = context.settings, weak self] in
@@ -139,7 +139,7 @@ final class ScreenRecorderFeature: Feature {
         // Start or stop from the header.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "screenRecorder.toggle", title: String(localized: "Record the Screen", bundle: .module),
+                id: "screenRecorder.toggle", title: String(localized: "Record the Screen", bundle: .texts),
                 systemImage: "record.circle", activeSystemImage: "stop.circle.fill",
                 isActive: { [model] _ in model.isRecording }
             ) { [weak self] _ in self?.toggle(.screen) })
@@ -201,7 +201,7 @@ final class ScreenRecorderFeature: Feature {
             fail(
                 String(
                     localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }
@@ -227,7 +227,7 @@ final class ScreenRecorderFeature: Feature {
                 options.microphone = false
                 // Noted.
                 model.problem = String(
-                    localized: "Recording without the microphone: it isn't allowed in System Settings.", bundle: .module
+                    localized: "Recording without the microphone: it isn't allowed in System Settings.", bundle: .texts
                 )
             }
         }
@@ -303,7 +303,7 @@ final class ScreenRecorderFeature: Feature {
             fail(
                 String(
                     localized: "The recording couldn't be moved to the folder: \(error.localizedDescription)",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }
@@ -314,7 +314,7 @@ final class ScreenRecorderFeature: Feature {
         // Said.
         context.showPopup(
             IslandPopup(
-                systemImage: "record.circle", title: String(localized: "Recording saved", bundle: .module), duration: 2)
+                systemImage: "record.circle", title: String(localized: "Recording saved", bundle: .texts), duration: 2)
         )
         // Note it.
         context.logger.info("screen recording saved")
@@ -351,15 +351,15 @@ final class ScreenRecorderFeature: Feature {
         case .notAllowed:
             return String(
                 localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                bundle: .module)
+                bundle: .texts)
         // Off screen.
-        case .noDisplay: return String(localized: "That area isn't on a display.", bundle: .module)
+        case .noDisplay: return String(localized: "That area isn't on a display.", bundle: .texts)
         // Twice.
-        case .wrongState: return String(localized: "A recording is already starting or stopping.", bundle: .module)
+        case .wrongState: return String(localized: "A recording is already starting or stopping.", bundle: .texts)
         // Too short.
-        case .empty: return String(localized: "Nothing was recorded.", bundle: .module)
+        case .empty: return String(localized: "Nothing was recorded.", bundle: .texts)
         // Anything else.
-        case .failed(let reason): return String(localized: "The recording failed: \(reason)", bundle: .module)
+        case .failed(let reason): return String(localized: "The recording failed: \(reason)", bundle: .texts)
         }
     }
 

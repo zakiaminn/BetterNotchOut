@@ -79,12 +79,12 @@ final class KnockFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Knock", bundle: .module)
+        String(localized: "Knock", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Knock on your Mac, tap the trackpad or tap a key to run an action.", bundle: .module)
+        String(localized: "Knock on your Mac, tap the trackpad or tap a key to run an action.", bundle: .texts)
     }
 
     /// The feature's context.
@@ -480,6 +480,6 @@ final class KnockFeature: Feature {
         // Its app or feature is gone.
         context.showPopup(
             IslandPopup(
-                systemImage: "hand.tap", title: String(localized: "\(command.title) isn't available", bundle: .module)))
+                systemImage: "hand.tap", title: String(localized: "\(command.title) isn't available", bundle: .texts)))
     }
 }

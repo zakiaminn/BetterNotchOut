@@ -1,11 +1,19 @@
-/// Compares version numbers the way people read them.
-enum AppVersion {
+// Foundation provides Bundle.
+import Foundation
+
+/// The running app's version, and how versions compare.
+public enum AppVersion {
+    /// What users see, like "1.0.0".
+    public static let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+    /// The build number.
+    public static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+
     /// Whether one version is newer than another: "1.10" is newer than "1.9", "2.0" is newer than
     /// "2.0 beta 3", and "1.2" equals "1.2.0".
     /// - Parameters:
     ///   - version: The version that may be newer.
     ///   - other: The version to compare with.
-    static func isNewer(_ version: String, than other: String) -> Bool {
+    public static func isNewer(_ version: String, than other: String) -> Bool {
         // Their parts.
         let (first, second) = (parts(version), parts(other))
         // One place after another.

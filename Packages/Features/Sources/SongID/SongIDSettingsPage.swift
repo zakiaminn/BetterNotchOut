@@ -11,11 +11,11 @@ extension SongIDFeature {
         // Shorthand.
         let settings = context.settings
         // Headings.
-        let how = String(localized: "Recognition", bundle: .module)
+        let how = String(localized: "Recognition", bundle: .texts)
         // AcoustID.
-        let fallback = String(localized: "AcoustID", bundle: .module)
+        let fallback = String(localized: "AcoustID", bundle: .texts)
         // History.
-        let data = String(localized: "History", bundle: .module)
+        let data = String(localized: "History", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "waveform.and.magnifyingglass",
@@ -25,7 +25,7 @@ extension SongIDFeature {
                 context.enabledRow(),
                 // The Shortcut.
                 SettingsRow(
-                    id: "shortcut", title: String(localized: "Shortcut", bundle: .module), section: how,
+                    id: "shortcut", title: String(localized: "Shortcut", bundle: .texts), section: how,
                     keywords: ["shortcut", "shazam", "recognize", "music"]
                 ) {
                     // A picker of the user's Shortcuts.
@@ -33,30 +33,30 @@ extension SongIDFeature {
                 },
                 // The hotkey.
                 SettingsRow(
-                    id: "hotkey", title: String(localized: "Identify the song", bundle: .module), section: how,
+                    id: "hotkey", title: String(localized: "Identify the song", bundle: .texts), section: how,
                     keywords: ["hotkey", "keyboard"]
                 ) {
                     // A recorder.
-                    FeatureShortcutRow(identifyShortcut, title: String(localized: "Identify the song", bundle: .module))
+                    FeatureShortcutRow(identifyShortcut, title: String(localized: "Identify the song", bundle: .texts))
                 },
                 // AcoustID on or off.
                 SettingsRow(
                     id: "acoustID",
-                    title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .module),
+                    title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .texts),
                     section: fallback, keywords: ["acoustid", "fingerprint", "chromaprint", "fpcalc"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: SongIDSettings.useAcoustID,
-                        title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .module),
+                        title: String(localized: "Ask AcoustID when the Shortcut finds nothing", bundle: .texts),
                         detail: String(
                             localized:
                                 "Records 12 seconds of what your Mac plays (never the microphone), makes a fingerprint with Chromaprint's fpcalc and sends only the fingerprint to acoustid.org. The recording is deleted straight away. Needs fpcalc, a free AcoustID key and System Audio Recording.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The key.
                 SettingsRow(
-                    id: "acoustIDKey", title: String(localized: "AcoustID key", bundle: .module), section: fallback,
+                    id: "acoustIDKey", title: String(localized: "AcoustID key", bundle: .texts), section: fallback,
                     keywords: ["key", "acoustid"]
                 ) {
                     // Saved in the Keychain.
@@ -64,14 +64,14 @@ extension SongIDFeature {
                 },
                 // Clear.
                 SettingsRow(
-                    id: "clear", title: String(localized: "Clear history", bundle: .module), section: data,
+                    id: "clear", title: String(localized: "Clear history", bundle: .texts), section: data,
                     keywords: ["clear", "delete", "history"]
                 ) {
                     // Two clicks to clear.
                     ConfirmedClearRow(
                         detail: String(
                             localized: "Up to 500 songs you identified. Bookmarks stay. It all stays on this Mac.",
-                            bundle: .module),
+                            bundle: .texts),
                         isAvailable: { SongIDFeature.running != nil },
                         clear: { SongIDFeature.running?.clearHistory() })
                 },
@@ -96,7 +96,7 @@ struct ShortcutPickerRow: View {
                     get: { settings[SongIDSettings.shortcutName] }, set: { settings[SongIDSettings.shortcutName] = $0 })
             ) {
                 // None.
-                Text("None", bundle: .module).tag("")
+                Text("None", bundle: .texts).tag("")
                 // The saved one, even if the list hasn't loaded.
                 let saved = settings[SongIDSettings.shortcutName]
                 // Shown when not in the list.
@@ -108,12 +108,12 @@ struct ShortcutPickerRow: View {
                 }
             } label: {
                 // Label.
-                Text("Shortcut", bundle: .module)
+                Text("Shortcut", bundle: .texts)
             }
             // How to make one.
             Text(
                 "Make a Shortcut with Recognize Music, then output its Title and Artist on two lines. Song ID runs it when you ask.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.caption)
@@ -143,9 +143,9 @@ struct AcoustIDKeyRow: View {
             // The field and buttons.
             HStack {
                 // Hidden as it's typed.
-                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .module)) {
+                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .texts)) {
                     // The label.
-                    Text("AcoustID key", bundle: .module)
+                    Text("AcoustID key", bundle: .texts)
                 }
                 // Save.
                 Button {
@@ -158,7 +158,7 @@ struct AcoustIDKeyRow: View {
                     hasKey = secrets.secret(for: SongIDFeature.keyAccount) != nil
                 } label: {
                     // Label.
-                    Text("Save", bundle: .module)
+                    Text("Save", bundle: .texts)
                 }
                 // Needs something typed.
                 .disabled(entry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -170,7 +170,7 @@ struct AcoustIDKeyRow: View {
                     hasKey = false
                 } label: {
                     // Label.
-                    Text("Remove", bundle: .module)
+                    Text("Remove", bundle: .texts)
                 }
                 // Only when there's one.
                 .disabled(!hasKey)
@@ -178,10 +178,10 @@ struct AcoustIDKeyRow: View {
             // The state and where to get a key.
             Text(
                 hasKey
-                    ? String(localized: "A key is saved in your Keychain.", bundle: .module)
+                    ? String(localized: "A key is saved in your Keychain.", bundle: .texts)
                     : String(
                         localized: "Get a free application key at acoustid.org. It's kept in your Keychain.",
-                        bundle: .module)
+                        bundle: .texts)
             )
             // Small.
             .font(.caption)

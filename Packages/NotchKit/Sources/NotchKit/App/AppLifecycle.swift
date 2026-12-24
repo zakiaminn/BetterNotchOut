@@ -5,7 +5,7 @@ import AppKit
 @MainActor
 public enum AppLifecycle {
     /// The released app's bundle identifier. Builds from source have another (`Config/App.xcconfig`).
-    public static let releaseBundleID = "io.github.zakiaminn.betternotchout"
+    public nonisolated static let releaseBundleID = "io.github.zakiaminn.betternotchout"
 
     /// Quits normally: features stop and clean up first.
     public static func quit() {

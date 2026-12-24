@@ -16,12 +16,12 @@ final class QuickMessageFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Quick Message", bundle: .module)
+        String(localized: "Quick Message", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Send an iMessage or text message from the notch.", bundle: .module)
+        String(localized: "Send an iMessage or text message from the notch.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -85,7 +85,7 @@ final class QuickMessageFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Message", bundle: .module), systemImage: "message",
+                id: Self.tabID, title: String(localized: "Message", bundle: .texts), systemImage: "message",
                 order: 55, preferredHeight: 200
             ) {
                 // The composer.

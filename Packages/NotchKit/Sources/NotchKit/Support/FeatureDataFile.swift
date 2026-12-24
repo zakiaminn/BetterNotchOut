@@ -22,8 +22,8 @@ public struct FeatureDataFile<Value: Codable & Sendable>: Sendable {
         let base =
             FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        // Our folder inside it.
-        return base.appendingPathComponent("BetterNotchOut", isDirectory: true)
+        // Our folder inside it; builds from source have another one than the released app.
+        return base.appendingPathComponent(AppIdentity.current.folderName, isDirectory: true)
     }
 
     /// Names a feature's file.

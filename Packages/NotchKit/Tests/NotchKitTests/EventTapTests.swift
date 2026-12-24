@@ -2,6 +2,8 @@
 import CoreGraphics
 // Foundation provides UserDefaults.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides a lock for counting on other threads.
@@ -128,7 +130,7 @@ struct EventTapTests {
         // A context.
         let context = FeatureContext(
             featureID: "tapTest",
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // Listen for keys.
         context.listen(to: .keys, center: center) { _ in .pass }

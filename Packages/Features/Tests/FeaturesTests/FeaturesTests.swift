@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the registry, context and services.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -24,12 +26,8 @@ struct FeaturesTests {
     /// A throwaway defaults domain, so tests never touch real settings.
     /// - Parameter name: A per-test suffix.
     func makeDefaults(_ name: String) -> UserDefaults {
-        // A unique suite name.
-        let suiteName = "FeaturesTests.\(name).\(UUID().uuidString)"
-        // Suites with a fresh name always exist; fall back to standard only to avoid a force unwrap.
-        let defaults = UserDefaults(suiteName: suiteName) ?? .standard
-        // Start empty.
-        defaults.removePersistentDomain(forName: suiteName)
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // Hand it back.
         return defaults
     }

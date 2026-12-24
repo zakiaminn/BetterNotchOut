@@ -21,28 +21,28 @@ extension ToDoFeature {
                 context.enabledRow(),
                 // The clearing rule.
                 SettingsRow(
-                    id: "clearing", title: String(localized: "Clear ticked items", bundle: .module),
+                    id: "clearing", title: String(localized: "Clear ticked items", bundle: .texts),
                     keywords: ["clear", "done", "ticked", "checked", "remove", "tidy"]
                 ) {
                     // A menu of three.
                     ChoicePickerRow(
                         settings: settings, key: ToDoSettings.clearing,
-                        title: String(localized: "Clear ticked items", bundle: .module),
+                        title: String(localized: "Clear ticked items", bundle: .texts),
                         detail: String(
                             localized: "Ticked items leave the list by themselves. The list stays on this Mac.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [
                             // An hour later.
-                            SettingChoice(.afterAnHour, String(localized: "After an hour", bundle: .module)),
+                            SettingChoice(.afterAnHour, String(localized: "After an hour", bundle: .texts)),
                             // The next morning.
-                            SettingChoice(.nextDay, String(localized: "At the start of the next day", bundle: .module)),
+                            SettingChoice(.nextDay, String(localized: "At the start of the next day", bundle: .texts)),
                             // Never.
-                            SettingChoice(.never, String(localized: "Never", bundle: .module)),
+                            SettingChoice(.never, String(localized: "Never", bundle: .texts)),
                         ])
                 },
                 // Clear now.
                 SettingsRow(
-                    id: "removeTicked", title: String(localized: "Remove ticked items now", bundle: .module),
+                    id: "removeTicked", title: String(localized: "Remove ticked items now", bundle: .texts),
                     keywords: ["clear", "done", "ticked", "remove", "now"]
                 ) {
                     // A button over the saved list.
@@ -73,13 +73,13 @@ struct ToDoRemoveTickedRow: View {
                 settings[ToDoSettings.items] = cleared.json
             } label: {
                 // Label.
-                Text("Remove", bundle: .module)
+                Text("Remove", bundle: .texts)
             }
             // Nothing ticked, nothing to remove.
             .disabled(list.items.allSatisfy { !$0.isDone })
         } label: {
             // The row's label.
-            Text("Remove ticked items now", bundle: .module)
+            Text("Remove ticked items now", bundle: .texts)
         }
     }
 }

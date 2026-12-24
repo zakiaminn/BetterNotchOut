@@ -32,7 +32,7 @@ public enum ReadingText {
         // Never negative, never endless.
         let bytes = bytesPerSecond.isFinite ? max(bytesPerSecond, 0) : 0
         // Per second.
-        return String(localized: "\(data(UInt64(bytes)))/s", bundle: .module)
+        return String(localized: "\(data(UInt64(bytes)))/s", bundle: .texts)
     }
 
     /// A share as a whole percentage: "42%".

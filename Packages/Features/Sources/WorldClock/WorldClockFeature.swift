@@ -18,13 +18,13 @@ final class WorldClockFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "World Clock", bundle: .module)
+        String(localized: "World Clock", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
-            localized: "The time in other cities on a Home card and, if you like, beside the notch.", bundle: .module)
+            localized: "The time in other cities on a Home card and, if you like, beside the notch.", bundle: .texts)
     }
 
     /// The Home card's ID.
@@ -59,7 +59,7 @@ final class WorldClockFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "World Clock", bundle: .module), systemImage: "globe",
+                id: Self.cardID, title: String(localized: "World Clock", bundle: .texts), systemImage: "globe",
                 order: 40, defaultSpan: .wide, minimumSpan: .small, maximumSpan: HomeCardSpan(columns: 4, rows: 2)
             ) { span in
                 // The cities that fit the card's size.
@@ -169,7 +169,7 @@ final class WorldClockFeature: Feature {
         // The item: just the time, on the left of the notch.
         let item = IslandStatusItem(
             id: Self.pillID, badge: time, side: .leading,
-            accessibilityLabel: String(localized: "\(city.name): \(time)", bundle: .module))
+            accessibilityLabel: String(localized: "\(city.name): \(time)", bundle: .texts))
         // Already posted: change it in place.
         if pillToken != nil {
             // Same ID, new time.

@@ -11,7 +11,7 @@ extension KeepAwakeFeature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let options = String(localized: "Options", bundle: .module)
+        let options = String(localized: "Options", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "cup.and.saucer",
@@ -21,63 +21,63 @@ extension KeepAwakeFeature {
                 context.enabledRow(),
                 // Display or only the system.
                 SettingsRow(
-                    id: "displayOn", title: String(localized: "Keep the display on", bundle: .module), section: options,
+                    id: "displayOn", title: String(localized: "Keep the display on", bundle: .texts), section: options,
                     keywords: ["display", "screen", "sleep", "caffeinate"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: KeepAwakeSettings.displayOn,
-                        title: String(localized: "Keep the display on", bundle: .module),
+                        title: String(localized: "Keep the display on", bundle: .texts),
                         detail: String(
-                            localized: "Off keeps the Mac awake but lets the display sleep.", bundle: .module))
+                            localized: "Off keeps the Mac awake but lets the display sleep.", bundle: .texts))
                 },
                 // How long a click keeps it awake.
                 SettingsRow(
-                    id: "defaultMinutes", title: String(localized: "A click keeps it awake", bundle: .module),
+                    id: "defaultMinutes", title: String(localized: "A click keeps it awake", bundle: .texts),
                     section: options, keywords: ["length", "duration", "minutes"]
                 ) {
                     // Until turned off or a length.
                     ChoicePickerRow(
                         settings: settings, key: KeepAwakeSettings.defaultMinutes,
-                        title: String(localized: "A click keeps it awake", bundle: .module),
-                        choices: [SettingChoice(0, String(localized: "Until turned off", bundle: .module))]
+                        title: String(localized: "A click keeps it awake", bundle: .texts),
+                        choices: [SettingChoice(0, String(localized: "Until turned off", bundle: .texts))]
                             + AwakeSpan.menuMinutes.map { SettingChoice($0, lengthText(minutes: $0)) })
                 },
                 // The reminder.
                 SettingsRow(
-                    id: "reminderHours", title: String(localized: "Remind me it's on", bundle: .module),
+                    id: "reminderHours", title: String(localized: "Remind me it's on", bundle: .texts),
                     section: options,
                     keywords: ["reminder", "hours"]
                 ) {
                     // Never or every few hours.
                     ChoicePickerRow(
                         settings: settings, key: KeepAwakeSettings.reminderHours,
-                        title: String(localized: "Remind me it's on", bundle: .module),
-                        choices: [SettingChoice(0, String(localized: "Never", bundle: .module))]
+                        title: String(localized: "Remind me it's on", bundle: .texts),
+                        choices: [SettingChoice(0, String(localized: "Never", bundle: .texts))]
                             + [1, 2, 4, 8].map {
                                 // Every n hours.
-                                SettingChoice($0, String(localized: "Every \($0) h", bundle: .module))
+                                SettingChoice($0, String(localized: "Every \($0) h", bundle: .texts))
                             })
                 },
                 // The cup beside the notch.
                 SettingsRow(
-                    id: "showsStatus", title: String(localized: "Show a cup beside the notch", bundle: .module),
+                    id: "showsStatus", title: String(localized: "Show a cup beside the notch", bundle: .texts),
                     section: options, keywords: ["status", "notch", "icon"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: KeepAwakeSettings.showsStatus,
-                        title: String(localized: "Show a cup beside the notch", bundle: .module))
+                        title: String(localized: "Show a cup beside the notch", bundle: .texts))
                 },
                 // The menu bar item.
                 SettingsRow(
-                    id: "menuBarItem", title: String(localized: "Show in the menu bar", bundle: .module),
+                    id: "menuBarItem", title: String(localized: "Show in the menu bar", bundle: .texts),
                     section: options, keywords: ["menu bar", "status item"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: KeepAwakeSettings.menuBarItem,
-                        title: String(localized: "Show in the menu bar", bundle: .module))
+                        title: String(localized: "Show in the menu bar", bundle: .texts))
                 },
             ])
     }

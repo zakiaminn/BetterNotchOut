@@ -51,14 +51,14 @@ final class BatteryFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Battery", bundle: .module)
+        String(localized: "Battery", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "See your Mac's battery in detail, and hear when it's low, charged, or drained by an app.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// How often to look for busy apps.
     static let drainInterval: TimeInterval = 60
@@ -133,7 +133,7 @@ final class BatteryFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "battery.card", title: String(localized: "Battery", bundle: .module),
+                id: "battery.card", title: String(localized: "Battery", bundle: .texts),
                 systemImage: "battery.100percent", order: 98, defaultSpan: .wide
             ) { [weak self, model] span in
                 // The details, read again while it's open.
@@ -226,25 +226,25 @@ final class BatteryFeature: Feature {
         case .low(let battery):
             // How much, and for how long.
             say(
-                String(localized: "Battery low: \(battery.percent)%", bundle: .module), battery,
+                String(localized: "Battery low: \(battery.percent)%", bundle: .texts), battery,
                 symbol: "battery.25percent", color: .red)
         // Enough.
         case .charged(let battery):
             // How much.
             say(
-                String(localized: "Battery charged to \(battery.percent)%", bundle: .module), nil,
+                String(localized: "Battery charged to \(battery.percent)%", bundle: .texts), nil,
                 symbol: "battery.100percent.bolt", color: .green)
         // The charger came.
         case .pluggedIn(let battery):
             // How much, and until when.
             say(
-                String(localized: "Plugged in, \(battery.percent)%", bundle: .module), battery, symbol: "powerplug",
+                String(localized: "Plugged in, \(battery.percent)%", bundle: .texts), battery, symbol: "powerplug",
                 color: .green)
         // The charger went.
         case .unplugged(let battery):
             // How much, and for how long.
             say(
-                String(localized: "On battery, \(battery.percent)%", bundle: .module), battery,
+                String(localized: "On battery, \(battery.percent)%", bundle: .texts), battery,
                 symbol: BatteryText.symbol(battery), color: .orange)
         }
     }
@@ -333,7 +333,7 @@ final class BatteryFeature: Feature {
         else { return }
         // Who it is.
         say(
-            String(localized: "\(busy.name) is using a lot of battery", bundle: .module), nil,
+            String(localized: "\(busy.name) is using a lot of battery", bundle: .texts), nil,
             symbol: "bolt.trianglebadge.exclamationmark", color: .orange)
     }
 

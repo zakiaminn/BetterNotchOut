@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context and commands.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // The lock shared with the fake window list.
@@ -64,7 +66,7 @@ struct SiriIslandTests {
         // Nothing shared.
         FeatureContext(
             featureID: SiriIslandFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: ActivityCenter())
     }
 

@@ -24,14 +24,14 @@ final class LockScreenFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Lock Screen", bundle: .module)
+        String(localized: "Lock Screen", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Keeps the island on the lock screen and the screen saver, with a padlock and sounds.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The padlock's activity.
     static let activityID = "lockScreen.padlock"
@@ -97,7 +97,7 @@ final class LockScreenFeature: Feature {
             // One command.
             [
                 IslandCommand(
-                    id: "lockScreen.preview", title: String(localized: "Preview Lock Animation", bundle: .module),
+                    id: "lockScreen.preview", title: String(localized: "Preview Lock Animation", bundle: .texts),
                     systemImage: "lock", keywords: ["lock", "padlock", "sound"]
                 ) { self?.preview() }
             ]

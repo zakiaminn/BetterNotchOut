@@ -133,7 +133,7 @@ final class FaceUnlockFeature: Feature {
     /// The name.
     static var displayName: String {
         // Localized.
-        String(localized: "Face Unlock", bundle: .module)
+        String(localized: "Face Unlock", bundle: .texts)
     }
     /// What it does, in a sentence.
     static var summary: String {
@@ -141,7 +141,7 @@ final class FaceUnlockFeature: Feature {
         String(
             localized:
                 "Unlocks your Mac when the camera recognizes you. A convenience, not security: a good photo or video might pass.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The camera, and typing the password.
     static var requiredPermissions: Set<Permission> {
@@ -274,7 +274,7 @@ final class FaceUnlockFeature: Feature {
             // One.
             [
                 IslandCommand(
-                    id: "faceUnlock.confirm", title: String(localized: "Confirm Face Unlock", bundle: .module),
+                    id: "faceUnlock.confirm", title: String(localized: "Confirm Face Unlock", bundle: .texts),
                     systemImage: "touchid", keywords: ["face", "unlock", "touch id"]
                 ) { Task { await self?.confirm() } }
             ]
@@ -354,7 +354,7 @@ final class FaceUnlockFeature: Feature {
         guard context.settings[FaceUnlockSettings.isSetUp], !context.screenLock.isLocked else { return false }
         // Asked by the system.
         let isConfirmed = await parts.owner.confirm(
-            reason: String(localized: "keep using Face Unlock on this Mac", bundle: .module))
+            reason: String(localized: "keep using Face Unlock on this Mac", bundle: .texts))
         // Only a yes counts, and only if the Mac wasn't locked meanwhile.
         guard isConfirmed, !context.screenLock.isLocked else { return false }
         // Open.
@@ -853,13 +853,13 @@ final class FaceUnlockFeature: Feature {
         let title: String? =
             switch model.state {
             // The window closed.
-            case .needsConfirmation: String(localized: "Face Unlock is waiting for Touch ID", bundle: .module)
+            case .needsConfirmation: String(localized: "Face Unlock is waiting for Touch ID", bundle: .texts)
             // The password didn't work.
-            case .needsPassword: String(localized: "Face Unlock needs your password again", bundle: .module)
+            case .needsPassword: String(localized: "Face Unlock needs your password again", bundle: .texts)
             // The face is of no use.
-            case .needsFace: String(localized: "Face Unlock has to scan your face again", bundle: .module)
+            case .needsFace: String(localized: "Face Unlock has to scan your face again", bundle: .texts)
             // Nothing can be read.
-            case .needsSetup: String(localized: "Face Unlock has to be set up again", bundle: .module)
+            case .needsSetup: String(localized: "Face Unlock has to be set up again", bundle: .texts)
             // Nothing to say.
             case .notSetUp, .unsupported, .needsPermission, .ready: nil
             }

@@ -39,7 +39,7 @@ struct StocksCardView: View {
         // Pick by state.
         if symbols.isEmpty {
             // Nothing to show yet.
-            StocksHintView(text: String(localized: "Add tickers in Settings → Stocks.", bundle: .module))
+            StocksHintView(text: String(localized: "Add tickers in Settings → Stocks.", bundle: .texts))
         } else if let problem = model.problem, model.quotes.isEmpty {
             // No key, nothing older to show.
             StocksHintView(text: problem)

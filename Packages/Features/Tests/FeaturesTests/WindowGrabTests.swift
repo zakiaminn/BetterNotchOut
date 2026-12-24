@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // NotchKit provides the context and the tap's events.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the window double.
 import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
@@ -120,7 +122,7 @@ struct WindowGrabTests {
         // The context.
         let context = FeatureContext(
             featureID: WindowGrabFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: permissions, tabs: TabRegistry())
         // The feature.
         let feature = WindowGrabFeature(

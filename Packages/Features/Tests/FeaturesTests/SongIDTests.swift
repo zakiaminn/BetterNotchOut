@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context, fixtures and secret store.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the clip double.
 import SystemBridge
 // Swift Testing.
@@ -173,7 +175,7 @@ struct SongIDTests {
         // The context.
         let context = FeatureContext(
             featureID: SongIDFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center())
         // The network, answered from the fixture.
         let http = FixtureFetcher { request in

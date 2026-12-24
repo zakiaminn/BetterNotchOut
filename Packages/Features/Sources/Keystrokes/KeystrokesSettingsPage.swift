@@ -8,9 +8,9 @@ extension KeystrokesFeature {
         // The store.
         let settings = context.settings
         // Section names.
-        let showing = String(localized: "Showing", bundle: .module)
+        let showing = String(localized: "Showing", bundle: .texts)
         // Look.
-        let look = String(localized: "Look", bundle: .module)
+        let look = String(localized: "Look", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "keyboard",
@@ -20,67 +20,67 @@ extension KeystrokesFeature {
                 context.enabledRow(),
                 // Shortcuts only.
                 SettingsRow(
-                    id: "shortcutsOnly", title: String(localized: "Shortcuts only", bundle: .module), section: showing,
+                    id: "shortcutsOnly", title: String(localized: "Shortcuts only", bundle: .texts), section: showing,
                     keywords: ["typing", "privacy"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: KeystrokesSettings.shortcutsOnly,
-                        title: String(localized: "Shortcuts only", bundle: .module),
+                        title: String(localized: "Shortcuts only", bundle: .texts),
                         detail: String(
                             localized: "Shows only combinations with ⌘, ⌃ or ⌥, so typed text never appears on screen.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // How long.
                 SettingsRow(
-                    id: "hold", title: String(localized: "Keep keys for", bundle: .module), section: showing,
+                    id: "hold", title: String(localized: "Keep keys for", bundle: .texts), section: showing,
                     keywords: ["duration", "fade"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: KeystrokesSettings.hold,
-                        title: String(localized: "Keep keys for", bundle: .module),
+                        title: String(localized: "Keep keys for", bundle: .texts),
                         choices: [1.0, 1.5, 2.5, 4.0].map {
-                            SettingChoice($0, String(localized: "\($0, format: .number) s", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0, format: .number) s", bundle: .texts))
                         },
                         segmented: true)
                 },
                 // Size.
                 SettingsRow(
-                    id: "size", title: String(localized: "Size", bundle: .module), section: look,
+                    id: "size", title: String(localized: "Size", bundle: .texts), section: look,
                     keywords: ["font", "big"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: KeystrokesSettings.size,
-                        title: String(localized: "Size", bundle: .module),
+                        title: String(localized: "Size", bundle: .texts),
                         choices: [
-                            SettingChoice("small", String(localized: "Small", bundle: .module)),
-                            SettingChoice("medium", String(localized: "Medium", bundle: .module)),
-                            SettingChoice("large", String(localized: "Large", bundle: .module)),
+                            SettingChoice("small", String(localized: "Small", bundle: .texts)),
+                            SettingChoice("medium", String(localized: "Medium", bundle: .texts)),
+                            SettingChoice("large", String(localized: "Large", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Position.
                 SettingsRow(
-                    id: "position", title: String(localized: "Position", bundle: .module), section: look,
+                    id: "position", title: String(localized: "Position", bundle: .texts), section: look,
                     keywords: ["top", "bottom"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: KeystrokesSettings.position,
-                        title: String(localized: "Position", bundle: .module),
+                        title: String(localized: "Position", bundle: .texts),
                         choices: [
-                            SettingChoice("bottom", String(localized: "Bottom", bundle: .module)),
-                            SettingChoice("top", String(localized: "Top", bundle: .module)),
+                            SettingChoice("bottom", String(localized: "Bottom", bundle: .texts)),
+                            SettingChoice("top", String(localized: "Top", bundle: .texts)),
                         ], segmented: true)
                 },
                 // The shortcut.
                 SettingsRow(
-                    id: "toggleKey", title: String(localized: "Show or hide", bundle: .module), section: showing,
+                    id: "toggleKey", title: String(localized: "Show or hide", bundle: .texts), section: showing,
                     keywords: ["hotkey"]
                 ) {
                     // Recorder.
-                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Show or hide", bundle: .module))
+                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Show or hide", bundle: .texts))
                 },
             ])
     }

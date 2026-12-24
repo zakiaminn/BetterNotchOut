@@ -12,7 +12,7 @@ extension TimersModel {
             // Added.
             timers.append(
                 glance(
-                    countdown, id: "countdown", title: String(localized: "Timer", bundle: .module), shown: .countdown))
+                    countdown, id: "countdown", title: String(localized: "Timer", bundle: .texts), shown: .countdown))
         }
         // The Pomodoro.
         if pomodoro.isActive || pomodoroAwaitingStart {
@@ -29,7 +29,7 @@ extension TimersModel {
             // It counts up.
             timers.append(
                 TimerGlance(
-                    id: "stopwatch", title: String(localized: "Stopwatch", bundle: .module),
+                    id: "stopwatch", title: String(localized: "Stopwatch", bundle: .texts),
                     systemImage: TimerActivity.symbol(model: self, shown: .stopwatch),
                     isPaused: !stopwatch.isRunning, countsUp: true,
                     seconds: { [clock] _ in stopwatch.elapsed(at: clock.now).timeInterval }))

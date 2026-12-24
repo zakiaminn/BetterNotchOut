@@ -72,25 +72,25 @@ public enum ClaudeError: Error, Equatable {
         switch self {
         // No key.
         case .noKey:
-            String(localized: "Add your Anthropic API key in Settings → \(page) to ask Claude.", bundle: .module)
+            String(localized: "Add your Anthropic API key in Settings → \(page) to ask Claude.", bundle: .texts)
         // Bad key.
         case .keyRejected:
-            String(localized: "Anthropic didn't accept the API key. Check it in Settings → \(page).", bundle: .module)
+            String(localized: "Anthropic didn't accept the API key. Check it in Settings → \(page).", bundle: .texts)
         // Busy.
-        case .busy: String(localized: "Claude is busy right now. Try again in a moment.", bundle: .module)
+        case .busy: String(localized: "Claude is busy right now. Try again in a moment.", bundle: .texts)
         // Declined.
-        case .declined: String(localized: "Claude declined to answer that.", bundle: .module)
+        case .declined: String(localized: "Claude declined to answer that.", bundle: .texts)
         // Cut off.
-        case .cutOff: String(localized: "The answer ran out of room. Try a narrower question.", bundle: .module)
+        case .cutOff: String(localized: "The answer ran out of room. Try a narrower question.", bundle: .texts)
         // Picture.
-        case .badImage: String(localized: "The picture couldn't be prepared.", bundle: .module)
+        case .badImage: String(localized: "The picture couldn't be prepared.", bundle: .texts)
         // Other service errors.
         case .service(let status, let message):
             message.isEmpty
-                ? String(localized: "Anthropic answered with error \(status).", bundle: .module)
-                : String(localized: "Anthropic answered with error \(status): \(message)", bundle: .module)
+                ? String(localized: "Anthropic answered with error \(status).", bundle: .texts)
+                : String(localized: "Anthropic answered with error \(status): \(message)", bundle: .texts)
         // Unreadable.
-        case .unreadable: String(localized: "Claude's answer couldn't be read.", bundle: .module)
+        case .unreadable: String(localized: "Claude's answer couldn't be read.", bundle: .texts)
         }
     }
 }

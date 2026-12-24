@@ -185,9 +185,9 @@ struct TextActionsBarView: View {
             // No button chrome.
             .buttonStyle(.plain)
             // What a click does.
-            .help(Text("Copy translation", bundle: .module))
+            .help(Text("Copy translation", bundle: .texts))
             // Also for VoiceOver.
-            .accessibilityHint(Text("Copy translation", bundle: .module))
+            .accessibilityHint(Text("Copy translation", bundle: .texts))
         // It failed.
         case .failed(_, let message):
             // Why.

@@ -81,20 +81,20 @@ struct BlackoutView: View {
             // A quiet symbol.
             Image(systemName: "sparkles").font(.system(size: 34, weight: .light))
             // What's going on.
-            Text("Keyboard and screen locked for cleaning", bundle: .module).font(.title3)
+            Text("Keyboard and screen locked for cleaning", bundle: .texts).font(.title3)
             // The countdown, once a second.
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 // Whole seconds left, rounded up.
-                Text("Unlocks in \(Self.seconds(lock.remaining())) s", bundle: .module)
+                Text("Unlocks in \(Self.seconds(lock.remaining())) s", bundle: .texts)
                     // Even digits.
                     .monospacedDigit()
             }
             // Dimmer.
             .foregroundStyle(.secondary)
             // The way out by keyboard.
-            Text("Press ⌃⌥⌘⎋ to unlock now", bundle: .module).font(.caption).foregroundStyle(.secondary)
+            Text("Press ⌃⌥⌘⎋ to unlock now", bundle: .texts).font(.caption).foregroundStyle(.secondary)
             // The way out by mouse.
-            Button(String(localized: "Unlock", bundle: .module), action: unlock)
+            Button(String(localized: "Unlock", bundle: .texts), action: unlock)
                 // A clear button.
                 .buttonStyle(.bordered)
                 // Normal size.

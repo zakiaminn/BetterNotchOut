@@ -42,6 +42,10 @@ settings:
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     # Strip code nothing references.
     DEAD_CODE_STRIPPING: YES
+    # The version About shows, for the app and its updater.
+    MARKETING_VERSION: 0.1.2
+    # Build number; releases count the commits (Scripts/release.sh).
+    CURRENT_PROJECT_VERSION: 1
   configs:
     # Debug builds only the Mac's own architecture, for speed.
     Debug:
@@ -67,6 +71,10 @@ packages:
   # Every feature, behind one umbrella library.
   Features:
     path: Packages/Features
+  # Finds and installs updates (APP-07). Exactly this version: it replaces the app, so a new one is read first.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.11.1
 
 # Build targets.
 targets:
@@ -82,6 +90,14 @@ targets:
     # The app's own code, its String Catalog and its icons.
     sources:
       - path: App
+        # A program of its own, below.
+        excludes:
+          - Updater
+          # Packed by a script, below.
+          - Languages
+      # The app shows its own part after an update (APP-03).
+      - path: CHANGELOG.md
+        buildPhase: resources
     # Libraries the app links.
     dependencies:
       # The Now Playing adapter: copied into Contents/Frameworks for perl to load, never linked.
@@ -90,22 +106,32 @@ targets:
         embed: true
         copy:
           destination: frameworks
+      # The updater: a program of its own in Contents/Helpers, never linked (docs/adr/0012).
+      - target: Updater
+        link: false
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
       # Core services.
       - package: NotchKit
       # Motion system.
       - package: NotchUI
       # Every feature.
       - package: Features
+    # The translations, in the compact form the app reads (docs/adr/0013).
+    postBuildScripts:
+      - name: Pack languages
+        script: |
+          /usr/bin/python3 "$SRCROOT/Scripts/languages.py" pack "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+        # Every time: it takes less than a second.
+        basedOnDependencyAnalysis: false
     settings:
       base:
         # The bundle identifier, from Config/App.xcconfig: builds from source and releases differ.
         PRODUCT_BUNDLE_IDENTIFIER: $(BNO_BUNDLE_ID)
         # The app's name.
         PRODUCT_NAME: BetterNotchOut
-        # Version shown in About.
-        MARKETING_VERSION: 0.1.2
-        # Build number.
-        CURRENT_PROJECT_VERSION: 1
         # Xcode writes Info.plist from the INFOPLIST_KEY_ settings below.
         GENERATE_INFOPLIST_FILE: YES
         # Agent app: no Dock icon, no app menu bar.
@@ -154,6 +180,63 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # Keep the generated Info.plist free of iOS-only keys.
         SUPPORTED_PLATFORMS: macosx
+
+  # The updater (docs/adr/0012): a small program that runs Sparkle for one check and ends. Sparkle isn't loaded
+  # into the app, which holds Accessibility and may hold the login password.
+  Updater:
+    # A program with windows, inside the app.
+    type: application
+    platform: macOS
+    # Signed the same way as the app.
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    # Its few files.
+    sources:
+      - path: App/Updater
+    dependencies:
+      # Sparkle, and nothing of ours.
+      - package: Sparkle
+    # Leaves out what only sandboxed apps need, and signs the rest again.
+    postBuildScripts:
+      - name: Trim Sparkle
+        script: |
+          "$SRCROOT/Scripts/trim-sparkle.sh" "$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"
+        # Xcode copies the framework on its own, and only knows from this that the copy has to come first.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/Sparkle.framework
+        # Every time: it finds out by itself whether there's something to do.
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        # Beside the app's own identifier.
+        PRODUCT_BUNDLE_IDENTIFIER: $(BNO_BUNDLE_ID).updater
+        # The file name, and what Activity Monitor shows.
+        PRODUCT_NAME: BetterNotchOut Updater
+        # A name Swift can use.
+        PRODUCT_MODULE_NAME: Updater
+        # Xcode writes Info.plist.
+        GENERATE_INFOPLIST_FILE: YES
+        # No Dock icon.
+        INFOPLIST_KEY_LSUIElement: YES
+        # The name in windows.
+        INFOPLIST_KEY_CFBundleDisplayName: BetterNotchOut
+        # The same category as the app.
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        # Hardened runtime, like the app.
+        ENABLE_HARDENED_RUNTIME: YES
+        # The one exception: loading Sparkle.
+        CODE_SIGN_ENTITLEMENTS: App/Updater/Updater.entitlements
+        # Not sandboxed: it replaces the app.
+        ENABLE_APP_SANDBOX: NO
+        # The script changes the copied framework.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # Keep the generated Info.plist free of iOS-only keys.
+        SUPPORTED_PLATFORMS: macosx
+        # Part of the app, never installed by itself.
+        SKIP_INSTALL: YES
+        # Where Sparkle is.
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
 
   # The Now Playing adapter (docs/adr/0003-now-playing-through-system-perl.md): a small library the
   # system's perl loads to read MediaRemote, which no longer answers unentitled apps.

@@ -197,11 +197,11 @@ enum ClockText {
         // In hours, some zones are half an hour off.
         let hours = Double(zone.secondsFromGMT(for: date) - here.secondsFromGMT(for: date)) / 3600
         // The same time.
-        if hours == 0 { return String(localized: "Same time", bundle: .module) }
+        if hours == 0 { return String(localized: "Same time", bundle: .texts) }
         // With a sign.
         let number = hours.formatted(.number.precision(.fractionLength(0...2)).sign(strategy: .always()))
         // In short.
-        return String(localized: "\(number) h", bundle: .module)
+        return String(localized: "\(number) h", bundle: .texts)
     }
 }
 
@@ -396,7 +396,7 @@ struct MusicWidgetView: View {
         // Without a frame.
         .buttonStyle(.plain)
         // For VoiceOver.
-        .accessibilityLabel(music.isPlaying ? Text("Pause", bundle: .module) : Text("Play", bundle: .module))
+        .accessibilityLabel(music.isPlaying ? Text("Pause", bundle: .texts) : Text("Play", bundle: .texts))
     }
 
     /// The title and who it's by.
@@ -598,7 +598,7 @@ struct SunWidgetView: View {
             // In short.
             .formatted(.units(allowed: [.hours, .minutes], width: .narrow))
         // In words.
-        return String(localized: "in \(length)", bundle: .module)
+        return String(localized: "in \(length)", bundle: .texts)
     }
 }
 
@@ -739,7 +739,7 @@ struct CalendarWidgetView: View {
             EmptyView()
         } else if events.isEmpty {
             // None.
-            Text("No more events", bundle: .module).font(.system(size: 12, design: .rounded))
+            Text("No more events", bundle: .texts).font(.system(size: 12, design: .rounded))
                 // Quieter.
                 .foregroundStyle(.white.opacity(0.65))
         } else {
@@ -853,7 +853,7 @@ struct BatteriesWidgetView: View {
         let mac = battery.map {
             // With a bolt while it charges.
             Item(
-                id: "mac", name: String(localized: "This Mac", bundle: .module), percent: $0.percent,
+                id: "mac", name: String(localized: "This Mac", bundle: .texts), percent: $0.percent,
                 systemImage: $0.isCharging ? "bolt.fill" : "laptopcomputer", isCharging: $0.isCharging)
         }
         // Then the others.

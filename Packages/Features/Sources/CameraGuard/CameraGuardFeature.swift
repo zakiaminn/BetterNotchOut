@@ -48,12 +48,12 @@ final class CameraGuardFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Camera Guard", bundle: .module)
+        String(localized: "Camera Guard", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Says when an app turns on the camera or the microphone.", bundle: .module)
+        String(localized: "Says when an app turns on the camera or the microphone.", bundle: .texts)
     }
     /// The camera icon.
     static let cameraID = "cameraGuard.camera"
@@ -177,8 +177,8 @@ final class CameraGuardFeature: Feature {
         let title =
             environment.frontmost().map { app in
                 // The app in front is the best guess, and said as one.
-                String(localized: "\(camera) turned on · \(app) is in front", bundle: .module)
-            } ?? String(localized: "\(camera) turned on", bundle: .module)
+                String(localized: "\(camera) turned on · \(app) is in front", bundle: .texts)
+            } ?? String(localized: "\(camera) turned on", bundle: .texts)
         // Over everything, also during a Focus.
         context.showPopup(IslandPopup(systemImage: "video.fill", title: title, duration: 5, alert: .camera))
         // Noted, without the app.
@@ -194,7 +194,7 @@ final class CameraGuardFeature: Feature {
                 ? nil
                 : IslandStatusItem(
                     id: Self.cameraID, systemImage: "video.fill", tint: Self.green, side: .trailing, priority: 20,
-                    accessibilityLabel: String(localized: "The camera is on", bundle: .module)))
+                    accessibilityLabel: String(localized: "The camera is on", bundle: .texts)))
         // The microphone.
         set(
             Self.microphoneID,
@@ -203,7 +203,7 @@ final class CameraGuardFeature: Feature {
                 : IslandStatusItem(
                     id: Self.microphoneID, systemImage: "mic.fill", tint: Self.orange, side: .leading, priority: 20,
                     accessibilityLabel: String(
-                        localized: "\(recorders.value.joined(separator: ", ")) uses the microphone", bundle: .module)))
+                        localized: "\(recorders.value.joined(separator: ", ")) uses the microphone", bundle: .texts)))
     }
 
     /// Shows, changes or removes an icon.
@@ -232,7 +232,7 @@ final class CameraGuardFeature: Feature {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The heading.
-        let showing = String(localized: "When something is on", bundle: .module)
+        let showing = String(localized: "When something is on", bundle: .texts)
         // One toggle row.
         func toggle(_ id: String, _ key: SettingKey<Bool>, _ title: String, _ detail: String) -> SettingsRow {
             // The row.
@@ -250,21 +250,21 @@ final class CameraGuardFeature: Feature {
                 // The popup.
                 toggle(
                     "warns", CameraGuardSettings.warns,
-                    String(localized: "Say when a camera turns on", bundle: .module),
+                    String(localized: "Say when a camera turns on", bundle: .texts),
                     String(
                         localized: "macOS doesn't tell which app did it, so the popup names the one in front.",
-                        bundle: .module)),
+                        bundle: .texts)),
                 // The green icon.
                 toggle(
                     "camera", CameraGuardSettings.showsCamera,
-                    String(localized: "Green camera beside the notch", bundle: .module),
-                    String(localized: "For as long as any app uses a camera.", bundle: .module)),
+                    String(localized: "Green camera beside the notch", bundle: .texts),
+                    String(localized: "For as long as any app uses a camera.", bundle: .texts)),
                 // The orange icon.
                 toggle(
                     "microphone", CameraGuardSettings.showsMicrophone,
-                    String(localized: "Orange microphone beside the notch", bundle: .module),
+                    String(localized: "Orange microphone beside the notch", bundle: .texts),
                     String(
-                        localized: "For as long as any app records. Needs macOS 14.4 or later.", bundle: .module)),
+                        localized: "For as long as any app records. Needs macOS 14.4 or later.", bundle: .texts)),
             ])
     }
 }

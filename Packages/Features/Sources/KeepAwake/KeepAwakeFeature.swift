@@ -12,12 +12,12 @@ final class KeepAwakeFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Keep Awake", bundle: .module)
+        String(localized: "Keep Awake", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Stops your Mac from sleeping for a while, or until you turn it off.", bundle: .module)
+        String(localized: "Stops your Mac from sleeping for a while, or until you turn it off.", bundle: .texts)
     }
     /// On for new installs: nothing is held until the user asks.
     static var isEnabledByDefault: Bool {
@@ -78,7 +78,7 @@ final class KeepAwakeFeature: Feature {
         // The header button (CORE-08): click toggles, hold picks a length.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "keepAwake", title: String(localized: "Keep Awake", bundle: .module),
+                id: "keepAwake", title: String(localized: "Keep Awake", bundle: .texts),
                 systemImage: "cup.and.saucer", activeSystemImage: "cup.and.saucer.fill",
                 isActive: { [controller] _ in controller.isOn },
                 holdAction: { [controller] _ in
@@ -152,7 +152,7 @@ final class KeepAwakeFeature: Feature {
             notchStatusToken = context.showStatus(
                 IslandStatusItem(
                     id: Self.statusID, systemImage: "cup.and.saucer.fill", side: .leading,
-                    accessibilityLabel: String(localized: "Keep Awake is on", bundle: .module)))
+                    accessibilityLabel: String(localized: "Keep Awake is on", bundle: .texts)))
         } else if !wantsCup, let token = notchStatusToken {
             // Take it down.
             context.resources.release(token)
@@ -195,7 +195,7 @@ final class KeepAwakeFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: "cup.and.saucer.fill",
-                title: String(localized: "Keep Awake is still on", bundle: .module), duration: 4, alert: .other))
+                title: String(localized: "Keep Awake is still on", bundle: .texts), duration: 4, alert: .other))
         // Logged too.
         context.logger.info("keep awake still on")
     }

@@ -1,5 +1,7 @@
 // AppKit provides NSPasteboard.
 import AppKit
+// NotchKit knows the app's own folder.
+import NotchKit
 // OSLog provides Logger.
 import OSLog
 // SystemBridge posts the synthetic ⌘V.
@@ -83,11 +85,10 @@ actor ClipboardEngine {
         self.onCapture = onCapture
     }
 
-    /// The default database location: Application Support/BetterNotchOut/Clipboard/history.sqlite.
-    static var defaultStoreURL: URL? {
-        // The user's Application Support folder.
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-            .appending(path: "BetterNotchOut/Clipboard/history.sqlite")
+    /// The default database location: Clipboard/history.sqlite in the app's own folder.
+    static var defaultStoreURL: URL {
+        // Next to the other features' files.
+        FeatureDataFile<String>.defaultDirectory.appending(path: "Clipboard/history.sqlite")
     }
 
     /// Opens the store on first use (so a feature that's started and stopped at once touches no

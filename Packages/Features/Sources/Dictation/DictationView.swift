@@ -19,7 +19,7 @@ struct DictationIcon: View {
             // Red means recording.
             .foregroundStyle(model.phase == .listening ? AnyShapeStyle(.red) : AnyShapeStyle(theme.secondary))
             // Spoken.
-            .accessibilityLabel(Text("Dictation", bundle: .module))
+            .accessibilityLabel(Text("Dictation", bundle: .texts))
     }
 }
 
@@ -78,7 +78,7 @@ struct DictationStrip: View {
             // Nothing understood yet.
             if model.text.isEmpty {
                 // Go ahead.
-                Text("Listening…", bundle: .module)
+                Text("Listening…", bundle: .texts)
                     // Quieter than words.
                     .foregroundStyle(theme.secondary)
             } else {

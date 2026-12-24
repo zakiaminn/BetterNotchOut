@@ -128,14 +128,14 @@ struct TimerTabView: View {
                 // Three segments.
                 Picker(selection: Binding(get: { model.mode }, set: { onModeChange($0) })) {
                     // Timer.
-                    Text("Timer", bundle: .module).tag(TimerMode.timer)
+                    Text("Timer", bundle: .texts).tag(TimerMode.timer)
                     // Stopwatch.
-                    Text("Stopwatch", bundle: .module).tag(TimerMode.stopwatch)
+                    Text("Stopwatch", bundle: .texts).tag(TimerMode.stopwatch)
                     // Pomodoro.
-                    Text("Pomodoro", bundle: .module).tag(TimerMode.pomodoro)
+                    Text("Pomodoro", bundle: .texts).tag(TimerMode.pomodoro)
                 } label: {
                     // Hidden label for VoiceOver.
-                    Text("Tool", bundle: .module)
+                    Text("Tool", bundle: .texts)
                 }
                 // Segmented.
                 .pickerStyle(.segmented)
@@ -255,7 +255,7 @@ struct CountdownPane: View {
                             model.startTimer(length: .minutes(minutes))
                         } label: {
                             // "5m".
-                            Text("\(minutes)m", bundle: .module)
+                            Text("\(minutes)m", bundle: .texts)
                                 // Caption size.
                                 .font(theme.font(.caption).weight(.medium))
                                 // Chip padding.
@@ -275,7 +275,7 @@ struct CountdownPane: View {
                 // Repeat on or off.
                 TimerButton(
                     systemImage: model.repeats ? "repeat.circle.fill" : "repeat",
-                    label: String(localized: "Repeat", bundle: .module)
+                    label: String(localized: "Repeat", bundle: .texts)
                 ) {
                     // Flip it.
                     model.repeats.toggle()
@@ -284,19 +284,19 @@ struct CountdownPane: View {
                 TimerButton(
                     systemImage: countdown.isRunning ? "pause.fill" : "play.fill",
                     label: countdown.isRunning
-                        ? String(localized: "Pause", bundle: .module) : String(localized: "Start", bundle: .module),
+                        ? String(localized: "Pause", bundle: .texts) : String(localized: "Start", bundle: .texts),
                     prominent: true
                 ) {
                     // Toggle.
                     model.toggleTimer()
                 }
                 // Plus one minute.
-                TimerButton(systemImage: "goforward.plus", label: String(localized: "Add 1 Minute", bundle: .module)) {
+                TimerButton(systemImage: "goforward.plus", label: String(localized: "Add 1 Minute", bundle: .texts)) {
                     // Add it.
                     model.addMinute()
                 }
                 // Stop.
-                TimerButton(systemImage: "stop.fill", label: String(localized: "Stop", bundle: .module)) {
+                TimerButton(systemImage: "stop.fill", label: String(localized: "Stop", bundle: .texts)) {
                     // Reset.
                     model.stopTimer()
                 }
@@ -317,7 +317,7 @@ struct CountdownPane: View {
             in: 0...600
         ) {
             // The label.
-            Text("Minutes", bundle: .module).font(theme.font(.caption))
+            Text("Minutes", bundle: .texts).font(theme.font(.caption))
         }
         // No wider than it needs.
         .fixedSize()
@@ -337,7 +337,7 @@ struct CountdownPane: View {
             in: 0...55, step: 5
         ) {
             // The label.
-            Text("Seconds", bundle: .module).font(theme.font(.caption))
+            Text("Seconds", bundle: .texts).font(theme.font(.caption))
         }
         // No wider than it needs.
         .fixedSize()
@@ -366,7 +366,7 @@ struct StopwatchPane: View {
             // Controls.
             HStack(spacing: 10) {
                 // Reset.
-                TimerButton(systemImage: "arrow.counterclockwise", label: String(localized: "Reset", bundle: .module)) {
+                TimerButton(systemImage: "arrow.counterclockwise", label: String(localized: "Reset", bundle: .texts)) {
                     // Back to zero.
                     model.resetStopwatch()
                 }
@@ -376,14 +376,14 @@ struct StopwatchPane: View {
                 TimerButton(
                     systemImage: stopwatch.isRunning ? "pause.fill" : "play.fill",
                     label: stopwatch.isRunning
-                        ? String(localized: "Pause", bundle: .module) : String(localized: "Start", bundle: .module),
+                        ? String(localized: "Pause", bundle: .texts) : String(localized: "Start", bundle: .texts),
                     prominent: true
                 ) {
                     // Toggle.
                     model.toggleStopwatch()
                 }
                 // Lap.
-                TimerButton(systemImage: "flag", label: String(localized: "Lap", bundle: .module)) {
+                TimerButton(systemImage: "flag", label: String(localized: "Lap", bundle: .texts)) {
                     // Record it.
                     model.lap()
                 }
@@ -401,7 +401,7 @@ struct StopwatchPane: View {
                             // Lap number and its length.
                             HStack {
                                 // "Lap 3".
-                                Text("Lap \(stopwatch.laps.count - index)", bundle: .module)
+                                Text("Lap \(stopwatch.laps.count - index)", bundle: .texts)
                                 // Push apart.
                                 Spacer()
                                 // Its length.
@@ -476,7 +476,7 @@ struct PomodoroPane: View {
                 HStack(spacing: 10) {
                     // Reset the cycle.
                     TimerButton(
-                        systemImage: "arrow.counterclockwise", label: String(localized: "Reset", bundle: .module)
+                        systemImage: "arrow.counterclockwise", label: String(localized: "Reset", bundle: .texts)
                     ) {
                         // Back to the start.
                         model.resetPomodoro()
@@ -485,14 +485,14 @@ struct PomodoroPane: View {
                     TimerButton(
                         systemImage: pomodoro.isRunning ? "pause.fill" : "play.fill",
                         label: pomodoro.isRunning
-                            ? String(localized: "Pause", bundle: .module) : String(localized: "Start", bundle: .module),
+                            ? String(localized: "Pause", bundle: .texts) : String(localized: "Start", bundle: .texts),
                         prominent: true
                     ) {
                         // Toggle.
                         model.togglePomodoro()
                     }
                     // Skip to the next phase.
-                    TimerButton(systemImage: "forward.end.fill", label: String(localized: "Skip", bundle: .module)) {
+                    TimerButton(systemImage: "forward.end.fill", label: String(localized: "Skip", bundle: .texts)) {
                         // Move on.
                         model.skipPomodoro()
                     }
@@ -546,7 +546,7 @@ struct PomodoroStatsLine: View {
         // The line.
         Text(
             "Today \(stats.day(now).sessions) · Streak \(stats.streak(asOf: now)) · Total \(stats.totalSessions)",
-            bundle: .module
+            bundle: .texts
         )
         // Caption size.
         .font(theme.font(.caption))
@@ -566,13 +566,13 @@ enum PomodoroText {
         switch phase {
         case .focus:
             // Working.
-            return String(localized: "Focus", bundle: .module)
+            return String(localized: "Focus", bundle: .texts)
         case .shortBreak:
             // Short rest.
-            return String(localized: "Short Break", bundle: .module)
+            return String(localized: "Short Break", bundle: .texts)
         case .longBreak:
             // Long rest.
-            return String(localized: "Long Break", bundle: .module)
+            return String(localized: "Long Break", bundle: .texts)
         }
     }
 

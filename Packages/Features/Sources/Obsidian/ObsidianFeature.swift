@@ -19,12 +19,12 @@ final class ObsidianFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Obsidian", bundle: .module)
+        String(localized: "Obsidian", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A Home card with the checkboxes from one of your Obsidian notes.", bundle: .module)
+        String(localized: "A Home card with the checkboxes from one of your Obsidian notes.", bundle: .texts)
     }
 
     /// The card's ID.
@@ -63,7 +63,7 @@ final class ObsidianFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Obsidian", bundle: .module), systemImage: "checklist",
+                id: Self.cardID, title: String(localized: "Obsidian", bundle: .texts), systemImage: "checklist",
                 order: 70, defaultSpan: .large, minimumSpan: .small, maximumSpan: HomeCardSpan(columns: 4, rows: 3)
             ) { [weak self, model] span in
                 // The checklist.

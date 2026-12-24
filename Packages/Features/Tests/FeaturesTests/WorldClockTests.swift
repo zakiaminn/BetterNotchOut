@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides HomeCardSpan, the context and the registries.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -195,10 +197,8 @@ struct WorldClockTests {
     /// The pill clock shows only while switched on, follows the chosen city, and leaves nothing
     /// behind when the feature stops.
     @Test func pillClock() async throws {
-        // A throwaway defaults domain.
-        let suite = "WorldClockTests.\(UUID().uuidString)"
         // Fresh settings.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: suite) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Where status items go.
         let status = StatusRegistry()
         // The feature's context.
@@ -241,7 +241,5 @@ struct WorldClockTests {
         await feature.stop()
         // Nothing left.
         #expect(context.resources.isEmpty)
-        // Clean up the defaults domain.
-        UserDefaults.standard.removePersistentDomain(forName: suite)
     }
 }

@@ -21,14 +21,14 @@ final class StocksFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Stocks", bundle: .module)
+        String(localized: "Stocks", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "A watchlist with daily charts and price alerts on a Home card, and a ticker beside the notch.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The Home card's ID.
@@ -110,7 +110,7 @@ final class StocksFeature: Feature {
         // The card, on Home by default once the feature is on; removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Stocks", bundle: .module),
+                id: Self.cardID, title: String(localized: "Stocks", bundle: .texts),
                 systemImage: "chart.line.uptrend.xyaxis", order: 50, defaultSpan: .wide, minimumSpan: .small,
                 maximumSpan: HomeCardSpan(columns: 4, rows: 4)
             ) { [weak self] span in
@@ -378,8 +378,8 @@ final class StocksFeature: Feature {
         // "AAPL rose above 350.00 (350.12)".
         let title =
             rising
-            ? String(localized: "\(alert.symbol) rose above \(target) (\(current))", bundle: .module)
-            : String(localized: "\(alert.symbol) fell below \(target) (\(current))", bundle: .module)
+            ? String(localized: "\(alert.symbol) rose above \(target) (\(current))", bundle: .texts)
+            : String(localized: "\(alert.symbol) fell below \(target) (\(current))", bundle: .texts)
         // A short popup.
         context.showPopup(
             IslandPopup(

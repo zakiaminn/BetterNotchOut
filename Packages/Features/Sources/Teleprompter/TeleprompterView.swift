@@ -35,7 +35,7 @@ struct TeleprompterView: View {
                 // Show or hide.
                 Button(
                     model.isShowing
-                        ? String(localized: "Hide", bundle: .module) : String(localized: "Show", bundle: .module),
+                        ? String(localized: "Hide", bundle: .texts) : String(localized: "Show", bundle: .texts),
                     action: onToggle)
                 // Play or pause.
                 Button(action: onPlayPause) { Image(systemName: engine.isPlaying ? "pause.fill" : "play.fill") }
@@ -45,7 +45,7 @@ struct TeleprompterView: View {
                 Button(action: onRestart) { Image(systemName: "backward.end.fill") }
                 // Follow the voice.
                 Toggle(
-                    String(localized: "Follow my voice", bundle: .module),
+                    String(localized: "Follow my voice", bundle: .texts),
                     isOn: Binding(get: { settings.value(TeleprompterSettings.followVoice) }, set: { onFollow($0) })
                 )
                 // A checkbox.
@@ -53,7 +53,7 @@ struct TeleprompterView: View {
                 // Push the rest right.
                 Spacer()
                 // Presets.
-                Menu(String(localized: "Presets", bundle: .module)) {
+                Menu(String(localized: "Presets", bundle: .texts)) {
                     // Each one.
                     ForEach(TeleprompterPreset.allCases, id: \.self) { preset in
                         // Applies it.
@@ -63,7 +63,7 @@ struct TeleprompterView: View {
                 // Compact.
                 .fixedSize()
                 // Load a file.
-                Button(String(localized: "Open…", bundle: .module), action: onOpen)
+                Button(String(localized: "Open…", bundle: .texts), action: onOpen)
             }
             // The speed.
             HStack {

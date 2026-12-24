@@ -24,14 +24,14 @@ final class NowPlayingFeature: Feature {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Now Playing", bundle: .module)
+        String(localized: "Now Playing", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Shows what's playing beside the notch, with controls on hover and a full player tab.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On for a fresh install: it's one of the island's main jobs.
     static var isEnabledByDefault: Bool {
@@ -165,7 +165,7 @@ final class NowPlayingFeature: Feature {
         // The player tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Now Playing", bundle: .module), systemImage: "music.note",
+                id: Self.tabID, title: String(localized: "Now Playing", bundle: .texts), systemImage: "music.note",
                 order: 10, preferredHeight: 132
             ) { [model, settings = context.settings] in
                 // The full player.
@@ -178,7 +178,7 @@ final class NowPlayingFeature: Feature {
         // The Home card, one of Home's defaults (HOME-02).
         context.addHomeCard(
             HomeCard(
-                id: "nowPlaying.card", title: String(localized: "Now Playing", bundle: .module),
+                id: "nowPlaying.card", title: String(localized: "Now Playing", bundle: .texts),
                 systemImage: "music.note", order: 10, defaultSpan: .wide
             ) { [model, settings = context.settings] span in
                 // Artwork, title and controls.
@@ -313,7 +313,7 @@ final class NowPlayingFeature: Feature {
                 // Three in a row: it won't work on this Mac.
                 if failures >= 3 {
                     // Explain and give up.
-                    self?.adapterFailed(String(localized: "The Now Playing reader keeps stopping.", bundle: .module))
+                    self?.adapterFailed(String(localized: "The Now Playing reader keeps stopping.", bundle: .texts))
                     // Done.
                     return
                 }
@@ -360,13 +360,13 @@ final class NowPlayingFeature: Feature {
         switch availability {
         // Off by hand.
         case .killed:
-            String(localized: "Now Playing is switched off for this Mac.", bundle: .module)
+            String(localized: "Now Playing is switched off for this Mac.", bundle: .texts)
         // Something missing.
         case .frameworkMissing(let path):
-            String(localized: "Now Playing can't run: \(path) is missing.", bundle: .module)
+            String(localized: "Now Playing can't run: \(path) is missing.", bundle: .texts)
         // Anything else.
         default:
-            String(localized: "Now Playing isn't available on this version of macOS.", bundle: .module)
+            String(localized: "Now Playing isn't available on this version of macOS.", bundle: .texts)
         }
     }
 
@@ -939,7 +939,7 @@ final class NowPlayingFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "exclamationmark.triangle",
-                    title: String(localized: "Couldn't change your Spotify library", bundle: .module), duration: 3))
+                    title: String(localized: "Couldn't change your Spotify library", bundle: .texts), duration: 3))
         }
     }
 
@@ -974,7 +974,7 @@ final class NowPlayingFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "exclamationmark.triangle",
-                        title: String(localized: "Couldn't read your Spotify playlists", bundle: .module),
+                        title: String(localized: "Couldn't read your Spotify playlists", bundle: .texts),
                         duration: 3))
                 // Done.
                 return
@@ -1028,8 +1028,8 @@ final class NowPlayingFeature: Feature {
                 IslandPopup(
                     systemImage: succeeded ? "checkmark" : "exclamationmark.triangle",
                     title: succeeded
-                        ? String(localized: "Added to \(name)", bundle: .module)
-                        : String(localized: "Couldn't add to \(name)", bundle: .module),
+                        ? String(localized: "Added to \(name)", bundle: .texts)
+                        : String(localized: "Couldn't add to \(name)", bundle: .texts),
                     duration: 2))
         }
     }
@@ -1197,7 +1197,7 @@ final class NowPlayingFeature: Feature {
                     IslandPopup(
                         systemImage: "exclamationmark.triangle",
                         title: String(
-                            localized: "Turn on Allow JavaScript from Apple Events in \(name)", bundle: .module),
+                            localized: "Turn on Allow JavaScript from Apple Events in \(name)", bundle: .texts),
                         duration: 4))
                 // Note it.
                 context.logger.info("browser speed change refused")

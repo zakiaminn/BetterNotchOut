@@ -14,12 +14,12 @@ final class NetworkHistoryFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Network History", bundle: .module)
+        String(localized: "Network History", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See how much data went over Wi-Fi and Ethernet each day, month and year.", bundle: .module)
+        String(localized: "See how much data went over Wi-Fi and Ethernet each day, month and year.", bundle: .texts)
     }
     /// Posted when Settings cleared the history.
     static let cleared = Notification.Name("BetterNotchOut.networkHistory.cleared")
@@ -58,7 +58,7 @@ final class NetworkHistoryFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "networkHistory", title: String(localized: "Data", bundle: .module),
+                id: "networkHistory", title: String(localized: "Data", bundle: .texts),
                 systemImage: "arrow.up.arrow.down", order: 72, preferredHeight: 190
             ) { [weak self, model] in
                 // The totals and the bars.
@@ -67,7 +67,7 @@ final class NetworkHistoryFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "networkHistory.card", title: String(localized: "Data", bundle: .module),
+                id: "networkHistory.card", title: String(localized: "Data", bundle: .texts),
                 systemImage: "arrow.up.arrow.down", order: 102, showsByDefault: false, defaultSpan: .wide
             ) { [weak self, model] span in
                 // Only the totals.

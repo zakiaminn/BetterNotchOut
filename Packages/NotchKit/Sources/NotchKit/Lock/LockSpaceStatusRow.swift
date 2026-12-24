@@ -41,13 +41,13 @@ public struct LockSpaceStatusRow: View {
         switch availability {
         // Works, as far as can be told without locking.
         case .available, nil:
-            String(localized: "The lock screen can show the island and its widgets on this Mac.", bundle: .module)
+            String(localized: "The lock screen can show the island and its widgets on this Mac.", bundle: .texts)
         // Turned off by hand.
         case .killed:
-            String(localized: "Showing things on the lock screen is turned off for BetterNotchOut.", bundle: .module)
+            String(localized: "Showing things on the lock screen is turned off for BetterNotchOut.", bundle: .texts)
         // Changed by Apple.
         default:
-            String(localized: "The lock screen isn't available to apps on this version of macOS.", bundle: .module)
+            String(localized: "The lock screen isn't available to apps on this version of macOS.", bundle: .texts)
         }
     }
 }

@@ -26,13 +26,13 @@ struct NotchIconsTab: View {
                 IslandNote(
                     Text(
                         "Allow Accessibility in Settings → Icons Behind the Notch to find menu bar icons.",
-                        bundle: .module))
+                        bundle: .texts))
             } else if let icons = model.icons {
                 // Looked already.
                 // None.
                 if icons.isEmpty {
                     // Good news.
-                    IslandNote(Text("Every menu bar icon is visible.", bundle: .module))
+                    IslandNote(Text("Every menu bar icon is visible.", bundle: .texts))
                 } else {
                     // Any number of them.
                     ScrollView {

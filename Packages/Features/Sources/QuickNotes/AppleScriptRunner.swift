@@ -37,10 +37,10 @@ struct AppleScriptError: Error, Equatable, LocalizedError {
             String(
                 localized:
                     "BetterNotchOut isn't allowed to control Notes. Turn it on in System Settings → Privacy & Security → Automation.",
-                bundle: .module)
+                bundle: .texts)
         // Anything else: what AppleScript said.
         default:
-            String(localized: "Notes couldn't save the note: \(message)", bundle: .module)
+            String(localized: "Notes couldn't save the note: \(message)", bundle: .texts)
         }
     }
 }

@@ -56,7 +56,7 @@ struct CommandDetails: View {
                 // Apart.
                 Spacer(minLength: 0)
                 // The others.
-                if others > 0 { Text("and \(others) more", bundle: .module) }
+                if others > 0 { Text("and \(others) more", bundle: .texts) }
             }
             .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         }
@@ -73,9 +73,9 @@ extension LongCommandsFeature {
         // The settings.
         let settings = context.settings
         // What's shown.
-        let shown = String(localized: "What's shown", bundle: .module)
+        let shown = String(localized: "What's shown", bundle: .texts)
         // How it works.
-        let how = String(localized: "How it works", bundle: .module)
+        let how = String(localized: "How it works", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "chevron.right.square",
@@ -85,34 +85,34 @@ extension LongCommandsFeature {
                 context.enabledRow(),
                 // How long is long.
                 SettingsRow(
-                    id: "threshold", title: String(localized: "Show commands after", bundle: .module), section: shown,
+                    id: "threshold", title: String(localized: "Show commands after", bundle: .texts), section: shown,
                     keywords: ["seconds", "time", "duration", "threshold"]
                 ) {
                     // A slider.
                     NumberSliderRow(
                         settings: settings, key: LongCommandsSettings.threshold,
-                        title: String(localized: "Show commands after", bundle: .module),
+                        title: String(localized: "Show commands after", bundle: .texts),
                         range: LongCommandsSettings.thresholds, step: 5
                     ) { value in
                         // In seconds.
-                        String(localized: "\(Int(value)) s", bundle: .module)
+                        String(localized: "\(Int(value)) s", bundle: .texts)
                     }
                 },
                 // Not twice.
                 SettingsRow(
                     id: "quietInFront",
-                    title: String(localized: "No result while its terminal is in front", bundle: .module),
+                    title: String(localized: "No result while its terminal is in front", bundle: .texts),
                     section: shown, keywords: ["popup", "quiet", "terminal"]
                 ) {
                     // Its switch.
                     SettingToggleRow(
                         settings: settings, key: LongCommandsSettings.quietInFront,
-                        title: String(localized: "No result while its terminal is in front", bundle: .module),
-                        detail: String(localized: "The clock is always shown.", bundle: .module))
+                        title: String(localized: "No result while its terminal is in front", bundle: .texts),
+                        detail: String(localized: "The clock is always shown.", bundle: .texts))
                 },
                 // What's left out.
                 SettingsRow(
-                    id: "ignored", title: String(localized: "Never show", bundle: .module), section: shown,
+                    id: "ignored", title: String(localized: "Never show", bundle: .texts), section: shown,
                     keywords: ["ignore", "exclude", "vim", "ssh", "programs"]
                 ) {
                     // A field.
@@ -142,11 +142,11 @@ private struct IgnoredRow: View {
             text: settings.binding(LongCommandsSettings.ignored), prompt: Text(verbatim: "npm, tail")
         ) {
             // Its name.
-            Text("Never show", bundle: .module)
+            Text("Never show", bundle: .texts)
             // What's left out anyway.
             Text(
                 "Programs you use until you leave them, such as vim, ssh or claude, are left out already, and so is any command with a space in front.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 }
@@ -163,7 +163,7 @@ private struct HowRow: View {
             // In words.
             Text(
                 "Four lines at the end of ~/.zshrc tell the app when a command begins and ends. Terminal windows that are open already need a new shell first. Commands are only shown: they aren't stored, logged or sent anywhere. Turning this off takes the lines out again.",
-                bundle: .module
+                bundle: .texts
             )
             .foregroundStyle(.secondary)
             // What went wrong.

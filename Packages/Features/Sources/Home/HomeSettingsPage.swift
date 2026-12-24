@@ -11,9 +11,9 @@ extension HomeFeature {
         // Shorthand.
         let settings = context.settings
         // The grid heading.
-        let grid = String(localized: "Grid", bundle: .module)
+        let grid = String(localized: "Grid", bundle: .texts)
         // The cards heading.
-        let cards = String(localized: "Cards", bundle: .module)
+        let cards = String(localized: "Cards", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -25,23 +25,23 @@ extension HomeFeature {
                 context.enabledRow(),
                 // Automatic or fixed columns.
                 SettingsRow(
-                    id: "columnMode", title: String(localized: "Columns", bundle: .module), section: grid,
+                    id: "columnMode", title: String(localized: "Columns", bundle: .texts), section: grid,
                     keywords: ["columns", "grid", "automatic", "fixed", "layout"]
                 ) {
                     // Two choices.
                     ChoicePickerRow(
                         settings: settings, key: HomeSettings.columnMode,
-                        title: String(localized: "Columns", bundle: .module),
+                        title: String(localized: "Columns", bundle: .texts),
                         choices: [
                             // Fit as many as the width allows.
-                            SettingChoice(.automatic, String(localized: "Automatic", bundle: .module)),
+                            SettingChoice(.automatic, String(localized: "Automatic", bundle: .texts)),
                             // The count below.
-                            SettingChoice(.fixed, String(localized: "Fixed", bundle: .module)),
+                            SettingChoice(.fixed, String(localized: "Fixed", bundle: .texts)),
                         ])
                 },
                 // The fixed count.
                 SettingsRow(
-                    id: "columns", title: String(localized: "Number of columns", bundle: .module), section: grid,
+                    id: "columns", title: String(localized: "Number of columns", bundle: .texts), section: grid,
                     keywords: ["columns", "count", "grid"]
                 ) {
                     // A stepper, active in fixed mode.
@@ -49,29 +49,29 @@ extension HomeFeature {
                 },
                 // The narrowest column in automatic mode.
                 SettingsRow(
-                    id: "minimumCardWidth", title: String(localized: "Minimum card width", bundle: .module),
+                    id: "minimumCardWidth", title: String(localized: "Minimum card width", bundle: .texts),
                     section: grid, keywords: ["card", "size", "width", "minimum", "columns"]
                 ) {
                     // Points.
                     NumberSliderRow(
                         settings: settings, key: HomeSettings.minimumCardWidth,
-                        title: String(localized: "Minimum card width", bundle: .module),
+                        title: String(localized: "Minimum card width", bundle: .texts),
                         range: HomeSettings.minimumCardWidthRange, step: 10, format: NumberSliderRow.points)
                 },
                 // One row's height.
                 SettingsRow(
-                    id: "rowHeight", title: String(localized: "Row height", bundle: .module), section: grid,
+                    id: "rowHeight", title: String(localized: "Row height", bundle: .texts), section: grid,
                     keywords: ["card", "size", "height", "rows"]
                 ) {
                     // Points.
                     NumberSliderRow(
                         settings: settings, key: HomeSettings.rowHeight,
-                        title: String(localized: "Row height", bundle: .module), range: HomeSettings.rowHeightRange,
+                        title: String(localized: "Row height", bundle: .texts), range: HomeSettings.rowHeightRange,
                         step: 4, format: NumberSliderRow.points)
                 },
                 // Which cards show.
                 SettingsRow(
-                    id: "cards", title: String(localized: "Cards on Home", bundle: .module), section: cards,
+                    id: "cards", title: String(localized: "Cards on Home", bundle: .texts), section: cards,
                     keywords: ["cards", "widgets", "show", "hide", "add", "remove"]
                 ) {
                     // A switch per registered card.
@@ -79,7 +79,7 @@ extension HomeFeature {
                 },
                 // Start over.
                 SettingsRow(
-                    id: "reset", title: String(localized: "Reset layout", bundle: .module), section: cards,
+                    id: "reset", title: String(localized: "Reset layout", bundle: .texts), section: cards,
                     keywords: ["reset", "default", "order", "size", "layout"]
                 ) {
                     // A button.
@@ -111,7 +111,7 @@ struct HomeColumnCountRow: View {
             .disabled(settings[HomeSettings.columnMode] != .fixed)
         } label: {
             // The label.
-            Text("Number of columns", bundle: .module)
+            Text("Number of columns", bundle: .texts)
         }
     }
 }
@@ -132,7 +132,7 @@ struct HomeCardListRow: View {
             // Nothing running offers a card yet.
             if registry.cards.isEmpty {
                 // Explain where cards come from.
-                Text("Turn on features such as Calendar, Weather or World Clock to get their cards.", bundle: .module)
+                Text("Turn on features such as Calendar, Weather or World Clock to get their cards.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -169,7 +169,7 @@ struct HomeResetRow: View {
         // Label on the left, button on the right.
         LabeledContent {
             // Clear the saved layout.
-            Button(String(localized: "Reset", bundle: .module)) {
+            Button(String(localized: "Reset", bundle: .texts)) {
                 // Defaults apply again.
                 settings.reset(HomeSettings.layout)
             }
@@ -177,9 +177,9 @@ struct HomeResetRow: View {
             // Two lines.
             VStack(alignment: .leading) {
                 // The label.
-                Text("Reset layout", bundle: .module)
+                Text("Reset layout", bundle: .texts)
                 // What it does.
-                Text("Puts every card back in its default place and size.", bundle: .module)
+                Text("Puts every card back in its default place and size.", bundle: .texts)
                     // Smaller.
                     .font(.caption)
                     // Dimmed.

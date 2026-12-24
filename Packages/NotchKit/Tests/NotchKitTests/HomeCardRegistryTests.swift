@@ -1,5 +1,7 @@
 // Foundation provides UserDefaults.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // SwiftUI provides Text for the test cards.
 import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
@@ -69,8 +71,8 @@ struct HomeCardRegistryTests {
 
     /// A card added through a feature's context disappears when the feature releases its resources.
     @Test func contextCardsGoAwayOnRelease() {
-        // A throwaway defaults suite.
-        let defaults = UserDefaults(suiteName: "HomeCardRegistryTests.\(UUID().uuidString)") ?? .standard
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // The shared registry.
         let registry = HomeCardRegistry()
         // A context wired to it.

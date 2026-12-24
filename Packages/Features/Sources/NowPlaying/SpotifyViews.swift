@@ -22,10 +22,10 @@ struct SpotifyPlaylistList: View {
             HStack(spacing: 4) {
                 // Back to the player.
                 TransportButton(
-                    systemImage: "chevron.left", label: String(localized: "Back to the player", bundle: .module),
+                    systemImage: "chevron.backward", label: String(localized: "Back to the player", bundle: .texts),
                     size: 11, action: close)
                 // The song.
-                Text("Add \(model.displayTitle) to…", bundle: .module)
+                Text("Add \(model.displayTitle) to…", bundle: .texts)
                     // Caption, a little heavier.
                     .font(theme.font(.caption).weight(.semibold))
                     // White.
@@ -55,7 +55,7 @@ struct SpotifyPlaylistList: View {
             // None the user can add to.
             if rows.isEmpty {
                 // Say so.
-                note(Text("No playlists you can add to", bundle: .module))
+                note(Text("No playlists you can add to", bundle: .texts))
             } else {
                 // Scrolls inside the tab.
                 ScrollView(.vertical, showsIndicators: false) {
@@ -80,7 +80,7 @@ struct SpotifyPlaylistList: View {
                 // Centered.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // VoiceOver.
-                .accessibilityLabel(Text("Loading playlists", bundle: .module))
+                .accessibilityLabel(Text("Loading playlists", bundle: .texts))
         }
     }
 
@@ -162,10 +162,10 @@ struct SpotifyPlaylistButton: View {
     /// What VoiceOver says after the name.
     private var value: Text {
         // By state.
-        if row.isAdding { return Text("Adding", bundle: .module) }
+        if row.isAdding { return Text("Adding", bundle: .texts) }
         // Still asking.
-        if row.isChecking { return Text("Checking", bundle: .module) }
+        if row.isChecking { return Text("Checking", bundle: .texts) }
         // It's there, or not.
-        return row.contains == true ? Text("Already has this song", bundle: .module) : Text(verbatim: "")
+        return row.contains == true ? Text("Already has this song", bundle: .texts) : Text(verbatim: "")
     }
 }

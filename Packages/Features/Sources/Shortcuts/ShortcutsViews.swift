@@ -47,7 +47,7 @@ struct ShortcutsTabView: View {
                 // A steady hit area.
                 .frame(width: 22, height: 22)
                 // VoiceOver and hover name.
-                .help(Text("Refresh", bundle: .module))
+                .help(Text("Refresh", bundle: .texts))
                 // Not while a list runs.
                 .disabled(library.isLoading)
             }
@@ -79,14 +79,14 @@ struct ShortcutsTabView: View {
         if !library.hasLoaded && library.isLoading {
             // Say so.
             ShortcutsMessage(
-                systemImage: "hourglass", text: String(localized: "Loading your shortcuts…", bundle: .module))
+                systemImage: "hourglass", text: String(localized: "Loading your shortcuts…", bundle: .texts))
         } else if !library.hasLoaded, let error = library.errorMessage {
             // The first load failed: say why, with a retry.
             VStack(spacing: 6) {
                 // Why.
                 ShortcutsMessage(systemImage: "exclamationmark.triangle", text: error)
                 // Try again.
-                Button(String(localized: "Try Again", bundle: .module)) { library.refresh(folder: folder) }
+                Button(String(localized: "Try Again", bundle: .texts)) { library.refresh(folder: folder) }
                     // Small.
                     .controlSize(.small)
             }
@@ -97,13 +97,13 @@ struct ShortcutsTabView: View {
             ShortcutsMessage(
                 systemImage: "square.2.layers.3d",
                 text: folder.isEmpty
-                    ? String(localized: "No shortcuts yet. Make one in the Shortcuts app.", bundle: .module)
-                    : String(localized: "No shortcuts in the folder “\(folder)”.", bundle: .module))
+                    ? String(localized: "No shortcuts yet. Make one in the Shortcuts app.", bundle: .texts)
+                    : String(localized: "No shortcuts in the folder “\(folder)”.", bundle: .texts))
         } else if matches.isEmpty && !query.isEmpty {
             // Nothing matches.
             ShortcutsMessage(
                 systemImage: "magnifyingglass",
-                text: String(localized: "No shortcuts match “\(query)”.", bundle: .module))
+                text: String(localized: "No shortcuts match “\(query)”.", bundle: .texts))
         } else {
             // Taller lists scroll.
             ScrollView(.vertical, showsIndicators: false) {
@@ -139,7 +139,7 @@ struct ShortcutsSearchField: View {
             // The field.
             TextField(text: $query) {
                 // Placeholder.
-                Text("Search shortcuts", bundle: .module)
+                Text("Search shortcuts", bundle: .texts)
             }
             // No bezel on the dark island.
             .textFieldStyle(.plain)
@@ -162,7 +162,7 @@ struct ShortcutsSearchField: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
                 // VoiceOver name.
-                .accessibilityLabel(Text("Clear Search", bundle: .module))
+                .accessibilityLabel(Text("Clear Search", bundle: .texts))
             }
         }
         // Room inside the capsule.
@@ -290,11 +290,11 @@ struct ShortcutStateIcon: View {
         // One word per state.
         switch state {
         // Still going.
-        case .running: String(localized: "Running…", bundle: .module)
+        case .running: String(localized: "Running…", bundle: .texts)
         // Finished.
-        case .succeeded: String(localized: "Done", bundle: .module)
+        case .succeeded: String(localized: "Done", bundle: .texts)
         // Went wrong.
-        case .failed: String(localized: "Failed", bundle: .module)
+        case .failed: String(localized: "Failed", bundle: .texts)
         }
     }
 }
@@ -345,7 +345,7 @@ struct HomeControlsCardView: View {
             // Point to Settings.
             ShortcutsMessage(
                 systemImage: "house",
-                text: String(localized: "Choose shortcuts in Settings → Home Controls.", bundle: .module))
+                text: String(localized: "Choose shortcuts in Settings → Home Controls.", bundle: .texts))
         } else {
             // Taller lists scroll.
             ScrollView(.vertical, showsIndicators: false) {

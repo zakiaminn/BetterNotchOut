@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the feature context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test and #expect.
 import Testing
 
@@ -117,7 +119,7 @@ struct BreakRemindersTests {
         // A context.
         let context = FeatureContext(
             featureID: BreakRemindersFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature with fake conditions.
         let feature = BreakRemindersFeature(

@@ -95,7 +95,7 @@ struct JoinButton: View {
                     // A camera.
                     Image(systemName: "video.fill")
                     // "Join".
-                    if showsLabel { Text("Join", bundle: .module) }
+                    if showsLabel { Text("Join", bundle: .texts) }
                 }
                 // Small and bold.
                 .font(theme.font(.caption).weight(.semibold))
@@ -111,9 +111,9 @@ struct JoinButton: View {
             // No default chrome.
             .buttonStyle(.plain)
             // The service's name on hover.
-            .help(Text("Join on \(link.service.displayName)", bundle: .module))
+            .help(Text("Join on \(link.service.displayName)", bundle: .texts))
             // Read as one action.
-            .accessibilityLabel(Text("Join \(event.title) on \(link.service.displayName)", bundle: .module))
+            .accessibilityLabel(Text("Join \(event.title) on \(link.service.displayName)", bundle: .texts))
         }
     }
 }
@@ -183,7 +183,7 @@ struct EventRow: View {
                     // Plain.
                     .buttonStyle(.plain)
                     // Explained.
-                    .help(Text("Edit", bundle: .module))
+                    .help(Text("Edit", bundle: .texts))
                 }
                 // Delete, in two clicks.
                 if let onDelete {
@@ -195,7 +195,7 @@ struct EventRow: View {
                         // The icon, or the word once armed.
                         if confirmingDelete {
                             // Armed.
-                            Text("Delete", bundle: .module).foregroundStyle(.red)
+                            Text("Delete", bundle: .texts).foregroundStyle(.red)
                         } else {
                             // Not yet.
                             Image(systemName: "trash")
@@ -204,7 +204,7 @@ struct EventRow: View {
                     // Plain.
                     .buttonStyle(.plain)
                     // Explained.
-                    .help(Text("Delete", bundle: .module))
+                    .help(Text("Delete", bundle: .texts))
                 }
             }
             // Join.
@@ -278,7 +278,7 @@ struct ReminderRow: View {
             // Plain.
             .buttonStyle(.plain)
             // Explained.
-            .accessibilityLabel(Text("Complete \(reminder.title)", bundle: .module))
+            .accessibilityLabel(Text("Complete \(reminder.title)", bundle: .texts))
             // Title.
             Text(reminder.title)
                 // Body text.
@@ -307,7 +307,7 @@ struct ReminderRow: View {
     /// - Parameter due: When it's due.
     private func dueText(_ due: Date) -> String {
         // Late.
-        if due < now && reminder.hasTime { return String(localized: "Overdue", bundle: .module) }
+        if due < now && reminder.hasTime { return String(localized: "Overdue", bundle: .texts) }
         // The time, when it has one.
         if reminder.hasTime { return due.formatted(date: .omitted, time: .shortened) }
         // The list otherwise.
@@ -337,7 +337,7 @@ struct CalendarAccessView: View {
                 // Secondary.
                 .foregroundStyle(theme.secondary)
             // Why.
-            Text("Calendar needs access to show your events.", bundle: .module)
+            Text("Calendar needs access to show your events.", bundle: .texts)
                 // Body.
                 .font(theme.font(.body))
                 // Primary.
@@ -347,10 +347,10 @@ struct CalendarAccessView: View {
             // The way forward.
             if access == .denied {
                 // Turned off earlier: only System Settings can change it.
-                Button(String(localized: "Open System Settings", bundle: .module), action: onOpenSettings)
+                Button(String(localized: "Open System Settings", bundle: .texts), action: onOpenSettings)
             } else {
                 // Not asked yet: macOS's prompt.
-                Button(String(localized: "Allow Access", bundle: .module), action: onRequest)
+                Button(String(localized: "Allow Access", bundle: .texts), action: onRequest)
             }
         }
         // Fill and center.

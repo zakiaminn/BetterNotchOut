@@ -33,6 +33,8 @@ struct TextActionsEnvironment {
     var settleDelay: Duration
     /// How long the bar stays when it isn't used.
     var lifetime: Duration
+    /// Tells when another app comes to the front.
+    var workspace = NSWorkspace.shared.notificationCenter
 
     /// The real world.
     @MainActor static var live: TextActionsEnvironment {
@@ -73,12 +75,12 @@ final class TextActionsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Text Actions", bundle: .module)
+        String(localized: "Text Actions", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Select text anywhere to copy, search, look up or translate it.", bundle: .module)
+        String(localized: "Select text anywhere to copy, search, look up or translate it.", bundle: .texts)
     }
 
     /// Shows the bar for text selected with the keyboard.
@@ -133,7 +135,7 @@ final class TextActionsFeature: Feature {
         context.onShortcut(Self.showShortcut) { [weak self] in self?.showForSelection() }
         // Another app came to the front: its selection is another one.
         context.resources.observe(
-            NSWorkspace.didActivateApplicationNotification, in: NSWorkspace.shared.notificationCenter
+            NSWorkspace.didActivateApplicationNotification, in: environment.workspace
         ) { [weak self] in self?.hide() }
         // The mouse, while allowed.
         gate = context.whileGranted(
@@ -242,7 +244,7 @@ final class TextActionsFeature: Feature {
             return context.showPopup(
                 IslandPopup(
                     systemImage: "lock.fill",
-                    title: String(localized: "Text actions need Accessibility", bundle: .module)
+                    title: String(localized: "Text actions need Accessibility", bundle: .texts)
                 ))
         }
         // After what's still being handled.
@@ -259,7 +261,7 @@ final class TextActionsFeature: Feature {
                 // Nothing.
                 return context.showPopup(
                     IslandPopup(
-                        systemImage: "text.cursor", title: String(localized: "No text selected", bundle: .module)))
+                        systemImage: "text.cursor", title: String(localized: "No text selected", bundle: .texts)))
             }
             // Near it.
             show(selection, pointer: environment.pointer())

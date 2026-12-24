@@ -17,15 +17,15 @@ extension DesktopPetFeature {
     /// - Parameter settings: The settings.
     private static func petRows(_ settings: SettingsStore) -> [SettingsRow] {
         // The section.
-        let section = String(localized: "Your Pet", bundle: .module)
+        let section = String(localized: "Your Pet", bundle: .texts)
         // Which one.
-        let who = String(localized: "Pet", bundle: .module)
+        let who = String(localized: "Pet", bundle: .texts)
         // Out or not.
-        let out = String(localized: "Let it out on the screen", bundle: .module)
+        let out = String(localized: "Let it out on the screen", bundle: .texts)
         // How large.
-        let size = String(localized: "Size", bundle: .module)
+        let size = String(localized: "Size", bundle: .texts)
         // How deep.
-        let behind = String(localized: "Keep it behind windows", bundle: .module)
+        let behind = String(localized: "Keep it behind windows", bundle: .texts)
         // All of them.
         return [
             // Kind, name and coat.
@@ -38,7 +38,7 @@ extension DesktopPetFeature {
                 // A switch.
                 SettingToggleRow(
                     settings: settings, key: PetSettings.isOut, title: out,
-                    detail: String(localized: "At home it's in its room, in the Pet tab.", bundle: .module))
+                    detail: String(localized: "At home it's in its room, in the Pet tab.", bundle: .texts))
             },
             // How large.
             SettingsRow(id: "size", title: size, section: section, keywords: ["small", "large"]) {
@@ -46,9 +46,9 @@ extension DesktopPetFeature {
                 ChoicePickerRow(
                     settings: settings, key: PetSettings.size, title: size, detail: nil,
                     choices: [
-                        SettingChoice(.small, String(localized: "Small", bundle: .module)),
-                        SettingChoice(.medium, String(localized: "Medium", bundle: .module)),
-                        SettingChoice(.large, String(localized: "Large", bundle: .module)),
+                        SettingChoice(.small, String(localized: "Small", bundle: .texts)),
+                        SettingChoice(.medium, String(localized: "Medium", bundle: .texts)),
+                        SettingChoice(.large, String(localized: "Large", bundle: .texts)),
                     ], segmented: true)
             },
             // How deep.
@@ -56,7 +56,7 @@ extension DesktopPetFeature {
                 // A switch.
                 SettingToggleRow(
                     settings: settings, key: PetSettings.isBehind, title: behind,
-                    detail: String(localized: "It then lives on the desktop, like the widgets.", bundle: .module))
+                    detail: String(localized: "It then lives on the desktop, like the widgets.", bundle: .texts))
             },
         ]
     }
@@ -65,36 +65,36 @@ extension DesktopPetFeature {
     /// - Parameter settings: The settings.
     private static func lifeRows(_ settings: SettingsStore) -> [SettingsRow] {
         // The section.
-        let section = String(localized: "What It Does", bundle: .module)
+        let section = String(localized: "What It Does", bundle: .texts)
         // How often.
-        let pace = String(localized: "Liveliness", bundle: .module)
+        let pace = String(localized: "Liveliness", bundle: .texts)
         // The switches: a title, a line below, the setting and other words for it.
         let switches: [(id: String, key: SettingKey<Bool>, title: String, detail: String?, keywords: [String])] = [
             (
-                "pinned", PetSettings.isPinned, String(localized: "Stay in one place", bundle: .module),
-                String(localized: "Drag it wherever you like.", bundle: .module), ["pin", "walk"]
+                "pinned", PetSettings.isPinned, String(localized: "Stay in one place", bundle: .texts),
+                String(localized: "Drag it wherever you like.", bundle: .texts), ["pin", "walk"]
             ),
             (
-                "focus", PetSettings.quietInFocus, String(localized: "Quiet during a Focus", bundle: .module),
+                "focus", PetSettings.quietInFocus, String(localized: "Quiet during a Focus", bundle: .texts),
                 String(
-                    localized: "It sleeps in a corner. Focus needs the Focus feature to be on.", bundle: .module),
+                    localized: "It sleeps in a corner. Focus needs the Focus feature to be on.", bundle: .texts),
                 ["do not disturb"]
             ),
             (
-                "pomodoro", PetSettings.quietInPomodoro, String(localized: "Quiet during a Pomodoro", bundle: .module),
+                "pomodoro", PetSettings.quietInPomodoro, String(localized: "Quiet during a Pomodoro", bundle: .texts),
                 nil, ["timer", "work"]
             ),
             (
-                "bedtime", PetSettings.bedtime, String(localized: "Sleep from 11 PM to 6 AM", bundle: .module), nil,
+                "bedtime", PetSettings.bedtime, String(localized: "Sleep from 11 PM to 6 AM", bundle: .texts), nil,
                 ["night"]
             ),
             (
-                "rides", PetSettings.rides, String(localized: "Climb onto windows", bundle: .module),
-                String(localized: "Now and then it sits on the front window and rides along.", bundle: .module),
+                "rides", PetSettings.rides, String(localized: "Climb onto windows", bundle: .texts),
+                String(localized: "Now and then it sits on the front window and rides along.", bundle: .texts),
                 ["title bar", "ride"]
             ),
             (
-                "visits", PetSettings.visits, String(localized: "Visit other displays", bundle: .module), nil,
+                "visits", PetSettings.visits, String(localized: "Visit other displays", bundle: .texts), nil,
                 ["monitor", "screen"]
             ),
         ]
@@ -104,9 +104,9 @@ extension DesktopPetFeature {
             ChoicePickerRow(
                 settings: settings, key: PetSettings.pace, title: pace, detail: nil,
                 choices: [
-                    SettingChoice(.calm, String(localized: "Calm", bundle: .module)),
-                    SettingChoice(.normal, String(localized: "Normal", bundle: .module)),
-                    SettingChoice(.lively, String(localized: "Lively", bundle: .module)),
+                    SettingChoice(.calm, String(localized: "Calm", bundle: .texts)),
+                    SettingChoice(.normal, String(localized: "Normal", bundle: .texts)),
+                    SettingChoice(.lively, String(localized: "Lively", bundle: .texts)),
                 ], segmented: true)
         }
         // Then the switches.
@@ -123,7 +123,7 @@ extension DesktopPetFeature {
     /// The backup.
     private static func dataRows() -> [SettingsRow] {
         // The title.
-        let backup = String(localized: "Backup", bundle: .module)
+        let backup = String(localized: "Backup", bundle: .texts)
         // One row.
         return [
             SettingsRow(
@@ -149,7 +149,7 @@ private struct PetSettingsRow: View {
                 VStack(alignment: .leading, spacing: 8) {
                     // Its kind.
                     Picker(
-                        String(localized: "Kind", bundle: .module),
+                        String(localized: "Kind", bundle: .texts),
                         selection: Binding(get: { pet.species }, set: { feature.choose($0) })
                     ) {
                         // By name.
@@ -159,14 +159,14 @@ private struct PetSettingsRow: View {
                     PetNameField(feature: feature, name: pet.name).id(pet.species)
                     // Its coat.
                     PetSwatches(
-                        title: String(localized: "Coat", bundle: .module), colors: pet.species.coatColors,
+                        title: String(localized: "Coat", bundle: .texts), colors: pet.species.coatColors,
                         selection: pet.coat
                     ) { index in feature.edit { $0.pet.coat = index } }
                 }
             }
         } else {
             // It has to run to show something.
-            Text("Turn on Desktop Pet to choose one.", bundle: .module).foregroundStyle(.secondary)
+            Text("Turn on Desktop Pet to choose one.", bundle: .texts).foregroundStyle(.secondary)
         }
     }
 }
@@ -183,7 +183,7 @@ private struct PetNameField: View {
     /// A field.
     var body: some View {
         // Its name.
-        TextField(String(localized: "Name", bundle: .module), text: $name)
+        TextField(String(localized: "Name", bundle: .texts), text: $name)
             // Followed.
             .focused($isTyping)
             // With Return.
@@ -217,14 +217,14 @@ private struct PetBackupRow: View {
             // Side by side.
             HStack {
                 // Out.
-                Button(String(localized: "Save Pets…", bundle: .module)) { feature?.backUp() }
+                Button(String(localized: "Save Pets…", bundle: .texts)) { feature?.backUp() }
                 // In.
-                Button(String(localized: "Restore Pets…", bundle: .module)) { feature?.restore() }
+                Button(String(localized: "Restore Pets…", bundle: .texts)) { feature?.restore() }
             }
             // Nothing without the feature.
             .disabled(feature == nil)
             // What's in it.
-            Text("The file holds names, coats, hats, levels, the room and the field guide.", bundle: .module)
+            Text("The file holds names, coats, hats, levels, the room and the field guide.", bundle: .texts)
                 // Smaller.
                 .font(.caption).foregroundStyle(.secondary)
         }

@@ -17,13 +17,13 @@ final class FansFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Fans (beta)", bundle: .module)
+        String(localized: "Fans (beta)", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
-            localized: "Run the fans faster than macOS would, at a set speed or by temperature.", bundle: .module)
+            localized: "Run the fans faster than macOS would, at a set speed or by temperature.", bundle: .texts)
     }
     /// How often a curve looks at the temperature, in seconds.
     static let curveInterval: TimeInterval = 4
@@ -96,7 +96,7 @@ final class FansFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "fans", title: String(localized: "Fans", bundle: .module), systemImage: "fan", order: 90,
+                id: "fans", title: String(localized: "Fans", bundle: .texts), systemImage: "fan", order: 90,
                 preferredHeight: 210
             ) { [weak self, model] in
                 // Every fan.
@@ -109,11 +109,11 @@ final class FansFeature: Feature {
             // Both.
             [
                 IslandCommand(
-                    id: "fans.automatic", title: String(localized: "Fans: Automatic", bundle: .module),
+                    id: "fans.automatic", title: String(localized: "Fans: Automatic", bundle: .texts),
                     systemImage: "fan", keywords: ["fan", "cooling", "auto"]
                 ) { self?.chooseForAll(FanMode.automatic) },
                 IslandCommand(
-                    id: "fans.full", title: String(localized: "Fans: Full Speed", bundle: .module),
+                    id: "fans.full", title: String(localized: "Fans: Full Speed", bundle: .texts),
                     systemImage: "fan.fill", keywords: ["fan", "cooling", "max", "noise"]
                 ) { self?.chooseForAll(FanMode.manual, share: 1) },
             ]
@@ -328,7 +328,7 @@ final class FansFeature: Feature {
         // Only if any were held.
         guard !held.isEmpty else { return }
         // Better quiet than fighting over it.
-        giveUp(String(localized: "The helper stopped, so macOS runs the fans again", bundle: .module))
+        giveUp(String(localized: "The helper stopped, so macOS runs the fans again", bundle: .texts))
     }
 
     /// Sets every fan to Auto and says why.

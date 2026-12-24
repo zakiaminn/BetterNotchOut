@@ -50,7 +50,7 @@ struct ObsidianCardView: View {
                 // Decorative.
                 .accessibilityHidden(true)
             // The note's name, or the feature's before one is chosen.
-            Text(verbatim: model.noteName.isEmpty ? String(localized: "Obsidian", bundle: .module) : model.noteName)
+            Text(verbatim: model.noteName.isEmpty ? String(localized: "Obsidian", bundle: .texts) : model.noteName)
                 // Semibold caption.
                 .font(theme.font(.caption).weight(.semibold))
                 // White.
@@ -69,7 +69,7 @@ struct ObsidianCardView: View {
                     .foregroundStyle(theme.secondary)
                     // Read as "3 of 7 done".
                     .accessibilityLabel(
-                        Text("\(model.doneCount) of \(model.tasks.count) done", bundle: .module))
+                        Text("\(model.doneCount) of \(model.tasks.count) done", bundle: .texts))
             }
         }
     }
@@ -99,7 +99,7 @@ struct ObsidianCardView: View {
             // The checkboxes, or that there are none.
             if model.tasks.isEmpty {
                 // Nothing to tick.
-                message(String(localized: "This note has no checkboxes.", bundle: .module))
+                message(String(localized: "This note has no checkboxes.", bundle: .texts))
             } else {
                 // The list.
                 taskList
@@ -210,6 +210,6 @@ struct ObsidianTaskRow: View {
         .accessibilityAddTraits(.isToggle)
         // With its state.
         .accessibilityValue(
-            task.isDone ? Text("Done", bundle: .module) : Text("Not done", bundle: .module))
+            task.isDone ? Text("Done", bundle: .texts) : Text("Not done", bundle: .texts))
     }
 }

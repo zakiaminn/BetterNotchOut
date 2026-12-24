@@ -39,15 +39,15 @@ struct CameraMirrorView: View {
                     // Words.
                     Text(
                         model.permission == .denied
-                            ? String(localized: "Camera access is off for BetterNotchOut.", bundle: .module)
+                            ? String(localized: "Camera access is off for BetterNotchOut.", bundle: .texts)
                             : String(
                                 localized: "The mirror needs your camera. It's on only while this tab is open.",
-                                bundle: .module)
+                                bundle: .texts)
                     )
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary).multilineTextAlignment(.center)
                     // Ask.
-                    Button(String(localized: "Allow Camera", bundle: .module), action: onAllow)
+                    Button(String(localized: "Allow Camera", bundle: .texts), action: onAllow)
                 }
             }
         }

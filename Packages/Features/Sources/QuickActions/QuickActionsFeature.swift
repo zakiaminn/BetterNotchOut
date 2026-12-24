@@ -12,12 +12,12 @@ final class QuickActionsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Quick Actions", bundle: .module)
+        String(localized: "Quick Actions", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A Home card of buttons that open links, apps and shortcuts.", bundle: .module)
+        String(localized: "A Home card of buttons that open links, apps and shortcuts.", bundle: .texts)
     }
 
     /// The card's ID.
@@ -51,7 +51,7 @@ final class QuickActionsFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Quick Actions", bundle: .module), systemImage: "bolt",
+                id: Self.cardID, title: String(localized: "Quick Actions", bundle: .texts), systemImage: "bolt",
                 order: 80, defaultSpan: .wide
             ) { [weak self, settings = context.settings] _ in
                 // The buttons, read from the saved list each time the card draws.

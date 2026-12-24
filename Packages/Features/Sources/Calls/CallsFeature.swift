@@ -54,12 +54,12 @@ final class CallsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Calls", bundle: .module)
+        String(localized: "Calls", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Answer, mute and hang up calls from the island.", bundle: .module)
+        String(localized: "Answer, mute and hang up calls from the island.", bundle: .texts)
     }
     /// The ringing call.
     static let ringingID = "calls.ringing"
@@ -129,6 +129,18 @@ final class CallsFeature: Feature {
             [.accessibility], begin: { [weak self] in self?.begin() ?? [] }, end: { [weak self] in self?.show([]) })
         // Noted.
         context.logger.info("calls started")
+    }
+
+    /// Unmutes microphones that a crash during a call left muted, whether or not the feature is on.
+    /// - Parameters:
+    ///   - places: Not needed.
+    ///   - settings: Where the flag and the levels are kept.
+    /// - Returns: Nothing can go wrong.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // Does nothing if they weren't muted for a call.
+        CallMicrophone(audio: CallsEnvironment.live.audio, settings: settings).restore()
+        // All fine.
+        return []
     }
 
     /// Takes everything down; a call itself goes on.
@@ -430,7 +442,7 @@ final class CallsFeature: Feature {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The row's name.
-        let ongoing = String(localized: "Show calls while they last", bundle: .module)
+        let ongoing = String(localized: "Show calls while they last", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "phone",
@@ -440,7 +452,7 @@ final class CallsFeature: Feature {
                 context.enabledRow(),
                 // While it lasts.
                 SettingsRow(
-                    id: "ongoing", title: ongoing, section: String(localized: "During a call", bundle: .module),
+                    id: "ongoing", title: ongoing, section: String(localized: "During a call", bundle: .texts),
                     keywords: ["call", "mute", "hang up", "timer", "duration"]
                 ) {
                     // With what the buttons do.
@@ -449,11 +461,11 @@ final class CallsFeature: Feature {
                         detail: String(
                             localized:
                                 "With its time, and buttons to mute and hang up. Muting turns off every microphone until the call ends. Needs macOS 14.4 or later.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ]
                 + context.permissionRows(
-                    [.accessibility, .contacts], section: String(localized: "Permission", bundle: .module)))
+                    [.accessibility, .contacts], section: String(localized: "Permission", bundle: .texts)))
     }
 }
 
@@ -468,12 +480,12 @@ struct CallAnswerButtons: View {
         HStack(spacing: 10) {
             // Red.
             CallButton(
-                "phone.down.fill", label: String(localized: "Decline", bundle: .module), color: CallColors.hangUp,
+                "phone.down.fill", label: String(localized: "Decline", bundle: .texts), color: CallColors.hangUp,
                 size: 26
             ) { answer(false) }
             // Green.
             CallButton(
-                "phone.fill", label: String(localized: "Answer", bundle: .module), color: CallColors.answer, size: 26
+                "phone.fill", label: String(localized: "Answer", bundle: .texts), color: CallColors.answer, size: 26
             ) { answer(true) }
         }
     }

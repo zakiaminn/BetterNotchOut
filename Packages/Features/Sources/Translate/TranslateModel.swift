@@ -103,7 +103,7 @@ final class TranslateModel {
     /// The name of the target language, or "Automatic".
     var targetName: String {
         // Empty is automatic.
-        targetID.isEmpty ? String(localized: "Automatic", bundle: .module) : TranslateLanguages.name(for: targetID)
+        targetID.isEmpty ? String(localized: "Automatic", bundle: .texts) : TranslateLanguages.name(for: targetID)
     }
 
     /// The name of the language the last text was in, if known.

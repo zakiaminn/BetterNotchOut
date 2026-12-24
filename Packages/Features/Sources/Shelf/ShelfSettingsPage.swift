@@ -13,13 +13,13 @@ extension ShelfFeature {
         // Shorthand.
         let settings = context.settings
         // Headings.
-        let shelf = String(localized: "Shelf", bundle: .module)
+        let shelf = String(localized: "Shelf", bundle: .texts)
         // Adding heading.
-        let adding = String(localized: "Adding files", bundle: .module)
+        let adding = String(localized: "Adding files", bundle: .texts)
         // Tools heading.
-        let tools = String(localized: "Tools", bundle: .module)
+        let tools = String(localized: "Tools", bundle: .texts)
         // Nearby heading.
-        let nearby = String(localized: "Nearby devices", bundle: .module)
+        let nearby = String(localized: "Nearby devices", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "tray.full",
@@ -30,45 +30,45 @@ extension ShelfFeature {
                 // Keep after drag-out.
                 SettingsRow(
                     id: "keepAfterDragOut",
-                    title: String(localized: "Keep files after dragging them out", bundle: .module),
+                    title: String(localized: "Keep files after dragging them out", bundle: .texts),
                     section: shelf, keywords: ["drag", "remove", "keep"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: ShelfSettings.keepAfterDragOut,
-                        title: String(localized: "Keep files after dragging them out", bundle: .module),
+                        title: String(localized: "Keep files after dragging them out", bundle: .texts),
                         detail: String(
-                            localized: "Otherwise a file leaves the shelf once it's dropped somewhere.", bundle: .module
+                            localized: "Otherwise a file leaves the shelf once it's dropped somewhere.", bundle: .texts
                         ))
                 },
                 // Screenshots.
                 SettingsRow(
-                    id: "screenshots", title: String(localized: "Add new screenshots", bundle: .module),
+                    id: "screenshots", title: String(localized: "Add new screenshots", bundle: .texts),
                     section: adding,
                     keywords: ["screenshot", "screen shot", "cleanshot", "shottr"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: ShelfSettings.screenshots,
-                        title: String(localized: "Add new screenshots", bundle: .module),
+                        title: String(localized: "Add new screenshots", bundle: .texts),
                         detail: String(
                             localized:
                                 "Screenshots from macOS and apps that save to the same folder land on the shelf.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Auto-add folders.
                 SettingsRow(
-                    id: "autoAddFolders", title: String(localized: "Add new files from", bundle: .module),
+                    id: "autoAddFolders", title: String(localized: "Add new files from", bundle: .texts),
                     section: adding, keywords: ["folder", "watch", "automatic", "auto add"]
                 ) {
                     // A list with Add and remove.
                     FolderListRow(
                         settings: settings, key: ShelfSettings.autoAddFolders,
-                        title: String(localized: "Add new files from", bundle: .module))
+                        title: String(localized: "Add new files from", bundle: .texts))
                 },
                 // Output folder.
                 SettingsRow(
-                    id: "outputFolder", title: String(localized: "Save results to", bundle: .module), section: tools,
+                    id: "outputFolder", title: String(localized: "Save results to", bundle: .texts), section: tools,
                     keywords: ["output", "convert", "compress", "zip", "merge", "gif", "folder"]
                 ) {
                     // Choice plus the custom folder.
@@ -76,14 +76,14 @@ extension ShelfFeature {
                 },
                 // Compress target.
                 SettingsRow(
-                    id: "compressTarget", title: String(localized: "Compress images to", bundle: .module),
+                    id: "compressTarget", title: String(localized: "Compress images to", bundle: .texts),
                     section: tools,
                     keywords: ["compress", "size", "smaller", "jpeg"]
                 ) {
                     // Sizes.
                     ChoicePickerRow(
                         settings: settings, key: ShelfSettings.compressTarget,
-                        title: String(localized: "Compress images to", bundle: .module),
+                        title: String(localized: "Compress images to", bundle: .texts),
                         choices: ShelfSettings.compressChoices.map {
                             // "1 MB".
                             SettingChoice($0, ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file))
@@ -91,43 +91,43 @@ extension ShelfFeature {
                 },
                 // GIF width.
                 SettingsRow(
-                    id: "gifWidth", title: String(localized: "GIF width", bundle: .module), section: tools,
+                    id: "gifWidth", title: String(localized: "GIF width", bundle: .texts), section: tools,
                     keywords: ["gif", "video", "width"]
                 ) {
                     // Widths.
                     ChoicePickerRow(
                         settings: settings, key: ShelfSettings.gifWidth,
-                        title: String(localized: "GIF width", bundle: .module),
+                        title: String(localized: "GIF width", bundle: .texts),
                         choices: ShelfSettings.gifWidthChoices.map {
                             // "480 pixels".
-                            SettingChoice($0, String(localized: "\($0) pixels", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0) pixels", bundle: .texts))
                         })
                 },
                 // LocalSend.
                 SettingsRow(
-                    id: "localSend", title: String(localized: "Receive with LocalSend", bundle: .module),
+                    id: "localSend", title: String(localized: "Receive with LocalSend", bundle: .texts),
                     section: nearby,
                     keywords: ["localsend", "android", "windows", "nearby", "share", "receive"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: ShelfSettings.localSend,
-                        title: String(localized: "Receive with LocalSend", bundle: .module),
+                        title: String(localized: "Receive with LocalSend", bundle: .texts),
                         detail: String(
                             localized:
                                 "Phones and computers running LocalSend on the same network can send files here. You accept each transfer first.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // LocalSend name.
                 SettingsRow(
-                    id: "localSendName", title: String(localized: "Name others see", bundle: .module), section: nearby,
+                    id: "localSendName", title: String(localized: "Name others see", bundle: .texts), section: nearby,
                     keywords: ["localsend", "name", "alias"]
                 ) {
                     // A text field.
-                    LabeledContent(String(localized: "Name others see", bundle: .module)) {
+                    LabeledContent(String(localized: "Name others see", bundle: .texts)) {
                         // Blank means this Mac's name.
                         TextField(
-                            String(localized: "This Mac's name", bundle: .module),
+                            String(localized: "This Mac's name", bundle: .texts),
                             text: settings.binding(ShelfSettings.localSendName)
                         )
                         // Fixed width.
@@ -156,12 +156,12 @@ struct FolderListRow: View {
             // Label and Add button.
             LabeledContent(title) {
                 // Choose folders.
-                Button(String(localized: "Add Folder…", bundle: .module)) { addFolders() }
+                Button(String(localized: "Add Folder…", bundle: .texts)) { addFolders() }
             }
             // Nothing chosen.
             if paths.isEmpty {
                 // Say so.
-                Text("No folders yet.", bundle: .module)
+                Text("No folders yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -194,7 +194,7 @@ struct FolderListRow: View {
                     // No border.
                     .buttonStyle(.borderless)
                     // Spoken.
-                    .accessibilityLabel(Text("Remove", bundle: .module))
+                    .accessibilityLabel(Text("Remove", bundle: .texts))
                 }
             }
         }
@@ -231,27 +231,27 @@ struct OutputFolderRow: View {
             // The choice.
             ChoicePickerRow(
                 settings: settings, key: ShelfSettings.outputFolder,
-                title: String(localized: "Save results to", bundle: .module),
+                title: String(localized: "Save results to", bundle: .texts),
                 choices: [
                     // The shelf.
-                    SettingChoice(.shelf, String(localized: "The shelf", bundle: .module)),
+                    SettingChoice(.shelf, String(localized: "The shelf", bundle: .texts)),
                     // Downloads.
-                    SettingChoice(.downloads, String(localized: "Downloads", bundle: .module)),
+                    SettingChoice(.downloads, String(localized: "Downloads", bundle: .texts)),
                     // Desktop.
-                    SettingChoice(.desktop, String(localized: "Desktop", bundle: .module)),
+                    SettingChoice(.desktop, String(localized: "Desktop", bundle: .texts)),
                     // Other.
-                    SettingChoice(.custom, String(localized: "Other folder", bundle: .module)),
+                    SettingChoice(.custom, String(localized: "Other folder", bundle: .texts)),
                 ])
             // The custom folder.
             if settings[ShelfSettings.outputFolder] == .custom {
                 // Path and Choose button.
-                LabeledContent(String(localized: "Folder", bundle: .module)) {
+                LabeledContent(String(localized: "Folder", bundle: .texts)) {
                     // Side by side.
                     HStack {
                         // The path, or a hint.
                         Text(
                             settings[ShelfSettings.customOutputPath].isEmpty
-                                ? String(localized: "Not chosen (results go to the shelf)", bundle: .module)
+                                ? String(localized: "Not chosen (results go to the shelf)", bundle: .texts)
                                 : (settings[ShelfSettings.customOutputPath] as NSString).abbreviatingWithTildeInPath
                         )
                         // One line.
@@ -259,7 +259,7 @@ struct OutputFolderRow: View {
                         // Shorten in the middle.
                         .truncationMode(.middle)
                         // Choose.
-                        Button(String(localized: "Choose…", bundle: .module)) { choose() }
+                        Button(String(localized: "Choose…", bundle: .texts)) { choose() }
                     }
                 }
             }

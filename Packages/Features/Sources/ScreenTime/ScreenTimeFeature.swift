@@ -20,12 +20,12 @@ final class ScreenTimeFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Screen Time", bundle: .module)
+        String(localized: "Screen Time", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "How long you spend in each app, today and this week. Kept on this Mac.", bundle: .module)
+        String(localized: "How long you spend in each app, today and this week. Kept on this Mac.", bundle: .texts)
     }
     /// Seconds between idle checks.
     static let tickInterval: TimeInterval = 60
@@ -119,7 +119,7 @@ final class ScreenTimeFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "screenTime", title: String(localized: "Screen Time", bundle: .module), systemImage: "hourglass",
+                id: "screenTime", title: String(localized: "Screen Time", bundle: .texts), systemImage: "hourglass",
                 preferredHeight: 170
             ) { [weak self] in
                 // The list, with a way to clear it.

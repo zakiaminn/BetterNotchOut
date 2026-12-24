@@ -35,7 +35,7 @@ struct CalculatorTabView: View {
             // Past results, or a hint before the first one.
             if model.history.isEmpty {
                 // What the calculator understands; the examples stay as typed, so no "%" is in the key.
-                Text("Try \(Self.examples). Return keeps a result; ans uses it.", bundle: .module)
+                Text("Try \(Self.examples). Return keeps a result; ans uses it.", bundle: .texts)
                     // Small.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -64,7 +64,7 @@ struct CalculatorTabView: View {
             // The sum.
             TextField(text: $model.input) {
                 // Placeholder.
-                Text("Type a sum", bundle: .module)
+                Text("Type a sum", bundle: .texts)
             }
             // No bezel; the row draws its own background.
             .textFieldStyle(.plain)
@@ -106,9 +106,9 @@ struct CalculatorTabView: View {
             // Off when there's nothing to copy.
             .disabled(model.copyableResult == nil)
             // Named for VoiceOver and on hover.
-            .help(Text("Copy Result", bundle: .module))
+            .help(Text("Copy Result", bundle: .texts))
             // Named for VoiceOver.
-            .accessibilityLabel(Text("Copy Result", bundle: .module))
+            .accessibilityLabel(Text("Copy Result", bundle: .texts))
         }
         // Room inside the background.
         .padding(.horizontal, 10)
@@ -183,7 +183,7 @@ struct CalculatorHistoryRow: View {
         // No bezel.
         .buttonStyle(.plain)
         // What clicking does.
-        .help(Text("Edit this sum again", bundle: .module))
+        .help(Text("Edit this sum again", bundle: .texts))
         // The other actions.
         .contextMenu {
             // Carry on from the result.
@@ -192,7 +192,7 @@ struct CalculatorHistoryRow: View {
                 model.useResult(entry)
             } label: {
                 // Label.
-                Text("Use Result", bundle: .module)
+                Text("Use Result", bundle: .texts)
             }
             // Copy the result.
             Button {
@@ -200,7 +200,7 @@ struct CalculatorHistoryRow: View {
                 model.copy(entry)
             } label: {
                 // Label.
-                Text("Copy Result", bundle: .module)
+                Text("Copy Result", bundle: .texts)
             }
         }
     }

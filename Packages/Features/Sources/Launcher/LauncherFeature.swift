@@ -12,13 +12,13 @@ final class LauncherFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Launcher", bundle: .module)
+        String(localized: "Launcher", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
-            localized: "Pin apps and actions to a tab, or hold ⌃⌥L for a wheel: point and let go.", bundle: .module)
+            localized: "Pin apps and actions to a tab, or hold ⌃⌥L for a wheel: point and let go.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -90,7 +90,7 @@ final class LauncherFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Launcher", bundle: .module), systemImage: "square.grid.3x3",
+                id: Self.tabID, title: String(localized: "Launcher", bundle: .texts), systemImage: "square.grid.3x3",
                 order: 44, preferredHeight: 190
             ) { [model] in LauncherTabView(model: model) })
         // Held for the wheel.
@@ -216,7 +216,7 @@ final class LauncherFeature: Feature {
             self?.context.showPopup(
                 IslandPopup(
                     systemImage: "questionmark.app",
-                    title: String(localized: "\(item.title) isn't available", bundle: .module)))
+                    title: String(localized: "\(item.title) isn't available", bundle: .texts)))
         }
     }
 }

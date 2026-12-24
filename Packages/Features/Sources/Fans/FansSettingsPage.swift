@@ -10,7 +10,7 @@ enum FansSettingsPage {
     /// - Parameter context: What the page reads and changes.
     static func make(_ context: FeatureSettingsContext) -> SettingsPage {
         // The section.
-        let section = String(localized: "Fans", bundle: .module)
+        let section = String(localized: "Fans", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: FansFeature.id), title: FansFeature.displayName,
@@ -20,13 +20,13 @@ enum FansSettingsPage {
                 context.enabledRow(),
                 // What to expect.
                 SettingsRow(
-                    id: "safety", title: String(localized: "How fans stay safe", bundle: .module), section: section,
+                    id: "safety", title: String(localized: "How fans stay safe", bundle: .texts), section: section,
                     keywords: ["temperature", "safety", "heat", "manual", "curve"]
                 ) {
                     // In a few sentences.
                     Text(
                         "Choose Auto, Manual or Curve for each fan in the Fans tab. A speed you set is the least a fan turns: it speeds up by itself as your Mac gets warm. macOS takes over at 95 °C, while your Mac sleeps, and whenever BetterNotchOut isn't running.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Dim.
                     .font(.callout).foregroundStyle(.secondary)

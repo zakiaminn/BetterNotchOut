@@ -80,17 +80,17 @@ struct WindowSnappingTabView: View {
         guard model.isAllowed else {
             // Where to fix it.
             return String(
-                localized: "Allow Accessibility in Settings → Window Snapping to snap windows.", bundle: .module)
+                localized: "Allow Accessibility in Settings → Window Snapping to snap windows.", bundle: .texts)
         }
         // Mid-drag.
-        if model.isDragging { return String(localized: "Drop the window on a tile.", bundle: .module) }
+        if model.isDragging { return String(localized: "Drop the window on a tile.", bundle: .texts) }
         // Nothing in front.
         guard let name = model.front?.name, !name.isEmpty else {
             // Ask for one.
-            return String(localized: "Bring a window to the front, then choose a tile.", bundle: .module)
+            return String(localized: "Bring a window to the front, then choose a tile.", bundle: .texts)
         }
         // Whose window moves.
-        return String(localized: "Snap \(name)", bundle: .module)
+        return String(localized: "Snap \(name)", bundle: .texts)
     }
 }
 
@@ -156,7 +156,7 @@ struct SnapTile: View {
         // Only useful when allowed.
         .disabled(!model.isAllowed)
         // What it does.
-        .accessibilityLabel(Text("Snap to \(SnapZones.title(of: zone))", bundle: .module))
+        .accessibilityLabel(Text("Snap to \(SnapZones.title(of: zone))", bundle: .texts))
     }
 }
 
@@ -189,6 +189,8 @@ struct ZoneIcon: View {
                     .offset(x: area.minX + area.width * zone.x + 0.5, y: area.minY + area.height * zone.y + 0.5)
             }
         }
+        // The screen's left is on the left.
+        .keepsLeftOnLeft()
         // The name says it.
         .accessibilityHidden(true)
     }

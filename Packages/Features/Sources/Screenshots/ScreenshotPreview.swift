@@ -145,26 +145,26 @@ private struct PreviewView: View {
                         // Push it right.
                         Spacer()
                         // Close.
-                        icon("xmark", label: String(localized: "Close", bundle: .module), action: onClose)
+                        icon("xmark", label: String(localized: "Close", bundle: .texts), action: onClose)
                     }
                     // Push the rest down.
                     Spacer()
                     // The actions.
                     HStack(spacing: 10) {
                         // Edit.
-                        icon("pencil.tip.crop.circle", label: String(localized: "Edit", bundle: .module)) {
+                        icon("pencil.tip.crop.circle", label: String(localized: "Edit", bundle: .texts)) {
                             onClose()
                             actions.edit()
                         }
                         // Copy.
-                        icon("doc.on.doc", label: String(localized: "Copy", bundle: .module)) { actions.copy() }
+                        icon("doc.on.doc", label: String(localized: "Copy", bundle: .texts)) { actions.copy() }
                         // Finder.
-                        icon("folder", label: String(localized: "Show in Finder", bundle: .module)) {
+                        icon("folder", label: String(localized: "Show in Finder", bundle: .texts)) {
                             onClose()
                             actions.reveal()
                         }
                         // Trash.
-                        icon("trash", label: String(localized: "Move to Trash", bundle: .module)) {
+                        icon("trash", label: String(localized: "Move to Trash", bundle: .texts)) {
                             onClose()
                             actions.delete()
                         }

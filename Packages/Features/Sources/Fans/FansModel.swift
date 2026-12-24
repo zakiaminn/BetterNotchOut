@@ -50,12 +50,12 @@ final class FansModel {
         // By how many there are.
         switch fans?.count {
         // No need to count.
-        case 1: String(localized: "Fan", bundle: .module)
+        case 1: String(localized: "Fan", bundle: .texts)
         // MacBook Pros have one on each side.
         case 2:
-            id == 0 ? String(localized: "Left fan", bundle: .module) : String(localized: "Right fan", bundle: .module)
+            id == 0 ? String(localized: "Left fan", bundle: .texts) : String(localized: "Right fan", bundle: .texts)
         // Mac Pros have more.
-        default: String(localized: "Fan \(id + 1)", bundle: .module)
+        default: String(localized: "Fan \(id + 1)", bundle: .texts)
         }
     }
 }

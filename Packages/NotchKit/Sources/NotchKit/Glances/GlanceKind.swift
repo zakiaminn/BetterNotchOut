@@ -43,25 +43,25 @@ public enum GlanceKind: String, CaseIterable, Sendable {
         // One each.
         switch self {
         // What's playing.
-        case .music: String(localized: "Now Playing", bundle: .module)
+        case .music: String(localized: "Now Playing", bundle: .texts)
         // Running timers.
-        case .timers: String(localized: "Timer", bundle: .module)
+        case .timers: String(localized: "Timer", bundle: .texts)
         // The next events.
-        case .events: String(localized: "Up Next", bundle: .module)
+        case .events: String(localized: "Up Next", bundle: .texts)
         // What's due.
-        case .reminders: String(localized: "Reminders", bundle: .module)
+        case .reminders: String(localized: "Reminders", bundle: .texts)
         // The Focus.
-        case .focus: String(localized: "Focus", bundle: .module)
+        case .focus: String(localized: "Focus", bundle: .texts)
         // The weather.
-        case .weather: String(localized: "Weather", bundle: .module)
+        case .weather: String(localized: "Weather", bundle: .texts)
         // This Mac's.
-        case .battery: String(localized: "Battery", bundle: .module)
+        case .battery: String(localized: "Battery", bundle: .texts)
         // Everything else's.
-        case .devices: String(localized: "Device Batteries", bundle: .module)
+        case .devices: String(localized: "Device Batteries", bundle: .texts)
         // The load.
-        case .system: String(localized: "System", bundle: .module)
+        case .system: String(localized: "System", bundle: .texts)
         // Other cities.
-        case .clocks: String(localized: "World Clock", bundle: .module)
+        case .clocks: String(localized: "World Clock", bundle: .texts)
         }
     }
 

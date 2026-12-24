@@ -168,7 +168,7 @@ final class QuickMessageModel {
             isEmail = false
         }
         // SMS needs a phone number.
-        return isEmail ? String(localized: "Text messages need a phone number.", bundle: .module) : nil
+        return isEmail ? String(localized: "Text messages need a phone number.", bundle: .texts) : nil
     }
 
     /// Whether Send can be pressed: a recipient, some text, no problem, nothing in flight.

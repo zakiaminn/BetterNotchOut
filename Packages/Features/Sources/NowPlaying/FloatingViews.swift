@@ -82,9 +82,9 @@ struct FloatingPlayerView: View {
                 // In from the corner.
                 .padding(6)
                 // Says what it does.
-                .help(Text("Hide the floating player", bundle: .module))
+                .help(Text("Hide the floating player", bundle: .texts))
                 // Named for VoiceOver.
-                .accessibilityLabel(Text("Hide the floating player", bundle: .module))
+                .accessibilityLabel(Text("Hide the floating player", bundle: .texts))
             }
         }
         // Track the pointer.

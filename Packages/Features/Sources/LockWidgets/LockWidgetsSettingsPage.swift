@@ -11,41 +11,41 @@ extension LockWidgetsFeature {
         // The way onto the lock screen.
         let screenLock = context.island.screenLock
         // The page's sections.
-        let look = String(localized: "Layout", bundle: .module)
+        let look = String(localized: "Layout", bundle: .texts)
         // The cards.
-        let cards = String(localized: "Cards", bundle: .module)
+        let cards = String(localized: "Cards", bundle: .texts)
         // The line under the clock.
-        let clock = String(localized: "Under the clock", bundle: .module)
+        let clock = String(localized: "Under the clock", bundle: .texts)
         // The words.
-        let lyrics = String(localized: "Lyrics", bundle: .module)
+        let lyrics = String(localized: "Lyrics", bundle: .texts)
         // Checking it.
-        let check = String(localized: "Preview and report", bundle: .module)
+        let check = String(localized: "Preview and report", bundle: .texts)
         // The rows' titles.
-        let layout = String(localized: "Arrangement", bundle: .module)
+        let layout = String(localized: "Arrangement", bundle: .texts)
         // Left to right.
-        let side = String(localized: "Side", bundle: .module)
+        let side = String(localized: "Side", bundle: .texts)
         // Up and down.
-        let height = String(localized: "Distance from the clock", bundle: .module)
+        let height = String(localized: "Distance from the clock", bundle: .texts)
         // How much.
-        let density = String(localized: "Card size", bundle: .module)
+        let density = String(localized: "Card size", bundle: .texts)
         // Behind the cards.
-        let plate = String(localized: "Card background", bundle: .module)
+        let plate = String(localized: "Card background", bundle: .texts)
         // Behind everything.
-        let artwork = String(localized: "Cover behind the widgets", bundle: .module)
+        let artwork = String(localized: "Cover behind the widgets", bundle: .texts)
         // Privacy.
-        let titles = String(localized: "Show what events and reminders are about", bundle: .module)
+        let titles = String(localized: "Show what events and reminders are about", bundle: .texts)
         // The three parts.
-        let weather = String(localized: "Weather", bundle: .module)
+        let weather = String(localized: "Weather", bundle: .texts)
         // The sun.
-        let sun = String(localized: "Next sunrise or sunset", bundle: .module)
+        let sun = String(localized: "Next sunrise or sunset", bundle: .texts)
         // The event.
-        let event = String(localized: "Time of the next event", bundle: .module)
+        let event = String(localized: "Time of the next event", bundle: .texts)
         // Across the screen.
-        let words = String(localized: "Full-screen lyrics", bundle: .module)
+        let words = String(localized: "Full-screen lyrics", bundle: .texts)
         // How large.
-        let size = String(localized: "Text size", bundle: .module)
+        let size = String(localized: "Text size", bundle: .texts)
         // In another language.
-        let translation = String(localized: "Show translations", bundle: .module)
+        let translation = String(localized: "Show translations", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "rectangle.on.rectangle",
@@ -71,15 +71,15 @@ extension LockWidgetsFeature {
                         settings: settings, key: LockWidgetsSettings.showsTitles, title: titles,
                         detail: String(
                             localized: "Anybody in front of your locked Mac can read them. Off, only times are shown.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Cards or a strip.
                 SettingsRow(id: "layout", title: layout, section: look, keywords: ["strip", "cards"]) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.layout, title: layout,
                         choices: [
-                            SettingChoice(.cards, String(localized: "Cards", bundle: .module)),
-                            SettingChoice(.strip, String(localized: "Single strip", bundle: .module)),
+                            SettingChoice(.cards, String(localized: "Cards", bundle: .texts)),
+                            SettingChoice(.strip, String(localized: "Single strip", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Left to right.
@@ -87,9 +87,9 @@ extension LockWidgetsFeature {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.side, title: side,
                         choices: [
-                            SettingChoice(.left, String(localized: "Left", bundle: .module)),
-                            SettingChoice(.center, String(localized: "Center", bundle: .module)),
-                            SettingChoice(.right, String(localized: "Right", bundle: .module)),
+                            SettingChoice(.left, String(localized: "Left", bundle: .texts)),
+                            SettingChoice(.center, String(localized: "Center", bundle: .texts)),
+                            SettingChoice(.right, String(localized: "Right", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Up and down.
@@ -103,8 +103,8 @@ extension LockWidgetsFeature {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.density, title: density,
                         choices: [
-                            SettingChoice(.regular, String(localized: "Regular", bundle: .module)),
-                            SettingChoice(.compact, String(localized: "One line", bundle: .module)),
+                            SettingChoice(.regular, String(localized: "Regular", bundle: .texts)),
+                            SettingChoice(.compact, String(localized: "One line", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Behind a card.
@@ -112,9 +112,9 @@ extension LockWidgetsFeature {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.plate, title: plate,
                         choices: [
-                            SettingChoice(.glass, String(localized: "Glass", bundle: .module)),
-                            SettingChoice(.dark, String(localized: "Dark", bundle: .module)),
-                            SettingChoice(.none, String(localized: "None", bundle: .module)),
+                            SettingChoice(.glass, String(localized: "Glass", bundle: .texts)),
+                            SettingChoice(.dark, String(localized: "Dark", bundle: .texts)),
+                            SettingChoice(.none, String(localized: "None", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Behind everything.
@@ -122,9 +122,9 @@ extension LockWidgetsFeature {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.artwork, title: artwork,
                         choices: [
-                            SettingChoice(.off, String(localized: "Off", bundle: .module)),
-                            SettingChoice(.colors, String(localized: "Its colors", bundle: .module)),
-                            SettingChoice(.cover, String(localized: "The whole cover", bundle: .module)),
+                            SettingChoice(.off, String(localized: "Off", bundle: .texts)),
+                            SettingChoice(.colors, String(localized: "Its colors", bundle: .texts)),
+                            SettingChoice(.cover, String(localized: "The whole cover", bundle: .texts)),
                         ])
                 },
                 // The weather.
@@ -146,16 +146,16 @@ extension LockWidgetsFeature {
                         detail: String(
                             localized:
                                 "While a song with timed lyrics plays. The cards move into one strip under them.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // How large.
                 SettingsRow(id: "lyricsSize", title: size, section: lyrics, keywords: ["lyrics", "large"]) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.lyricsSize, title: size,
                         choices: [
-                            SettingChoice(.small, String(localized: "Small", bundle: .module)),
-                            SettingChoice(.medium, String(localized: "Medium", bundle: .module)),
-                            SettingChoice(.large, String(localized: "Large", bundle: .module)),
+                            SettingChoice(.small, String(localized: "Small", bundle: .texts)),
+                            SettingChoice(.medium, String(localized: "Medium", bundle: .texts)),
+                            SettingChoice(.large, String(localized: "Large", bundle: .texts)),
                         ], segmented: true)
                 },
                 // In another language.
@@ -197,9 +197,9 @@ private struct LockCardListRow: View {
                     // Only what's shown has a place.
                     if let place = shown.firstIndex(of: kind) {
                         // Up.
-                        arrow("chevron.up", Text("Move up", bundle: .module), kind, by: -1).disabled(place == 0)
+                        arrow("chevron.up", Text("Move up", bundle: .texts), kind, by: -1).disabled(place == 0)
                         // Down.
-                        arrow("chevron.down", Text("Move down", bundle: .module), kind, by: 1)
+                        arrow("chevron.down", Text("Move down", bundle: .texts), kind, by: 1)
                             // Not past the end.
                             .disabled(place == shown.count - 1)
                     }
@@ -208,13 +208,13 @@ private struct LockCardListRow: View {
             // The way back.
             HStack {
                 // Which cards can be there.
-                Text("A card is on the lock screen while its feature is on and has something to show.", bundle: .module)
+                Text("A card is on the lock screen while its feature is on and has something to show.", bundle: .texts)
                     // Small.
                     .font(.caption).foregroundStyle(.secondary)
                 // To the right.
                 Spacer()
                 // As it was.
-                Button(String(localized: "Reset", bundle: .module)) { settings.reset(LockWidgetsSettings.cards) }
+                Button(String(localized: "Reset", bundle: .texts)) { settings.reset(LockWidgetsSettings.cards) }
             }
         }
     }
@@ -246,19 +246,19 @@ private struct LockWidgetsCheckRow: View {
         // What they do, and the buttons.
         LabeledContent {
             // Look.
-            Button(String(localized: "Preview", bundle: .module)) { LockWidgetsFeature.running?.preview() }
+            Button(String(localized: "Preview", bundle: .texts)) { LockWidgetsFeature.running?.preview() }
             // Copy.
-            Button(String(localized: "Copy report", bundle: .module)) {
+            Button(String(localized: "Copy report", bundle: .texts)) {
                 // Written and copied.
                 Task { await LockWidgetsFeature.running?.copyReport() }
             }
         } label: {
             // What it's for.
-            Text("Look without locking", bundle: .module)
+            Text("Look without locking", bundle: .texts)
             // What's in the report.
             Text(
                 "The report says which cards are on and what macOS allows. It has no titles, places or names.",
-                bundle: .module)
+                bundle: .texts)
         }
         // Only while it runs.
         .disabled(LockWidgetsFeature.running == nil)

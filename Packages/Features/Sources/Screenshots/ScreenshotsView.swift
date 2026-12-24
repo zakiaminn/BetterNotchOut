@@ -33,25 +33,25 @@ struct ScreenshotsView: View {
                 HStack {
                     // What's happening.
                     Label(
-                        String(localized: "Scrolling: \(height) px", bundle: .module),
+                        String(localized: "Scrolling: \(height) px", bundle: .texts),
                         systemImage: "arrow.down.to.line.compact")
                     // Push Stop right.
                     Spacer()
                     // Keeps what's stitched so far.
-                    Button(String(localized: "Stop", bundle: .module), action: onStopScrolling)
+                    Button(String(localized: "Stop", bundle: .texts), action: onStopScrolling)
                 }
             } else {
                 // The four captures.
                 HStack(spacing: 8) {
                     // An area.
-                    captureButton(.area, title: String(localized: "Area", bundle: .module), symbol: "rectangle.dashed")
+                    captureButton(.area, title: String(localized: "Area", bundle: .texts), symbol: "rectangle.dashed")
                     // A window.
-                    captureButton(.window, title: String(localized: "Window", bundle: .module), symbol: "macwindow")
+                    captureButton(.window, title: String(localized: "Window", bundle: .texts), symbol: "macwindow")
                     // The screen.
-                    captureButton(.screen, title: String(localized: "Screen", bundle: .module), symbol: "display")
+                    captureButton(.screen, title: String(localized: "Screen", bundle: .texts), symbol: "display")
                     // A scrolling capture.
                     captureButton(
-                        .scrolling, title: String(localized: "Scrolling", bundle: .module),
+                        .scrolling, title: String(localized: "Scrolling", bundle: .texts),
                         symbol: "arrow.down.to.line.compact")
                 }
             }
@@ -60,13 +60,13 @@ struct ScreenshotsView: View {
                 // A note and a button.
                 HStack {
                     // Why nothing works.
-                    Text("Screen Recording is off for BetterNotchOut.", bundle: .module)
+                    Text("Screen Recording is off for BetterNotchOut.", bundle: .texts)
                         // Small and dim.
                         .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // Push the button right.
                     Spacer()
                     // Ask.
-                    Button(String(localized: "Allow", bundle: .module), action: onAllow)
+                    Button(String(localized: "Allow", bundle: .texts), action: onAllow)
                 }
             } else if let problem = model.problem {
                 // The last problem.
@@ -77,7 +77,7 @@ struct ScreenshotsView: View {
             // The recent screenshots.
             if model.recent.isEmpty {
                 // Nothing yet.
-                Text("Screenshots you take appear here.", bundle: .module)
+                Text("Screenshots you take appear here.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else {
@@ -155,17 +155,17 @@ struct ScreenshotsView: View {
         // More actions.
         .contextMenu {
             // Edit.
-            Button(String(localized: "Edit", bundle: .module)) { onEdit(capture.url) }
+            Button(String(localized: "Edit", bundle: .texts)) { onEdit(capture.url) }
             // Copy.
-            Button(String(localized: "Copy", bundle: .module)) { onCopy(capture.url) }
+            Button(String(localized: "Copy", bundle: .texts)) { onCopy(capture.url) }
             // Finder.
-            Button(String(localized: "Show in Finder", bundle: .module)) { onReveal(capture.url) }
+            Button(String(localized: "Show in Finder", bundle: .texts)) { onReveal(capture.url) }
             // Trash.
-            Button(String(localized: "Move to Trash", bundle: .module), role: .destructive) { onDelete(capture.url) }
+            Button(String(localized: "Move to Trash", bundle: .texts), role: .destructive) { onDelete(capture.url) }
         }
         // Read out with its date.
         .accessibilityLabel(
-            Text("Screenshot from \(capture.date.formatted(date: .omitted, time: .shortened))", bundle: .module))
+            Text("Screenshot from \(capture.date.formatted(date: .omitted, time: .shortened))", bundle: .texts))
     }
 }
 

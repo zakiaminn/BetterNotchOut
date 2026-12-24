@@ -49,7 +49,7 @@ struct QuickSearchTabView: View {
             // The query.
             TextField(text: $model.input) {
                 // Placeholder.
-                Text("Search, or start with a keyword like yt", bundle: .module)
+                Text("Search, or start with a keyword like yt", bundle: .texts)
             }
             // No bezel; the row draws its own background.
             .textFieldStyle(.plain)
@@ -109,15 +109,15 @@ struct QuickSearchTabView: View {
             let name = model.defaultEngine?.name ?? ""
             // A hint.
             return String(
-                localized: "Return searches \(name). Type a keyword first for another engine.", bundle: .module)
+                localized: "Return searches \(name). Type a keyword first for another engine.", bundle: .texts)
         }
         // A keyword with nothing after it yet.
         guard !plan.query.isEmpty else {
             // Waiting for the query.
-            return String(localized: "Type what to search \(plan.engine.name) for.", bundle: .module)
+            return String(localized: "Type what to search \(plan.engine.name) for.", bundle: .texts)
         }
         // The search Return will open.
-        return String(localized: "Return searches \(plan.engine.name) for “\(plan.query)”.", bundle: .module)
+        return String(localized: "Return searches \(plan.engine.name) for “\(plan.query)”.", bundle: .texts)
     }
 
     /// Every engine and its keyword; clicking one starts the field with its keyword.
@@ -162,7 +162,7 @@ struct QuickSearchTabView: View {
                     // No bezel.
                     .buttonStyle(.plain)
                     // Read as "Search YouTube".
-                    .accessibilityLabel(Text("Search \(engine.name)", bundle: .module))
+                    .accessibilityLabel(Text("Search \(engine.name)", bundle: .texts))
                 }
             }
         }

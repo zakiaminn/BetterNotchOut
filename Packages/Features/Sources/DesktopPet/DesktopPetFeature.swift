@@ -37,14 +37,14 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
     /// The name.
     static var displayName: String {
         // Localized.
-        String(localized: "Desktop Pet", bundle: .module)
+        String(localized: "Desktop Pet", bundle: .texts)
     }
     /// What it does, in a sentence.
     static var summary: String {
         // Localized.
         String(
             localized: "A small pixel pet that walks along your screen, notices what your Mac is doing, and grows up.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The one that runs, for the settings page.
     private(set) static weak var running: DesktopPetFeature?
@@ -163,7 +163,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // Its room.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Pet", bundle: .module), systemImage: "pawprint.fill",
+                id: Self.tabID, title: String(localized: "Pet", bundle: .texts), systemImage: "pawprint.fill",
                 order: 90, preferredHeight: 250
             ) { [weak self] in
                 // Nothing without the feature.
@@ -874,7 +874,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         context.showPopup(
             IslandPopup(
                 systemImage: "pawprint.fill",
-                title: String(localized: "\(name) reached level \(level)", bundle: .module), duration: 3))
+                title: String(localized: "\(name) reached level \(level)", bundle: .texts), duration: 3))
     }
 
     /// Shows a page of the guide on the screen. The pet learns nothing from it.
@@ -1013,18 +1013,18 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // Three.
         return [
             IslandCommand(
-                id: "desktopPet.feed", title: String(localized: "Feed \(name)", bundle: .module),
+                id: "desktopPet.feed", title: String(localized: "Feed \(name)", bundle: .texts),
                 systemImage: "fork.knife", keywords: ["pet", "food"]
             ) { [weak self] in self?.care(.meal) },
             IslandCommand(
-                id: "desktopPet.play", title: String(localized: "Play with \(name)", bundle: .module),
+                id: "desktopPet.play", title: String(localized: "Play with \(name)", bundle: .texts),
                 systemImage: "tennisball", keywords: ["pet", "ball"]
             ) { [weak self] in self?.care(.game) },
             IslandCommand(
                 id: "desktopPet.out",
                 title: isOut
-                    ? String(localized: "Send \(name) Home", bundle: .module)
-                    : String(localized: "Let \(name) Out", bundle: .module),
+                    ? String(localized: "Send \(name) Home", bundle: .texts)
+                    : String(localized: "Let \(name) Out", bundle: .texts),
                 systemImage: isOut ? "house" : "pawprint", keywords: ["pet", "hide", "show"]
             ) { [context] in context.settings[PetSettings.isOut].toggle() },
         ]
@@ -1038,13 +1038,13 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         menu.addItem(.sectionHeader(title: model.book.pet.name))
         // Food.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Feed", bundle: .module)) { [weak self] in self?.care(.meal) })
+            ClosureMenuItem(title: String(localized: "Feed", bundle: .texts)) { [weak self] in self?.care(.meal) })
         // The ball.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Play", bundle: .module)) { [weak self] in self?.care(.game) })
+            ClosureMenuItem(title: String(localized: "Play", bundle: .texts)) { [weak self] in self?.care(.game) })
         // Its room.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Open Its Room", bundle: .module)) { [context] in
+            ClosureMenuItem(title: String(localized: "Open Its Room", bundle: .texts)) { [context] in
                 // In the island.
                 context.openTab(Self.tabID)
             })
@@ -1052,7 +1052,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         menu.addItem(.separator())
         // Where it is.
         let stay = ClosureMenuItem(
-            title: String(localized: "Stay Here", bundle: .module), isOn: context.settings[PetSettings.isPinned]
+            title: String(localized: "Stay Here", bundle: .texts), isOn: context.settings[PetSettings.isPinned]
         ) { [context] in
             // Turned around.
             context.settings[PetSettings.isPinned].toggle()
@@ -1061,7 +1061,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         menu.addItem(stay)
         // Away.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Send Home", bundle: .module)) { [context] in
+            ClosureMenuItem(title: String(localized: "Send Home", bundle: .texts)) { [context] in
                 // The room stays open.
                 context.settings[PetSettings.isOut] = false
             })
@@ -1074,7 +1074,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // A save panel.
         let panel = NSSavePanel()
         // A name.
-        panel.nameFieldStringValue = String(localized: "Pets", bundle: .module) + ".json"
+        panel.nameFieldStringValue = String(localized: "Pets", bundle: .texts) + ".json"
         // Its format.
         panel.allowedContentTypes = [.json]
         // To the front; this app has no Dock icon.
@@ -1097,8 +1097,8 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // Said.
         say(
             isWritten
-                ? String(localized: "Pets saved", bundle: .module)
-                : String(localized: "The file couldn't be written", bundle: .module))
+                ? String(localized: "Pets saved", bundle: .texts)
+                : String(localized: "The file couldn't be written", bundle: .texts))
     }
 
     /// Brings all pets back from a file the user chooses.
@@ -1108,7 +1108,7 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // Its format.
         panel.allowedContentTypes = [.json]
         // What happens.
-        panel.message = String(localized: "The pets in this file replace the ones you have now.", bundle: .module)
+        panel.message = String(localized: "The pets in this file replace the ones you have now.", bundle: .texts)
         // To the front.
         NSApp.activate()
         // When the user is done.
@@ -1129,8 +1129,8 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         // Said.
         say(
             isRestored
-                ? String(localized: "Welcome back, \(model.book.pet.name)", bundle: .module)
-                : String(localized: "That isn't a pet backup", bundle: .module))
+                ? String(localized: "Welcome back, \(model.book.pet.name)", bundle: .texts)
+                : String(localized: "That isn't a pet backup", bundle: .texts))
     }
 
     /// Brings all pets back.

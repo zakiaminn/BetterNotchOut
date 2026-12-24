@@ -261,7 +261,7 @@ struct CallMicrophoneMark: View {
         // On or off.
         .accessibilityLabel(
             call.isMuted
-                ? Text("Microphone muted", bundle: .module) : Text("Microphone on", bundle: .module))
+                ? Text("Microphone muted", bundle: .texts) : Text("Microphone on", bundle: .texts))
     }
 }
 
@@ -300,15 +300,15 @@ struct OngoingCallView: View {
             CallButton(
                 call.isMuted ? "mic.slash.fill" : "mic.fill",
                 label: call.isMuted
-                    ? String(localized: "Unmute", bundle: .module) : String(localized: "Mute", bundle: .module),
+                    ? String(localized: "Unmute", bundle: .texts) : String(localized: "Mute", bundle: .texts),
                 action: call.onMute)
             // The app.
             CallButton(
-                "arrow.up.forward.app", label: String(localized: "Open \(call.detail)", bundle: .module),
+                "arrow.up.forward.app", label: String(localized: "Open \(call.detail)", bundle: .texts),
                 action: call.onOpen)
             // The end.
             CallButton(
-                "phone.down.fill", label: String(localized: "Hang up", bundle: .module), color: CallColors.hangUp,
+                "phone.down.fill", label: String(localized: "Hang up", bundle: .texts), color: CallColors.hangUp,
                 action: call.onHangUp)
         }
         // Away from the edges.

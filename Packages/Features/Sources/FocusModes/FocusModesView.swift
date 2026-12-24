@@ -19,7 +19,7 @@ struct FocusModesView: View {
             // No modes: the database can't be read yet.
             if model.snapshot.modes.isEmpty {
                 // Explain.
-                Text("Allow Full Disk Access in Settings to see your Focus modes.", bundle: .module)
+                Text("Allow Full Disk Access in Settings to see your Focus modes.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // Centered.
@@ -63,10 +63,10 @@ struct FocusModesView: View {
         switch problem {
         case .noShortcut:
             // How to fix it.
-            return String(localized: "Pick a Shortcut for this in Settings → Focus Modes.", bundle: .module)
+            return String(localized: "Pick a Shortcut for this in Settings → Focus Modes.", bundle: .texts)
         case .shortcutFailed(let name):
             // Which one failed.
-            return String(localized: "The Shortcut “\(name)” didn't finish.", bundle: .module)
+            return String(localized: "The Shortcut “\(name)” didn't finish.", bundle: .texts)
         }
     }
 }

@@ -1,5 +1,7 @@
 // Foundation provides UserDefaults and UUID.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -16,8 +18,8 @@ enum TestFruit: String, SettingValue {
 
 /// Makes a fresh, empty defaults suite so tests never touch the real app's settings.
 func makeTestDefaults() throws -> UserDefaults {
-    // A unique suite per call keeps tests isolated from each other.
-    try #require(UserDefaults(suiteName: "NotchKitTests.\(UUID().uuidString)"))
+    // Settings of its own, in memory only.
+    MemoryDefaults()
 }
 
 /// Tests for typed keys, change subscriptions and migrations.
@@ -180,5 +182,55 @@ struct SettingsStoreTests {
         store[first] = false
         // No more calls.
         #expect(calls == 2)
+    }
+
+    /// A star in the middle of a prefix stands for any name.
+    @Test func prefixesMatch() {
+        // A plain beginning.
+        #expect(SettingsStore.matches("look.haptics", "look."))
+        // Another area.
+        #expect(!SettingsStore.matches("lookout.haptics", "look."))
+        // A display's own setting.
+        #expect(SettingsStore.matches("display.1234.shape", "display.*.shape"))
+        // The other setting of the same display.
+        #expect(!SettingsStore.matches("display.1234.enabled", "display.*.shape"))
+        // Something has to be between the two.
+        #expect(!SettingsStore.matches("display.shape", "display.*.shape"))
+    }
+
+    /// "Restore Defaults" changes one page's options, and neither what the user added nor the feature's switch.
+    @Test func restoresOnePage() throws {
+        // A store over an empty suite.
+        let store = SettingsStore(defaults: try makeTestDefaults())
+        // An option.
+        store.setStoredValue(true, forKeyNamed: "todo.showsDone")
+        // What the user wrote.
+        store.setStoredValue("milk", forKeyNamed: "todo.items")
+        // The switch.
+        store.setStoredValue(true, forKeyNamed: "feature.todo.enabled")
+        // Another page.
+        store.setStoredValue(false, forKeyNamed: "look.haptics")
+        // What those who follow the option hear.
+        var heard: [Bool] = []
+        // Follow it.
+        let subscription = store.onChange(of: SettingKey<Bool>("todo.showsDone", default: false)) { heard.append($0) }
+        // The page of the to-do list.
+        let page = ["todo.", "feature.todo."]
+        // Only the option can go back.
+        #expect(store.restorable(page) == ["todo.showsDone"])
+        // Do it.
+        store.restoreDefaults(page)
+        // Nothing left to restore.
+        #expect(store.restorable(page) == [])
+        // Those who follow the option know.
+        #expect(heard == [false])
+        // The rest is as it was.
+        #expect(store.defaults.string(forKey: "todo.items") == "milk")
+        // On.
+        #expect(store.defaults.bool(forKey: "feature.todo.enabled"))
+        // Untouched.
+        #expect(store.defaults.object(forKey: "look.haptics") as? Bool == false)
+        // Stop following.
+        subscription.cancel()
     }
 }

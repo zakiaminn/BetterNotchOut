@@ -43,9 +43,9 @@ struct DesktopEntry: Identifiable, Equatable, Sendable {
         // The user's name wins.
         guard name.isEmpty else { return name }
         // Numbered like Mission Control.
-        guard let number else { return String(localized: "Full-Screen App", bundle: .module) }
+        guard let number else { return String(localized: "Full-Screen App", bundle: .texts) }
         // "Desktop 2".
-        return String(localized: "Desktop \(number)", bundle: .module)
+        return String(localized: "Desktop \(number)", bundle: .texts)
     }
 }
 

@@ -196,7 +196,7 @@ struct AgentQuestion: Equatable, Sendable {
             // The first question.
             return (input["questions"] as? [[String: Any]])?.first?["question"] as? String ?? ""
         // A plan: saying yes also means choosing how to go on.
-        case "ExitPlanMode": return String(localized: "The plan is ready.", bundle: .module)
+        case "ExitPlanMode": return String(localized: "The plan is ready.", bundle: .texts)
         // Everything else.
         default: return nil
         }

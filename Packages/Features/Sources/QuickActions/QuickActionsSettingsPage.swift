@@ -15,7 +15,7 @@ extension QuickActionsFeature {
         // Shorthand.
         let settings = context.settings
         // The buttons heading.
-        let buttons = String(localized: "Buttons", bundle: .module)
+        let buttons = String(localized: "Buttons", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -27,7 +27,7 @@ extension QuickActionsFeature {
                 context.enabledRow(),
                 // The list of buttons.
                 SettingsRow(
-                    id: "actions", title: String(localized: "Buttons", bundle: .module), section: buttons,
+                    id: "actions", title: String(localized: "Buttons", bundle: .texts), section: buttons,
                     keywords: ["link", "app", "url", "shortcut", "launcher", "button"]
                 ) {
                     // The editor.
@@ -45,7 +45,7 @@ extension SavedLinksFeature {
         // Shorthand.
         let settings = context.settings
         // The links heading.
-        let links = String(localized: "Links", bundle: .module)
+        let links = String(localized: "Links", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -57,7 +57,7 @@ extension SavedLinksFeature {
                 context.enabledRow(),
                 // The list of links.
                 SettingsRow(
-                    id: "links", title: String(localized: "Links", bundle: .module), section: links,
+                    id: "links", title: String(localized: "Links", bundle: .texts), section: links,
                     keywords: ["link", "bookmark", "url", "website", "favorite"]
                 ) {
                     // The editor.
@@ -82,7 +82,7 @@ struct QuickActionsEditor: View {
             // Nothing added yet.
             if actions.isEmpty {
                 // Say so.
-                Text("No buttons yet.", bundle: .module)
+                Text("No buttons yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -105,7 +105,7 @@ struct QuickActionsEditor: View {
                     })
             }
             // Adds an empty link to fill in.
-            Button(String(localized: "Add Button", bundle: .module)) {
+            Button(String(localized: "Add Button", bundle: .texts)) {
                 // A blank link at the end.
                 save(actions + [QuickAction(title: "", kind: .link, target: "")])
             }
@@ -152,9 +152,9 @@ struct QuickActionEditorRow: View {
                     update(changed)
                 }
                 // The label.
-                TextField(text: binding(\.title), prompt: Text("Label", bundle: .module)) {
+                TextField(text: binding(\.title), prompt: Text("Label", bundle: .texts)) {
                     // The label, for VoiceOver.
-                    Text("Label", bundle: .module)
+                    Text("Label", bundle: .texts)
                 }
                 // Bordered, with the hint inside rather than as a form label.
                 .textFieldStyle(.roundedBorder)
@@ -171,7 +171,7 @@ struct QuickActionEditorRow: View {
                     }
                 } label: {
                     // Hidden label for VoiceOver.
-                    Text("Opens", bundle: .module)
+                    Text("Opens", bundle: .texts)
                 }
                 // Just the menu.
                 .labelsHidden()
@@ -196,7 +196,7 @@ struct QuickActionEditorRow: View {
                 // Apps can be picked instead of typed.
                 if action.kind == .app {
                     // Opens an app picker.
-                    Button(String(localized: "Choose App…", bundle: .module)) { chooseApp() }
+                    Button(String(localized: "Choose App…", bundle: .texts)) { chooseApp() }
                 }
                 // A warning when it can't be opened.
                 if !action.target.isEmpty && action.launch == nil {
@@ -205,7 +205,7 @@ struct QuickActionEditorRow: View {
                         // Orange.
                         .foregroundStyle(.orange)
                         // Why, on hover.
-                        .help(Text("This can't be opened. Check the address, bundle ID or name.", bundle: .module))
+                        .help(Text("This can't be opened. Check the address, bundle ID or name.", bundle: .texts))
                 }
             }
             // Indented under the symbol.
@@ -257,7 +257,7 @@ struct QuickActionEditorRow: View {
         // Start in /Applications.
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         // The button text.
-        panel.prompt = String(localized: "Choose", bundle: .module)
+        panel.prompt = String(localized: "Choose", bundle: .texts)
         // Cancelled, or not an app with a bundle ID.
         guard panel.runModal() == .OK, let url = panel.url, let bundleID = Bundle(url: url)?.bundleIdentifier else {
             // Nothing to fill in.
@@ -292,7 +292,7 @@ struct SavedLinksEditor: View {
             // Nothing saved yet.
             if links.isEmpty {
                 // Say so.
-                Text("No links yet.", bundle: .module)
+                Text("No links yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -315,12 +315,12 @@ struct SavedLinksEditor: View {
                     })
             }
             // Adds an empty link to fill in.
-            Button(String(localized: "Add Link", bundle: .module)) {
+            Button(String(localized: "Add Link", bundle: .texts)) {
                 // A blank link at the end.
                 save(links + [SavedLink(title: "", address: "")])
             }
             // What the card does and doesn't do.
-            Text("Links open in your browser. Nothing is downloaded for them, not even icons.", bundle: .module)
+            Text("Links open in your browser. Nothing is downloaded for them, not even icons.", bundle: .texts)
                 // Small.
                 .font(.callout)
                 // Dimmed.
@@ -357,9 +357,9 @@ struct SavedLinkEditorRow: View {
         // In a row.
         HStack(spacing: 8) {
             // The title.
-            TextField(text: binding(\.title), prompt: Text("Title", bundle: .module)) {
+            TextField(text: binding(\.title), prompt: Text("Title", bundle: .texts)) {
                 // The label, for VoiceOver.
-                Text("Title", bundle: .module)
+                Text("Title", bundle: .texts)
             }
             // Bordered, with the hint inside rather than as a form label.
             .textFieldStyle(.roundedBorder)
@@ -368,9 +368,9 @@ struct SavedLinkEditorRow: View {
             // A steady width.
             .frame(width: 140)
             // The address.
-            TextField(text: binding(\.address), prompt: Text("example.com", bundle: .module)) {
+            TextField(text: binding(\.address), prompt: Text("example.com", bundle: .texts)) {
                 // The label, for VoiceOver.
-                Text("example.com", bundle: .module)
+                Text("example.com", bundle: .texts)
             }
             // Bordered, with the hint inside rather than as a form label.
             .textFieldStyle(.roundedBorder)
@@ -383,7 +383,7 @@ struct SavedLinkEditorRow: View {
                     // Orange.
                     .foregroundStyle(.orange)
                     // Why, on hover.
-                    .help(Text("Saved links must be web addresses (http or https).", bundle: .module))
+                    .help(Text("Saved links must be web addresses (http or https).", bundle: .texts))
             }
             // Up, down and remove.
             QuickListOrderButtons(isFirst: isFirst, isLast: isLast, move: move, remove: remove)
@@ -440,7 +440,7 @@ struct QuickSymbolMenu: View {
         // Compact.
         .frame(width: 44)
         // VoiceOver name.
-        .accessibilityLabel(Text("Symbol", bundle: .module))
+        .accessibilityLabel(Text("Symbol", bundle: .texts))
     }
 }
 
@@ -470,7 +470,7 @@ struct QuickListOrderButtons: View {
             // Not for the first row.
             .disabled(isFirst)
             // VoiceOver name.
-            .accessibilityLabel(Text("Move Up", bundle: .module))
+            .accessibilityLabel(Text("Move Up", bundle: .texts))
             // Down.
             Button {
                 // One place later.
@@ -482,7 +482,7 @@ struct QuickListOrderButtons: View {
             // Not for the last row.
             .disabled(isLast)
             // VoiceOver name.
-            .accessibilityLabel(Text("Move Down", bundle: .module))
+            .accessibilityLabel(Text("Move Down", bundle: .texts))
             // Remove.
             Button {
                 // Take it out.
@@ -492,7 +492,7 @@ struct QuickListOrderButtons: View {
                 Image(systemName: "minus.circle")
             }
             // VoiceOver name.
-            .accessibilityLabel(Text("Remove", bundle: .module))
+            .accessibilityLabel(Text("Remove", bundle: .texts))
         }
         // No bezels.
         .buttonStyle(.borderless)

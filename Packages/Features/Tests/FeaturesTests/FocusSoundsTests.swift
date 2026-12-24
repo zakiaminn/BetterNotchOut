@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context, registries and focus session.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -96,7 +98,7 @@ struct FocusSoundsFeatureTests {
         // The context.
         let context = FeatureContext(
             featureID: FocusSoundsFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), homeCards: cards)
         // The feature with a private focus signal.
         let feature = FocusSoundsFeature(context: context, focusSession: FocusSession())

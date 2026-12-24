@@ -78,7 +78,7 @@ struct WeatherCardView: View {
                 // The request failed and there's nothing older.
                 WeatherHintView(
                     systemImage: "exclamationmark.icloud",
-                    text: String(localized: "Couldn't load the weather.", bundle: .module))
+                    text: String(localized: "Couldn't load the weather.", bundle: .texts))
             } else {
                 // Waiting for the first answer.
                 ProgressView()
@@ -91,7 +91,7 @@ struct WeatherCardView: View {
             // No place yet.
             WeatherHintView(
                 systemImage: "location.magnifyingglass",
-                text: String(localized: "Choose a city in Settings → Weather.", bundle: .module))
+                text: String(localized: "Choose a city in Settings → Weather.", bundle: .texts))
         }
     }
 }
@@ -320,14 +320,14 @@ struct WeatherReportView: View {
                     // The sunrise symbol and the time.
                     Label(time(sunrise), systemImage: "sunrise.fill")
                         // Named for VoiceOver.
-                        .accessibilityLabel(Text("Sunrise \(time(sunrise))", bundle: .module))
+                        .accessibilityLabel(Text("Sunrise \(time(sunrise))", bundle: .texts))
                 }
                 // Sunset.
                 if let sunset = today.sunset {
                     // The sunset symbol and the time.
                     Label(time(sunset), systemImage: "sunset.fill")
                         // Named for VoiceOver.
-                        .accessibilityLabel(Text("Sunset \(time(sunset))", bundle: .module))
+                        .accessibilityLabel(Text("Sunset \(time(sunset))", bundle: .texts))
                 }
             }
             // Push the air quality right.
@@ -345,7 +345,7 @@ struct WeatherReportView: View {
                         // Small.
                         .frame(width: 6, height: 6)
                     // "AQI 26 · Good".
-                    Text("AQI \(index) · \(level.word)", bundle: .module)
+                    Text("AQI \(index) · \(level.word)", bundle: .texts)
                 }
                 // One element for VoiceOver.
                 .accessibilityElement(children: .combine)

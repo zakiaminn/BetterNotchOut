@@ -59,14 +59,14 @@ final class WindowsBelowFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Keep Windows Below", bundle: .module)
+        String(localized: "Keep Windows Below", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Keeps windows from going under the island on displays where the menu bar is hidden.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// How often a starting app is asked again.
     private static let attempts = 5

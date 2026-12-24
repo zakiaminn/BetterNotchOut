@@ -2,6 +2,8 @@
 import AppKit
 // NotchKit provides the context.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -86,7 +88,7 @@ struct LauncherTests {
         // Settings of its own.
         let context = FeatureContext(
             featureID: LauncherFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
         // Four commands.
         let commands = ["a", "b", "c", "d"].map { id in

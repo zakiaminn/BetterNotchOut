@@ -188,7 +188,7 @@ struct WindowsBelowTests {
         // Stopped.
         await rig.feature.stop()
         // Nobody is watched.
-        #expect(await rig.changes.watched == nil)
+        #expect(await rig.harness.eventually { await rig.changes.watched == nil })
         // Nothing left.
         #expect(rig.harness.context.resources.isEmpty)
     }

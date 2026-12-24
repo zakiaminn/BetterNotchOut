@@ -34,14 +34,14 @@ final class ExtraBrightnessFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Extra Brightness", bundle: .module)
+        String(localized: "Extra Brightness", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Make XDR and HDR displays brighter than macOS lets you, for example in the sun.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// Turns it on or off; no keys until the user records some.
     static let shortcut = FeatureShortcut(id, "toggle")
@@ -116,8 +116,8 @@ final class ExtraBrightnessFeature: Feature {
                 IslandCommand(
                     id: "extraBrightness.toggle",
                     title: self?.model.isOn == true
-                        ? String(localized: "Turn Extra Brightness Off", bundle: .module)
-                        : String(localized: "Turn Extra Brightness On", bundle: .module), systemImage: "sun.max",
+                        ? String(localized: "Turn Extra Brightness Off", bundle: .texts)
+                        : String(localized: "Turn Extra Brightness On", bundle: .texts), systemImage: "sun.max",
                     keywords: ["xdr", "hdr", "nits", "display", "sun"]
                 ) { self?.toggle() }
             ]
@@ -164,7 +164,7 @@ final class ExtraBrightnessFeature: Feature {
         // Nothing here can go brighter.
         guard !range.screens().isEmpty else {
             // Say so.
-            say(String(localized: "No display here can go brighter", bundle: .module), symbol: "sun.max")
+            say(String(localized: "No display here can go brighter", bundle: .texts), symbol: "sun.max")
             // Still off.
             return
         }
@@ -182,7 +182,7 @@ final class ExtraBrightnessFeature: Feature {
             guard let self, self.model.isOn, await self.power.battery()?.isPluggedIn == false else { return }
             // Said once.
             self.say(
-                String(localized: "Extra brightness drains the battery faster", bundle: .module), symbol: "sun.max.fill"
+                String(localized: "Extra brightness drains the battery faster", bundle: .texts), symbol: "sun.max.fill"
             )
         }
     }
@@ -214,19 +214,19 @@ final class ExtraBrightnessFeature: Feature {
         // Hot.
         guard heat().rawValue < ProcessInfo.ThermalState.serious.rawValue else {
             // Off, and why.
-            return stopWith(String(localized: "Extra brightness is off: your Mac is hot", bundle: .module))
+            return stopWith(String(localized: "Extra brightness is off: your Mac is hot", bundle: .texts))
         }
         // The battery.
         if let battery = await power.battery(), !battery.isPluggedIn {
             // Only with the charger.
             if context.settings[ExtraBrightnessSettings.needsCharger] {
                 // Off, and why.
-                return stopWith(String(localized: "Extra brightness is off: the charger is unplugged", bundle: .module))
+                return stopWith(String(localized: "Extra brightness is off: the charger is unplugged", bundle: .texts))
             }
             // Running out.
             if battery.percent <= Self.lowBattery {
                 // Off, and why.
-                return stopWith(String(localized: "Extra brightness is off: the battery is low", bundle: .module))
+                return stopWith(String(localized: "Extra brightness is off: the battery is low", bundle: .texts))
             }
         }
         // Turned off meanwhile.
@@ -287,7 +287,7 @@ final class ExtraBrightnessFeature: Feature {
         // Shorthand.
         let settings = context.settings
         // The section.
-        let options = String(localized: "Options", bundle: .module)
+        let options = String(localized: "Options", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "sun.max",
@@ -297,37 +297,37 @@ final class ExtraBrightnessFeature: Feature {
                 context.enabledRow(),
                 // How bright.
                 SettingsRow(
-                    id: "strength", title: String(localized: "Strength", bundle: .module), section: options,
+                    id: "strength", title: String(localized: "Strength", bundle: .texts), section: options,
                     keywords: ["brightness", "nits", "slider"]
                 ) {
                     // Part of what the display can do.
                     NumberSliderRow(
                         settings: settings, key: ExtraBrightnessSettings.strength,
-                        title: String(localized: "Strength", bundle: .module), range: 0.1...1, step: 0.1,
+                        title: String(localized: "Strength", bundle: .texts), range: 0.1...1, step: 0.1,
                         format: { ReadingText.percent($0) })
                 },
                 // The charger.
                 SettingsRow(
-                    id: "needsCharger", title: String(localized: "Only with the charger connected", bundle: .module),
+                    id: "needsCharger", title: String(localized: "Only with the charger connected", bundle: .texts),
                     section: options, keywords: ["battery", "power"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: ExtraBrightnessSettings.needsCharger,
-                        title: String(localized: "Only with the charger connected", bundle: .module),
+                        title: String(localized: "Only with the charger connected", bundle: .texts),
                         detail: String(
                             localized:
                                 "Extra brightness uses a lot of power and makes your Mac warm. It turns off by itself when your Mac gets hot or the battery is at 20%.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The keys.
                 SettingsRow(
-                    id: "shortcut", title: String(localized: "Turn on or off", bundle: .module), section: options,
+                    id: "shortcut", title: String(localized: "Turn on or off", bundle: .texts), section: options,
                     keywords: ["keyboard", "shortcut", "keys"]
                 ) {
                     // The recorder.
                     FeatureShortcutRow(
-                        name: shortcut.rawValue, title: String(localized: "Turn on or off", bundle: .module))
+                        name: shortcut.rawValue, title: String(localized: "Turn on or off", bundle: .texts))
                 },
             ])
     }

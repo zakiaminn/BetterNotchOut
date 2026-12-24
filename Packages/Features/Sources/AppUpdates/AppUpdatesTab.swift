@@ -31,7 +31,7 @@ struct AppUpdatesTab: View {
                 // Apart.
                 Spacer()
                 // Look now.
-                Button(String(localized: "Check Now", bundle: .module)) { onCheck() }
+                Button(String(localized: "Check Now", bundle: .texts)) { onCheck() }
                     // A pill.
                     .buttonStyle(IslandPillButtonStyle())
                     // Once at a time.
@@ -57,16 +57,16 @@ struct AppUpdatesTab: View {
         // Not looked yet.
         guard let updates = model.updates else {
             // Looking, or about to.
-            return String(localized: "Looking for updates…", bundle: .module)
+            return String(localized: "Looking for updates…", bundle: .texts)
         }
         // None, one or how many.
         switch updates.count {
         // None.
-        case 0: return String(localized: "Everything is up to date", bundle: .module)
+        case 0: return String(localized: "Everything is up to date", bundle: .texts)
         // One.
-        case 1: return String(localized: "1 update", bundle: .module)
+        case 1: return String(localized: "1 update", bundle: .texts)
         // Several.
-        default: return String(localized: "\(updates.count) updates", bundle: .module)
+        default: return String(localized: "\(updates.count) updates", bundle: .texts)
         }
     }
 
@@ -118,11 +118,11 @@ struct AppUpdatesTab: View {
         // As people know them.
         switch source {
         // Apple's.
-        case .appStore: String(localized: "App Store", bundle: .module)
+        case .appStore: String(localized: "App Store", bundle: .texts)
         // The app's own.
-        case .sparkle: String(localized: "Own updater", bundle: .module)
+        case .sparkle: String(localized: "Own updater", bundle: .texts)
         // Homebrew's.
-        case .homebrew: String(localized: "Homebrew", bundle: .module)
+        case .homebrew: String(localized: "Homebrew", bundle: .texts)
         }
     }
 
@@ -132,11 +132,11 @@ struct AppUpdatesTab: View {
         // Only Homebrew updates in place.
         switch source {
         // The page has the button.
-        case .appStore: String(localized: "App Store", bundle: .module)
+        case .appStore: String(localized: "App Store", bundle: .texts)
         // The app asks by itself.
-        case .sparkle: String(localized: "Open App", bundle: .module)
+        case .sparkle: String(localized: "Open App", bundle: .texts)
         // Here.
-        case .homebrew: String(localized: "Update", bundle: .module)
+        case .homebrew: String(localized: "Update", bundle: .texts)
         }
     }
 }

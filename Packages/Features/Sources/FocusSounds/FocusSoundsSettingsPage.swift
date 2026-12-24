@@ -11,7 +11,7 @@ extension FocusSoundsFeature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let sound = String(localized: "Sound", bundle: .module)
+        let sound = String(localized: "Sound", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "headphones",
@@ -21,38 +21,38 @@ extension FocusSoundsFeature {
                 context.enabledRow(),
                 // Which sound.
                 SettingsRow(
-                    id: "sound", title: String(localized: "Sound", bundle: .module), section: sound,
+                    id: "sound", title: String(localized: "Sound", bundle: .texts), section: sound,
                     keywords: ["rain", "brown noise", "wind", "waves", "ambient"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: FocusSoundsSettings.sound,
-                        title: String(localized: "Sound", bundle: .module),
+                        title: String(localized: "Sound", bundle: .texts),
                         choices: FocusSound.allCases.map { SettingChoice($0, SoundTile.name($0)) })
                 },
                 // The volume.
                 SettingsRow(
-                    id: "volume", title: String(localized: "Volume", bundle: .module), section: sound,
+                    id: "volume", title: String(localized: "Volume", bundle: .texts), section: sound,
                     keywords: ["volume", "loud"]
                 ) {
                     // A slider in percent.
                     NumberSliderRow(
                         settings: settings, key: FocusSoundsSettings.volume,
-                        title: String(localized: "Volume", bundle: .module), range: 0...1, step: 0.05,
+                        title: String(localized: "Volume", bundle: .texts), range: 0...1, step: 0.05,
                         format: { "\(Int(($0 * 100).rounded())) %" })
                 },
                 // Pomodoro.
                 SettingsRow(
-                    id: "playDuringFocus", title: String(localized: "Play during Pomodoro focus", bundle: .module),
+                    id: "playDuringFocus", title: String(localized: "Play during Pomodoro focus", bundle: .texts),
                     section: sound, keywords: ["pomodoro", "focus", "automatic"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: FocusSoundsSettings.playDuringFocus,
-                        title: String(localized: "Play during Pomodoro focus", bundle: .module),
+                        title: String(localized: "Play during Pomodoro focus", bundle: .texts),
                         detail: String(
                             localized: "Starts the sound when a focus session starts and stops it when it ends.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

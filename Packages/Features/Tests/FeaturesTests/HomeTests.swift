@@ -145,6 +145,21 @@ struct HomeTests {
         HomeGridMetrics(width: 526, mode: .fixed, fixedCount: 4, minimumCellWidth: 120, rowHeight: 64)
     }
 
+    /// In a language that's read from the right, the first column is on the right, but the pointer is still told
+    /// from the left.
+    @Test func dragsAreMirrored() {
+        // The middle of the first column, and of the last.
+        let first = dragMetrics.frame(of: HomeGridPlacement(id: "", column: 0, row: 0, span: .small))
+        // On the other side.
+        let last = dragMetrics.frame(of: HomeGridPlacement(id: "", column: 3, row: 0, span: .small))
+        // The pointer on the right.
+        let pointer = CGPoint(x: last.midX, y: last.midY)
+        // In English that's the last column.
+        #expect(dragMetrics.gridPoint(pointer, .leftToRight) == pointer)
+        // In Arabic it's the first.
+        #expect(abs(dragMetrics.gridPoint(pointer, .rightToLeft).x - first.midX) < 0.001)
+    }
+
     /// A dragged card takes the place whose slot is nearest to where it's held.
     @Test func dragFindsNearestPlace() {
         // Three wide cards: a and b on the first row, c below a.

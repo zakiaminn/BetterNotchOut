@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context, fixtures and the in-memory secret store.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 // os provides OSAllocatedUnfairLock.
@@ -188,12 +190,8 @@ final class SalesPopupLog {
 struct SalesTests {
     /// A throwaway settings store.
     func makeSettings() -> SettingsStore {
-        // A unique suite name.
-        let suiteName = "SalesTests.\(UUID().uuidString)"
-        // Suites with a fresh name always exist; fall back to standard only to avoid a force unwrap.
-        let defaults = UserDefaults(suiteName: suiteName) ?? .standard
-        // Start empty.
-        defaults.removePersistentDomain(forName: suiteName)
+        // Settings of its own, in memory only.
+        let defaults = MemoryDefaults()
         // Wrap it.
         return SettingsStore(defaults: defaults)
     }

@@ -88,7 +88,7 @@ final class AIUsageFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // The tab's name, too.
-        String(localized: "AI Usage", bundle: .module)
+        String(localized: "AI Usage", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
@@ -96,7 +96,7 @@ final class AIUsageFeature: Feature {
         String(
             localized:
                 "What Claude Code, Codex and other coding agents cost today, by project and model, with a warning before a limit is reached.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The tab's ID.
@@ -533,16 +533,16 @@ final class AIUsageFeature: Feature {
         // Credit has an amount, other limits a share.
         case .low:
             // Either.
-            return news.limit.left.map { String(localized: "\(name): only \($0) left", bundle: .module) }
-                ?? String(localized: "\(name): \(UsageText.percent(news.limit.used)) used", bundle: .module)
+            return news.limit.left.map { String(localized: "\(name): only \($0) left", bundle: .texts) }
+                ?? String(localized: "\(name): \(UsageText.percent(news.limit.used)) used", bundle: .texts)
         // Used up.
         case .out:
             // Until when, if that's known.
-            guard let resets = news.limit.resets else { return String(localized: "\(name): used up", bundle: .module) }
+            guard let resets = news.limit.resets else { return String(localized: "\(name): used up", bundle: .texts) }
             // Today, or with the day.
-            return String(localized: "\(name): used up until \(UsageLimit.time(resets, now: now))", bundle: .module)
+            return String(localized: "\(name): used up until \(UsageLimit.time(resets, now: now))", bundle: .texts)
         // Fresh.
-        case .reset: return String(localized: "\(name): available again", bundle: .module)
+        case .reset: return String(localized: "\(name): available again", bundle: .texts)
         }
     }
 

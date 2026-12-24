@@ -11,7 +11,7 @@ extension AirPodsFeature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let alerts = String(localized: "Popups", bundle: .module)
+        let alerts = String(localized: "Popups", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "airpods",
@@ -21,28 +21,28 @@ extension AirPodsFeature {
                 context.enabledRow(),
                 // The case popup.
                 SettingsRow(
-                    id: "casePopup", title: String(localized: "Show batteries when the case opens", bundle: .module),
+                    id: "casePopup", title: String(localized: "Show batteries when the case opens", bundle: .texts),
                     section: alerts, keywords: ["case", "battery", "open", "bluetooth"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: AirPodsSettings.casePopup,
-                        title: String(localized: "Show batteries when the case opens", bundle: .module),
+                        title: String(localized: "Show batteries when the case opens", bundle: .texts),
                         detail: String(
                             localized:
                                 "Listens for what nearby AirPods announce over Bluetooth, only while AirPods or Beats are paired with this Mac. macOS asks for Bluetooth access the first time.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Connection alerts.
                 SettingsRow(
                     id: "connectAlerts",
-                    title: String(localized: "Say when AirPods connect or disconnect", bundle: .module),
+                    title: String(localized: "Say when AirPods connect or disconnect", bundle: .texts),
                     section: alerts, keywords: ["connect", "disconnect", "headphones"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: AirPodsSettings.connectAlerts,
-                        title: String(localized: "Say when AirPods connect or disconnect", bundle: .module))
+                        title: String(localized: "Say when AirPods connect or disconnect", bundle: .texts))
                 },
             ])
     }

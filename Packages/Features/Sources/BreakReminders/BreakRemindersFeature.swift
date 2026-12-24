@@ -40,12 +40,12 @@ final class BreakRemindersFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Break Reminders", bundle: .module)
+        String(localized: "Break Reminders", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Rest your eyes, stand up and drink water, quietly skipped during calls.", bundle: .module)
+        String(localized: "Rest your eyes, stand up and drink water, quietly skipped during calls.", bundle: .texts)
     }
     /// The ID of the eye-break countdown activity.
     static let eyeActivityID = "breakReminders.eyes"
@@ -167,18 +167,18 @@ final class BreakRemindersFeature: Feature {
         switch kind {
         case .eyes:
             // 20-20-20.
-            return String(localized: "Look at something far away for 20 seconds", bundle: .module)
+            return String(localized: "Look at something far away for 20 seconds", bundle: .texts)
         case .stand:
             // Stand.
-            return String(localized: "Time to stand up and stretch", bundle: .module)
+            return String(localized: "Time to stand up and stretch", bundle: .texts)
         case .water:
             // Water.
-            return String(localized: "Time for a glass of water", bundle: .module)
+            return String(localized: "Time for a glass of water", bundle: .texts)
         case .custom:
             // The user's text, or a plain default.
             let text = context.settings[BreakSettings.customText]
             // Fall back when empty.
-            return text.isEmpty ? String(localized: "Time for a break", bundle: .module) : text
+            return text.isEmpty ? String(localized: "Time for a break", bundle: .texts) : text
         }
     }
 

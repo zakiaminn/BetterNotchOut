@@ -233,7 +233,7 @@ struct MeetingAlertView: View {
                 // A preview says so.
                 if isPreview {
                     // The label.
-                    Text("Preview", bundle: .module)
+                    Text("Preview", bundle: .texts)
                         // Small caps.
                         .font(.system(size: 12, weight: .semibold))
                         // Dimmed.
@@ -284,7 +284,7 @@ struct MeetingAlertView: View {
                     // Dismiss; Esc too.
                     Button(action: onDismiss) {
                         // The word.
-                        Text("Dismiss", bundle: .module).frame(minWidth: 110)
+                        Text("Dismiss", bundle: .texts).frame(minWidth: 110)
                     }
                     // Esc.
                     .keyboardShortcut(.cancelAction)
@@ -295,7 +295,7 @@ struct MeetingAlertView: View {
                             // "Join on Zoom".
                             Label {
                                 // The words.
-                                Text("Join on \(link.service.displayName)", bundle: .module)
+                                Text("Join on \(link.service.displayName)", bundle: .texts)
                             } icon: {
                                 // A camera.
                                 Image(systemName: "video.fill")

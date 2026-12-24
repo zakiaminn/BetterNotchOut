@@ -53,7 +53,7 @@ struct NowPlayingCard: View {
         // Title over subtitle.
         VStack(alignment: .leading, spacing: 1) {
             // The title, or "Not playing".
-            Text(model.hasItem ? model.displayTitle : String(localized: "Not Playing", bundle: .module))
+            Text(model.hasItem ? model.displayTitle : String(localized: "Not Playing", bundle: .texts))
                 // Body, semibold.
                 .font(theme.font(.body).weight(.semibold))
                 // White.

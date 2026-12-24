@@ -20,7 +20,7 @@ final class DisplaysFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Displays", bundle: .module)
+        String(localized: "Displays", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
@@ -28,7 +28,7 @@ final class DisplaysFeature: Feature {
         String(
             localized:
                 "Change the brightness, input, color and refresh rate of every display, also other makers' monitors.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The tab's ID.
     static let tabID = "displays"
@@ -84,7 +84,7 @@ final class DisplaysFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Displays", bundle: .module), systemImage: "display.2",
+                id: Self.tabID, title: String(localized: "Displays", bundle: .texts), systemImage: "display.2",
                 order: 86, preferredHeight: 230
             ) { [weak self, model] in
                 // The sliders.
@@ -185,7 +185,7 @@ final class DisplaysFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: level < 0.5 ? "sun.min.fill" : "sun.max.fill",
-                title: String(localized: "Brightness \(Int((level * 100).rounded()))%", bundle: .module), duration: 1.5,
+                title: String(localized: "Brightness \(Int((level * 100).rounded()))%", bundle: .texts), duration: 1.5,
                 level: level, steps: 16, group: "displays.level"))
     }
 
@@ -202,7 +202,7 @@ final class DisplaysFeature: Feature {
             self.context.showPopup(
                 IslandPopup(
                     systemImage: "exclamationmark.triangle",
-                    title: String(localized: "The display didn't take that refresh rate", bundle: .module), duration: 3)
+                    title: String(localized: "The display didn't take that refresh rate", bundle: .texts), duration: 3)
             )
         }
     }
@@ -219,17 +219,17 @@ final class DisplaysFeature: Feature {
         let brightness = [
             // Brighter.
             IslandCommand(
-                id: "displays.brighter", title: String(localized: "Make Displays Brighter", bundle: .module),
+                id: "displays.brighter", title: String(localized: "Make Displays Brighter", bundle: .texts),
                 systemImage: "sun.max", keywords: ["brightness", "screen", "monitor"]
             ) { [weak self] in self?.step(up: true) },
             // Darker.
             IslandCommand(
-                id: "displays.darker", title: String(localized: "Make Displays Darker", bundle: .module),
+                id: "displays.darker", title: String(localized: "Make Displays Darker", bundle: .texts),
                 systemImage: "sun.min", keywords: ["brightness", "screen", "monitor"]
             ) { [weak self] in self?.step(up: false) },
             // Darker than the darkest.
             IslandCommand(
-                id: "displays.extraDim", title: String(localized: "Turn Extra Dim On or Off", bundle: .module),
+                id: "displays.extraDim", title: String(localized: "Turn Extra Dim On or Off", bundle: .texts),
                 systemImage: "moon", keywords: ["dark", "night", "dim"]
             ) { [weak self] in self?.toggleDim() },
         ]
@@ -242,8 +242,8 @@ final class DisplaysFeature: Feature {
                     id: "displays.rate.\(display.id).\(rate)",
                     title: "\(names[display.id] ?? "\(display.id)"): \(DisplayState.text(for: rate))",
                     subtitle: rate == display.currentRate
-                        ? String(localized: "Current refresh rate", bundle: .module)
-                        : String(localized: "Refresh rate", bundle: .module), systemImage: symbol,
+                        ? String(localized: "Current refresh rate", bundle: .texts)
+                        : String(localized: "Refresh rate", bundle: .texts), systemImage: symbol,
                     keywords: ["hertz", "hz", "refresh"]
                 ) { [weak self] in self?.setRate(rate, of: display.id) }
             }
@@ -285,7 +285,7 @@ final class DisplaysFeature: Feature {
         // Shorthand.
         let settings = context.settings
         // The section.
-        let keys = String(localized: "Brightness keys", bundle: .module)
+        let keys = String(localized: "Brightness keys", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "display.2",
@@ -296,16 +296,16 @@ final class DisplaysFeature: Feature {
                 // The keys.
                 SettingsRow(
                     id: "keysDriveExternals",
-                    title: String(localized: "Also change other makers' monitors", bundle: .module), section: keys,
+                    title: String(localized: "Also change other makers' monitors", bundle: .texts), section: keys,
                     keywords: ["keyboard", "external", "monitor", "brightness"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: DisplaysSettings.keysDriveExternals,
-                        title: String(localized: "Also change other makers' monitors", bundle: .module),
+                        title: String(localized: "Also change other makers' monitors", bundle: .texts),
                         detail: String(
                             localized: "The brightness keys then change them along with your Mac's own screen.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ] + context.permissionRows([.inputMonitoring], section: keys))
     }

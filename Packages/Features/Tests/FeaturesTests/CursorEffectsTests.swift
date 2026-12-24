@@ -1,6 +1,8 @@
 import AppKit
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import NotchUI
 import SystemBridge
 import Testing
@@ -62,7 +64,7 @@ struct CursorEffectsTests {
         // Hand-driven frames.
         let frames = HandFrames()
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Twice the size.
         settings.set(2.0, for: CursorEffectsSettings.pointerScale)
         // Hide quickly when idle.
@@ -126,7 +128,7 @@ struct CursorEffectsTests {
         // Hand-driven frames.
         let frames = HandFrames()
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Hide quickly when idle.
         settings.set(true, for: CursorEffectsSettings.hideWhenIdle)
         // A tenth of a second.

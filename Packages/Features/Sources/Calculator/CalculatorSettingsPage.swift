@@ -11,9 +11,9 @@ extension CalculatorFeature {
         // Shorthand.
         let settings = context.settings
         // The results heading.
-        let results = String(localized: "Results", bundle: .module)
+        let results = String(localized: "Results", bundle: .texts)
         // The history heading.
-        let history = String(localized: "History", bundle: .module)
+        let history = String(localized: "History", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -25,32 +25,32 @@ extension CalculatorFeature {
                 context.enabledRow(),
                 // Degrees or radians.
                 SettingsRow(
-                    id: "angleUnit", title: String(localized: "Angles", bundle: .module), section: results,
+                    id: "angleUnit", title: String(localized: "Angles", bundle: .texts), section: results,
                     keywords: ["degrees", "radians", "sin", "cos", "tan", "trigonometry"]
                 ) {
                     // Two segments.
                     ChoicePickerRow(
                         settings: settings, key: CalculatorSettings.angleUnit,
-                        title: String(localized: "Angles", bundle: .module),
-                        detail: String(localized: "The unit sin, cos, tan and their inverses use.", bundle: .module),
+                        title: String(localized: "Angles", bundle: .texts),
+                        detail: String(localized: "The unit sin, cos, tan and their inverses use.", bundle: .texts),
                         choices: [
                             // Degrees.
-                            SettingChoice(.degrees, String(localized: "Degrees", bundle: .module)),
+                            SettingChoice(.degrees, String(localized: "Degrees", bundle: .texts)),
                             // Radians.
-                            SettingChoice(.radians, String(localized: "Radians", bundle: .module)),
+                            SettingChoice(.radians, String(localized: "Radians", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Decimal places.
                 SettingsRow(
-                    id: "decimalPlaces", title: String(localized: "Decimal places", bundle: .module),
+                    id: "decimalPlaces", title: String(localized: "Decimal places", bundle: .texts),
                     section: results, keywords: ["decimals", "digits", "precision", "rounding"]
                 ) {
                     // A menu of counts.
                     ChoicePickerRow(
                         settings: settings, key: CalculatorSettings.decimalPlaces,
-                        title: String(localized: "Decimal places", bundle: .module),
+                        title: String(localized: "Decimal places", bundle: .texts),
                         detail: String(
-                            localized: "Results are rounded to this many digits after the point.", bundle: .module),
+                            localized: "Results are rounded to this many digits after the point.", bundle: .texts),
                         choices: CalculatorSettings.decimalPlaceChoices.map { places in
                             // The count as a number.
                             SettingChoice(places, places.formatted())
@@ -58,7 +58,7 @@ extension CalculatorFeature {
                 },
                 // Clear history.
                 SettingsRow(
-                    id: "clearHistory", title: String(localized: "Clear history", bundle: .module), section: history,
+                    id: "clearHistory", title: String(localized: "Clear history", bundle: .texts), section: history,
                     keywords: ["history", "clear", "delete", "ans", "results"]
                 ) {
                     // The button with the count.
@@ -85,18 +85,18 @@ struct CalculatorClearHistoryRow: View {
                 settings[CalculatorSettings.history] = ""
             } label: {
                 // Label.
-                Text("Clear History", bundle: .module)
+                Text("Clear History", bundle: .texts)
             }
             // Nothing to clear.
             .disabled(count == 0)
         } label: {
             // The heading.
-            Text("Saved results", bundle: .module)
+            Text("Saved results", bundle: .texts)
             // The count, or that it's empty.
             Text(
                 count == 0
-                    ? String(localized: "None yet.", bundle: .module)
-                    : String(localized: "\(count) of the last \(CalculatorSettings.historyLimit).", bundle: .module))
+                    ? String(localized: "None yet.", bundle: .texts)
+                    : String(localized: "\(count) of the last \(CalculatorSettings.historyLimit).", bundle: .texts))
         }
     }
 }

@@ -20,12 +20,12 @@ final class SampleFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Sample", bundle: .module)
+        String(localized: "Sample", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Adds a demo tab, button and status badge that count app switches.", bundle: .module)
+        String(localized: "Adds a demo tab, button and status badge that count app switches.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -47,7 +47,7 @@ final class SampleFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: "sample", title: String(localized: "Sample", bundle: .module), systemImage: "sparkles",
+                id: "sample", title: String(localized: "Sample", bundle: .texts), systemImage: "sparkles",
                 preferredHeight: 110
             ) { [model] in
                 // The tab's view reads the shared model.
@@ -56,7 +56,7 @@ final class SampleFeature: Feature {
         // A header button that resets the count; the user adds it in Settings → Tabs.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "sample.reset", title: String(localized: "Reset Sample Count", bundle: .module),
+                id: "sample.reset", title: String(localized: "Reset Sample Count", bundle: .texts),
                 systemImage: "arrow.counterclockwise", activeSystemImage: nil, isActive: { _ in false },
                 action: { [weak self] _ in
                     // Back to zero.
@@ -84,7 +84,7 @@ final class SampleFeature: Feature {
         // A sparkle and the count on the right of the notch.
         IslandStatusItem(
             id: "sample.count", systemImage: "sparkles", badge: "\(model.appSwitches)", side: .trailing,
-            accessibilityLabel: String(localized: "App switches: \(model.appSwitches)", bundle: .module))
+            accessibilityLabel: String(localized: "App switches: \(model.appSwitches)", bundle: .texts))
     }
 
     /// Replaces the status item with the current count.
@@ -122,11 +122,11 @@ struct SampleTabView: View {
         // A small column.
         VStack(spacing: 6) {
             // The headline.
-            Text("Hello from a feature", bundle: .module)
+            Text("Hello from a feature", bundle: .texts)
                 // Body size, semibold.
                 .font(theme.font(.body).weight(.semibold))
             // The counter.
-            Text("App switches since enabled: \(model.appSwitches)", bundle: .module)
+            Text("App switches since enabled: \(model.appSwitches)", bundle: .texts)
                 // Caption size.
                 .font(theme.font(.caption))
                 // Dimmed.

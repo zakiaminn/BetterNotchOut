@@ -30,9 +30,9 @@ public struct AnthropicKeyRow: View {
             // The field and buttons.
             HStack {
                 // Hidden as it's typed.
-                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .module)) {
+                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .texts)) {
                     // The label.
-                    Text("Anthropic API key", bundle: .module)
+                    Text("Anthropic API key", bundle: .texts)
                 }
                 // Save.
                 Button {
@@ -40,7 +40,7 @@ public struct AnthropicKeyRow: View {
                     save(typed)
                 } label: {
                     // Label.
-                    Text("Save", bundle: .module)
+                    Text("Save", bundle: .texts)
                 }
                 // Needs something typed.
                 .disabled(typed.isEmpty)
@@ -50,7 +50,7 @@ public struct AnthropicKeyRow: View {
                     save(nil)
                 } label: {
                     // Label.
-                    Text("Remove", bundle: .module)
+                    Text("Remove", bundle: .texts)
                 }
                 // Only when there's one.
                 .disabled(!hasKey)
@@ -58,11 +58,11 @@ public struct AnthropicKeyRow: View {
             // The state and where to get one.
             Text(
                 hasKey
-                    ? String(localized: "A key is saved in your Keychain.", bundle: .module)
+                    ? String(localized: "A key is saved in your Keychain.", bundle: .texts)
                     : String(
                         localized:
                             "Create a key in the Claude Console at platform.claude.com. It's kept in your Keychain.",
-                        bundle: .module)
+                        bundle: .texts)
             )
             // Small.
             .font(.caption)

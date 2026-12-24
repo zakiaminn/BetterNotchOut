@@ -33,12 +33,12 @@ final class ActivityFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Activity", bundle: .module)
+        String(localized: "Activity", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Move, Type and Focus rings from how much you type and click. Counts only.", bundle: .module)
+        String(localized: "Move, Type and Focus rings from how much you type and click. Counts only.", bundle: .texts)
     }
     /// The events counted: key presses, clicks and pointer movement.
     static let events = TapEventMask([
@@ -123,7 +123,7 @@ final class ActivityFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "activity", title: String(localized: "Activity", bundle: .module), systemImage: "flame.fill",
+                id: "activity", title: String(localized: "Activity", bundle: .texts), systemImage: "flame.fill",
                 preferredHeight: 130
             ) { ActivityTabView(model: model) })
         // Count events on the tap's thread; nothing hops to the main actor per event.

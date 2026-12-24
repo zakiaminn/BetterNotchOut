@@ -1,6 +1,8 @@
 import CoreGraphics
 import Foundation
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 import Testing
 
 @testable import Keystrokes
@@ -91,7 +93,7 @@ struct KeystrokesTests {
         // A tap that never installs.
         let tap = EventTapCenter.detached()
         // Settings of their own.
-        let settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
+        let settings = SettingsStore(defaults: MemoryDefaults())
         // Keys stay on screen until the test is over, however long the other tests keep the main thread busy.
         settings.set(60, for: KeystrokesSettings.hold)
         // The context.

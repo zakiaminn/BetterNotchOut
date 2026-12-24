@@ -8,9 +8,9 @@ extension WindowsBelowFeature {
     /// - Parameter context: The settings context.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The permission's section.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // The explanation's section.
-        let about = String(localized: "How it works", bundle: .module)
+        let about = String(localized: "How it works", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName,
@@ -24,7 +24,7 @@ extension WindowsBelowFeature {
                     // Small print.
                     Text(
                         "Windows move down when you let go of them. Full-screen windows still fill the display. If you'd rather see the menu bar there, set macOS to hide it in full screen only.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Dimmed.
                     .foregroundStyle(.secondary)

@@ -23,14 +23,14 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Clipboard", bundle: .module)
+        String(localized: "Clipboard", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Keeps what you copy, with search, saved snippets, smart actions and plain-text paste.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On for a fresh install: it's one of the island's main tools, it needs no permission to
     /// record, and its poll sleeps while the Mac is idle.
@@ -42,8 +42,8 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
     /// The tab's ID.
     static let tabID = "clipboard"
     /// ⌃⌥C opens the history (INP-01); recordable in Settings.
-    static let historyShortcut = KeyboardShortcuts.Name(
-        "clipboard.history", initial: .init(.c, modifiers: [.control, .option]))
+    static let historyShortcut = KnownShortcuts.remember(
+        KeyboardShortcuts.Name("clipboard.history", initial: .init(.c, modifiers: [.control, .option])))
     /// The keys for "paste the nth clip".
     static let digitKeys: [KeyboardShortcuts.Key] = [.one, .two, .three, .four, .five, .six, .seven, .eight, .nine]
     /// The running feature, for its Settings page's buttons (import, clear).
@@ -110,7 +110,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
         // The history tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Clipboard", bundle: .module),
+                id: Self.tabID, title: String(localized: "Clipboard", bundle: .texts),
                 systemImage: "doc.on.clipboard", order: 40, preferredHeight: 250
             ) { [model] in
                 // The tab.
@@ -249,7 +249,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             // Found by its title, text or abbreviation.
             IslandCommand(
                 id: "clipboard.saved.\(item.uuid)", title: item.displayTitle,
-                subtitle: String(localized: "Paste snippet", bundle: .module), systemImage: "text.quote",
+                subtitle: String(localized: "Paste snippet", bundle: .texts), systemImage: "text.quote",
                 keywords: item.abbreviation.map { [$0] } ?? [], section: .snippets
             ) { [weak self] in self?.pickSaved(item) }
         }
@@ -394,11 +394,11 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
         context.permissions.register(
             PermissionDescriptor(
                 permission: Self.inputMonitoring,
-                title: String(localized: "Input Monitoring", bundle: .module),
+                title: String(localized: "Input Monitoring", bundle: .texts),
                 reason: String(
                     localized:
                         "Lets text expansion notice when you type a snippet's abbreviation. Keys are matched in memory and never stored.",
-                    bundle: .module),
+                    bundle: .texts),
                 settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
                     ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
                 suggestsRestartAfterGrant: true,
@@ -591,7 +591,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             let outcome = await engine?.paste(
                 id: id, options: ClipboardEngine.PasteOptions(plainText: plainText, pressPaste: paste))
             // Say "Copied" when it only copied.
-            if outcome == .copied { self?.popup(String(localized: "Copied", bundle: .module)) }
+            if outcome == .copied { self?.popup(String(localized: "Copied", bundle: .texts)) }
         }
     }
 
@@ -603,7 +603,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             // Copy only.
             _ = await engine?.paste(id: id, options: ClipboardEngine.PasteOptions(pressPaste: false))
             // Confirm.
-            self?.show(message: String(localized: "Copied", bundle: .module))
+            self?.show(message: String(localized: "Copied", bundle: .texts))
         }
     }
 
@@ -615,7 +615,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             // Copy and record.
             await engine?.copyText(text)
             // Confirm.
-            self?.show(message: String(localized: "Copied", bundle: .module))
+            self?.show(message: String(localized: "Copied", bundle: .texts))
             // The new clip is on top.
             self?.reload()
         }
@@ -661,7 +661,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             try await store.save(clipID: id, toList: listID)
         }
         // Confirm.
-        show(message: String(localized: "Saved", bundle: .module))
+        show(message: String(localized: "Saved", bundle: .texts))
     }
 
     /// Rewrites a clip on-device and copies the result (CLIP-11).
@@ -682,12 +682,12 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
                 // Copy and record it.
                 await engine?.copyText(result)
                 // Confirm.
-                self?.show(message: String(localized: "Rewritten and copied", bundle: .module))
+                self?.show(message: String(localized: "Rewritten and copied", bundle: .texts))
                 // Show the new clip.
                 self?.reload()
             } catch {
                 // Explain.
-                self?.show(message: String(localized: "Couldn't rewrite this text.", bundle: .module))
+                self?.show(message: String(localized: "Couldn't rewrite this text.", bundle: .texts))
             }
             // No spinner.
             self?.model.rewritingID = nil
@@ -713,7 +713,7 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             // Paste the text.
             let pasted = await engine?.pasteText(item.text, pressPaste: paste) ?? false
             // Say "Copied" when it only copied.
-            if !pasted { self?.popup(String(localized: "Copied", bundle: .module)) }
+            if !pasted { self?.popup(String(localized: "Copied", bundle: .texts)) }
         }
     }
 
@@ -931,13 +931,13 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
             return String(
                 localized:
                     "macOS asks before each read. Choose Always Allow in Privacy & Security → Paste from Other Apps.",
-                bundle: .module)
+                bundle: .texts)
         // Denied.
         case 3:
             return String(
                 localized:
                     "macOS blocks reading the clipboard. Allow it in Privacy & Security → Paste from Other Apps.",
-                bundle: .module)
+                bundle: .texts)
         // Default or always allow.
         default:
             return nil

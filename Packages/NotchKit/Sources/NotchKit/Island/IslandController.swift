@@ -1,3 +1,5 @@
+// AppKit tells which way the language is read.
+import AppKit
 // CoreGraphics provides CGRect and CGSize.
 import CoreGraphics
 // Foundation provides TimeInterval and UUID.
@@ -371,7 +373,7 @@ public final class IslandController {
             return true
         case (.open, .left) where inHeader, (.open, .right) where inHeader:
             // Sideways in the header changes tabs.
-            stepTab(swipe == .right ? 1 : -1)
+            stepTab(toward: swipe == .right ? 1 : -1)
             // Done.
             return true
         default:
@@ -463,6 +465,13 @@ public final class IslandController {
         let next = ((current + offset) % ids.count + ids.count) % ids.count
         // Select it.
         selectTab(ids[next])
+    }
+
+    /// Steps to the tab on the left or on the right, wherever the language puts the first one.
+    /// - Parameter side: -1 for left, +1 for right.
+    private func stepTab(toward side: Int) {
+        // In Arabic the next tab is on the left.
+        stepTab(NSApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? -side : side)
     }
 
     /// Selects the nth tab (⌘1…⌘9).
@@ -1088,7 +1097,7 @@ public final class IslandController {
                 // ←/→ step through tabs.
                 handlers.onArrow = { [weak self] offset in
                     // Step.
-                    self?.stepTab(offset)
+                    self?.stepTab(toward: offset)
                 }
             }
             // ⌘K opens the palette, when it's on and the island was opened on purpose.

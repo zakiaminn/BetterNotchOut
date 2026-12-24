@@ -92,6 +92,8 @@ struct LongCommandsTests {
             process.standardError = output
             // Runs.
             try process.run()
+            // If the shell is gone, typing is an error and not a signal that would end the whole test run.
+            _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
             // Typed.
             try input.fileHandleForWriting.write(contentsOf: Data(commands.utf8))
             // To go on with.

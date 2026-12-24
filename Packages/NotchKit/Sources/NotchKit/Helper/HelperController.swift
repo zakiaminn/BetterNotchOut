@@ -71,7 +71,7 @@ public final class HelperController {
                 reason: String(
                     localized:
                         "BetterNotchOut wants to install its helper, which sets the charge limit, fans and Low Power Mode.",
-                    bundle: .module))
+                    bundle: .texts))
         }
         // It didn't happen, or the prompt was closed.
         guard isInstalled, problem == nil else { return }
@@ -100,7 +100,7 @@ public final class HelperController {
             try await helper.remove(
                 reason: String(
                     localized: "BetterNotchOut wants to remove its helper and undo everything it changed.",
-                    bundle: .module))
+                    bundle: .texts))
         }
     }
 
@@ -169,16 +169,16 @@ public final class HelperController {
         // One sentence each.
         switch failure {
         // A bug, or an odd setting.
-        case .outOfRange: String(localized: "That value isn't allowed.", bundle: .module)
+        case .outOfRange: String(localized: "That value isn't allowed.", bundle: .texts)
         // No such hardware.
-        case .unsupported: String(localized: "This Mac can't do that.", bundle: .module)
+        case .unsupported: String(localized: "This Mac can't do that.", bundle: .texts)
         // The hardware refused.
-        case .refused: String(localized: "macOS didn't allow the change.", bundle: .module)
+        case .refused: String(localized: "macOS didn't allow the change.", bundle: .texts)
         // Not there.
-        case .notInstalled: String(localized: "The helper isn't installed.", bundle: .module)
+        case .notInstalled: String(localized: "The helper isn't installed.", bundle: .texts)
         // There, but silent.
         case .unreachable:
-            String(localized: "The helper doesn't answer. Installing it again usually helps.", bundle: .module)
+            String(localized: "The helper doesn't answer. Installing it again usually helps.", bundle: .texts)
         }
     }
 
@@ -220,7 +220,7 @@ extension FeatureSettingsContext {
     public func helperRow(section: String, controller: HelperController = .shared) -> SettingsRow {
         // Findable by what people would look for.
         SettingsRow(
-            id: "helper", title: String(localized: "Helper", bundle: .module), section: section,
+            id: "helper", title: String(localized: "Helper", bundle: .texts), section: section,
             keywords: ["helper", "admin", "administrator", "password", "install", "remove", "uninstall"]
         ) {
             // State and buttons.
@@ -254,7 +254,7 @@ public struct HelperNotice: View {
                 IslandNote(
                     Text(
                         "This needs the helper, a small program that runs as administrator. You can remove it in Settings at any time.",
-                        bundle: .module))
+                        bundle: .texts))
                 // Side by side.
                 HStack(spacing: 8) {
                     // macOS asks for the password next.
@@ -294,7 +294,7 @@ struct HelperRow: View {
                 // Remove.
                 if controller.installation == .installed || controller.installation == .outdated {
                     // Asks first.
-                    Button(String(localized: "Remove…", bundle: .module)) { confirmsRemoval = true }
+                    Button(String(localized: "Remove…", bundle: .texts)) { confirmsRemoval = true }
                 }
             }
             // One at a time.
@@ -310,7 +310,7 @@ struct HelperRow: View {
                 // What it's for.
                 Text(
                     "Charge limits, fan speeds, Low Power Mode and staying awake with the lid closed need a small helper that runs as administrator. It takes only those few commands, only from this app. Removing it puts everything back.",
-                    bundle: .module)
+                    bundle: .texts)
             }
             // What went wrong.
             if let problem = controller.problem { Text(problem).foregroundStyle(.red) }
@@ -319,10 +319,10 @@ struct HelperRow: View {
         .task { await controller.refresh() }
         // The question before removing.
         .confirmationDialog(
-            Text("Remove the helper?", bundle: .module), isPresented: $confirmsRemoval
+            Text("Remove the helper?", bundle: .texts), isPresented: $confirmsRemoval
         ) {
             // Yes.
-            Button(String(localized: "Remove", bundle: .module), role: .destructive) {
+            Button(String(localized: "Remove", bundle: .texts), role: .destructive) {
                 // macOS asks for the password next.
                 Task { await controller.remove() }
             }
@@ -330,7 +330,7 @@ struct HelperRow: View {
             // What happens.
             Text(
                 "Charging, fans and sleep go back to how macOS handles them. The features that need the helper stop working until you install it again.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 
@@ -340,7 +340,7 @@ struct HelperRow: View {
         String(
             localized:
                 "This copy of BetterNotchOut was built without its helper. It can't change fan speeds, Low Power Mode or staying awake with the lid closed, and sets only the charge limits macOS offers itself.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// Install, or update one from another build.
@@ -348,7 +348,7 @@ struct HelperRow: View {
     static func installTitle(for installation: HelperInstallation) -> String {
         // By state.
         installation == .outdated
-            ? String(localized: "Update…", bundle: .module) : String(localized: "Install…", bundle: .module)
+            ? String(localized: "Update…", bundle: .texts) : String(localized: "Install…", bundle: .texts)
     }
 
     /// Whether it's there, in words.
@@ -356,16 +356,16 @@ struct HelperRow: View {
         // By state.
         switch controller.installation {
         // Not there, and not to be had.
-        case .unavailable: String(localized: "Helper not included", bundle: .module)
+        case .unavailable: String(localized: "Helper not included", bundle: .texts)
         // Not there.
-        case .missing: String(localized: "Helper not installed", bundle: .module)
+        case .missing: String(localized: "Helper not installed", bundle: .texts)
         // From another build.
-        case .outdated: String(localized: "Helper needs an update", bundle: .module)
+        case .outdated: String(localized: "Helper needs an update", bundle: .texts)
         // There; silent is worth saying.
         case .installed:
             controller.status == nil
-                ? String(localized: "Helper installed, not answering", bundle: .module)
-                : String(localized: "Helper installed", bundle: .module)
+                ? String(localized: "Helper installed, not answering", bundle: .texts)
+                : String(localized: "Helper installed", bundle: .texts)
         }
     }
 }

@@ -51,11 +51,11 @@ enum CalendarStoreError: Error, LocalizedError {
         // One line per case.
         switch self {
         // Gone.
-        case .notFound: String(localized: "That event no longer exists.", bundle: .module)
+        case .notFound: String(localized: "That event no longer exists.", bundle: .texts)
         // Repeating.
-        case .repeating: String(localized: "Repeating events can only be changed in Calendar.", bundle: .module)
+        case .repeating: String(localized: "Repeating events can only be changed in Calendar.", bundle: .texts)
         // Read-only.
-        case .readOnly: String(localized: "That calendar can't be changed.", bundle: .module)
+        case .readOnly: String(localized: "That calendar can't be changed.", bundle: .texts)
         }
     }
 }

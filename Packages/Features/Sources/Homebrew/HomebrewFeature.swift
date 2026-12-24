@@ -9,12 +9,12 @@ final class HomebrewFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Homebrew", bundle: .module)
+        String(localized: "Homebrew", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Search, install, update and remove Homebrew packages from the notch.", bundle: .module)
+        String(localized: "Search, install, update and remove Homebrew packages from the notch.", bundle: .texts)
     }
     /// The tab's ID.
     static let tabID = "homebrew"
@@ -47,7 +47,7 @@ final class HomebrewFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Homebrew", bundle: .module), systemImage: "mug", order: 78,
+                id: Self.tabID, title: String(localized: "Homebrew", bundle: .texts), systemImage: "mug", order: 78,
                 preferredHeight: 250
             ) { [model] in
                 // The list and the search.
@@ -60,8 +60,8 @@ final class HomebrewFeature: Feature {
                 IslandPopup(
                     systemImage: worked ? "checkmark.circle" : "exclamationmark.triangle",
                     title: worked
-                        ? String(localized: "\(title): done", bundle: .module)
-                        : String(localized: "\(title): didn't work", bundle: .module), duration: 4))
+                        ? String(localized: "\(title): done", bundle: .texts)
+                        : String(localized: "\(title): didn't work", bundle: .texts), duration: 4))
         }
         // Update from the palette.
         context.addCommands { [weak self] in
@@ -70,7 +70,7 @@ final class HomebrewFeature: Feature {
             // Updates everything.
             return [
                 IslandCommand(
-                    id: "homebrew.upgradeAll", title: String(localized: "Update Homebrew Packages", bundle: .module),
+                    id: "homebrew.upgradeAll", title: String(localized: "Update Homebrew Packages", bundle: .texts),
                     systemImage: "mug", keywords: ["brew", "upgrade", "update"]
                 ) { [weak self] in
                     // One job.

@@ -98,7 +98,7 @@ struct UsageLimit: Identifiable, Equatable, Sendable {
         // Together.
         self.init(
             id: "account.\(provider.rawValue)",
-            name: String(localized: "\(provider.displayName) credit", bundle: .module),
+            name: String(localized: "\(provider.displayName) credit", bundle: .texts),
             short: provider.displayName, used: min(max(used, 0), 1),
             left: UsageText.money(left, currency: report.currency))
     }
@@ -113,19 +113,19 @@ struct UsageLimit: Identifiable, Equatable, Sendable {
         guard budget > 0 else { return nil }
         // Together.
         self.init(
-            id: "budget", name: String(localized: "Daily budget", bundle: .module),
-            short: String(localized: "Budget", bundle: .module), used: spent / budget, resets: midnight)
+            id: "budget", name: String(localized: "Daily budget", bundle: .texts),
+            short: String(localized: "Budget", bundle: .texts), used: spent / budget, resets: midnight)
     }
 
     /// The name of a window: "5 hours", "7 days".
     /// - Parameter minutes: Its length; 0 when it isn't known.
     static func windowName(minutes: Int) -> String {
         // Not known.
-        guard minutes > 0 else { return String(localized: "limit", bundle: .module) }
+        guard minutes > 0 else { return String(localized: "limit", bundle: .texts) }
         // In days, if it's whole days.
-        if minutes % 1440 == 0 { return String(localized: "\(minutes / 1440) days", bundle: .module) }
+        if minutes % 1440 == 0 { return String(localized: "\(minutes / 1440) days", bundle: .texts) }
         // Or in hours.
-        return String(localized: "\(max(1, minutes / 60)) hours", bundle: .module)
+        return String(localized: "\(max(1, minutes / 60)) hours", bundle: .texts)
     }
 }
 

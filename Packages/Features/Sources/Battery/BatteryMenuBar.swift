@@ -177,7 +177,7 @@ final class BatteryMenuBar: NSObject, NSMenuDelegate {
         button.image = BatteryIcon.image(percent: battery.percent, tint: tint)
         // For VoiceOver.
         button.setAccessibilityLabel(
-            String(localized: "Battery, \(battery.percent)%, \(BatteryText.state(battery))", bundle: .module))
+            String(localized: "Battery, \(battery.percent)%, \(BatteryText.state(battery))", bundle: .texts))
         // Remembered.
         drawn = (battery.percent, tint)
     }
@@ -209,7 +209,7 @@ final class BatteryMenuBar: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         // macOS's own page.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Battery Settings…", bundle: .module)) { [openSettings] in
+            ClosureMenuItem(title: String(localized: "Battery Settings…", bundle: .texts)) { [openSettings] in
                 // Opened.
                 openSettings()
             })
@@ -243,7 +243,7 @@ final class BatteryMenuBar: NSObject, NSMenuDelegate {
                     String(
                         localized:
                             "This Mac: \(battery.percent)% – \(BatteryText.time(battery) ?? BatteryText.state(battery))",
-                        bundle: .module), "laptopcomputer"
+                        bundle: .texts), "laptopcomputer"
                 ))
         }
         // A separator before the rest.

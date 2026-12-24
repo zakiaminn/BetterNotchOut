@@ -165,7 +165,7 @@ final class DownloadTracker: @unchecked Sendable {
         let id = UUID()
         // The file's name.
         let name =
-            progress.fileURL.map(DownloadMath.displayName(for:)) ?? String(localized: "Download", bundle: .module)
+            progress.fileURL.map(DownloadMath.displayName(for:)) ?? String(localized: "Download", bundle: .texts)
         // Watch the fraction.
         let observation = progress.observe(\.fractionCompleted, options: [.new]) { [weak self] progress, _ in
             // Report it.

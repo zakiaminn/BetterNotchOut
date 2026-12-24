@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context and data file.
 import NotchKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // SystemBridge provides the double.
 import SystemBridge
 // Swift Testing.
@@ -121,7 +123,7 @@ struct NetworkHistoryTests {
         // A context.
         let context = FeatureContext(
             featureID: NetworkHistoryFeature.id,
-            settings: SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard),
+            settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry())
         // The feature.
         let feature = NetworkHistoryFeature(context: context, recorder: TrafficRecorder(stats: stats, file: file))

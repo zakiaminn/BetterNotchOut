@@ -16,12 +16,12 @@ final class QuickNotesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Quick Notes", bundle: .module)
+        String(localized: "Quick Notes", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Jot a thought on the notch and save it to Apple Notes.", bundle: .module)
+        String(localized: "Jot a thought on the notch and save it to Apple Notes.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -80,7 +80,7 @@ final class QuickNotesFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Quick Notes", bundle: .module), systemImage: "note.text",
+                id: Self.tabID, title: String(localized: "Quick Notes", bundle: .texts), systemImage: "note.text",
                 order: 50, preferredHeight: 170
             ) {
                 // The editor.
@@ -89,7 +89,7 @@ final class QuickNotesFeature: Feature {
         // The Home card, on Home by default once the feature is on.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Quick Notes", bundle: .module), systemImage: "note.text",
+                id: Self.cardID, title: String(localized: "Quick Notes", bundle: .texts), systemImage: "note.text",
                 order: 50, showsByDefault: true, defaultSpan: .wide, minimumSpan: .wide,
                 maximumSpan: HomeCardSpan(columns: 4, rows: 3)
             ) { span in

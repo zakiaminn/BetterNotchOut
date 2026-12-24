@@ -13,15 +13,15 @@ extension LocalAPIFeature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let connection = String(localized: "Connection", bundle: .module)
+        let connection = String(localized: "Connection", bundle: .texts)
         // The rows' names.
-        let state = String(localized: "Status", bundle: .module)
+        let state = String(localized: "Status", bundle: .texts)
         // The secret.
-        let token = String(localized: "Token", bundle: .module)
+        let token = String(localized: "Token", bundle: .texts)
         // The number.
-        let port = String(localized: "Port", bundle: .module)
+        let port = String(localized: "Port", bundle: .texts)
         // How to.
-        let example = String(localized: "Example", bundle: .module)
+        let example = String(localized: "Example", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "terminal",
@@ -45,7 +45,7 @@ extension LocalAPIFeature {
                 },
                 // An example.
                 SettingsRow(
-                    id: "example", title: example, section: String(localized: "How to use it", bundle: .module),
+                    id: "example", title: example, section: String(localized: "How to use it", bundle: .texts),
                     keywords: ["script", "terminal", "json", "example"]
                 ) { LocalAPIExampleRow(settings: settings, title: example) },
             ])
@@ -62,13 +62,13 @@ struct LocalAPIStatusText: View {
         // Each state.
         switch status.state {
         // Off.
-        case .off: Text("Off", bundle: .module)
+        case .off: Text("Off", bundle: .texts)
         // Nothing to check requests with.
-        case .noToken: Text("Create a token first", bundle: .module)
+        case .noToken: Text("Create a token first", bundle: .texts)
         // Where.
         case .listening(let port): Text(verbatim: "127.0.0.1:\(port)").textSelection(.enabled)
         // Taken.
-        case .failed: Text("Can't listen on this port. Try another one.", bundle: .module)
+        case .failed: Text("Can't listen on this port. Try another one.", bundle: .texts)
         }
     }
 }
@@ -108,7 +108,7 @@ struct LocalAPITokenRow: View {
                             copy()
                         } label: {
                             // To the clipboard.
-                            Text("Copy", bundle: .module)
+                            Text("Copy", bundle: .texts)
                         }
                         // In case it got out.
                         Button {
@@ -116,7 +116,7 @@ struct LocalAPITokenRow: View {
                             asksToReplace = true
                         } label: {
                             // A new one.
-                            Text("New token…", bundle: .module)
+                            Text("New token…", bundle: .texts)
                         }
                     } else {
                         // The first one.
@@ -125,7 +125,7 @@ struct LocalAPITokenRow: View {
                             renew()
                         } label: {
                             // Then it listens.
-                            Text("Create token", bundle: .module)
+                            Text("Create token", bundle: .texts)
                         }
                     }
                 }
@@ -135,30 +135,30 @@ struct LocalAPITokenRow: View {
                 // Refused.
                 if didFail {
                     // Said.
-                    Text("The Keychain didn't take the token.", bundle: .module)
+                    Text("The Keychain didn't take the token.", bundle: .texts)
                 } else {
                     // The rule.
                     Text(
                         "Every request needs it. It's kept in the Keychain. Only programs that have it can show messages, and that's all they can do.",
-                        bundle: .module)
+                        bundle: .texts)
                 }
             }
             // Small and dim.
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         // Before replacing it.
-        .confirmationDialog(Text("Replace the token?", bundle: .module), isPresented: $asksToReplace) {
+        .confirmationDialog(Text("Replace the token?", bundle: .texts), isPresented: $asksToReplace) {
             // Go on.
             Button(role: .destructive) {
                 // The old one stops working.
                 renew()
             } label: {
                 // What it does.
-                Text("Replace", bundle: .module)
+                Text("Replace", bundle: .texts)
             }
         } message: {
             // What that means.
-            Text("Scripts that use the old one stop working until you change them.", bundle: .module)
+            Text("Scripts that use the old one stop working until you change them.", bundle: .texts)
         }
     }
 
@@ -245,7 +245,7 @@ struct LocalAPIExampleRow: View {
             // What else there is.
             Text(
                 "One JSON object per line. Commands: status, show (title, message, symbol, seconds, progress, id) and hide (id).",
-                bundle: .module
+                bundle: .texts
             )
             // Small and dim.
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

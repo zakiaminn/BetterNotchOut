@@ -30,7 +30,7 @@ struct SpotifyAccountRow: View {
             // What it's for.
             Text(
                 "Adds a heart and an Add to playlist button while Spotify plays. Playing, pausing and skipping work without it.",
-                bundle: .module
+                bundle: .texts
             )
             // Small print.
             .font(.callout)
@@ -76,7 +76,7 @@ struct SpotifyAccountRow: View {
                 // With the name.
                 Label {
                     // "Connected as …".
-                    Text("Connected as \(name)", bundle: .module)
+                    Text("Connected as \(name)", bundle: .texts)
                 } icon: {
                     // A checkmark.
                     Image(systemName: "checkmark.circle")
@@ -85,7 +85,7 @@ struct SpotifyAccountRow: View {
                 // Without it.
                 Label {
                     // "Connected".
-                    Text("Connected", bundle: .module)
+                    Text("Connected", bundle: .texts)
                 } icon: {
                     // A checkmark.
                     Image(systemName: "checkmark.circle")
@@ -99,7 +99,7 @@ struct SpotifyAccountRow: View {
                 Task { await account.signOut() }
             } label: {
                 // Label.
-                Text("Disconnect", bundle: .module)
+                Text("Disconnect", bundle: .texts)
             }
         }
     }
@@ -111,7 +111,7 @@ struct SpotifyAccountRow: View {
             // Register an app.
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // The step.
-                Text("1. Create an app on Spotify's developer site (needs Spotify Premium).", bundle: .module)
+                Text("1. Create an app on Spotify's developer site (needs Spotify Premium).", bundle: .texts)
                 // The site.
                 if let url = Self.dashboardURL {
                     // Opens in the browser.
@@ -120,7 +120,7 @@ struct SpotifyAccountRow: View {
                         NSWorkspace.shared.open(url)
                     } label: {
                         // Label.
-                        Text("Open", bundle: .module)
+                        Text("Open", bundle: .texts)
                     }
                     // Looks like a link.
                     .buttonStyle(.link)
@@ -129,7 +129,7 @@ struct SpotifyAccountRow: View {
             // Its redirect URI.
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 // The step and the address.
-                Text("2. Tick Web API and add this redirect URI: \(SpotifyAuth.redirectURI)", bundle: .module)
+                Text("2. Tick Web API and add this redirect URI: \(SpotifyAuth.redirectURI)", bundle: .texts)
                     // Can be selected too.
                     .textSelection(.enabled)
                 // Copies it.
@@ -140,13 +140,13 @@ struct SpotifyAccountRow: View {
                     NSPasteboard.general.setString(SpotifyAuth.redirectURI, forType: .string)
                 } label: {
                     // Label.
-                    Text("Copy", bundle: .module)
+                    Text("Copy", bundle: .texts)
                 }
                 // Looks like a link.
                 .buttonStyle(.link)
             }
             // Its client ID.
-            Text("3. Paste the app's client ID here, then connect. The client secret isn't needed.", bundle: .module)
+            Text("3. Paste the app's client ID here, then connect. The client secret isn't needed.", bundle: .texts)
         }
         // Small print.
         .font(.callout)
@@ -161,9 +161,9 @@ struct SpotifyAccountRow: View {
             // One row.
             HStack {
                 // A client ID isn't secret, so it can be read.
-                TextField(text: $typed, prompt: Text("Client ID", bundle: .module)) {
+                TextField(text: $typed, prompt: Text("Client ID", bundle: .texts)) {
                     // The label, for VoiceOver.
-                    Text("Spotify client ID", bundle: .module)
+                    Text("Spotify client ID", bundle: .texts)
                 }
                 // Bordered, with the hint inside rather than as a form label.
                 .textFieldStyle(.roundedBorder)
@@ -179,7 +179,7 @@ struct SpotifyAccountRow: View {
                         account.cancelSignIn()
                     } label: {
                         // Label.
-                        Text("Cancel", bundle: .module)
+                        Text("Cancel", bundle: .texts)
                     }
                 } else {
                     // Save the ID and sign in.
@@ -195,7 +195,7 @@ struct SpotifyAccountRow: View {
                         }
                     } label: {
                         // Label.
-                        Text("Connect", bundle: .module)
+                        Text("Connect", bundle: .texts)
                     }
                     // Only with something that looks like an ID.
                     .disabled(!canConnect)
@@ -209,7 +209,7 @@ struct SpotifyAccountRow: View {
                             Task { await account.setClientID("") }
                         } label: {
                             // Label.
-                            Text("Remove", bundle: .module)
+                            Text("Remove", bundle: .texts)
                         }
                     }
                 }
@@ -217,7 +217,7 @@ struct SpotifyAccountRow: View {
             // Something else was pasted.
             if !entry.isEmpty && !SpotifyAuth.isValidClientID(entry) {
                 // Say what's expected.
-                Text("A client ID is 32 letters and digits.", bundle: .module)
+                Text("A client ID is 32 letters and digits.", bundle: .texts)
                     // Small print.
                     .font(.callout)
                     // Dimmed.

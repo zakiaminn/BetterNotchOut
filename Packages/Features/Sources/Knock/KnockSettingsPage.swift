@@ -12,26 +12,26 @@ extension KnockFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let actions = String(localized: "Actions", bundle: .module)
+        let actions = String(localized: "Actions", bundle: .texts)
         // The chassis.
-        let chassis = String(localized: "Knock on the Mac", bundle: .module)
+        let chassis = String(localized: "Knock on the Mac", bundle: .texts)
         // The trackpad.
-        let trackpad = String(localized: "Tap the trackpad", bundle: .module)
+        let trackpad = String(localized: "Tap the trackpad", bundle: .texts)
         // A key.
-        let key = String(localized: "Tap a key", bundle: .module)
+        let key = String(localized: "Tap a key", bundle: .texts)
         // Row titles.
         let titles = [
-            String(localized: "Once", bundle: .module), String(localized: "Twice", bundle: .module),
-            String(localized: "Three times", bundle: .module),
+            String(localized: "Once", bundle: .texts), String(localized: "Twice", bundle: .texts),
+            String(localized: "Three times", bundle: .texts),
         ]
         // How light.
-        let sensitivity = String(localized: "Sensitivity", bundle: .module)
+        let sensitivity = String(localized: "Sensitivity", bundle: .texts)
         // The meter.
-        let meter = String(localized: "Try it", bundle: .module)
+        let meter = String(localized: "Try it", bundle: .texts)
         // How many.
-        let fingers = String(localized: "Fingers", bundle: .module)
+        let fingers = String(localized: "Fingers", bundle: .texts)
         // Which.
-        let modifier = String(localized: "Key", bundle: .module)
+        let modifier = String(localized: "Key", bundle: .texts)
         // One action per count.
         let actionRows = zip(titles, KnockSettings.actions).enumerated().map { index, pair in
             // The command's row.
@@ -51,7 +51,7 @@ extension KnockFeature {
                 SettingToggleRow(
                     settings: settings, key: KnockSettings.usesChassis, title: chassis,
                     detail: String(
-                        localized: "For Apple silicon laptops. Knocks while you type don't count.", bundle: .module))
+                        localized: "For Apple silicon laptops. Knocks while you type don't count.", bundle: .texts))
             },
             // How light.
             SettingsRow(
@@ -77,7 +77,7 @@ extension KnockFeature {
                 // Three to five: fewer are everyday clicks.
                 ChoicePickerRow(
                     settings: settings, key: KnockSettings.fingers, title: fingers,
-                    detail: String(localized: "macOS may use three fingers for Look Up.", bundle: .module),
+                    detail: String(localized: "macOS may use three fingers for Look Up.", bundle: .texts),
                     choices: (3...5).map { SettingChoice($0, $0.formatted()) }, segmented: true)
             },
             // A key.
@@ -85,7 +85,7 @@ extension KnockFeature {
                 // On or off.
                 SettingToggleRow(
                     settings: settings, key: KnockSettings.usesModifier, title: key,
-                    detail: String(localized: "Pressing it with other keys works as usual.", bundle: .module))
+                    detail: String(localized: "Pressing it with other keys works as usual.", bundle: .texts))
             },
             // Which key.
             SettingsRow(id: "key", title: modifier, section: key, keywords: ["command", "option", "control", "fn"]) {
@@ -110,17 +110,17 @@ extension KnockKey {
         // With its side.
         switch self {
         // ⌃.
-        case .leftControl: String(localized: "Left ⌃", bundle: .module)
+        case .leftControl: String(localized: "Left ⌃", bundle: .texts)
         // ⌥.
-        case .leftOption: String(localized: "Left ⌥", bundle: .module)
+        case .leftOption: String(localized: "Left ⌥", bundle: .texts)
         // ⌘.
-        case .leftCommand: String(localized: "Left ⌘", bundle: .module)
+        case .leftCommand: String(localized: "Left ⌘", bundle: .texts)
         // ⌘ on the right.
-        case .rightCommand: String(localized: "Right ⌘", bundle: .module)
+        case .rightCommand: String(localized: "Right ⌘", bundle: .texts)
         // ⌥ on the right.
-        case .rightOption: String(localized: "Right ⌥", bundle: .module)
+        case .rightOption: String(localized: "Right ⌥", bundle: .texts)
         // fn.
-        case .function: String(localized: "fn or 🌐", bundle: .module)
+        case .function: String(localized: "fn or 🌐", bundle: .texts)
         }
     }
 }
@@ -141,11 +141,11 @@ struct KnockMeterRow: View {
             // Where.
             return switch knock.source {
             // The chassis.
-            case .chassis: String(localized: "Knocks: \(knock.count)", bundle: .module)
+            case .chassis: String(localized: "Knocks: \(knock.count)", bundle: .texts)
             // The trackpad.
-            case .trackpad: String(localized: "Trackpad taps: \(knock.count)", bundle: .module)
+            case .trackpad: String(localized: "Trackpad taps: \(knock.count)", bundle: .texts)
             // The key.
-            case .modifier: String(localized: "Key taps: \(knock.count)", bundle: .module)
+            case .modifier: String(localized: "Key taps: \(knock.count)", bundle: .texts)
             }
         }
         // Whether there's anything to feel.
@@ -155,17 +155,17 @@ struct KnockMeterRow: View {
             String(
                 localized:
                     "This version of macOS doesn't let apps read the motion sensor, so knocking on the Mac doesn't work. Tapping the trackpad or a key does.",
-                bundle: .module)
+                bundle: .texts)
         // None built in.
         case .missing:
-            String(localized: "This Mac has no motion sensor. Tap the trackpad or a key instead.", bundle: .module)
+            String(localized: "This Mac has no motion sensor. Tap the trackpad or a key instead.", bundle: .texts)
         // Turned off by hand.
-        case .killed: String(localized: "The motion sensor is turned off for BetterNotchOut.", bundle: .module)
+        case .killed: String(localized: "The motion sensor is turned off for BetterNotchOut.", bundle: .texts)
         // Usable.
         case .available, nil:
             meter.isRunning
-                ? String(localized: "Knock next to the trackpad. The bar has to pass the line.", bundle: .module)
-                : String(localized: "Turn this on to try it.", bundle: .module)
+                ? String(localized: "Knock next to the trackpad. The bar has to pass the line.", bundle: .texts)
+                : String(localized: "Turn this on to try it.", bundle: .texts)
         }
     }
 

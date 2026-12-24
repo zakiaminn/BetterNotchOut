@@ -11,11 +11,11 @@ extension AgentApprovalsFeature {
         // The settings.
         let settings = context.settings
         // The sections.
-        let agents = String(localized: "Agents", bundle: .module)
+        let agents = String(localized: "Agents", bundle: .texts)
         // Popups.
-        let news = String(localized: "Replies", bundle: .module)
+        let news = String(localized: "Replies", bundle: .texts)
         // The list.
-        let standing = String(localized: "Always allowed", bundle: .module)
+        let standing = String(localized: "Always allowed", bundle: .texts)
         // The switch first.
         var rows = [context.enabledRow()]
         // An agent each.
@@ -33,41 +33,41 @@ extension AgentApprovalsFeature {
         rows += [
             // How it works.
             SettingsRow(
-                id: "how", title: String(localized: "How it works", bundle: .module), section: agents,
+                id: "how", title: String(localized: "How it works", bundle: .texts), section: agents,
                 keywords: ["hook", "privacy", "timeout", "terminal", "settings.json"]
             ) {
                 // In words.
                 Text(
                     "Each agent runs a small script that shows its question in the island. If you don't answer within two minutes, or the app isn't running, the agent asks in the terminal as always. Turning this off removes the lines from the agent's settings again.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             },
             // Finished replies.
             SettingsRow(
-                id: "announcesReplies", title: String(localized: "Say when a reply is done", bundle: .module),
+                id: "announcesReplies", title: String(localized: "Say when a reply is done", bundle: .texts),
                 section: news, keywords: ["popup", "finished", "done", "cost", "sound"]
             ) {
                 // Its switch.
                 SettingToggleRow(
                     settings: settings, key: AgentApprovalsSettings.announcesReplies,
-                    title: String(localized: "Say when a reply is done", bundle: .module),
+                    title: String(localized: "Say when a reply is done", bundle: .texts),
                     detail: String(
                         localized:
                             "A popup with what the reply cost, at API prices. Its sound is on the Alert Sounds page.",
-                        bundle: .module))
+                        bundle: .texts))
             },
             // Not twice.
             SettingsRow(
-                id: "quietInFront", title: String(localized: "Not while its terminal is in front", bundle: .module),
+                id: "quietInFront", title: String(localized: "Not while its terminal is in front", bundle: .texts),
                 section: news, keywords: ["popup", "quiet", "terminal"]
             ) {
                 // Its switch.
                 SettingToggleRow(
                     settings: settings, key: AgentApprovalsSettings.quietInFront,
-                    title: String(localized: "Not while its terminal is in front", bundle: .module),
+                    title: String(localized: "Not while its terminal is in front", bundle: .texts),
                     detail: String(
-                        localized: "Questions you can answer in the island always show up.", bundle: .module))
+                        localized: "Questions you can answer in the island always show up.", bundle: .texts))
             },
             // The list.
             SettingsRow(
@@ -108,7 +108,7 @@ private struct AgentRow: View {
                 // Once.
                 Text(
                     "Codex runs a new hook only after you trust it: type /hooks in Codex once and allow it.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 .font(.callout).foregroundStyle(.secondary)
             }
@@ -120,12 +120,12 @@ private struct AgentRow: View {
         // Where they go.
         let file = "~/" + agent.settingsPath
         // Not now.
-        guard status.isRunning else { return String(localized: "Uses hooks in \(file).", bundle: .module) }
+        guard status.isRunning else { return String(localized: "Uses hooks in \(file).", bundle: .texts) }
         // In, or not.
         return status.installed.contains(agent)
-            ? String(localized: "The hooks are in \(file).", bundle: .module)
+            ? String(localized: "The hooks are in \(file).", bundle: .texts)
             : String(
-                localized: "No hooks in \(file). They are added once the agent has been used here.", bundle: .module)
+                localized: "No hooks in \(file). They are added once the agent has been used here.", bundle: .texts)
     }
 }
 
@@ -152,20 +152,20 @@ private struct StandingApprovalsList: View {
                             // Who, where and how often.
                             Text(
                                 "\(entry.agent.displayName), \(entry.tool) in \(UserHome.abbreviated(entry.folder)), used \(entry.uses) times",
-                                bundle: .module
+                                bundle: .texts
                             )
                             .font(.callout).foregroundStyle(.secondary)
                         }
                         // Apart.
                         Spacer()
                         // Not any more.
-                        Button(String(localized: "Remove", bundle: .module)) { standing.remove(entry.id) }
+                        Button(String(localized: "Remove", bundle: .texts)) { standing.remove(entry.id) }
                     }
                 }
                 // More than one.
                 if standing.list.count > 1 {
                     // All of them.
-                    Button(String(localized: "Remove All", bundle: .module), role: .destructive) {
+                    Button(String(localized: "Remove All", bundle: .texts), role: .destructive) {
                         standing.removeAll()
                     }
                 }
@@ -175,7 +175,7 @@ private struct StandingApprovalsList: View {
             Text(
                 status.isRunning
                     ? "Nothing yet. “Always Allow” in the Agents tab adds exactly one command or file, for one folder."
-                    : "Shown while the feature is on.", bundle: .module
+                    : "Shown while the feature is on.", bundle: .texts
             )
             .foregroundStyle(.secondary)
         }

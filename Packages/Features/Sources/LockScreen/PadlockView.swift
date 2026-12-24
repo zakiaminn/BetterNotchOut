@@ -95,8 +95,8 @@ struct PadlockView: View {
         // Its state.
         .accessibilityLabel(
             isOpen
-                ? Text("Unlocked", bundle: .module)
-                : Text("Locked", bundle: .module))
+                ? Text("Unlocked", bundle: .texts)
+                : Text("Locked", bundle: .texts))
     }
 }
 
@@ -110,7 +110,7 @@ struct PadlockWord: View {
     /// One word.
     var body: some View {
         // Short enough for the wing.
-        Text(model.isOpen ? "Unlocked" : "Locked", bundle: .module)
+        Text(model.isOpen ? "Unlocked" : "Locked", bundle: .texts)
             // The pill's size.
             .font(theme.font(.pill))
             // One line.

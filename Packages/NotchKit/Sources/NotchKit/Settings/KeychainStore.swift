@@ -22,8 +22,8 @@ public struct KeychainStore: SecretStore {
     public let service: String
 
     /// Creates a store for a service.
-    /// - Parameter service: The service name; the app's bundle ID by default.
-    public init(service: String = "io.github.zakiaminn.betternotchout") {
+    /// - Parameter service: The service name; this copy's own by default.
+    public init(service: String = AppIdentity.current.keychainService) {
         // Keep it.
         self.service = service
     }
@@ -104,5 +104,17 @@ public final class MemorySecretStore: SecretStore, @unchecked Sendable {
     public func setSecret(_ secret: String?, for account: String) {
         // Under the lock.
         lock.withLock { secrets[account] = secret }
+    }
+
+    /// Forgets every secret.
+    func clear() {
+        // Under the lock.
+        lock.withLock { secrets = [:] }
+    }
+
+    /// Whether nothing is stored.
+    public var isEmpty: Bool {
+        // Under the lock.
+        lock.withLock { secrets.isEmpty }
     }
 }

@@ -35,7 +35,7 @@ struct EventEditor: View {
             if isNew {
                 // The typed line.
                 TextField(
-                    String(localized: "Lunch with Sam tomorrow at 1pm", bundle: .module), text: $typed
+                    String(localized: "Lunch with Sam tomorrow at 1pm", bundle: .texts), text: $typed
                 )
                 // Plain field on the dark island.
                 .textFieldStyle(.roundedBorder)
@@ -74,8 +74,8 @@ struct EventEditor: View {
                     // Show or hide the fields.
                     Button(
                         showsDetails
-                            ? String(localized: "Fewer Details", bundle: .module)
-                            : String(localized: "Details", bundle: .module)
+                            ? String(localized: "Fewer Details", bundle: .texts)
+                            : String(localized: "Details", bundle: .texts)
                     ) {
                         // Flip.
                         showsDetails.toggle()
@@ -86,11 +86,11 @@ struct EventEditor: View {
                 // Push the rest right.
                 Spacer()
                 // Cancel; Esc too.
-                Button(String(localized: "Cancel", bundle: .module), action: onClose)
+                Button(String(localized: "Cancel", bundle: .texts), action: onClose)
                     // Esc.
                     .keyboardShortcut(.cancelAction)
                 // Save; Return too.
-                Button(isNew ? String(localized: "Add", bundle: .module) : String(localized: "Save", bundle: .module)) {
+                Button(isNew ? String(localized: "Add", bundle: .texts) : String(localized: "Save", bundle: .texts)) {
                     // Save.
                     save()
                 }
@@ -122,15 +122,15 @@ struct EventEditor: View {
             // Title.
             GridRow {
                 // Label.
-                Text("Title", bundle: .module).gridColumnAlignment(.trailing)
+                Text("Title", bundle: .texts).gridColumnAlignment(.trailing)
                 // Field.
-                TextField(String(localized: "Title", bundle: .module), text: $draft.title).textFieldStyle(
+                TextField(String(localized: "Title", bundle: .texts), text: $draft.title).textFieldStyle(
                     .roundedBorder)
             }
             // Start.
             GridRow {
                 // Label.
-                Text("Starts", bundle: .module)
+                Text("Starts", bundle: .texts)
                 // Date and, unless all day, time.
                 HStack {
                     // The picker.
@@ -141,13 +141,13 @@ struct EventEditor: View {
                     // No label.
                     .labelsHidden()
                     // All day.
-                    Toggle(String(localized: "All day", bundle: .module), isOn: $draft.isAllDay)
+                    Toggle(String(localized: "All day", bundle: .texts), isOn: $draft.isAllDay)
                 }
             }
             // End.
             GridRow {
                 // Label.
-                Text("Ends", bundle: .module)
+                Text("Ends", bundle: .texts)
                 // The picker.
                 DatePicker(
                     "", selection: $draft.end, in: draft.start...,
@@ -159,7 +159,7 @@ struct EventEditor: View {
             // Calendar.
             GridRow {
                 // Label.
-                Text("Calendar", bundle: .module)
+                Text("Calendar", bundle: .texts)
                 // The writable calendars.
                 Picker("", selection: $draft.calendarID) {
                     // Each one.
@@ -176,10 +176,10 @@ struct EventEditor: View {
             // Place.
             GridRow {
                 // Label.
-                Text("Location", bundle: .module)
+                Text("Location", bundle: .texts)
                 // Field.
                 TextField(
-                    String(localized: "Location", bundle: .module),
+                    String(localized: "Location", bundle: .texts),
                     text: Binding(get: { draft.location ?? "" }, set: { draft.location = $0.isEmpty ? nil : $0 })
                 )
                 // Plain.
@@ -214,7 +214,7 @@ struct EventEditor: View {
         // Nothing typed yet.
         guard !typed.isEmpty else {
             // A hint.
-            return String(localized: "Type a title with a day and time.", bundle: .module)
+            return String(localized: "Type a title with a day and time.", bundle: .texts)
         }
         // The calendar's name.
         let calendar = model.writableCalendars.first { $0.id == draft.calendarID }?.title ?? ""

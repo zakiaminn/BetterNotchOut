@@ -42,7 +42,7 @@ struct TranslateUnavailableView: View {
                 // Decorative.
                 .accessibilityHidden(true)
             // The reason.
-            Text("Translation needs macOS 15 or later.", bundle: .module)
+            Text("Translation needs macOS 15 or later.", bundle: .texts)
                 // Body size.
                 .font(theme.font(.body))
                 // White.
@@ -110,7 +110,7 @@ struct TranslatePanel: View {
             // The text, up to three lines.
             TextField(text: $model.sourceText, axis: .vertical) {
                 // Placeholder.
-                Text("Type or paste text to translate", bundle: .module)
+                Text("Type or paste text to translate", bundle: .texts)
             }
             // No bezel; the row draws its own background.
             .textFieldStyle(.plain)
@@ -130,7 +130,7 @@ struct TranslatePanel: View {
                 model.requestTranslation()
             } label: {
                 // An arrow.
-                Image(systemName: "arrow.right.circle.fill")
+                Image(systemName: "arrow.forward.circle.fill")
                     // Body size.
                     .font(theme.font(.body))
             }
@@ -141,9 +141,9 @@ struct TranslatePanel: View {
             // Off with nothing to translate.
             .disabled(model.sourceText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             // Named for VoiceOver and on hover.
-            .help(Text("Translate", bundle: .module))
+            .help(Text("Translate", bundle: .texts))
             // Named for VoiceOver.
-            .accessibilityLabel(Text("Translate", bundle: .module))
+            .accessibilityLabel(Text("Translate", bundle: .texts))
         }
         // Room inside the background.
         .padding(.horizontal, 10)
@@ -167,7 +167,7 @@ struct TranslatePanel: View {
                     })
             ) {
                 // macOS picks the user's language.
-                Text("Automatic", bundle: .module).tag("")
+                Text("Automatic", bundle: .texts).tag("")
                 // A saved target before the list loads still has a matching item.
                 if !model.targetID.isEmpty, !model.languages.contains(where: { $0.id == model.targetID }) {
                     // Its name.
@@ -180,7 +180,7 @@ struct TranslatePanel: View {
                 }
             } label: {
                 // The label.
-                Text("Into", bundle: .module)
+                Text("Into", bundle: .texts)
             }
             // A pop-up menu.
             .pickerStyle(.menu)
@@ -193,7 +193,7 @@ struct TranslatePanel: View {
             // The detected language, once known.
             if let source = model.detectedLanguageName, !model.resultText.isEmpty {
                 // "From French".
-                Text("From \(source)", bundle: .module)
+                Text("From \(source)", bundle: .texts)
                     // Small.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -256,13 +256,13 @@ struct TranslatePanel: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
                 // Named for VoiceOver and on hover.
-                .help(Text("Copy Translation", bundle: .module))
+                .help(Text("Copy Translation", bundle: .texts))
                 // Named for VoiceOver.
-                .accessibilityLabel(Text("Copy Translation", bundle: .module))
+                .accessibilityLabel(Text("Copy Translation", bundle: .texts))
             }
         } else {
             // How it works.
-            Text("Press Return to translate. Translation happens on this Mac.", bundle: .module)
+            Text("Press Return to translate. Translation happens on this Mac.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Dimmed.

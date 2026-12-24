@@ -51,6 +51,16 @@ step "swift format lint"
 # --strict turns lint warnings into failures.
 swift format lint --strict --recursive "${FORMATTED[@]}"
 
+# The script that writes the list of versions for the updater.
+step "appcast tests"
+# It decides what people are offered.
+Scripts/test-appcast.py
+
+# A translation with a missing placeholder could crash the app.
+step "translations"
+# Placeholders, plurals, and texts that are gone from the code.
+/usr/bin/python3 Scripts/languages.py check
+
 # Each package's unit tests.
 for package in "${PACKAGES[@]}"; do
     # Heading per package.
@@ -85,10 +95,12 @@ xcodebuild \
 APP="$DERIVED_DATA/Build/Products/Release/BetterNotchOut.app"
 # The privileged helper inside it, where the app looks for it when the user installs it.
 HELPER="$APP/Contents/Library/LaunchServices/io.github.zakiaminn.betternotchout.helper"
+# The updater, a program of its own inside the app.
+UPDATER="$APP/Contents/Helpers/BetterNotchOut Updater.app"
 # The programs to check.
-PROGRAMS=("$APP/Contents/MacOS/BetterNotchOut")
+PROGRAMS=("$APP/Contents/MacOS/BetterNotchOut" "$UPDATER/Contents/MacOS/BetterNotchOut Updater")
 # What's signed on its own.
-SIGNED=("$APP")
+SIGNED=("$APP" "$UPDATER")
 # The helper counts where it was built.
 if [[ -d Helper ]]; then
     # A program of its own.
@@ -137,6 +149,8 @@ if [[ -d Helper && "$(codesign -dv "$HELPER" 2>&1 | sed -n 's/^Identifier=//p')"
     # Fail.
     exit 1
 fi
+# Sparkle is in the updater and nowhere else.
+Scripts/check-updater.sh "$APP"
 # Nothing inside was changed after signing.
 codesign --verify --deep --strict "$APP"
 

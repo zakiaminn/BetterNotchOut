@@ -38,13 +38,13 @@ final class NotchTerminalFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it is.
-        String(localized: "Terminal", bundle: .module)
+        String(localized: "Terminal", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // What it does.
         String(
-            localized: "Your shell in the island. It keeps running while the island is closed.", bundle: .module)
+            localized: "Your shell in the island. It keeps running while the island is closed.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -80,7 +80,7 @@ final class NotchTerminalFeature: Feature {
         // The tab has every key while it's used: Esc belongs to the shell and its programs.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Terminal", bundle: .module),
+                id: Self.tabID, title: String(localized: "Terminal", bundle: .texts),
                 systemImage: "apple.terminal", order: 94, preferredHeight: 280, takesAllKeys: true
             ) { [weak self, session] in
                 // Its view.
@@ -92,7 +92,7 @@ final class NotchTerminalFeature: Feature {
             [
                 // Ready to type.
                 IslandCommand(
-                    id: "terminal.open", title: String(localized: "Open Terminal", bundle: .module),
+                    id: "terminal.open", title: String(localized: "Open Terminal", bundle: .texts),
                     systemImage: "apple.terminal", keywords: ["shell", "zsh", "console", "command line"]
                 ) {
                     // With the keyboard.

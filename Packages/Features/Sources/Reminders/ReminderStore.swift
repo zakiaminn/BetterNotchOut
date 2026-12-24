@@ -41,9 +41,9 @@ enum ReminderStoreError: Error, Equatable, LocalizedError {
         // One line per case.
         switch self {
         // Gone.
-        case .notFound: String(localized: "That reminder is no longer there.", bundle: .module)
+        case .notFound: String(localized: "That reminder is no longer there.", bundle: .texts)
         // No list.
-        case .noList: String(localized: "There's no Reminders list to add to.", bundle: .module)
+        case .noList: String(localized: "There's no Reminders list to add to.", bundle: .texts)
         }
     }
 }

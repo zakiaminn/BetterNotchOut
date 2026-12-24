@@ -8,21 +8,21 @@ extension WindowGrabFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // How it works.
-        let keys = String(localized: "Keys", bundle: .module)
+        let keys = String(localized: "Keys", bundle: .texts)
         // What it leaves alone.
-        let apps = String(localized: "Apps", bundle: .module)
+        let apps = String(localized: "Apps", bundle: .texts)
         // Row titles.
-        let modifiers = String(localized: "Hold", bundle: .module)
+        let modifiers = String(localized: "Hold", bundle: .texts)
         // Right button.
-        let resizes = String(localized: "Resize with the right button", bundle: .module)
+        let resizes = String(localized: "Resize with the right button", bundle: .texts)
         // No button.
-        let clickless = String(localized: "Move without clicking", bundle: .module)
+        let clickless = String(localized: "Move without clicking", bundle: .texts)
         // Raising.
-        let raises = String(localized: "Bring the window to the front", bundle: .module)
+        let raises = String(localized: "Bring the window to the front", bundle: .texts)
         // Exceptions.
-        let ignored = String(localized: "Leave these apps alone", bundle: .module)
+        let ignored = String(localized: "Leave these apps alone", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName,
@@ -35,7 +35,7 @@ extension WindowGrabFeature {
                         settings: settings, key: WindowGrabSettings.modifiers, title: modifiers,
                         detail: String(
                             localized: "Then drag anywhere in a window, without aiming for its title bar.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: GrabModifiers.allCases.map { SettingChoice($0.rawValue, $0.symbols) })
                 },
                 // Right button.
@@ -46,7 +46,7 @@ extension WindowGrabFeature {
                         settings: settings, key: WindowGrabSettings.resizes, title: resizes,
                         detail: String(
                             localized: "The corner nearest the pointer follows it; the opposite one stays.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // No button.
                 SettingsRow(id: "clickless", title: clickless, section: keys, keywords: ["hover", "pointer"]) {
@@ -55,7 +55,7 @@ extension WindowGrabFeature {
                         settings: settings, key: WindowGrabSettings.movesWithoutClick, title: clickless,
                         detail: String(
                             localized: "The window under the pointer follows it while the keys are held.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Raising.
                 SettingsRow(id: "raises", title: raises, section: keys, keywords: ["focus", "front", "raise"]) {

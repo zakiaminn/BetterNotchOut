@@ -48,23 +48,23 @@ final class ChargeLimitModel {
     ///   - state: What the helper says it's doing, if it keeps the limit.
     static func text(wish: ChargeWish?, battery: BatteryDetails?, state: ChargeState?) -> String {
         // No limit.
-        guard let wish else { return String(localized: "No limit", bundle: .module) }
+        guard let wish else { return String(localized: "No limit", bundle: .texts) }
         // These three look unplugged or ordinary to macOS, so the helper's word goes first.
         switch state {
         // The charger is cut.
-        case .discharging: return String(localized: "Running down to \(wish.percent)%", bundle: .module)
+        case .discharging: return String(localized: "Running down to \(wish.percent)%", bundle: .texts)
         // Once to the top.
-        case .toppingUp: return String(localized: "Charging to 100% once", bundle: .module)
+        case .toppingUp: return String(localized: "Charging to 100% once", bundle: .texts)
         // At the limit, or drifting below it.
-        case .holding where battery?.isPluggedIn == true: return String(localized: "Holding", bundle: .module)
+        case .holding where battery?.isPluggedIn == true: return String(localized: "Holding", bundle: .texts)
         // The rest is up to the charger.
         case .holding, .charging, .normal, nil: break
         }
         // Nothing charges.
-        guard battery?.isPluggedIn == true else { return String(localized: "On battery", bundle: .module) }
+        guard battery?.isPluggedIn == true else { return String(localized: "On battery", bundle: .texts) }
         // Up to the limit.
         return (battery?.percent ?? 0) < wish.percent
-            ? String(localized: "Charging to \(wish.percent)%", bundle: .module)
-            : String(localized: "Holding", bundle: .module)
+            ? String(localized: "Charging to \(wish.percent)%", bundle: .texts)
+            : String(localized: "Holding", bundle: .texts)
     }
 }
