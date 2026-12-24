@@ -21,6 +21,8 @@ public enum CorePageID {
     public static let features = "features"
     /// Permissions: the permissions center.
     public static let permissions = "permissions"
+    /// Updates: whether and how to look for them (APP-07).
+    public static let updates = "updates"
     /// Backup & Reset: the settings file, iCloud Drive, resetting and uninstalling (APP-05, APP-06).
     public static let backup = "backup"
     /// About: version, license, privacy.
@@ -44,6 +46,8 @@ public struct CoreSettingsServices {
     public let displays: DisplayDirectory
     /// Backups, resetting and uninstalling; nil leaves their page out.
     public let housekeeping: HousekeepingServices?
+    /// Looks for updates; nil leaves the page out.
+    public let updates: UpdateController?
 
     /// Bundles the services.
     /// - Parameters:
@@ -54,6 +58,7 @@ public struct CoreSettingsServices {
     ///   - island: The island's tabs, buttons and look.
     ///   - displays: Connected displays.
     ///   - housekeeping: Backups, resetting and uninstalling.
+    ///   - updates: Looks for updates.
     public init(
         settings: SettingsStore,
         features: FeatureRegistry,
@@ -61,7 +66,8 @@ public struct CoreSettingsServices {
         loginItem: LoginItemController,
         island: IslandServices,
         displays: DisplayDirectory,
-        housekeeping: HousekeepingServices? = nil
+        housekeeping: HousekeepingServices? = nil,
+        updates: UpdateController? = nil
     ) {
         // Store the settings.
         self.settings = settings
@@ -77,6 +83,8 @@ public struct CoreSettingsServices {
         self.displays = displays
         // Store the housekeeping.
         self.housekeeping = housekeeping
+        // Store the updates.
+        self.updates = updates
     }
 }
 
@@ -102,6 +110,8 @@ public enum CoreSettingsPages {
         catalog.register(features(services))
         // Permissions.
         catalog.register(permissions(services))
+        // Updates, where there's a real updater behind it.
+        if let updates = services.updates { catalog.register(self.updates(updates, settings: services.settings)) }
         // Backup, reset and uninstall.
         if let housekeeping = services.housekeeping {
             // Only where there's something real behind it.

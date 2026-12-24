@@ -52,6 +52,7 @@ struct AppTracesTests {
         // The housekeeping itself.
         "Housekeeping/Housekeeper.swift": .elsewhere("Deletes what's listed."),
         "Housekeeping/SettingsBackup.swift": .elsewhere("Puts back what's listed."),
+        "Housekeeping/BackupPage.swift": .elsewhere("A backup, where the user wants it."),
         "Housekeeping/SyncedSettings.swift": .elsewhere("iCloud Drive, which uninstalling asks about."),
         "Clipboard/SavedSync.swift": .elsewhere("iCloud Drive, which uninstalling asks about."),
         // Copies in the temporary folder.
@@ -89,7 +90,8 @@ struct AppTracesTests {
             ["Features", "NotchKit", "NotchUI", "SystemBridge"].map {
                 // Its sources.
                 packages.appendingPathComponent("\($0)/Sources")
-            } + [packages.deletingLastPathComponent().appendingPathComponent("App/Sources")]
+            }
+            + ["App/Sources", "App/Updater"].map { packages.deletingLastPathComponent().appendingPathComponent($0) }
         // Each of them.
         for folder in folders {
             // Everything inside.

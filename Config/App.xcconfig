@@ -6,6 +6,10 @@
 // a signature take each other's permissions away. Scripts/release.sh sets the released app's.
 BNO_BUNDLE_ID = io.github.zakiaminn.betternotchout.dev
 
+// The public half of the key that signs updates (docs/adr/0012). Empty here: a build without it says that
+// updates aren't set up. The maintainer puts the real one in, or passes it to Scripts/release.sh.
+BNO_SPARKLE_PUBLIC_KEY =
+
 // Ad-hoc signing by default: builds and runs on this Mac without any certificate or account.
 CODE_SIGN_IDENTITY = -
 // Manual style so Xcode never tries to create certificates or profiles on its own.
