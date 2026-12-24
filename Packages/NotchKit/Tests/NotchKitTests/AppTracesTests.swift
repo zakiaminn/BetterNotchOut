@@ -48,6 +48,8 @@ struct AppTracesTests {
         "Housekeeping/SettingsSync.swift": .listed(["settingsSync/state.json"]),
         "Feedback/CrashLogs.swift": .listed(["feedback"]),
         // Tools the others use.
+        "Languages/LanguagePack.swift": .listed(["languages"]),
+        "Languages/Languages.swift": .listed([]),
         "Support/ConfigFileEditor.swift": .elsewhere("Other programs' settings; the caller's hook undoes it."),
         "Support/FeatureDataFile.swift": .elsewhere("Writes for its callers, which are listed."),
         "Support/LocalSocketServer.swift": .elsewhere("Sockets in its callers' folders."),
@@ -170,6 +172,22 @@ struct AppTracesTests {
         #expect(Set(written) == Set(AppTraces.files.map(\.path)))
         // And each is there once.
         #expect(Set(AppTraces.files.map(\.path)).count == AppTraces.files.count)
+    }
+
+    /// `brew uninstall --zap` deletes the same places as the app's own uninstaller.
+    @Test func homebrewKnowsEveryPlace() throws {
+        // The released app on somebody's Mac.
+        let places = AppPlaces(
+            home: URL(fileURLWithPath: "/~"), identity: AppIdentity(bundleID: AppLifecycle.releaseBundleID))
+        // The cask.
+        let cask = try String(
+            contentsOf: Self.packages.deletingLastPathComponent()
+                .appendingPathComponent("Scripts/homebrew/betternotchout.rb"), encoding: .utf8)
+        // Everything in quotes that begins at home.
+        let listed = cask.matches(of: /"(~\/[^"]+)"/).map { "/" + $0.1 }
+        // The same, in any order.
+        #expect(
+            listed.sorted() == ([places.support, places.settingsFile] + places.libraryLeftovers).map(\.path).sorted())
     }
 
     /// Every setting's area is listed, so backup and sync know it.

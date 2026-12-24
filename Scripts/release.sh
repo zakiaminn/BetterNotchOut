@@ -281,6 +281,8 @@ build() {
     } > notes.md
     # The list of versions, if this build can update itself.
     appcast "$app" "$version" "$number" "$WORK"
+    # The file for Homebrew.
+    cask "$version" "$WORK/source/Scripts/homebrew/betternotchout.rb"
     # For publish: where it came from, the commit and the version.
     printf '%s %s %s\n' "$origin" "$commit" "$version" > "$INFO"
 
@@ -334,6 +336,23 @@ appcast() {
         --bundle-id "$BUNDLE_ID" ${beta[@]+"${beta[@]}"}
     # Signed as a whole, so nobody else can change its words or links.
     "$tool" ${from[@]+"${from[@]}"} "$APPCAST"
+}
+
+# Writes the file for Homebrew. $1 is the version, $2 the pattern.
+cask() {
+    # Betas aren't offered there: a cask has one version for everybody.
+    [[ "$1" != *-beta.* ]] || return 0
+    # The disk image's checksum, without its name.
+    local sum
+    # As publish checks it.
+    sum="$(cut -d ' ' -f 1 "$DIST/BetterNotchOut.dmg.sha256")"
+    # An app that can't update itself has to be updated by Homebrew.
+    local updates=()
+    # Without the line that says it can, and the comment above it.
+    [[ -f "$APPCAST" ]] || updates=(-e '/looks for updates itself/d' -e '/^  auto_updates /d')
+    # Without the comment about being a pattern, too.
+    sed -e '2,5d' -e "s/@VERSION@/$1/" -e "s/@SHA256@/$sum/" ${updates[@]+"${updates[@]}"} "$2" \
+        > "$DIST/betternotchout.rb"
 }
 
 # Puts the built disk image on GitHub Releases. $1 is "--without-updates" or empty.
@@ -390,6 +409,8 @@ publish() {
         --title "BetterNotchOut $version" \
         --notes-file "$DIST/notes.md" \
         "${files[@]}"
+    # Homebrew has a repository of its own.
+    echo "for Homebrew: copy dist/betternotchout.rb to Casks/ in github.com/zakiaminn/homebrew-tap and push it"
 }
 
 # What to do.
