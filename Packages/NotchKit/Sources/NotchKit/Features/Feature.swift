@@ -64,6 +64,14 @@ public protocol Feature: AnyObject {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage?
 
+    /// Takes back what the feature changed outside the app's own folder, settings and Keychain entries: a
+    /// line in another program's file, a limit that outlives the app. Called when the app is reset or
+    /// uninstalled, after every feature was stopped, and also for features that have long been off.
+    /// - Parameter places: Where things are.
+    /// - Parameter settings: The settings, before they're deleted.
+    /// - Returns: What couldn't be taken back, in the user's words; empty when everything went well.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String]
+
     /// Creates the feature. Keep this cheap: real work belongs in `start()`.
     /// - Parameter context: The feature's ledger and the shared services.
     init(context: FeatureContext)
@@ -93,6 +101,12 @@ extension Feature {
     public static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // None.
         nil
+    }
+
+    /// Most features change nothing outside the app's own things.
+    public static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // Nothing to take back.
+        []
     }
 
     /// Features are off until the user turns them on, unless they say otherwise.

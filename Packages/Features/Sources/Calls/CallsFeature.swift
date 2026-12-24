@@ -131,6 +131,18 @@ final class CallsFeature: Feature {
         context.logger.info("calls started")
     }
 
+    /// Unmutes microphones that a crash during a call left muted, whether or not the feature is on.
+    /// - Parameters:
+    ///   - places: Not needed.
+    ///   - settings: Where the flag and the levels are kept.
+    /// - Returns: Nothing can go wrong.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // Does nothing if they weren't muted for a call.
+        CallMicrophone(audio: CallsEnvironment.live.audio, settings: settings).restore()
+        // All fine.
+        return []
+    }
+
     /// Takes everything down; a call itself goes on.
     func stop() async {
         // The microphones work again.

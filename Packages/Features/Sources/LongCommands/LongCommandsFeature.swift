@@ -191,6 +191,21 @@ final class LongCommandsFeature: Feature {
         context.resources.releaseAll()
     }
 
+    /// Takes our lines out of `.zshrc`, if they're still there.
+    /// - Parameters:
+    ///   - places: Where things are.
+    ///   - settings: Not needed.
+    /// - Returns: What went wrong.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // With the backup in our folder.
+        let installer = ShellInstaller(
+            home: places.home, folder: places.support.appendingPathComponent(id.rawValue, isDirectory: true))
+        // Out, or already out.
+        do { try installer.uninstall() } catch { return [message(error)] }
+        // Fine.
+        return []
+    }
+
     /// What to say about a file that couldn't be changed.
     /// - Parameter error: Why.
     private static func message(_ error: any Error) -> String {

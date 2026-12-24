@@ -204,6 +204,29 @@ final class AgentApprovalsFeature: Feature {
 
     // MARK: Hooks
 
+    /// Takes our hooks out of both agents' settings, wherever they still are.
+    /// - Parameters:
+    ///   - places: Where things are.
+    ///   - settings: Not needed.
+    /// - Returns: The files that couldn't be changed.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // With the backups in our folder.
+        let installer = HookInstaller(
+            home: places.home, folder: places.support.appendingPathComponent(id.rawValue, isDirectory: true))
+        // The script goes, whatever happens to the files.
+        defer { installer.removeScript() }
+        // Each agent.
+        return ApprovalAgent.allCases.compactMap { agent in
+            // Out, or already out.
+            do { try installer.uninstall(agent) } catch {
+                // Why not.
+                return (error as? ConfigFileEditor.Problem ?? .unreadable).message(file: "~/" + agent.settingsPath)
+            }
+            // Fine.
+            return nil
+        }
+    }
+
     /// Starts listening.
     private func listen() throws {
         // Every message comes here.

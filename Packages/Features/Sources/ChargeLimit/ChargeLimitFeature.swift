@@ -128,6 +128,19 @@ final class ChargeLimitFeature: Feature {
         context.logger.info("charge limit stopped")
     }
 
+    /// Lifts a limit that's still in place, for example because the helper didn't answer when the feature
+    /// was switched off.
+    /// - Parameters:
+    ///   - places: Not needed.
+    ///   - settings: Who keeps the limit.
+    /// - Returns: What went wrong.
+    static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
+        // With whoever was asked to keep it; nobody is asked if there's no limit.
+        let limiter = ChargeLimiter(settings: settings, system: SystemChargeLimitBridge.shared, helper: .shared)
+        // Lifted, or why not.
+        return (await limiter.lift()).map { [HelperController.text(for: $0)] } ?? []
+    }
+
     /// Offers the two commands.
     private func addCommands() {
         // Made when they're shown.
