@@ -47,12 +47,12 @@ final class LocalAPIFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Local API", bundle: .module)
+        String(localized: "Local API", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Lets scripts and programs on this Mac show messages on the island.", bundle: .module)
+        String(localized: "Lets scripts and programs on this Mac show messages on the island.", bundle: .texts)
     }
     /// How many named messages are remembered.
     static let namesLimit = 20

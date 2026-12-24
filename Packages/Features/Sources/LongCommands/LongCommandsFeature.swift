@@ -53,9 +53,9 @@ enum LongCommandsError: Error, Equatable, LocalizedError {
         // By reason.
         switch self {
         // Rare.
-        case .cannotListen: String(localized: "the shell can't reach the app", bundle: .module)
+        case .cannotListen: String(localized: "the shell can't reach the app", bundle: .texts)
         // Two copies.
-        case .otherCopy: String(localized: "another copy of BetterNotchOut does this already", bundle: .module)
+        case .otherCopy: String(localized: "another copy of BetterNotchOut does this already", bundle: .texts)
         // As it is.
         case .file(let message): message
         }
@@ -72,14 +72,14 @@ final class LongCommandsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.
-        String(localized: "Long Commands", bundle: .module)
+        String(localized: "Long Commands", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // What it does.
         String(
             localized: "Commands in zsh that take longer than a few seconds get a clock in the island, then ✓ or ✗.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The activity's ID.
@@ -369,8 +369,8 @@ final class LongCommandsFeature: Feature {
             IslandPopup(
                 systemImage: code == 0 ? "checkmark.circle.fill" : "xmark.circle.fill",
                 title: code == 0
-                    ? String(localized: "\(name) · \(time)", bundle: .module)
-                    : String(localized: "\(name) failed (\(code)) · \(time)", bundle: .module),
+                    ? String(localized: "\(name) · \(time)", bundle: .texts)
+                    : String(localized: "\(name) failed (\(code)) · \(time)", bundle: .texts),
                 duration: code == 0 ? 4 : 6, alert: .builds))
     }
 }

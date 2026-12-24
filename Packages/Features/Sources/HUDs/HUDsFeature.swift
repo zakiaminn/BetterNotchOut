@@ -55,14 +55,14 @@ final class HUDsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "HUDs", bundle: .module)
+        String(localized: "HUDs", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Show volume, brightness and keyboard backlight on the notch instead of the macOS overlay.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The virtual key code of Caps Lock (kVK_CapsLock).
     nonisolated static let capsLockKeyCode: Int64 = 57
@@ -432,8 +432,8 @@ final class HUDsFeature: Feature {
             IslandPopup(
                 systemImage: isOn ? "capslock.fill" : "capslock",
                 title: isOn
-                    ? String(localized: "Caps Lock on", bundle: .module)
-                    : String(localized: "Caps Lock off", bundle: .module),
+                    ? String(localized: "Caps Lock on", bundle: .texts)
+                    : String(localized: "Caps Lock off", bundle: .texts),
                 duration: HUDLevels.duration, group: "huds.capsLock"))
     }
 

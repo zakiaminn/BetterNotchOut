@@ -48,12 +48,12 @@ final class WindowSwitcherFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Window Switcher", bundle: .module)
+        String(localized: "Window Switcher", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Hold ⌥ and press Tab to pick any window, with live previews.", bundle: .module)
+        String(localized: "Hold ⌥ and press Tab to pick any window, with live previews.", bundle: .texts)
     }
     /// ⌥Tab: every window.
     static let allShortcut = FeatureShortcut(id, "all", initial: ShortcutKeys(48, [.option]))
@@ -114,13 +114,13 @@ final class WindowSwitcherFeature: Feature {
             // One per scope.
             [
                 IslandCommand(
-                    id: "windowSwitcher.all", title: String(localized: "Switch Window", bundle: .module),
+                    id: "windowSwitcher.all", title: String(localized: "Switch Window", bundle: .texts),
                     systemImage: "macwindow.on.rectangle", keywords: ["window", "app", "expose"]
                 ) { self?.open(.allApps, held: []) },
                 // The front app's.
                 IslandCommand(
                     id: "windowSwitcher.app",
-                    title: String(localized: "Switch Window in This App", bundle: .module),
+                    title: String(localized: "Switch Window in This App", bundle: .texts),
                     systemImage: "macwindow", keywords: ["window"]
                 ) { self?.open(.currentApp, held: []) },
             ]
@@ -168,7 +168,7 @@ final class WindowSwitcherFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "lock.fill",
-                    title: String(localized: "The window switcher needs Accessibility", bundle: .module)))
+                    title: String(localized: "The window switcher needs Accessibility", bundle: .texts)))
             // Not opened.
             return
         }
@@ -218,7 +218,7 @@ final class WindowSwitcherFeature: Feature {
             scope = nil
             // Say so.
             return context.showPopup(
-                IslandPopup(systemImage: "macwindow", title: String(localized: "No windows here", bundle: .module)))
+                IslandPopup(systemImage: "macwindow", title: String(localized: "No windows here", bundle: .texts)))
         }
         // The list, with the next window selected.
         model.show(items, steps: steps, screen: presenter.screenSize)

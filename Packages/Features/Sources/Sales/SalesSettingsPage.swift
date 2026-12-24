@@ -11,9 +11,9 @@ extension SalesFeature {
         // Shorthand.
         let settings = context.settings
         // The stores heading.
-        let stores = String(localized: "Stores", bundle: .module)
+        let stores = String(localized: "Stores", bundle: .texts)
         // The card heading.
-        let card = String(localized: "Card", bundle: .module)
+        let card = String(localized: "Card", bundle: .texts)
         // The switch first.
         var rows = [context.enabledRow()]
         // Then one key row per store.
@@ -31,7 +31,7 @@ extension SalesFeature {
         rows += [
             // The goal.
             SettingsRow(
-                id: "dailyGoal", title: String(localized: "Daily goal", bundle: .module), section: card,
+                id: "dailyGoal", title: String(localized: "Daily goal", bundle: .texts), section: card,
                 keywords: ["goal", "target", "ring", "revenue"]
             ) {
                 // A number field.
@@ -39,27 +39,27 @@ extension SalesFeature {
             },
             // Popups.
             SettingsRow(
-                id: "announceOrders", title: String(localized: "Announce new orders", bundle: .module),
+                id: "announceOrders", title: String(localized: "Announce new orders", bundle: .texts),
                 section: card, keywords: ["popup", "notification", "order", "sale", "island"]
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
                     settings: settings, key: SalesSettings.announceOrders,
-                    title: String(localized: "Announce new orders", bundle: .module),
+                    title: String(localized: "Announce new orders", bundle: .texts),
                     detail: String(
                         localized:
                             "When a refresh finds orders it hasn't seen, a short popup shows the amount over the island.",
-                        bundle: .module))
+                        bundle: .texts))
             },
             // What leaves the Mac, and when.
             SettingsRow(
-                id: "privacy", title: String(localized: "When sales are checked", bundle: .module), section: card,
+                id: "privacy", title: String(localized: "When sales are checked", bundle: .texts), section: card,
                 keywords: ["privacy", "network", "refresh", "keychain"]
             ) {
                 // A plain explanation.
                 Text(
                     "Sales are checked when the Sales card comes on screen and every 5 minutes while it stays there, never in the background. Each key is kept in your Keychain and sent only to its own store.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small.
                 .font(.callout)
@@ -107,19 +107,19 @@ struct SalesKeyRow: View {
                     // In a row.
                     HStack {
                         // Never shows the key itself.
-                        Text("Saved in your Keychain", bundle: .module)
+                        Text("Saved in your Keychain", bundle: .texts)
                             // Dimmed.
                             .foregroundStyle(.secondary)
                         // Deletes it.
-                        Button(String(localized: "Remove", bundle: .module)) { remove() }
+                        Button(String(localized: "Remove", bundle: .texts)) { remove() }
                     }
                 } else {
                     // Typing a new key.
                     HStack {
                         // Hidden as it's typed.
-                        SecureField(text: $draft, prompt: Text("API key", bundle: .module)) {
+                        SecureField(text: $draft, prompt: Text("API key", bundle: .texts)) {
                             // The label, for VoiceOver.
-                            Text("API key", bundle: .module)
+                            Text("API key", bundle: .texts)
                         }
                         // Bordered, with the hint inside rather than as a form label.
                         .textFieldStyle(.roundedBorder)
@@ -128,7 +128,7 @@ struct SalesKeyRow: View {
                         // A steady width.
                         .frame(width: 220)
                         // Saves it.
-                        Button(String(localized: "Save", bundle: .module)) { save() }
+                        Button(String(localized: "Save", bundle: .texts)) { save() }
                             // Only with something typed.
                             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
@@ -160,15 +160,15 @@ struct SalesKeyRow: View {
         case .stripe:
             String(
                 localized: "A restricted key that can read balance transactions is enough (Developers → API keys).",
-                bundle: .module)
+                bundle: .texts)
         // From the API settings.
         case .lemonSqueezy:
-            String(localized: "Create an API key in Lemon Squeezy's Settings → API.", bundle: .module)
+            String(localized: "Create an API key in Lemon Squeezy's Settings → API.", bundle: .texts)
         // From an application.
         case .gumroad:
             String(
                 localized: "Create an application in Gumroad's Settings → Advanced and generate an access token.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 
@@ -178,17 +178,17 @@ struct SalesKeyRow: View {
     ///   - store: The store it's for.
     static func problem(with key: String, for store: SalesStore) -> String? {
         // Nothing typed.
-        guard !key.isEmpty else { return String(localized: "Type or paste a key first.", bundle: .module) }
+        guard !key.isEmpty else { return String(localized: "Type or paste a key first.", bundle: .texts) }
         // Spaces inside mean two things were pasted.
         guard !key.contains(where: \.isWhitespace) else {
             // Say so.
-            return String(localized: "A key has no spaces in it.", bundle: .module)
+            return String(localized: "A key has no spaces in it.", bundle: .texts)
         }
         // Stripe's publishable keys can't read anything.
         if store == .stripe && key.hasPrefix("pk_") {
             // Ask for the other kind.
             return String(
-                localized: "That's a publishable key. Use a secret or restricted key (sk_ or rk_).", bundle: .module)
+                localized: "That's a publishable key. Use a secret or restricted key (sk_ or rk_).", bundle: .texts)
         }
         // Looks fine.
         return nil
@@ -239,10 +239,10 @@ struct SalesGoalRow: View {
         LabeledContent {
             // A number, saved as typed.
             TextField(
-                value: settings.binding(SalesSettings.dailyGoal), format: .number, prompt: Text("Goal", bundle: .module)
+                value: settings.binding(SalesSettings.dailyGoal), format: .number, prompt: Text("Goal", bundle: .texts)
             ) {
                 // The label, for VoiceOver.
-                Text("Goal", bundle: .module)
+                Text("Goal", bundle: .texts)
             }
             // Bordered, with the hint inside rather than as a form label.
             .textFieldStyle(.roundedBorder)
@@ -254,9 +254,9 @@ struct SalesGoalRow: View {
             .multilineTextAlignment(.trailing)
         } label: {
             // The label.
-            Text("Daily goal", bundle: .module)
+            Text("Daily goal", bundle: .texts)
             // The explanation.
-            Text("In your store's currency. Set 0 for no goal.", bundle: .module)
+            Text("In your store's currency. Set 0 for no goal.", bundle: .texts)
         }
     }
 }

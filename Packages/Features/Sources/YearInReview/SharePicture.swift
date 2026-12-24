@@ -130,16 +130,16 @@ struct SharePictureRow<Preview: View>: View {
                 Button {
                     picture.copy()
                 } label: {
-                    Text("Copy Image", bundle: .module)
+                    Text("Copy Image", bundle: .texts)
                 }
                 // A file.
                 Button {
                     picture.save()
                 } label: {
-                    Text("Save…", bundle: .module)
+                    Text("Save…", bundle: .texts)
                 }
                 // Any app.
-                ShareLink(item: picture, preview: SharePreview(picture.name)) { Text("Share…", bundle: .module) }
+                ShareLink(item: picture, preview: SharePreview(picture.name)) { Text("Share…", bundle: .texts) }
             }
         }
         // In the middle of the row.

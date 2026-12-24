@@ -116,7 +116,7 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         // A standard titled window.
         let window = NSWindow(contentViewController: controller)
         // The window title.
-        window.title = String(localized: "BetterNotchOut Settings", bundle: .module)
+        window.title = String(localized: "BetterNotchOut Settings", bundle: .texts)
         // Close, minimize and resize, with the sidebar running full height.
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         // A compact unified toolbar suits a sidebar window.

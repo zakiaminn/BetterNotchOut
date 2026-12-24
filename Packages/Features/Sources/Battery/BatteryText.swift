@@ -9,13 +9,13 @@ enum BatteryText {
     /// - Parameter battery: The reading.
     static func state(_ battery: BatteryDetails) -> String {
         // On its own.
-        guard battery.isPluggedIn else { return String(localized: "On battery", bundle: .module) }
+        guard battery.isPluggedIn else { return String(localized: "On battery", bundle: .texts) }
         // Filling up.
-        if battery.isCharging { return String(localized: "Charging", bundle: .module) }
+        if battery.isCharging { return String(localized: "Charging", bundle: .texts) }
         // Done, or held by a limit or by macOS.
         return battery.isFull
-            ? String(localized: "Full", bundle: .module)
-            : String(localized: "Plugged in, not charging", bundle: .module)
+            ? String(localized: "Full", bundle: .texts)
+            : String(localized: "Plugged in, not charging", bundle: .texts)
     }
 
     /// How long until it's empty or full, or nil while macOS is still working that out.
@@ -26,10 +26,10 @@ enum BatteryText {
         // Until full.
         if battery.isCharging {
             // "1h 5m until full".
-            return String(localized: "\(ReadingText.minutes(minutes)) until full", bundle: .module)
+            return String(localized: "\(ReadingText.minutes(minutes)) until full", bundle: .texts)
         }
         // Until empty.
-        return battery.isPluggedIn ? nil : String(localized: "\(ReadingText.minutes(minutes)) left", bundle: .module)
+        return battery.isPluggedIn ? nil : String(localized: "\(ReadingText.minutes(minutes)) left", bundle: .texts)
     }
 
     /// Everything else there is to know, as names and values.
@@ -39,32 +39,32 @@ enum BatteryText {
         [
             // How much of its first capacity is left.
             battery.health.map {
-                (String(localized: "Health", bundle: .module), ReadingText.percent(Double($0) / 100))
+                (String(localized: "Health", bundle: .texts), ReadingText.percent(Double($0) / 100))
             },
             // Full charges so far.
-            battery.cycles.map { (String(localized: "Cycles", bundle: .module), $0.formatted()) },
+            battery.cycles.map { (String(localized: "Cycles", bundle: .texts), $0.formatted()) },
             // How much it holds now.
             battery.capacity.map { capacity in
                 // Of how much when new.
                 (
-                    String(localized: "Capacity", bundle: .module),
+                    String(localized: "Capacity", bundle: .texts),
                     battery.designCapacity.map { "\(capacity.formatted()) / \($0.formatted()) mAh" }
                         ?? "\(capacity.formatted()) mAh"
                 )
             },
             // How warm it is.
             battery.celsius.map {
-                (String(localized: "Temperature", bundle: .module), ReadingText.temperature($0))
+                (String(localized: "Temperature", bundle: .texts), ReadingText.temperature($0))
             },
             // What flows in or out.
             battery.watts.map {
                 (
-                    String(localized: "Power", bundle: .module),
+                    String(localized: "Power", bundle: .texts),
                     "\($0.formatted(.number.precision(.fractionLength(1)))) W"
                 )
             },
             // What the charger can give.
-            battery.chargerWatts.map { (String(localized: "Charger", bundle: .module), "\($0) W") },
+            battery.chargerWatts.map { (String(localized: "Charger", bundle: .texts), "\($0) W") },
         ].compactMap { $0 }
     }
 

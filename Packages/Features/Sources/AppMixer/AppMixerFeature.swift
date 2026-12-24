@@ -60,12 +60,12 @@ final class AppMixerFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "App Mixer", bundle: .module)
+        String(localized: "App Mixer", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Set each app's volume, EQ and speakers from the notch.", bundle: .module)
+        String(localized: "Set each app's volume, EQ and speakers from the notch.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -140,7 +140,7 @@ final class AppMixerFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "appMixer", title: String(localized: "Mixer", bundle: .module), systemImage: "slider.vertical.3",
+                id: "appMixer", title: String(localized: "Mixer", bundle: .texts), systemImage: "slider.vertical.3",
                 preferredHeight: 190
             ) { [model, weak self] in
                 // The rows.
@@ -314,7 +314,7 @@ final class AppMixerFeature: Feature {
             } catch {
                 // Say why on the row.
                 model.problems[target.row] = String(
-                    localized: "This app couldn't be mixed: \(String(describing: error))", bundle: .module)
+                    localized: "This app couldn't be mixed: \(String(describing: error))", bundle: .texts)
                 // Note it.
                 context.logger.error("mixer route failed: \(String(describing: error))")
             }

@@ -61,13 +61,13 @@ final class SiriIslandFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Siri Island", bundle: .module)
+        String(localized: "Siri Island", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
-            localized: "Lights up the notch while Siri is on screen, and opens Siri with a shortcut.", bundle: .module)
+            localized: "Lights up the notch while Siri is on screen, and opens Siri with a shortcut.", bundle: .texts)
     }
 
     /// ⌃⌥S opens Siri.
@@ -113,7 +113,7 @@ final class SiriIslandFeature: Feature {
             // One.
             [
                 IslandCommand(
-                    id: "siriIsland.open", title: String(localized: "Open Siri", bundle: .module),
+                    id: "siriIsland.open", title: String(localized: "Open Siri", bundle: .texts),
                     systemImage: SiriSymbol.name, keywords: ["assistant", "ask"]
                 ) { self?.summon() }
             ]

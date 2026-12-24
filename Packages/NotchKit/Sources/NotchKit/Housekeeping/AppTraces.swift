@@ -58,6 +58,8 @@ public enum AppTraces {
         AppFileTrace("desktopWidgets/widgets.json", .choice),
         // macOS's reports about crashes of this app.
         AppFileTrace("feedback", .history),
+        // The language in use, unpacked.
+        AppFileTrace("languages", .cache),
         // Bytes per day.
         AppFileTrace("networkHistory/traffic.json", .history),
         // Exchange rates.

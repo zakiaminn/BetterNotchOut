@@ -15,12 +15,12 @@ final class GreetingFeature: Feature {
     /// Name in Settings.
     static var displayName: String {
         // Localized in this module.
-        String(localized: "Greeting", bundle: .module)
+        String(localized: "Greeting", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized in this module.
-        String(localized: "Says hello in a few languages when BetterNotchOut starts.", bundle: .module)
+        String(localized: "Says hello in a few languages when BetterNotchOut starts.", bundle: .texts)
     }
     /// How many languages one greeting has.
     static let count = 5
@@ -85,7 +85,7 @@ final class GreetingFeature: Feature {
                 context.enabledRow(),
                 // Now.
                 SettingsRow(
-                    id: "play", title: String(localized: "See it now", bundle: .module),
+                    id: "play", title: String(localized: "See it now", bundle: .texts),
                     keywords: ["preview", "hello", "play"]
                 ) {
                     // A row with a button.
@@ -94,13 +94,13 @@ final class GreetingFeature: Feature {
                         Button {
                             running?.greet()
                         } label: {
-                            Text("Play", bundle: .module)
+                            Text("Play", bundle: .texts)
                         }
                         // Nothing to play.
                         .disabled(!context.isEnabled)
                     } label: {
                         // What it does.
-                        Text("See it now", bundle: .module)
+                        Text("See it now", bundle: .texts)
                     }
                 },
             ])

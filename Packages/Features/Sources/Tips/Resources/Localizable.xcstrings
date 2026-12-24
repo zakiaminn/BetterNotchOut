@@ -1,7 +1,148 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld of %lld shown" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld shown"
+          }
+        }
+      }
+    },
+    "Add and check off reminders without opening the app." : {
 
+    },
+    "Answer a new message at the notch, without leaving your app." : {
+
+    },
+    "Choose which of your displays have an island." : {
+
+    },
+    "Color Picker" : {
+
+    },
+    "Command Palette" : {
+
+    },
+    "Drag a window to the notch to snap it to a part of the screen." : {
+
+    },
+    "Follow a few prices beside the notch, with the alerts you set." : {
+
+    },
+    "Give the island a color, a gradient or glass." : {
+
+    },
+    "Hear about it when a command that takes a while is done." : {
+
+    },
+    "It doesn't have to be black" : {
+
+    },
+    "Keep the checkboxes of one note on the Home tab." : {
+
+    },
+    "Long Commands" : {
+
+    },
+    "Looking for a setting?" : {
+
+    },
+    "Meeting Calls" : {
+
+    },
+    "Message Replies" : {
+
+    },
+    "Move tabs, hide them, or give each one its own keys." : {
+
+    },
+    "Mute or leave a meeting from the notch, whatever window is in front." : {
+
+    },
+    "Now and then points out something useful. At most one a day, never in a Focus or a call." : {
+
+    },
+    "Obsidian" : {
+
+    },
+    "One island per display" : {
+
+    },
+    "Open apps, do sums and run commands by typing a few letters." : {
+
+    },
+    "Pick any color on the screen and copy its code." : {
+
+    },
+    "Processor, memory and network at a glance in the notch." : {
+
+    },
+    "Reminders" : {
+
+    },
+    "Run your shortcuts from the notch." : {
+
+    },
+    "See at the notch how a build is going, in any app." : {
+
+    },
+    "See the weather and the forecast in the notch." : {
+
+    },
+    "Shortcuts" : {
+
+    },
+    "Show Me" : {
+
+    },
+    "Show tips again" : {
+
+    },
+    "Start Over" : {
+
+    },
+    "Stocks" : {
+
+    },
+    "System Monitor" : {
+
+    },
+    "Teleprompter" : {
+
+    },
+    "The guide takes you from what you want to the right switch." : {
+
+    },
+    "Tips" : {
+
+    },
+    "Volume and brightness show beside the notch instead of in the corner." : {
+
+    },
+    "Volume at the notch" : {
+
+    },
+    "Weather" : {
+
+    },
+    "Window Snapping" : {
+
+    },
+    "Without Full Disk Access, BetterNotchOut can't see whether a macOS Focus is on. It still holds tips back during calls, in full screen and while a Pomodoro runs." : {
+
+    },
+    "Xcode Builds" : {
+
+    },
+    "Your notes scroll right below the camera while you present." : {
+
+    },
+    "Your tabs, your order" : {
+
+    }
   },
   "version" : "1.0"
 }

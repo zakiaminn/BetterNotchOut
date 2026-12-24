@@ -43,12 +43,12 @@ final class YearInReviewFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Year in Review", bundle: .module)
+        String(localized: "Year in Review", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Your month and your year at the Mac, with a picture to share.", bundle: .module)
+        String(localized: "Your month and your year at the Mac, with a picture to share.", bundle: .texts)
     }
     /// The tab's key.
     static let tabID = "yearInReview"
@@ -92,7 +92,7 @@ final class YearInReviewFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Review", bundle: .module),
+                id: Self.tabID, title: String(localized: "Review", bundle: .texts),
                 systemImage: "calendar.badge.clock",
                 order: 73, preferredHeight: 210
             ) { [weak self, model, settings = context.settings] in
@@ -106,7 +106,7 @@ final class YearInReviewFeature: Feature {
             // One command: the picture is on its page.
             [
                 IslandCommand(
-                    id: "yearInReview.shareNotch", title: String(localized: "Share My Notch", bundle: .module),
+                    id: "yearInReview.shareNotch", title: String(localized: "Share My Notch", bundle: .texts),
                     subtitle: Self.displayName, systemImage: "square.and.arrow.up",
                     keywords: ["picture", "image", "photo"]
                 ) { self?.context.openSettings(FeatureSettingsContext.pageID(for: Self.id) + "#notch") }

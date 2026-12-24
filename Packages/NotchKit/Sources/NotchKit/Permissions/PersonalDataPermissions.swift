@@ -24,11 +24,11 @@ extension PermissionDescriptor {
     /// Calendars: read events, and add or change the ones the user edits from the notch.
     public static let calendars = PermissionDescriptor(
         permission: .calendars,
-        title: String(localized: "Calendars", bundle: .module),
+        title: String(localized: "Calendars", bundle: .texts),
         reason: String(
             localized:
                 "Shows your events from the accounts in System Settings → Internet Accounts, and adds or changes events you edit from the notch.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")
             ?? systemSettings,
         suggestsRestartAfterGrant: false,
@@ -45,10 +45,10 @@ extension PermissionDescriptor {
     /// Reminders: show due reminders and add or complete them.
     public static let reminders = PermissionDescriptor(
         permission: .reminders,
-        title: String(localized: "Reminders", bundle: .module),
+        title: String(localized: "Reminders", bundle: .texts),
         reason: String(
             localized: "Shows reminders that are due and lets you add and complete them from the notch.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders")
             ?? systemSettings,
         suggestsRestartAfterGrant: false,
@@ -65,11 +65,11 @@ extension PermissionDescriptor {
     /// Contacts: find who a quick message goes to.
     public static let contacts = PermissionDescriptor(
         permission: .contacts,
-        title: String(localized: "Contacts", bundle: .module),
+        title: String(localized: "Contacts", bundle: .texts),
         reason: String(
             localized:
                 "Finds the person you type when sending a quick message, and shows the name and picture of who calls or writes to you. Nothing is copied or sent anywhere.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")
             ?? systemSettings,
         suggestsRestartAfterGrant: false,

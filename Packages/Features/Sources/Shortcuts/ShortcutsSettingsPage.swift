@@ -11,7 +11,7 @@ extension ShortcutsFeature {
         // Shorthand.
         let settings = context.settings
         // The list heading.
-        let list = String(localized: "List", bundle: .module)
+        let list = String(localized: "List", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -23,7 +23,7 @@ extension ShortcutsFeature {
                 context.enabledRow(),
                 // The folder.
                 SettingsRow(
-                    id: "folder", title: String(localized: "Only this folder", bundle: .module), section: list,
+                    id: "folder", title: String(localized: "Only this folder", bundle: .texts), section: list,
                     keywords: ["folder", "filter", "shortcuts", "list"]
                 ) {
                     // A text field with an explanation.
@@ -43,10 +43,9 @@ struct ShortcutsFolderRow: View {
         // Field beside the label.
         LabeledContent {
             // Bound straight to the setting; the tab lists again next time it shows.
-            TextField(text: settings.binding(ShortcutsSettings.folder), prompt: Text("All shortcuts", bundle: .module))
-            {
+            TextField(text: settings.binding(ShortcutsSettings.folder), prompt: Text("All shortcuts", bundle: .texts)) {
                 // The label, for VoiceOver.
-                Text("All shortcuts", bundle: .module)
+                Text("All shortcuts", bundle: .texts)
             }
             // Bordered, with the hint inside rather than as a form label.
             .textFieldStyle(.roundedBorder)
@@ -56,11 +55,11 @@ struct ShortcutsFolderRow: View {
             .frame(width: 200)
         } label: {
             // The label.
-            Text("Only this folder", bundle: .module)
+            Text("Only this folder", bundle: .texts)
             // The explanation.
             Text(
                 "Leave empty to list every shortcut. Shortcuts run in the background with macOS's shortcuts command and stop after 90 seconds.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 }
@@ -73,7 +72,7 @@ extension HomeControlsFeature {
         // Shorthand.
         let settings = context.settings
         // The buttons heading.
-        let buttons = String(localized: "Buttons", bundle: .module)
+        let buttons = String(localized: "Buttons", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -85,7 +84,7 @@ extension HomeControlsFeature {
                 context.enabledRow(),
                 // The list of buttons.
                 SettingsRow(
-                    id: "controls", title: String(localized: "Buttons", bundle: .module), section: buttons,
+                    id: "controls", title: String(localized: "Buttons", bundle: .texts), section: buttons,
                     keywords: ["homekit", "scene", "accessory", "lights", "shortcut", "button"]
                 ) {
                     // The editor.
@@ -120,7 +119,7 @@ struct HomeControlsEditor: View {
             // Explain where the buttons come from.
             Text(
                 "macOS doesn't let apps control HomeKit directly, so each button runs one of your shortcuts. Make a shortcut for each scene or accessory in the Shortcuts app, then add it here.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.callout)
@@ -131,7 +130,7 @@ struct HomeControlsEditor: View {
             // Nothing added yet.
             if controls.isEmpty {
                 // Say so.
-                Text("No buttons yet.", bundle: .module)
+                Text("No buttons yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -159,7 +158,7 @@ struct HomeControlsEditor: View {
                 // The user's shortcuts.
                 Picker(selection: $selection) {
                     // Nothing picked.
-                    Text("Choose a shortcut", bundle: .module).tag("")
+                    Text("Choose a shortcut", bundle: .texts).tag("")
                     // One item per shortcut.
                     ForEach(library.shortcuts) { shortcut in
                         // Its name.
@@ -167,10 +166,10 @@ struct HomeControlsEditor: View {
                     }
                 } label: {
                     // The label.
-                    Text("Add a button", bundle: .module)
+                    Text("Add a button", bundle: .texts)
                 }
                 // Adds the picked shortcut.
-                Button(String(localized: "Add", bundle: .module)) {
+                Button(String(localized: "Add", bundle: .texts)) {
                     // The picked shortcut.
                     guard let shortcut = library.shortcuts.first(where: { $0.id == selection }) else { return }
                     // Append it with the default symbol.
@@ -189,14 +188,14 @@ struct HomeControlsEditor: View {
                     Image(systemName: "arrow.clockwise")
                 }
                 // VoiceOver and hover name.
-                .help(Text("Refresh the list of shortcuts", bundle: .module))
+                .help(Text("Refresh the list of shortcuts", bundle: .texts))
                 // Not while a list runs.
                 .disabled(library.isLoading)
             }
             // Loading or failure note.
             if library.isLoading {
                 // Loading.
-                Text("Loading your shortcuts…", bundle: .module)
+                Text("Loading your shortcuts…", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             } else if let error = library.errorMessage {
@@ -264,7 +263,7 @@ struct HomeControlEditorRow: View {
             // Compact.
             .frame(width: 44)
             // VoiceOver name.
-            .accessibilityLabel(Text("Symbol", bundle: .module))
+            .accessibilityLabel(Text("Symbol", bundle: .texts))
             // The label, edited in place.
             TextField(
                 text: Binding(
@@ -327,7 +326,7 @@ struct ListOrderButtons: View {
             // Not for the first row.
             .disabled(isFirst)
             // VoiceOver name.
-            .accessibilityLabel(Text("Move Up", bundle: .module))
+            .accessibilityLabel(Text("Move Up", bundle: .texts))
             // Down.
             Button {
                 // One place later.
@@ -339,7 +338,7 @@ struct ListOrderButtons: View {
             // Not for the last row.
             .disabled(isLast)
             // VoiceOver name.
-            .accessibilityLabel(Text("Move Down", bundle: .module))
+            .accessibilityLabel(Text("Move Down", bundle: .texts))
             // Remove.
             Button {
                 // Take it out.
@@ -349,7 +348,7 @@ struct ListOrderButtons: View {
                 Image(systemName: "minus.circle")
             }
             // VoiceOver name.
-            .accessibilityLabel(Text("Remove", bundle: .module))
+            .accessibilityLabel(Text("Remove", bundle: .texts))
         }
         // No bezels.
         .buttonStyle(.borderless)

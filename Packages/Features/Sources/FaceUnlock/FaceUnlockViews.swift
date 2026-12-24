@@ -106,11 +106,11 @@ struct FaceUnlockWord: View {
             // One each.
             switch model.phase {
             // The camera is on.
-            case .looking: Text("Looking…", bundle: .module)
+            case .looking: Text("Looking…", bundle: .texts)
             // It's the user.
-            case .recognized: Text("Hello", bundle: .module)
+            case .recognized: Text("Hello", bundle: .texts)
             // It isn't, or not surely.
-            case .unsure: Text("Not sure", bundle: .module)
+            case .unsure: Text("Not sure", bundle: .texts)
             }
         }
         // As the padlock's word.

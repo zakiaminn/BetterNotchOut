@@ -8,9 +8,9 @@ extension CursorEffectsFeature {
         // The store.
         let settings = context.settings
         // Section names.
-        let effects = String(localized: "Effects", bundle: .module)
+        let effects = String(localized: "Effects", bundle: .texts)
         // The pointer.
-        let pointer = String(localized: "Pointer", bundle: .module)
+        let pointer = String(localized: "Pointer", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "cursorarrow.rays",
@@ -20,110 +20,110 @@ extension CursorEffectsFeature {
                 context.enabledRow(),
                 // Ripples.
                 SettingsRow(
-                    id: "ripples", title: String(localized: "Click ripples", bundle: .module), section: effects,
+                    id: "ripples", title: String(localized: "Click ripples", bundle: .texts), section: effects,
                     keywords: ["click"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CursorEffectsSettings.ripples,
-                        title: String(localized: "Click ripples", bundle: .module))
+                        title: String(localized: "Click ripples", bundle: .texts))
                 },
                 // Halo.
                 SettingsRow(
-                    id: "halo", title: String(localized: "Halo", bundle: .module), section: effects,
+                    id: "halo", title: String(localized: "Halo", bundle: .texts), section: effects,
                     keywords: ["highlight", "circle"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CursorEffectsSettings.halo,
-                        title: String(localized: "Halo", bundle: .module))
+                        title: String(localized: "Halo", bundle: .texts))
                 },
                 // Trail.
                 SettingsRow(
-                    id: "trail", title: String(localized: "Trail", bundle: .module), section: effects,
+                    id: "trail", title: String(localized: "Trail", bundle: .texts), section: effects,
                     keywords: ["motion"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CursorEffectsSettings.trail,
-                        title: String(localized: "Trail", bundle: .module))
+                        title: String(localized: "Trail", bundle: .texts))
                 },
                 // Spotlight.
                 SettingsRow(
-                    id: "spotlight", title: String(localized: "Spotlight", bundle: .module), section: effects,
+                    id: "spotlight", title: String(localized: "Spotlight", bundle: .texts), section: effects,
                     keywords: ["dim", "focus"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CursorEffectsSettings.spotlight,
-                        title: String(localized: "Spotlight", bundle: .module),
+                        title: String(localized: "Spotlight", bundle: .texts),
                         detail: String(
-                            localized: "Hold ⌃⌥ and move the pointer to dim everything around it.", bundle: .module))
+                            localized: "Hold ⌃⌥ and move the pointer to dim everything around it.", bundle: .texts))
                 },
                 // Color.
                 SettingsRow(
-                    id: "color", title: String(localized: "Color", bundle: .module), section: effects,
+                    id: "color", title: String(localized: "Color", bundle: .texts), section: effects,
                     keywords: ["colour"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: CursorEffectsSettings.color,
-                        title: String(localized: "Color", bundle: .module),
+                        title: String(localized: "Color", bundle: .texts),
                         choices: [
-                            SettingChoice("yellow", String(localized: "Yellow", bundle: .module)),
-                            SettingChoice("red", String(localized: "Red", bundle: .module)),
-                            SettingChoice("blue", String(localized: "Blue", bundle: .module)),
-                            SettingChoice("green", String(localized: "Green", bundle: .module)),
+                            SettingChoice("yellow", String(localized: "Yellow", bundle: .texts)),
+                            SettingChoice("red", String(localized: "Red", bundle: .texts)),
+                            SettingChoice("blue", String(localized: "Blue", bundle: .texts)),
+                            SettingChoice("green", String(localized: "Green", bundle: .texts)),
                         ], segmented: true)
                 },
                 // Size.
                 SettingsRow(
-                    id: "pointerScale", title: String(localized: "Pointer size", bundle: .module), section: pointer,
+                    id: "pointerScale", title: String(localized: "Pointer size", bundle: .texts), section: pointer,
                     keywords: ["big", "larger"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: CursorEffectsSettings.pointerScale,
-                        title: String(localized: "Pointer size", bundle: .module),
+                        title: String(localized: "Pointer size", bundle: .texts),
                         detail: String(
                             localized: "While the effects are on. Your usual size comes back when they're off.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [1.0, 1.5, 2.0, 3.0].map {
-                            SettingChoice($0, String(localized: "\($0, format: .number)×", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0, format: .number)×", bundle: .texts))
                         },
                         segmented: true)
                 },
                 // Hide when idle.
                 SettingsRow(
-                    id: "hideWhenIdle", title: String(localized: "Hide pointer when idle", bundle: .module),
+                    id: "hideWhenIdle", title: String(localized: "Hide pointer when idle", bundle: .texts),
                     section: pointer, keywords: ["hide", "idle"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CursorEffectsSettings.hideWhenIdle,
-                        title: String(localized: "Hide pointer when idle", bundle: .module))
+                        title: String(localized: "Hide pointer when idle", bundle: .texts))
                 },
                 // How long.
                 SettingsRow(
-                    id: "idleSeconds", title: String(localized: "Hide after", bundle: .module), section: pointer,
+                    id: "idleSeconds", title: String(localized: "Hide after", bundle: .texts), section: pointer,
                     keywords: ["idle", "delay"]
                 ) {
                     // A choice.
                     ChoicePickerRow(
                         settings: settings, key: CursorEffectsSettings.idleSeconds,
-                        title: String(localized: "Hide after", bundle: .module),
+                        title: String(localized: "Hide after", bundle: .texts),
                         choices: [2.0, 3.0, 5.0, 10.0].map {
-                            SettingChoice($0, String(localized: "\($0, format: .number) s", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0, format: .number) s", bundle: .texts))
                         },
                         segmented: true)
                 },
                 // The shortcut.
                 SettingsRow(
-                    id: "toggleKey", title: String(localized: "Turn on or off", bundle: .module), section: effects,
+                    id: "toggleKey", title: String(localized: "Turn on or off", bundle: .texts), section: effects,
                     keywords: ["hotkey"]
                 ) {
                     // Recorder.
-                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Turn on or off", bundle: .module))
+                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Turn on or off", bundle: .texts))
                 },
             ])
     }

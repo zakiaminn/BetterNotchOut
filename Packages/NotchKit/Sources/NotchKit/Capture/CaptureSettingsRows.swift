@@ -30,11 +30,11 @@ public struct CaptureFolderRow: View {
             // The label and where things go.
             VStack(alignment: .leading, spacing: 2) {
                 // The label.
-                Text("Save to", bundle: .module)
+                Text("Save to", bundle: .texts)
                 // The folder in use.
                 Text(
                     path.isEmpty
-                        ? String(localized: "\(shown) (the system's screenshot folder)", bundle: .module) : shown
+                        ? String(localized: "\(shown) (the system's screenshot folder)", bundle: .texts) : shown
                 )
                 // Small and dim.
                 .font(.caption).foregroundStyle(.secondary)
@@ -46,13 +46,13 @@ public struct CaptureFolderRow: View {
             // Back to the default.
             if !path.isEmpty {
                 // Clears the choice.
-                Button(String(localized: "Use Default", bundle: .module)) {
+                Button(String(localized: "Use Default", bundle: .texts)) {
                     // Empty means the system's folder.
                     set("")
                 }
             }
             // Choose a folder.
-            Button(String(localized: "Choose…", bundle: .module)) {
+            Button(String(localized: "Choose…", bundle: .texts)) {
                 // A folder picker.
                 let panel = NSOpenPanel()
                 // Folders only.
@@ -132,7 +132,7 @@ public struct CapturePatternRow: View {
             // What the tokens mean and an example.
             Text(
                 "{date}, {time}, {app} and {n} are filled in. Example: \(CaptureFiles.name(pattern: pattern, date: Date(), app: "Safari", counter: 1))",
-                bundle: .module
+                bundle: .texts
             )
             // Small and dim.
             .font(.caption).foregroundStyle(.secondary)

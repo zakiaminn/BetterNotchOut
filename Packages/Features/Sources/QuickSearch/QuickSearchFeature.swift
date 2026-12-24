@@ -14,14 +14,14 @@ final class QuickSearchFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Quick Search", bundle: .module)
+        String(localized: "Quick Search", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "A search field that opens Google, YouTube, GitHub or your own engines by keyword.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The tab's ID.
@@ -46,7 +46,7 @@ final class QuickSearchFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Search", bundle: .module), systemImage: "magnifyingglass",
+                id: Self.tabID, title: String(localized: "Search", bundle: .texts), systemImage: "magnifyingglass",
                 order: 62, preferredHeight: 104
             ) { [model] in
                 // The field and engines.

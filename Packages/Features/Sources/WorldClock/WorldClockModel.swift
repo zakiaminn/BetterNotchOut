@@ -146,13 +146,13 @@ enum WorldClockFormat {
         // Same day: nothing to say.
         case 0: return nil
         // One day ahead.
-        case 1: return String(localized: "Tomorrow", bundle: .module)
+        case 1: return String(localized: "Tomorrow", bundle: .texts)
         // One day behind.
-        case -1: return String(localized: "Yesterday", bundle: .module)
+        case -1: return String(localized: "Yesterday", bundle: .texts)
         // Further ahead (only across the date line's extremes).
-        case 2...: return String(localized: "+\(difference) days", bundle: .module)
+        case 2...: return String(localized: "+\(difference) days", bundle: .texts)
         // Further behind.
-        default: return String(localized: "−\(-difference) days", bundle: .module)
+        default: return String(localized: "−\(-difference) days", bundle: .texts)
         }
     }
 
@@ -170,7 +170,7 @@ enum WorldClockFormat {
     /// - Parameter seconds: Seconds ahead of the Mac.
     static func offsetLabel(seconds: Int) -> String {
         // No difference.
-        guard seconds != 0 else { return String(localized: "Same time", bundle: .module) }
+        guard seconds != 0 else { return String(localized: "Same time", bundle: .texts) }
         // A real minus sign reads better than a hyphen.
         let sign = seconds > 0 ? "+" : "−"
         // Whole minutes of difference.
@@ -179,7 +179,7 @@ enum WorldClockFormat {
         let amount =
             minutes % 60 == 0 ? "\(minutes / 60)" : "\(minutes / 60):\(String(format: "%02d", minutes % 60))"
         // e.g. "+9 h".
-        return String(localized: "\(sign)\(amount) h", bundle: .module)
+        return String(localized: "\(sign)\(amount) h", bundle: .texts)
     }
 
     /// Seconds from a moment to just after the next minute boundary, so a one-shot timer can wake

@@ -41,12 +41,12 @@ final class SpacesFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Desktops", bundle: .module)
+        String(localized: "Desktops", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Name your desktops, switch between them and see which one you're on.", bundle: .module)
+        String(localized: "Name your desktops, switch between them and see which one you're on.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -98,7 +98,7 @@ final class SpacesFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Desktops", bundle: .module),
+                id: Self.tabID, title: String(localized: "Desktops", bundle: .texts),
                 systemImage: "squares.leading.rectangle", order: 66, preferredHeight: 120
             ) { [model] in SpacesTabView(model: model) })
         // Switches, however they're made.
@@ -240,7 +240,7 @@ final class SpacesFeature: Feature {
                 IslandPopup(
                     systemImage: "keyboard",
                     title: String(
-                        localized: "Turn on the desktop shortcuts in System Settings → Keyboard", bundle: .module),
+                        localized: "Turn on the desktop shortcuts in System Settings → Keyboard", bundle: .texts),
                     duration: 3))
         // Press it.
         case .press(let combination, let times):
@@ -250,7 +250,7 @@ final class SpacesFeature: Feature {
                 return context.showPopup(
                     IslandPopup(
                         systemImage: "lock.fill",
-                        title: String(localized: "Switching desktops needs Accessibility", bundle: .module)))
+                        title: String(localized: "Switching desktops needs Accessibility", bundle: .texts)))
             }
             // One route at a time.
             switching?.cancel()
@@ -274,12 +274,12 @@ final class SpacesFeature: Feature {
         // Left and right.
         [
             IslandCommand(
-                id: "spaces.previous", title: String(localized: "Previous Desktop", bundle: .module),
+                id: "spaces.previous", title: String(localized: "Previous Desktop", bundle: .texts),
                 systemImage: "arrow.left.square", keywords: ["space", "desktop"]
             ) { [weak self] in self?.step(by: -1) },
             // The other way.
             IslandCommand(
-                id: "spaces.next", title: String(localized: "Next Desktop", bundle: .module),
+                id: "spaces.next", title: String(localized: "Next Desktop", bundle: .texts),
                 systemImage: "arrow.right.square", keywords: ["space", "desktop"]
             ) { [weak self] in self?.step(by: 1) },
         ]
@@ -287,7 +287,7 @@ final class SpacesFeature: Feature {
             + model.entries.map { entry in
                 // By its name.
                 IslandCommand(
-                    id: "spaces.\(entry.id)", title: String(localized: "Go to \(entry.title)", bundle: .module),
+                    id: "spaces.\(entry.id)", title: String(localized: "Go to \(entry.title)", bundle: .texts),
                     systemImage: "squares.leading.rectangle", keywords: ["space", "desktop"]
                 ) { [weak self] in self?.go(to: entry, closesIsland: false) }
             }

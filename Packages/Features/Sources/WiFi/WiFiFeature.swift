@@ -40,14 +40,14 @@ final class WiFiFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Wi-Fi", bundle: .module)
+        String(localized: "Wi-Fi", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "See your Wi-Fi signal, band, channel and speed, and look up the network's password.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The tab's ID.
@@ -89,7 +89,7 @@ final class WiFiFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Wi-Fi", bundle: .module), systemImage: "wifi", order: 74,
+                id: Self.tabID, title: String(localized: "Wi-Fi", bundle: .texts), systemImage: "wifi", order: 74,
                 preferredHeight: 170
             ) { [weak self, model] in
                 // The details and the password.
@@ -193,6 +193,6 @@ final class WiFiFeature: Feature {
             order: FeatureSettingsPages.order,
             rows: [context.enabledRow()]
                 + context.permissionRows(
-                    [.location], section: String(localized: "Needed for the network's name", bundle: .module)))
+                    [.location], section: String(localized: "Needed for the network's name", bundle: .texts)))
     }
 }

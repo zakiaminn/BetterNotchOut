@@ -73,12 +73,12 @@ final class DictationFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Dictation", bundle: .module)
+        String(localized: "Dictation", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Hold fn and speak to type into any app. Works offline.", bundle: .module)
+        String(localized: "Hold fn and speak to type into any app. Works offline.", bundle: .texts)
     }
 
     /// ⌃⌥D: hold it while speaking, or press it once to start and once to stop.
@@ -144,7 +144,7 @@ final class DictationFeature: Feature {
             // Starts or stops.
             [
                 IslandCommand(
-                    id: "dictation.toggle", title: String(localized: "Start or Stop Dictation", bundle: .module),
+                    id: "dictation.toggle", title: String(localized: "Start or Stop Dictation", bundle: .texts),
                     systemImage: "mic", keywords: ["speech", "voice", "type"]
                 ) { self?.toggle() }
             ]
@@ -483,7 +483,7 @@ final class DictationFeature: Feature {
         guard !text.isEmpty else {
             // Said so.
             return context.showPopup(
-                IslandPopup(systemImage: "mic.slash", title: String(localized: "Nothing heard", bundle: .module)))
+                IslandPopup(systemImage: "mic.slash", title: String(localized: "Nothing heard", bundle: .texts)))
         }
         // With a space for what comes next.
         let typed = context.settings.value(DictationSettings.addsSpace) ? text + " " : text
@@ -495,7 +495,7 @@ final class DictationFeature: Feature {
         context.showPopup(
             IslandPopup(
                 systemImage: "doc.on.clipboard",
-                title: String(localized: "Copied. Allow Accessibility to type it.", bundle: .module), duration: 4))
+                title: String(localized: "Copied. Allow Accessibility to type it.", bundle: .texts), duration: 4))
     }
 
     /// Says why it didn't work.
@@ -505,13 +505,13 @@ final class DictationFeature: Feature {
         let title =
             switch problem {
             // A permission.
-            case .notAllowed: String(localized: "Allow the microphone in Settings to dictate", bundle: .module)
+            case .notAllowed: String(localized: "Allow the microphone in Settings to dictate", bundle: .texts)
             // No model.
-            case .languageMissing: String(localized: "Download this language in Settings to dictate", bundle: .module)
+            case .languageMissing: String(localized: "Download this language in Settings to dictate", bundle: .texts)
             // No sound.
-            case .microphone: String(localized: "The microphone didn't start", bundle: .module)
+            case .microphone: String(localized: "The microphone didn't start", bundle: .texts)
             // Something else.
-            case .recognition: String(localized: "Dictation stopped. Try again.", bundle: .module)
+            case .recognition: String(localized: "Dictation stopped. Try again.", bundle: .texts)
             }
         // Long enough to read.
         context.showPopup(IslandPopup(systemImage: "mic.slash", title: title, duration: 4))

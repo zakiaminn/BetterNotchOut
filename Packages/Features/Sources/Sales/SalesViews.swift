@@ -44,7 +44,7 @@ struct SalesCardView: View {
             // Point to Settings.
             SalesMessage(
                 systemImage: "chart.line.uptrend.xyaxis",
-                text: String(localized: "Add a store's API key in Settings → Sales.", bundle: .module))
+                text: String(localized: "Add a store's API key in Settings → Sales.", bundle: .texts))
         } else if let summary = model.summary {
             // The numbers.
             numbers(summary)
@@ -53,7 +53,7 @@ struct SalesCardView: View {
             SalesMessage(systemImage: "exclamationmark.triangle", text: error)
         } else {
             // The first refresh is running.
-            SalesMessage(systemImage: "hourglass", text: String(localized: "Checking today's sales…", bundle: .module))
+            SalesMessage(systemImage: "hourglass", text: String(localized: "Checking today's sales…", bundle: .texts))
         }
     }
 
@@ -146,7 +146,7 @@ struct SalesCardView: View {
                 // Not while refreshing.
                 .disabled(model.isRefreshing)
                 // VoiceOver and hover name.
-                .help(Text("Refresh", bundle: .module))
+                .help(Text("Refresh", bundle: .texts))
             }
         }
     }
@@ -157,18 +157,18 @@ struct SalesCardView: View {
     ///   - goalMinor: The goal in the smallest unit.
     private func detailLine(_ summary: SalesSummary, goalMinor: Int) -> String {
         // "3 orders".
-        var parts = [String(localized: "\(summary.orderCount) orders", bundle: .module)]
+        var parts = [String(localized: "\(summary.orderCount) orders", bundle: .texts)]
         // The goal, when there is one.
         if goalMinor > 0 {
             // "goal $500.00".
             let goal = SalesMoney.format(minor: goalMinor, currency: summary.currency, locale: locale)
             // Add it.
-            parts.append(String(localized: "goal \(goal)", bundle: .module))
+            parts.append(String(localized: "goal \(goal)", bundle: .texts))
         }
         // Orders the total leaves out.
         if summary.otherCurrencyOrders > 0 {
             // "+2 in other currencies".
-            parts.append(String(localized: "+\(summary.otherCurrencyOrders) in other currencies", bundle: .module))
+            parts.append(String(localized: "+\(summary.otherCurrencyOrders) in other currencies", bundle: .texts))
         }
         // Joined with dots.
         return parts.joined(separator: " · ")
@@ -179,14 +179,14 @@ struct SalesCardView: View {
         // A store that failed, by name.
         if let (store, error) = model.errors.sorted(by: { $0.key.rawValue < $1.key.rawValue }).first {
             // "Stripe: The API key was refused."
-            return String(localized: "\(store.displayName): \(error)", bundle: .module)
+            return String(localized: "\(store.displayName): \(error)", bundle: .texts)
         }
         // When it was last updated.
         guard let updated = model.lastUpdated else { return "" }
         // The time, in the locale's short style.
         let time = updated.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(locale))
         // "Updated 3:05 PM".
-        return String(localized: "Updated \(time)", bundle: .module)
+        return String(localized: "Updated \(time)", bundle: .texts)
     }
 }
 
@@ -232,7 +232,7 @@ struct SalesRing: View {
         // VoiceOver reads it as one value.
         .accessibilityElement(children: .ignore)
         // "Goal progress".
-        .accessibilityLabel(Text("Goal progress", bundle: .module))
+        .accessibilityLabel(Text("Goal progress", bundle: .texts))
         // "42 percent".
         .accessibilityValue(Text(progress.formatted(.percent.precision(.fractionLength(0)))))
     }

@@ -28,11 +28,11 @@ enum SalesStore: String, CaseIterable, Sendable {
         // Brand names, kept in the catalog so translators can adjust spacing or script.
         switch self {
         // Stripe.
-        case .stripe: String(localized: "Stripe", bundle: .module)
+        case .stripe: String(localized: "Stripe", bundle: .texts)
         // Lemon Squeezy.
-        case .lemonSqueezy: String(localized: "Lemon Squeezy", bundle: .module)
+        case .lemonSqueezy: String(localized: "Lemon Squeezy", bundle: .texts)
         // Gumroad.
-        case .gumroad: String(localized: "Gumroad", bundle: .module)
+        case .gumroad: String(localized: "Gumroad", bundle: .texts)
         }
     }
 

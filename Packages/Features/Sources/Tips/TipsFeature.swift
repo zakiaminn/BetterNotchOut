@@ -57,14 +57,14 @@ final class TipsFeature: Feature {
     /// Name in Settings.
     static var displayName: String {
         // Localized in this module.
-        String(localized: "Tips", bundle: .module)
+        String(localized: "Tips", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized in this module.
         String(
             localized: "Now and then points out something useful. At most one a day, never in a Focus or a call.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -197,7 +197,7 @@ final class TipsFeature: Feature {
                 context.enabledRow(),
                 // Every tip again.
                 SettingsRow(
-                    id: "again", title: String(localized: "Show tips again", bundle: .module),
+                    id: "again", title: String(localized: "Show tips again", bundle: .texts),
                     keywords: ["reset", "seen", "hint"]
                 ) { TipsAgainRow(settings: settings, permissions: permissions) },
             ])
@@ -222,22 +222,22 @@ private struct TipsAgainRow: View {
                 // Forgotten.
                 settings.reset(TipSettings.seen)
             } label: {
-                Text("Start Over", bundle: .module)
+                Text("Start Over", bundle: .texts)
             }
             // Nothing to forget.
             .disabled(seen == 0)
         } label: {
             // What it does.
-            Text("Show tips again", bundle: .module)
+            Text("Show tips again", bundle: .texts)
             // How far it is.
-            Text("\(seen) of \(Tip.all.count) shown", bundle: .module)
+            Text("\(seen) of \(Tip.all.count) shown", bundle: .texts)
         }
         // Honest about what it can't see.
         if permissions.state(of: .fullDiskAccess) != .granted {
             // Why.
             Text(
                 "Without Full Disk Access, BetterNotchOut can't see whether a macOS Focus is on. It still holds tips back during calls, in full screen and while a Pomodoro runs.",
-                bundle: .module
+                bundle: .texts
             )
             // Quiet.
             .font(.callout).foregroundStyle(.secondary)
@@ -281,7 +281,7 @@ struct TipCard: View {
             // Between them.
             Spacer(minLength: 0)
             // To the setting.
-            Button(action: open) { Text("Show Me", bundle: .module) }
+            Button(action: open) { Text("Show Me", bundle: .texts) }
                 // Like the others on the island.
                 .buttonStyle(IslandPillButtonStyle(isProminent: true))
         }

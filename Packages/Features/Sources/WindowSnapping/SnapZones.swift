@@ -114,7 +114,7 @@ enum SnapZones {
     static func custom() -> SnapZone {
         // Half the screen each way.
         SnapZone(
-            id: customPrefix + UUID().uuidString, name: String(localized: "My Zone", bundle: .module), x: 0.25, y: 0.25,
+            id: customPrefix + UUID().uuidString, name: String(localized: "My Zone", bundle: .texts), x: 0.25, y: 0.25,
             width: 0.5, height: 0.5)
     }
 
@@ -126,26 +126,26 @@ enum SnapZones {
         // Built-in names, localized.
         return switch zone.id {
         // Everything.
-        case full: String(localized: "Full Screen", bundle: .module)
+        case full: String(localized: "Full Screen", bundle: .texts)
         // Halves.
-        case leftHalf: String(localized: "Left Half", bundle: .module)
-        case rightHalf: String(localized: "Right Half", bundle: .module)
-        case "topHalf": String(localized: "Top Half", bundle: .module)
-        case "bottomHalf": String(localized: "Bottom Half", bundle: .module)
+        case leftHalf: String(localized: "Left Half", bundle: .texts)
+        case rightHalf: String(localized: "Right Half", bundle: .texts)
+        case "topHalf": String(localized: "Top Half", bundle: .texts)
+        case "bottomHalf": String(localized: "Bottom Half", bundle: .texts)
         // Thirds.
-        case "leftThird": String(localized: "Left Third", bundle: .module)
-        case "centerThird": String(localized: "Center Third", bundle: .module)
-        case "rightThird": String(localized: "Right Third", bundle: .module)
+        case "leftThird": String(localized: "Left Third", bundle: .texts)
+        case "centerThird": String(localized: "Center Third", bundle: .texts)
+        case "rightThird": String(localized: "Right Third", bundle: .texts)
         // Two thirds.
-        case "leftTwoThirds": String(localized: "Left Two Thirds", bundle: .module)
-        case "rightTwoThirds": String(localized: "Right Two Thirds", bundle: .module)
+        case "leftTwoThirds": String(localized: "Left Two Thirds", bundle: .texts)
+        case "rightTwoThirds": String(localized: "Right Two Thirds", bundle: .texts)
         // Quarters.
-        case "topLeft": String(localized: "Top Left", bundle: .module)
-        case "topRight": String(localized: "Top Right", bundle: .module)
-        case "bottomLeft": String(localized: "Bottom Left", bundle: .module)
-        case "bottomRight": String(localized: "Bottom Right", bundle: .module)
+        case "topLeft": String(localized: "Top Left", bundle: .texts)
+        case "topRight": String(localized: "Top Right", bundle: .texts)
+        case "bottomLeft": String(localized: "Bottom Left", bundle: .texts)
+        case "bottomRight": String(localized: "Bottom Right", bundle: .texts)
         // An unnamed zone of the user's.
-        default: String(localized: "Zone", bundle: .module)
+        default: String(localized: "Zone", bundle: .texts)
         }
     }
 }

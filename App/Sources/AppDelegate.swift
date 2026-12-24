@@ -108,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Features start and stop when a switch changes on another Mac.
         settingsSync = SettingsSync(settings: settings, places: places) { await features.reconcile() }
         // A program of its own does the work.
-        updates = UpdateController(settings: settings)
+        updates = UpdateController(settings: settings, language: { Languages.current == "en" ? "" : Languages.current })
         // In the app's own folder.
         crashLogs = CrashLogs(settings: settings)
         // Refresh live states whenever Settings opens.

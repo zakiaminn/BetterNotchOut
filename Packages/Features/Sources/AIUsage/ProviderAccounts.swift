@@ -96,15 +96,15 @@ enum ProviderError: Error, Equatable {
         // By reason.
         return switch self {
         // The key.
-        case .rejected: String(localized: "\(name) didn't accept this key.", bundle: .module)
+        case .rejected: String(localized: "\(name) didn't accept this key.", bundle: .texts)
         // Later.
-        case .busy: String(localized: "\(name) is busy. It's asked again later.", bundle: .module)
+        case .busy: String(localized: "\(name) is busy. It's asked again later.", bundle: .texts)
         // Their side.
-        case .service(let code): String(localized: "\(name) answered with error \(code).", bundle: .module)
+        case .service(let code): String(localized: "\(name) answered with error \(code).", bundle: .texts)
         // Something else.
-        case .unreadable: String(localized: "\(name)'s answer couldn't be read.", bundle: .module)
+        case .unreadable: String(localized: "\(name)'s answer couldn't be read.", bundle: .texts)
         // No answer.
-        case .offline: String(localized: "\(name) couldn't be reached.", bundle: .module)
+        case .offline: String(localized: "\(name) couldn't be reached.", bundle: .texts)
         }
     }
 }

@@ -20,7 +20,7 @@ struct TranslationQuery: Equatable, Sendable {
         // Without spaces around it.
         var text = text.trimmingCharacters(in: .whitespaces)
         // The command's word, in English and in the user's language.
-        let words = ["translate", String(localized: "translate", bundle: .module).lowercased()]
+        let words = ["translate", String(localized: "translate", bundle: .texts).lowercased()]
         // Asked for by name.
         let asked = words.first { text.lowercased().hasPrefix($0 + " ") }
         // Without that word.

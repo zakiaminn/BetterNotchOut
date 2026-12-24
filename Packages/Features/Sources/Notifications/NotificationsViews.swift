@@ -158,7 +158,7 @@ struct NotificationActions: View {
         // Side by side.
         HStack(spacing: 6) {
             // Close comes first, like on the left of an alert.
-            Button(String(localized: "Close", bundle: .module)) {
+            Button(String(localized: "Close", bundle: .texts)) {
                 // Also out of Notification Center.
                 model.onClose(item)
                 // Done with it.
@@ -265,7 +265,7 @@ struct NotificationRow: View {
             // Only under the pointer, without moving anything.
             .opacity(isHovered ? 1 : 0)
             // For VoiceOver it's always there.
-            .accessibilityLabel(Text("Remove from the list", bundle: .module))
+            .accessibilityLabel(Text("Remove from the list", bundle: .texts))
         }
         // Follow the pointer.
         .onHover { isHovered = $0 }
@@ -286,18 +286,18 @@ struct NotificationsTabView: View {
             // Nothing yet.
             if model.items.isEmpty {
                 // Said plainly.
-                IslandNote(Text("New notifications show here. The list is kept until you quit.", bundle: .module))
+                IslandNote(Text("New notifications show here. The list is kept until you quit.", bundle: .texts))
             } else {
                 // How many, and a way to clear them.
                 HStack {
                     // The number.
-                    Text("\(model.items.count) notifications", bundle: .module)
+                    Text("\(model.items.count) notifications", bundle: .texts)
                         // Small and dim.
                         .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // The button goes right.
                     Spacer()
                     // This list only.
-                    Button(String(localized: "Clear list", bundle: .module)) { model.clear() }
+                    Button(String(localized: "Clear list", bundle: .texts)) { model.clear() }
                         // A capsule.
                         .buttonStyle(IslandPillButtonStyle())
                 }
@@ -336,11 +336,11 @@ struct NotificationsHomeView: View {
         // A column.
         VStack(alignment: .leading, spacing: 4) {
             // The name.
-            Text("Notifications", bundle: .module).font(theme.font(.caption).weight(.semibold))
+            Text("Notifications", bundle: .texts).font(theme.font(.caption).weight(.semibold))
             // Nothing yet.
             if model.items.isEmpty {
                 // Said plainly.
-                IslandNote(Text("Nothing new.", bundle: .module))
+                IslandNote(Text("Nothing new.", bundle: .texts))
             }
             // One line each, as many as fit.
             ForEach(model.items.prefix(span.rows * 3 - 1)) { item in

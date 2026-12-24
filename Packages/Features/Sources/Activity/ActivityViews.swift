@@ -76,7 +76,7 @@ struct ActivityRings: View {
         .accessibilityLabel(
             Text(
                 "Move \(Int(rings.move * 100)) percent, Type \(Int(rings.type * 100)) percent, Focus \(Int(rings.focus * 100)) percent",
-                bundle: .module))
+                bundle: .texts))
     }
 }
 
@@ -99,28 +99,28 @@ struct ActivityTabView: View {
             VStack(alignment: .leading, spacing: 5) {
                 // Move.
                 row(
-                    RingColors.move, String(localized: "Move", bundle: .module),
+                    RingColors.move, String(localized: "Move", bundle: .texts),
                     Self.meters(today.meters) + " / " + Self.meters(model.goals.meters))
                 // Type.
                 row(
-                    RingColors.type, String(localized: "Type", bundle: .module),
+                    RingColors.type, String(localized: "Type", bundle: .texts),
                     "\(today.keystrokes.formatted()) / \(model.goals.keystrokes.formatted())")
                 // Focus.
                 row(
-                    RingColors.focus, String(localized: "Focus", bundle: .module),
+                    RingColors.focus, String(localized: "Focus", bundle: .texts),
                     String(
-                        localized: "\(Int(today.focusMinutes)) / \(model.goals.focusMinutes) min", bundle: .module))
+                        localized: "\(Int(today.focusMinutes)) / \(model.goals.focusMinutes) min", bundle: .texts))
                 // Clicks and the energy estimate.
                 Text(
                     "\(today.clicks.formatted()) clicks · about \(Int(today.calories.rounded())) kcal",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                 // The level and its progress.
                 HStack(spacing: 8) {
                     // The level.
-                    Text("Level \(model.level)", bundle: .module).font(theme.font(.caption).weight(.semibold))
+                    Text("Level \(model.level)", bundle: .texts).font(theme.font(.caption).weight(.semibold))
                     // Progress to the next.
                     ProgressView(value: model.levelProgress)
                         // Thin.

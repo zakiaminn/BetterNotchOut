@@ -13,12 +13,12 @@ final class HomeFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Home", bundle: .module)
+        String(localized: "Home", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A grid of cards from your other features that you can drag and resize.", bundle: .module)
+        String(localized: "A grid of cards from your other features that you can drag and resize.", bundle: .texts)
     }
     /// Home is the island's first tab on a fresh install.
     static var isEnabledByDefault: Bool {
@@ -45,7 +45,7 @@ final class HomeFeature: Feature {
         // The tab, first in the bar; removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: "home", title: String(localized: "Home", bundle: .module), systemImage: "rectangle.3.group",
+                id: "home", title: String(localized: "Home", bundle: .texts), systemImage: "rectangle.3.group",
                 order: 0, preferredHeight: 210
             ) {
                 // The grid reads the registry and the saved layout.

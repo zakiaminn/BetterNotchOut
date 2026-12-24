@@ -11,12 +11,12 @@ final class LockButtonFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Lock Button", bundle: .module)
+        String(localized: "Lock Button", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Click to lock your Mac. Hold to turn the display off.", bundle: .module)
+        String(localized: "Click to lock your Mac. Hold to turn the display off.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -47,18 +47,18 @@ final class LockButtonFeature: Feature {
         // Click to lock, hold for the display.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "lock", title: String(localized: "Lock Screen", bundle: .module), systemImage: "lock",
+                id: "lock", title: String(localized: "Lock Screen", bundle: .texts), systemImage: "lock",
                 holdAction: { [weak self] _ in self?.sleepDisplay() }, action: { [weak self] _ in self?.lock() }))
         // The same from the palette and everywhere else commands go.
         context.addCommands { [weak self] in
             // Both.
             [
                 IslandCommand(
-                    id: "lockButton.lock", title: String(localized: "Lock Screen", bundle: .module),
+                    id: "lockButton.lock", title: String(localized: "Lock Screen", bundle: .texts),
                     systemImage: "lock", keywords: ["lock", "password", "away"]
                 ) { self?.lock() },
                 IslandCommand(
-                    id: "lockButton.sleepDisplay", title: String(localized: "Turn Display Off", bundle: .module),
+                    id: "lockButton.sleepDisplay", title: String(localized: "Turn Display Off", bundle: .texts),
                     systemImage: "display", keywords: ["sleep", "screen", "dark"]
                 ) { self?.sleepDisplay() },
             ]
@@ -82,7 +82,7 @@ final class LockButtonFeature: Feature {
             // Locked.
             if await screen.lock() { return }
             // A macOS that changed how it works.
-            self?.say(String(localized: "Couldn't lock the screen", bundle: .module))
+            self?.say(String(localized: "Couldn't lock the screen", bundle: .texts))
         }
     }
 
@@ -93,7 +93,7 @@ final class LockButtonFeature: Feature {
             // Dark.
             if await screen.sleepDisplay() { return }
             // Say so.
-            self?.say(String(localized: "Couldn't turn the display off", bundle: .module))
+            self?.say(String(localized: "Couldn't turn the display off", bundle: .texts))
         }
     }
 

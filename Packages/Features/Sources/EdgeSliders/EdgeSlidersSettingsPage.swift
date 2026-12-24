@@ -8,20 +8,20 @@ extension EdgeSlidersFeature {
         // The store.
         let settings = context.settings
         // The section.
-        let edges = String(localized: "Edges", bundle: .module)
+        let edges = String(localized: "Edges", bundle: .texts)
         // The choices for every edge.
         let choices = [
-            SettingChoice(EdgeAction.none.rawValue, String(localized: "Nothing", bundle: .module)),
-            SettingChoice(EdgeAction.volume.rawValue, String(localized: "Volume", bundle: .module)),
-            SettingChoice(EdgeAction.brightness.rawValue, String(localized: "Brightness", bundle: .module)),
-            SettingChoice(EdgeAction.backlight.rawValue, String(localized: "Backlight", bundle: .module)),
+            SettingChoice(EdgeAction.none.rawValue, String(localized: "Nothing", bundle: .texts)),
+            SettingChoice(EdgeAction.volume.rawValue, String(localized: "Volume", bundle: .texts)),
+            SettingChoice(EdgeAction.brightness.rawValue, String(localized: "Brightness", bundle: .texts)),
+            SettingChoice(EdgeAction.backlight.rawValue, String(localized: "Backlight", bundle: .texts)),
         ]
         // One row per edge.
         let rows: [(TrackpadEdge, String)] = [
-            (.left, String(localized: "Left edge", bundle: .module)),
-            (.right, String(localized: "Right edge", bundle: .module)),
-            (.top, String(localized: "Top edge", bundle: .module)),
-            (.bottom, String(localized: "Bottom edge", bundle: .module)),
+            (.left, String(localized: "Left edge", bundle: .texts)),
+            (.right, String(localized: "Right edge", bundle: .texts)),
+            (.top, String(localized: "Top edge", bundle: .texts)),
+            (.bottom, String(localized: "Bottom edge", bundle: .texts)),
         ]
         // The page.
         return SettingsPage(
@@ -42,7 +42,7 @@ extension EdgeSlidersFeature {
                                 ? String(
                                     localized:
                                         "Slide one finger up or down along the edge. Top and bottom edges slide left and right.",
-                                    bundle: .module)
+                                    bundle: .texts)
                                 : nil,
                             choices: choices)
                     }

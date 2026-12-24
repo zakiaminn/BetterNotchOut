@@ -28,7 +28,7 @@ struct YearCard: View {
                 // Whose period.
                 VStack(alignment: .leading, spacing: 2) {
                     // Small.
-                    Text("My time at the Mac", bundle: .module).font(.system(size: 17, weight: .medium))
+                    Text("My time at the Mac", bundle: .texts).font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                     // Large.
                     Text(verbatim: title).font(.system(size: 50, weight: .bold, design: .rounded))

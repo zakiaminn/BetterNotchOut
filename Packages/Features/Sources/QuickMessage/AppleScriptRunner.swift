@@ -37,10 +37,10 @@ package struct AppleScriptError: Error, Equatable, LocalizedError {
             String(
                 localized:
                     "BetterNotchOut isn't allowed to control Messages. Turn it on in System Settings → Privacy & Security → Automation.",
-                bundle: .module)
+                bundle: .texts)
         // Anything else: what AppleScript said.
         default:
-            String(localized: "Messages couldn't send it: \(message)", bundle: .module)
+            String(localized: "Messages couldn't send it: \(message)", bundle: .texts)
         }
     }
 }

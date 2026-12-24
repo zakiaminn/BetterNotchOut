@@ -15,12 +15,12 @@ final class ChargeLimitFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Charge Limit", bundle: .module)
+        String(localized: "Charge Limit", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Stop charging at a level you choose, so the battery lasts longer.", bundle: .module)
+        String(localized: "Stop charging at a level you choose, so the battery lasts longer.", bundle: .texts)
     }
     /// How long to wait for the next change, so a moving slider sends one command.
     static let settling: Duration = .milliseconds(600)
@@ -156,8 +156,8 @@ final class ChargeLimitFeature: Feature {
                 IslandCommand(
                     id: "chargeLimit.toggle",
                     title: wish == nil
-                        ? String(localized: "Limit Charging to \(percent)%", bundle: .module)
-                        : String(localized: "Stop Limiting Charging", bundle: .module),
+                        ? String(localized: "Limit Charging to \(percent)%", bundle: .texts)
+                        : String(localized: "Stop Limiting Charging", bundle: .texts),
                     systemImage: "battery.75percent", keywords: ["battery", "charge", "limit"]
                 ) { [weak self] in
                     // The other way round.
@@ -169,7 +169,7 @@ final class ChargeLimitFeature: Feature {
                 // Before a trip.
                 commands.append(
                     IslandCommand(
-                        id: "chargeLimit.full", title: String(localized: "Charge to 100% Once", bundle: .module),
+                        id: "chargeLimit.full", title: String(localized: "Charge to 100% Once", bundle: .texts),
                         systemImage: "battery.100percent.bolt", keywords: ["battery", "charge", "full", "top up"]
                     ) { [weak self] in self?.chargeFully() })
             }
@@ -239,7 +239,7 @@ final class ChargeLimitFeature: Feature {
                 self?.context.showPopup(
                     IslandPopup(
                         systemImage: "battery.100percent.bolt",
-                        title: String(localized: "Charging to 100% once", bundle: .module), duration: 3))
+                        title: String(localized: "Charging to 100% once", bundle: .texts), duration: 3))
             }
         }
     }

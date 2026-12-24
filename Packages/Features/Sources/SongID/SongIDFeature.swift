@@ -40,12 +40,12 @@ final class SongIDFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Song ID", bundle: .module)
+        String(localized: "Song ID", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Find out what's playing and keep a history of songs you looked up.", bundle: .module)
+        String(localized: "Find out what's playing and keep a history of songs you looked up.", bundle: .texts)
     }
     /// The recordable shortcut.
     static let identifyShortcut = FeatureShortcut(id, "identify")
@@ -129,7 +129,7 @@ final class SongIDFeature: Feature {
         // The header button.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "songID.identify", title: String(localized: "Identify Song", bundle: .module),
+                id: "songID.identify", title: String(localized: "Identify Song", bundle: .texts),
                 systemImage: "waveform.and.magnifyingglass", activeSystemImage: "waveform",
                 isActive: { [model] _ in model.isListening }
             ) { [weak self] _ in self?.identify() })
@@ -138,7 +138,7 @@ final class SongIDFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "songID", title: String(localized: "Songs", bundle: .module), systemImage: "music.note.list",
+                id: "songID", title: String(localized: "Songs", bundle: .texts), systemImage: "music.note.list",
                 preferredHeight: 170
             ) { [model, weak self] in
                 // History and bookmarks.
@@ -197,12 +197,12 @@ final class SongIDFeature: Feature {
         // Nothing set up.
         guard !shortcut.isEmpty || key != nil else {
             // Say what to do.
-            show("gearshape", String(localized: "Choose a Shortcut for Song ID in Settings", bundle: .module))
+            show("gearshape", String(localized: "Choose a Shortcut for Song ID in Settings", bundle: .texts))
             // Done.
             return
         }
         // Say it's listening.
-        show("waveform", String(localized: "Listening…", bundle: .module), duration: 20)
+        show("waveform", String(localized: "Listening…", bundle: .texts), duration: 20)
         // The answer.
         var match: SongMatch?
         // What went wrong, if nothing matched.
@@ -222,7 +222,7 @@ final class SongIDFeature: Feature {
                 // Note it.
                 context.logger.error("song id shortcut failed: \(String(describing: error))")
                 // Say so if nothing else works.
-                problem = String(localized: "The Shortcut didn't finish", bundle: .module)
+                problem = String(localized: "The Shortcut didn't finish", bundle: .texts)
             }
         }
         // Stopped meanwhile.
@@ -242,7 +242,7 @@ final class SongIDFeature: Feature {
                 // Note it.
                 context.logger.error("song id acoustid failed: \(String(describing: error))")
                 // Say so.
-                problem = String(localized: "AcoustID didn't answer", bundle: .module)
+                problem = String(localized: "AcoustID didn't answer", bundle: .texts)
             }
         }
         // Stopped meanwhile.
@@ -257,7 +257,7 @@ final class SongIDFeature: Feature {
             show("music.note", match.line, duration: 6)
         } else {
             // Not found.
-            show("questionmark.circle", problem ?? String(localized: "No match found", bundle: .module))
+            show("questionmark.circle", problem ?? String(localized: "No match found", bundle: .texts))
         }
     }
 
@@ -341,9 +341,9 @@ enum SongIDProblem: Error, Equatable {
         // By case.
         switch self {
         // Missing tool.
-        case .noFingerprinter: String(localized: "Install Chromaprint's fpcalc to use AcoustID", bundle: .module)
+        case .noFingerprinter: String(localized: "Install Chromaprint's fpcalc to use AcoustID", bundle: .texts)
         // Silence.
-        case .silence: String(localized: "Nothing was heard. Is System Audio Recording on?", bundle: .module)
+        case .silence: String(localized: "Nothing was heard. Is System Audio Recording on?", bundle: .texts)
         }
     }
 }

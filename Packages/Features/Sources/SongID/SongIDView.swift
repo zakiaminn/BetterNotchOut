@@ -32,8 +32,8 @@ struct SongIDView: View {
                     // Icon and words.
                     Label(
                         model.isListening
-                            ? String(localized: "Listening…", bundle: .module)
-                            : String(localized: "Identify", bundle: .module),
+                            ? String(localized: "Listening…", bundle: .texts)
+                            : String(localized: "Identify", bundle: .texts),
                         systemImage: "waveform.and.magnifyingglass")
                 }
                 // Island style.
@@ -47,12 +47,12 @@ struct SongIDView: View {
                 // History or bookmarks.
                 Picker(selection: $showsBookmarks) {
                     // History.
-                    Text("History", bundle: .module).tag(false)
+                    Text("History", bundle: .texts).tag(false)
                     // Bookmarks.
-                    Text("Bookmarks", bundle: .module).tag(true)
+                    Text("Bookmarks", bundle: .texts).tag(true)
                 } label: {
                     // Hidden label.
-                    Text("Show", bundle: .module)
+                    Text("Show", bundle: .texts)
                 }
                 // Segmented, unlabeled.
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
@@ -64,8 +64,8 @@ struct SongIDView: View {
                 // Explain.
                 Text(
                     showsBookmarks
-                        ? String(localized: "Star a song in the history to keep it here.", bundle: .module)
-                        : String(localized: "Songs you identify show up here. They stay on this Mac.", bundle: .module)
+                        ? String(localized: "Star a song in the history to keep it here.", bundle: .texts)
+                        : String(localized: "Songs you identify show up here. They stay on this Mac.", bundle: .texts)
                 )
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
@@ -124,7 +124,7 @@ struct SongIDView: View {
             .buttonStyle(.plain)
             // Named for VoiceOver.
             .accessibilityLabel(
-                starred ? Text("Remove bookmark", bundle: .module) : Text("Bookmark", bundle: .module))
+                starred ? Text("Remove bookmark", bundle: .texts) : Text("Bookmark", bundle: .texts))
         }
     }
 }

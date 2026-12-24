@@ -178,21 +178,21 @@ public struct NumberSliderRow: View {
     /// - Parameter value: The points.
     public static func points(_ value: Double) -> String {
         // Whole points.
-        String(localized: "\(Int(value.rounded())) pt", bundle: .module)
+        String(localized: "\(Int(value.rounded())) pt", bundle: .texts)
     }
 
     /// Formats a multiplier ("1.5×").
     /// - Parameter value: The multiplier.
     public static func multiplier(_ value: Double) -> String {
         // One decimal.
-        String(localized: "\(value.formatted(.number.precision(.fractionLength(1))))×", bundle: .module)
+        String(localized: "\(value.formatted(.number.precision(.fractionLength(1))))×", bundle: .texts)
     }
 
     /// Formats an angle ("90°").
     /// - Parameter value: The angle in degrees.
     public static func degrees(_ value: Double) -> String {
         // Whole degrees.
-        String(localized: "\(Int(value.rounded()))°", bundle: .module)
+        String(localized: "\(Int(value.rounded()))°", bundle: .texts)
     }
 }
 
@@ -271,12 +271,12 @@ public struct AppListRow: View {
             // Label and Add button.
             LabeledContent(title) {
                 // Choose apps from /Applications.
-                Button(String(localized: "Add App…", bundle: .module)) { addApps() }
+                Button(String(localized: "Add App…", bundle: .texts)) { addApps() }
             }
             // Nothing chosen.
             if ids.isEmpty {
                 // Say so.
-                Text("No apps yet.", bundle: .module)
+                Text("No apps yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -305,7 +305,7 @@ public struct AppListRow: View {
                     // No bezel.
                     .buttonStyle(.borderless)
                     // VoiceOver label.
-                    .accessibilityLabel(Text("Remove \(Self.name(for: id))", bundle: .module))
+                    .accessibilityLabel(Text("Remove \(Self.name(for: id))", bundle: .texts))
                 }
             }
         }
@@ -322,7 +322,7 @@ public struct AppListRow: View {
         // Start in /Applications.
         panel.directoryURL = URL(fileURLWithPath: "/Applications")
         // The button text.
-        panel.prompt = String(localized: "Add", bundle: .module)
+        panel.prompt = String(localized: "Add", bundle: .texts)
         // Cancelled: nothing to add.
         guard panel.runModal() == .OK else { return }
         // Their bundle IDs.
@@ -394,19 +394,19 @@ public struct DisplayListRow: View {
                         // The display's name.
                         Text(display.name)
                         // Whether it has a notch.
-                        Text(display.hasNotch ? "Has a notch" : "No notch", bundle: .module)
+                        Text(display.hasNotch ? "Has a notch" : "No notch", bundle: .texts)
                     }
                     // Its shape.
                     Picker(
-                        String(localized: "Shape", bundle: .module),
+                        String(localized: "Shape", bundle: .texts),
                         selection: settings.binding(AppearanceSettings.shape(forDisplay: display.id))
                     ) {
                         // Follow the hardware.
-                        Text("Automatic", bundle: .module).tag(IslandShapeChoice.automatic)
+                        Text("Automatic", bundle: .texts).tag(IslandShapeChoice.automatic)
                         // Always hug the top edge.
-                        Text("Hug the notch", bundle: .module).tag(IslandShapeChoice.notch)
+                        Text("Hug the notch", bundle: .texts).tag(IslandShapeChoice.notch)
                         // Always float.
-                        Text("Floating pill", bundle: .module).tag(IslandShapeChoice.pill)
+                        Text("Floating pill", bundle: .texts).tag(IslandShapeChoice.pill)
                     }
                     // A menu.
                     .pickerStyle(.menu)
@@ -443,7 +443,7 @@ public struct TabArrangementRow: View {
             // No features on.
             if ordered.isEmpty {
                 // Say how to get tabs.
-                Text("Turn on features to add their tabs.", bundle: .module)
+                Text("Turn on features to add their tabs.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -508,7 +508,7 @@ struct TabSettingsBlock: View {
                 // Only when possible.
                 .disabled(!canMoveUp)
                 // VoiceOver label.
-                .accessibilityLabel(Text("Move up", bundle: .module))
+                .accessibilityLabel(Text("Move up", bundle: .texts))
                 // Down.
                 Button {
                     // Move down.
@@ -520,31 +520,31 @@ struct TabSettingsBlock: View {
                 // Only when possible.
                 .disabled(!canMoveDown)
                 // VoiceOver label.
-                .accessibilityLabel(Text("Move down", bundle: .module))
+                .accessibilityLabel(Text("Move down", bundle: .texts))
             }
             // No bezels.
             .buttonStyle(.borderless)
             // In the bar or in All Tools.
             Toggle(
-                String(localized: "Favorite (in the tab bar)", bundle: .module),
+                String(localized: "Favorite (in the tab bar)", bundle: .texts),
                 isOn: Binding(get: { services.isFavorite(tab.id) }, set: { services.setFavorite(tab.id, $0) }))
             // In the menu bar instead of the island.
             Toggle(
-                String(localized: "In the menu bar", bundle: .module),
+                String(localized: "In the menu bar", bundle: .texts),
                 isOn: Binding(
                     get: { settings[TabSettings.menuBar].contains(tab.id) },
                     set: { services.setInMenuBar(tab.id, $0) }))
             // Its own shortcut.
-            LabeledContent(String(localized: "Shortcut", bundle: .module)) {
+            LabeledContent(String(localized: "Shortcut", bundle: .texts)) {
                 // KeyboardShortcuts stores the choice itself.
                 KeyboardShortcuts.Recorder(for: .tab(tab.id))
             }
             // Its own size, when one was dragged out.
             if hasCustomSize {
                 // Size and reset.
-                LabeledContent(String(localized: "Size", bundle: .module)) {
+                LabeledContent(String(localized: "Size", bundle: .texts)) {
                     // Reset to the panel size.
-                    Button(String(localized: "Use Panel Size", bundle: .module)) {
+                    Button(String(localized: "Use Panel Size", bundle: .texts)) {
                         // Clear the width.
                         settings[TabSettings.width(forTab: tab.id)] = 0
                         // Clear the height.
@@ -629,7 +629,7 @@ public struct HeaderButtonListRow: View {
                             // Not for the first.
                             .disabled(index == 0)
                             // VoiceOver label.
-                            .accessibilityLabel(Text("Move up", bundle: .module))
+                            .accessibilityLabel(Text("Move up", bundle: .texts))
                             // Down.
                             Button {
                                 // Swap with the one after.
@@ -645,7 +645,7 @@ public struct HeaderButtonListRow: View {
                             // Not for the last.
                             .disabled(index == chosen.count - 1)
                             // VoiceOver label.
-                            .accessibilityLabel(Text("Move down", bundle: .module))
+                            .accessibilityLabel(Text("Move down", bundle: .texts))
                         }
                     }
                     // Room for both arrows, empty or not.
@@ -679,9 +679,9 @@ public struct MinimalTabsRow: View {
         // Stacked.
         VStack(alignment: .leading, spacing: 4) {
             // The heading.
-            Text("Tabs in the minimal layout", bundle: .module)
+            Text("Tabs in the minimal layout", bundle: .texts)
             // What empty means.
-            Text("With none chosen, every favorite shows.", bundle: .module)
+            Text("With none chosen, every favorite shows.", bundle: .texts)
                 // Small.
                 .font(.caption)
                 // Dimmed.
@@ -724,17 +724,17 @@ public struct DefaultTabRow: View {
     public var body: some View {
         // The picker.
         Picker(
-            String(localized: "Open on", bundle: .module), selection: services.settings.binding(TabSettings.defaultTab)
+            String(localized: "Open on", bundle: .texts), selection: services.settings.binding(TabSettings.defaultTab)
         ) {
             // Empty means the last one used.
-            Text("Last used tab", bundle: .module).tag("")
+            Text("Last used tab", bundle: .texts).tag("")
             // Every tab.
             ForEach(services.tabs.tabs) { tab in
                 // Tagged with its ID.
                 Text(tab.title).tag(tab.id)
             }
             // The grid.
-            Text("All Tools", bundle: .module).tag(TabArrangement.allToolsID)
+            Text("All Tools", bundle: .texts).tag(TabArrangement.allToolsID)
         }
         // A menu.
         .pickerStyle(.menu)
@@ -756,18 +756,18 @@ public struct PanelPresetsRow: View {
     /// Two buttons.
     public var body: some View {
         // Label and buttons.
-        LabeledContent(String(localized: "Presets", bundle: .module)) {
+        LabeledContent(String(localized: "Presets", bundle: .texts)) {
             // Side by side.
             HStack {
                 // Smaller.
-                Button(String(localized: "Compact", bundle: .module)) {
+                Button(String(localized: "Compact", bundle: .texts)) {
                     // Narrower.
                     settings[AppearanceSettings.panelWidth] = 480
                     // Shorter.
                     settings[AppearanceSettings.panelHeight] = 140
                 }
                 // The defaults.
-                Button(String(localized: "Default", bundle: .module)) {
+                Button(String(localized: "Default", bundle: .texts)) {
                     // Back to the default width.
                     settings.reset(AppearanceSettings.panelWidth)
                     // Back to the default height.

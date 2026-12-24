@@ -79,12 +79,12 @@ final class MessageReplyFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Message Replies", bundle: .module)
+        String(localized: "Message Replies", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Read and answer new messages on the island.", bundle: .module)
+        String(localized: "Read and answer new messages on the island.", bundle: .texts)
     }
     /// Messages.
     static let messagesApp = "com.apple.MobileSMS"
@@ -338,13 +338,13 @@ final class MessageReplyFeature: Feature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let messages = String(localized: "Messages", bundle: .module)
+        let messages = String(localized: "Messages", bundle: .texts)
         // The rows' names.
-        let seconds = String(localized: "Show for", bundle: .module)
+        let seconds = String(localized: "Show for", bundle: .texts)
         // The banner.
-        let banner = String(localized: "Hide the macOS banner", bundle: .module)
+        let banner = String(localized: "Hide the macOS banner", bundle: .texts)
         // Focus.
-        let focus = String(localized: "Show messages while a Focus is on", bundle: .module)
+        let focus = String(localized: "Show messages while a Focus is on", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "message",
@@ -365,7 +365,7 @@ final class MessageReplyFeature: Feature {
                         settings: settings, key: MessageReplySettings.hidesBanner, title: banner,
                         detail: String(
                             localized: "Needs Accessibility. Notification Center still lists the message.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Focus.
                 SettingsRow(id: "duringFocus", title: focus, section: messages, keywords: ["focus", "quiet"]) {
@@ -375,6 +375,6 @@ final class MessageReplyFeature: Feature {
             ]
                 + context.permissionRows(
                     [.fullDiskAccess, .accessibility, .contacts],
-                    section: String(localized: "Permission", bundle: .module)))
+                    section: String(localized: "Permission", bundle: .texts)))
     }
 }

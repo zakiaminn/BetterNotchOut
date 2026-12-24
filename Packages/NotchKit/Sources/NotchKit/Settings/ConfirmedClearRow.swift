@@ -35,8 +35,8 @@ public struct ConfirmedClearRow: View {
             // The button.
             Button(
                 confirming
-                    ? String(localized: "Click again to clear", bundle: .module)
-                    : String(localized: "Clear…", bundle: .module), role: .destructive
+                    ? String(localized: "Click again to clear", bundle: .texts)
+                    : String(localized: "Clear…", bundle: .texts), role: .destructive
             ) {
                 // Second click clears.
                 if confirming {
@@ -55,9 +55,9 @@ public struct ConfirmedClearRow: View {
             .disabled(!isAvailable())
         } label: {
             // The heading.
-            Text("Clear history", bundle: .module)
+            Text("Clear history", bundle: .texts)
             // What's kept, or that it's gone.
-            Text(cleared ? String(localized: "Cleared.", bundle: .module) : detail)
+            Text(cleared ? String(localized: "Cleared.", bundle: .texts) : detail)
         }
     }
 }

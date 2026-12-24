@@ -21,22 +21,22 @@ extension QuickMessageFeature {
                 context.enabledRow(),
                 // The starting service.
                 SettingsRow(
-                    id: "service", title: String(localized: "Send as", bundle: .module),
+                    id: "service", title: String(localized: "Send as", bundle: .texts),
                     keywords: ["imessage", "sms", "text", "service", "messages"]
                 ) {
                     // Two side-by-side choices.
                     ChoicePickerRow(
                         settings: settings, key: QuickMessageSettings.service,
-                        title: String(localized: "Send as", bundle: .module),
+                        title: String(localized: "Send as", bundle: .texts),
                         detail: String(
                             localized:
                                 "Messages are sent through the Messages app after you confirm. The first send asks you to let BetterNotchOut control Messages. Text messages need iPhone Text Message Forwarding.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [
                             // iMessage.
-                            SettingChoice(.iMessage, String(localized: "iMessage", bundle: .module)),
+                            SettingChoice(.iMessage, String(localized: "iMessage", bundle: .texts)),
                             // SMS.
-                            SettingChoice(.sms, String(localized: "SMS", bundle: .module)),
+                            SettingChoice(.sms, String(localized: "SMS", bundle: .texts)),
                         ], segmented: true)
                 },
             ])

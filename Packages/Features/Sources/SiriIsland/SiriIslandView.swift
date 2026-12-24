@@ -29,7 +29,7 @@ struct SiriMark: View {
             // Colorful.
             .foregroundStyle(SiriSymbol.colors)
             // Spoken.
-            .accessibilityLabel(Text("Siri is on screen", bundle: .module))
+            .accessibilityLabel(Text("Siri is on screen", bundle: .texts))
     }
 }
 

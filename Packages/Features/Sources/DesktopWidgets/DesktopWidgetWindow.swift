@@ -232,13 +232,13 @@ struct DesktopWidgetView: View {
         // The photo.
         case .photo: photo(size)
         // Everything else needs its feature.
-        case _ where !data.isOffered: note(Text("Turn on \(sourceName) in Settings", bundle: .module))
+        case _ where !data.isOffered: note(Text("Turn on \(sourceName) in Settings", bundle: .texts))
         // The cities.
         case .worldClock:
             // None chosen.
             if data.clocks.isEmpty {
                 // Said.
-                note(Text("Add cities to the World Clock", bundle: .module))
+                note(Text("Add cities to the World Clock", bundle: .texts))
             } else {
                 // The times.
                 WorldClockWidgetView(clocks: data.clocks, size: size)
@@ -251,7 +251,7 @@ struct DesktopWidgetView: View {
                 MusicWidgetView(music: music, size: size, showsLyrics: settings[DesktopWidgetsSettings.lyrics])
             } else {
                 // Silence.
-                note(Text("Nothing is playing", bundle: .module))
+                note(Text("Nothing is playing", bundle: .texts))
             }
         // The weather.
         case .weather:
@@ -261,7 +261,7 @@ struct DesktopWidgetView: View {
                 WeatherWidgetView(weather: weather, size: size)
             } else {
                 // Not yet.
-                note(Text("No weather yet", bundle: .module))
+                note(Text("No weather yet", bundle: .texts))
             }
         // The sun.
         case .sun:
@@ -271,7 +271,7 @@ struct DesktopWidgetView: View {
                 SunWidgetView(weather: weather, size: size)
             } else {
                 // Not yet.
-                note(Text("No weather yet", bundle: .module))
+                note(Text("No weather yet", bundle: .texts))
             }
         // The batteries.
         case .batteries:
@@ -281,7 +281,7 @@ struct DesktopWidgetView: View {
                 BatteriesWidgetView(battery: data.battery, devices: data.devices, size: size)
             } else {
                 // A desktop Mac without devices.
-                note(Text("No batteries", bundle: .module))
+                note(Text("No batteries", bundle: .texts))
             }
         // The meters.
         case .system:
@@ -291,7 +291,7 @@ struct DesktopWidgetView: View {
                 SystemWidgetView(system: system, size: size)
             } else {
                 // In a moment.
-                note(Text("Measuring…", bundle: .module))
+                note(Text("Measuring…", bundle: .texts))
             }
         }
     }
@@ -323,10 +323,10 @@ struct DesktopWidgetView: View {
                 // Gone, or never chosen.
                 note(
                     model.photoIsMissing
-                        ? Text("That photo isn't there any more", bundle: .module)
-                        : Text("A photo, or a folder of them", bundle: .module))
+                        ? Text("That photo isn't there any more", bundle: .texts)
+                        : Text("A photo, or a folder of them", bundle: .texts))
                 // Choose.
-                Button(String(localized: "Choose…", bundle: .module)) { actions?.choosePhoto(for: model.widget.id) }
+                Button(String(localized: "Choose…", bundle: .texts)) { actions?.choosePhoto(for: model.widget.id) }
             }
         }
     }
@@ -350,7 +350,7 @@ struct DesktopWidgetView: View {
     @ViewBuilder private var menu: some View {
         // The size.
         Picker(
-            String(localized: "Size", bundle: .module),
+            String(localized: "Size", bundle: .texts),
             selection: Binding(
                 get: { model.widget.size }, set: { actions?.resize(model.widget.id, to: $0) })
         ) {
@@ -363,23 +363,23 @@ struct DesktopWidgetView: View {
         // For photos only.
         if model.widget.kind == .photo {
             // Another one.
-            Button(String(localized: "Choose Photo or Folder…", bundle: .module)) {
+            Button(String(localized: "Choose Photo or Folder…", bundle: .texts)) {
                 // In a panel.
                 actions?.choosePhoto(for: model.widget.id)
             }
             // The next one of a folder.
-            Button(String(localized: "Next Photo", bundle: .module)) { model.nextPhoto() }
+            Button(String(localized: "Next Photo", bundle: .texts)) { model.nextPhoto() }
         }
         // Apart.
         Divider()
         // For all widgets.
         Toggle(
-            String(localized: "Lock All Positions", bundle: .module),
+            String(localized: "Lock All Positions", bundle: .texts),
             isOn: Binding(
                 get: { settings[DesktopWidgetsSettings.isLocked] },
                 set: { settings[DesktopWidgetsSettings.isLocked] = $0 }))
         // Away.
-        Button(String(localized: "Remove Widget", bundle: .module), role: .destructive) {
+        Button(String(localized: "Remove Widget", bundle: .texts), role: .destructive) {
             // Only this one.
             actions?.remove(model.widget.id)
         }

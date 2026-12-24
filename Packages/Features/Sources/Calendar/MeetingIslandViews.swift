@@ -72,7 +72,7 @@ struct MeetingLeadingWing: View {
         // One element for VoiceOver.
         .accessibilityElement(children: .ignore)
         // What's coming.
-        .accessibilityLabel(Text("Next: \(event.title)", bundle: .module))
+        .accessibilityLabel(Text("Next: \(event.title)", bundle: .texts))
     }
 }
 
@@ -209,7 +209,7 @@ struct MeetingExpandedView: View {
                 // Plain.
                 .buttonStyle(.plain)
                 // Explained.
-                .help(Text("Dismiss", bundle: .module))
+                .help(Text("Dismiss", bundle: .texts))
             }
             // Room inside the island.
             .padding(.horizontal, 14)

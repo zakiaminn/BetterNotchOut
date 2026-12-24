@@ -17,12 +17,12 @@ final class ToDoFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "To-Do", bundle: .module)
+        String(localized: "To-Do", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A checklist on the notch that clears ticked items by itself.", bundle: .module)
+        String(localized: "A checklist on the notch that clears ticked items by itself.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -60,7 +60,7 @@ final class ToDoFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "To-Do", bundle: .module), systemImage: "checklist",
+                id: Self.tabID, title: String(localized: "To-Do", bundle: .texts), systemImage: "checklist",
                 order: 40, preferredHeight: 190
             ) {
                 // The full list.
@@ -69,7 +69,7 @@ final class ToDoFeature: Feature {
         // The Home card, on Home by default once the feature is on.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "To-Do", bundle: .module), systemImage: "checklist",
+                id: Self.cardID, title: String(localized: "To-Do", bundle: .texts), systemImage: "checklist",
                 order: 40, showsByDefault: true, defaultSpan: .large, minimumSpan: .small,
                 maximumSpan: HomeCardSpan(columns: 4, rows: 4)
             ) { span in

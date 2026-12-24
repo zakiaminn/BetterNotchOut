@@ -36,14 +36,14 @@ final class WindowSnappingFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Window Snapping", bundle: .module)
+        String(localized: "Window Snapping", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Drag a window to the notch, or press a shortcut, to snap it to a part of the screen.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The tab's ID.
@@ -113,7 +113,7 @@ final class WindowSnappingFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Windows", bundle: .module),
+                id: Self.tabID, title: String(localized: "Windows", bundle: .texts),
                 systemImage: "rectangle.split.2x1", order: 64, preferredHeight: 168
             ) { [model] in WindowSnappingTabView(model: model) })
         // Keyboard snapping.
@@ -193,7 +193,7 @@ final class WindowSnappingFeature: Feature {
             // Say what's missing.
             context.showPopup(
                 IslandPopup(
-                    systemImage: "lock.fill", title: String(localized: "Snapping needs Accessibility", bundle: .module))
+                    systemImage: "lock.fill", title: String(localized: "Snapping needs Accessibility", bundle: .texts))
             )
             // Not snapped.
             return
@@ -229,11 +229,11 @@ final class WindowSnappingFeature: Feature {
         let title =
             switch problem {
             // Nothing there.
-            case .noWindow: String(localized: "No window to snap", bundle: .module)
+            case .noWindow: String(localized: "No window to snap", bundle: .texts)
             // Can't move.
-            case .fullScreen: String(localized: "Full-screen windows can't be snapped", bundle: .module)
+            case .fullScreen: String(localized: "Full-screen windows can't be snapped", bundle: .texts)
             // Refused.
-            case .refused: String(localized: "The app didn't let the window move", bundle: .module)
+            case .refused: String(localized: "The app didn't let the window move", bundle: .texts)
             }
         // A short popup.
         context.showPopup(IslandPopup(systemImage: "macwindow", title: title, group: "windowSnapping"))
@@ -246,7 +246,7 @@ final class WindowSnappingFeature: Feature {
             // Named like its tile.
             IslandCommand(
                 id: "windowSnapping.\(zone.id)",
-                title: String(localized: "Snap Window: \(SnapZones.title(of: zone))", bundle: .module),
+                title: String(localized: "Snap Window: \(SnapZones.title(of: zone))", bundle: .texts),
                 systemImage: "rectangle.split.2x1", keywords: ["tile", "move", "resize", "window"]
             ) { [weak self] in self?.snapFront(to: zone, closesIsland: false) }
         }

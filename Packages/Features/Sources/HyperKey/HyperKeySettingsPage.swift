@@ -10,15 +10,15 @@ extension HyperKeyFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // What it does.
-        let key = String(localized: "Caps Lock", bundle: .module)
+        let key = String(localized: "Caps Lock", bundle: .texts)
         // Row titles.
-        let status = String(localized: "Status", bundle: .module)
+        let status = String(localized: "Status", bundle: .texts)
         // Tapped.
-        let escape = String(localized: "Tap alone for Escape", bundle: .module)
+        let escape = String(localized: "Tap alone for Escape", bundle: .texts)
         // Which modifiers.
-        let shift = String(localized: "Include ⇧", bundle: .module)
+        let shift = String(localized: "Include ⇧", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "capslock",
@@ -41,7 +41,7 @@ extension HyperKeyFeature {
                         settings: settings, key: HyperKeySettings.includesShift, title: shift,
                         detail: String(
                             localized: "Off, holding Caps Lock is ⌃⌥⌘, and adding ⇧ gives a second set of shortcuts.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }
@@ -57,17 +57,17 @@ struct HyperKeyStatusRow: View {
         // By state.
         switch HyperKeyStatus.shared.state {
         // Nothing changed.
-        case .off: String(localized: "Off. Caps Lock works as usual.", bundle: .module)
+        case .off: String(localized: "Off. Caps Lock works as usual.", bundle: .texts)
         // A moment.
-        case .starting: String(localized: "Starting…", bundle: .module)
+        case .starting: String(localized: "Starting…", bundle: .texts)
         // Working.
         case .on:
             String(
-                localized: "On. Caps Lock goes back to normal when you turn this off or quit the app.", bundle: .module)
+                localized: "On. Caps Lock goes back to normal when you turn this off or quit the app.", bundle: .texts)
         // Not allowed.
         case .refused:
             String(
-                localized: "macOS didn't allow Caps Lock to be remapped, so it still works as usual.", bundle: .module)
+                localized: "macOS didn't allow Caps Lock to be remapped, so it still works as usual.", bundle: .texts)
         }
     }
 

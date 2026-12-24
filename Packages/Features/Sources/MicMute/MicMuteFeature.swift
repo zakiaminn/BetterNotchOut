@@ -30,12 +30,12 @@ final class MicMuteFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Mic Mute", bundle: .module)
+        String(localized: "Mic Mute", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Mute every microphone with a shortcut or a button on the notch.", bundle: .module)
+        String(localized: "Mute every microphone with a shortcut or a button on the notch.", bundle: .texts)
     }
     /// The recordable shortcut.
     static let toggleShortcut = FeatureShortcut(id, "toggleMute")
@@ -88,7 +88,7 @@ final class MicMuteFeature: Feature {
         // The header button.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "micMute.toggle", title: String(localized: "Mute Microphone", bundle: .module), systemImage: "mic",
+                id: "micMute.toggle", title: String(localized: "Mute Microphone", bundle: .texts), systemImage: "mic",
                 activeSystemImage: "mic.slash.fill", isActive: { [model] _ in model.isMuted }
             ) { [weak self] _ in self?.toggle() })
         // The shortcut.
@@ -132,8 +132,8 @@ final class MicMuteFeature: Feature {
             IslandPopup(
                 systemImage: model.isMuted ? "mic.slash.fill" : "mic.fill",
                 title: model.isMuted
-                    ? String(localized: "Microphone muted", bundle: .module)
-                    : String(localized: "Microphone on", bundle: .module)))
+                    ? String(localized: "Microphone muted", bundle: .texts)
+                    : String(localized: "Microphone on", bundle: .texts)))
     }
 
     /// A device came or went: mute new inputs if wanted, and follow them.
@@ -199,7 +199,7 @@ final class MicMuteFeature: Feature {
             statusToken = context.showStatus(
                 IslandStatusItem(
                     id: Self.statusID, systemImage: "mic.slash.fill", tint: Self.red,
-                    accessibilityLabel: String(localized: "Microphone muted", bundle: .module)))
+                    accessibilityLabel: String(localized: "Microphone muted", bundle: .texts)))
         }
     }
 }

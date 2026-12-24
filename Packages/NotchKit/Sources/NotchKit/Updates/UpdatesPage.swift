@@ -11,7 +11,7 @@ extension CoreSettingsPages {
         var rows = [
             // Now.
             SettingsRow(
-                id: "checkNow", title: String(localized: "Check for updates", bundle: .module),
+                id: "checkNow", title: String(localized: "Check for updates", bundle: .texts),
                 keywords: ["update", "upgrade", "new version", "sparkle", "download"]
             ) { CheckNowRow(updates: updates) }
         ]
@@ -21,49 +21,49 @@ extension CoreSettingsPages {
             rows += [
                 // Once a day.
                 SettingsRow(
-                    id: "checksDaily", title: String(localized: "Look for updates every day", bundle: .module),
+                    id: "checksDaily", title: String(localized: "Look for updates every day", bundle: .texts),
                     keywords: ["automatic", "daily", "background"]
                 ) {
                     // Says what it means for privacy.
                     SettingToggleRow(
                         settings: settings, key: UpdateSettings.checksDaily,
-                        title: String(localized: "Look for updates every day", bundle: .module),
+                        title: String(localized: "Look for updates every day", bundle: .texts),
                         detail: String(
                             localized: "Reads a list of versions from GitHub. Nothing about you or your Mac is sent.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Without asking.
                 SettingsRow(
-                    id: "installsByItself", title: String(localized: "Install updates by itself", bundle: .module),
+                    id: "installsByItself", title: String(localized: "Install updates by itself", bundle: .texts),
                     keywords: ["automatic", "silent", "quit"]
                 ) {
                     // Only with the daily look.
                     SettingToggleRow(
                         settings: settings, key: UpdateSettings.installsByItself,
-                        title: String(localized: "Install updates by itself", bundle: .module),
+                        title: String(localized: "Install updates by itself", bundle: .texts),
                         detail: String(
                             localized: "Loads an update in the background and installs it when BetterNotchOut quits.",
-                            bundle: .module)
+                            bundle: .texts)
                     )
                     // Nothing to install otherwise.
                     .disabled(!settings[UpdateSettings.checksDaily])
                 },
                 // Betas.
                 SettingsRow(
-                    id: "includesBetas", title: String(localized: "Offer beta versions", bundle: .module),
+                    id: "includesBetas", title: String(localized: "Offer beta versions", bundle: .texts),
                     keywords: ["beta", "preview", "test", "channel"]
                 ) {
                     // Says what that means.
                     SettingToggleRow(
                         settings: settings, key: UpdateSettings.includesBetas,
-                        title: String(localized: "Offer beta versions", bundle: .module),
-                        detail: String(localized: "New things earlier, with more bugs.", bundle: .module))
+                        title: String(localized: "Offer beta versions", bundle: .texts),
+                        detail: String(localized: "New things earlier, with more bugs.", bundle: .texts))
                 },
             ]
         }
         // Build the page.
         return SettingsPage(
-            id: CorePageID.updates, title: String(localized: "Updates", bundle: .module),
+            id: CorePageID.updates, title: String(localized: "Updates", bundle: .texts),
             systemImage: "arrow.down.circle", order: 55, rows: rows)
     }
 }
@@ -83,15 +83,15 @@ private struct CheckNowRow: View {
                 Button {
                     updates.checkNow()
                 } label: {
-                    Text("Check Now", bundle: .module)
+                    Text("Check Now", bundle: .texts)
                 }
             } else if let url = URL(string: "https://github.com/zakiaminn/BetterNotchOut/releases") {
                 // By hand.
-                Link(destination: url) { Text("Releases on GitHub", bundle: .module) }
+                Link(destination: url) { Text("Releases on GitHub", bundle: .texts) }
             }
         } label: {
             // What runs now.
-            Text("BetterNotchOut \(AppVersion.short)", bundle: .module)
+            Text("BetterNotchOut \(AppVersion.short)", bundle: .texts)
             // When it last looked, or why it can't.
             Text(detail)
         }
@@ -105,15 +105,15 @@ private struct CheckNowRow: View {
         guard updates.isSetUp else {
             // Says what to do.
             return String(
-                localized: "Updates aren't set up in this build. New versions are on GitHub.", bundle: .module)
+                localized: "Updates aren't set up in this build. New versions are on GitHub.", bundle: .texts)
         }
         // Never looked.
         guard let date = updates.lastCheck else {
             // Said.
-            return String(localized: "Not checked yet.", bundle: .module)
+            return String(localized: "Not checked yet.", bundle: .texts)
         }
         // The day and time.
         return String(
-            localized: "Last checked \(date.formatted(date: .abbreviated, time: .shortened)).", bundle: .module)
+            localized: "Last checked \(date.formatted(date: .abbreviated, time: .shortened)).", bundle: .texts)
     }
 }

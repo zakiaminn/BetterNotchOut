@@ -17,7 +17,7 @@ struct SpacesTabView: View {
             // Not readable on this macOS.
             if !model.isAvailable {
                 // Say so.
-                note(Text("Desktops can't be read on this version of macOS.", bundle: .module))
+                note(Text("Desktops can't be read on this version of macOS.", bundle: .texts))
             } else {
                 // Each display.
                 ForEach(displays, id: \.self) { display in
@@ -38,7 +38,7 @@ struct SpacesTabView: View {
                 // Clicking does nothing yet.
                 if !model.canSwitch {
                     // Say why.
-                    note(Text("Allow Accessibility in Settings → Permissions to switch from here.", bundle: .module))
+                    note(Text("Allow Accessibility in Settings → Permissions to switch from here.", bundle: .texts))
                 }
             }
         }
@@ -133,7 +133,7 @@ struct DesktopTile: View {
         // Also without a pointer.
         .contextMenu {
             // The same as the pencil.
-            if entry.number != nil { Button(String(localized: "Rename…", bundle: .module)) { startEditing() } }
+            if entry.number != nil { Button(String(localized: "Rename…", bundle: .texts)) { startEditing() } }
         }
         // One thing for VoiceOver.
         .accessibilityElement(children: .combine)
@@ -177,13 +177,13 @@ struct DesktopTile: View {
         // No button chrome.
         .buttonStyle(.plain)
         // What it does.
-        .accessibilityLabel(Text("Rename \(entry.title)", bundle: .module))
+        .accessibilityLabel(Text("Rename \(entry.title)", bundle: .texts))
     }
 
     /// The name field.
     private var field: some View {
         // The number stays as the hint.
-        TextField(text: $draft, prompt: Text("Name", bundle: .module)) { Text("Name", bundle: .module) }
+        TextField(text: $draft, prompt: Text("Name", bundle: .texts)) { Text("Name", bundle: .texts) }
             // No box; the tile is the box.
             .textFieldStyle(.plain)
             // Like the name.

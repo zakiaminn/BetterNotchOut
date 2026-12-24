@@ -17,13 +17,13 @@ extension AppMixerFeature {
                 context.enabledRow(),
                 // How it works.
                 SettingsRow(
-                    id: "about", title: String(localized: "How the mixer works", bundle: .module),
+                    id: "about", title: String(localized: "How the mixer works", bundle: .texts),
                     keywords: ["volume", "eq", "equalizer", "per app", "output", "system audio recording"]
                 ) {
                     // The explanation.
                     Text(
                         "Open the Mixer tab to change an app's volume, bass, mid and treble (±12 dB) or send it to other speakers. Only apps you change are touched, and every change is undone when you turn the mixer off or quit. Needs macOS 14.4 and System Audio Recording.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Small.
                     .font(.caption)

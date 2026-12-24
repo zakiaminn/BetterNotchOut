@@ -11,25 +11,25 @@ extension FaceUnlockFeature {
         // The way onto the lock screen.
         let screenLock = context.island.screenLock
         // The page's sections.
-        let setup = String(localized: "Your face", bundle: .module)
+        let setup = String(localized: "Your face", bundle: .texts)
         // How it looks.
-        let looking = String(localized: "Recognizing you", bundle: .module)
+        let looking = String(localized: "Recognizing you", bundle: .texts)
         // Everything else off.
-        let only = String(localized: "Saving power", bundle: .module)
+        let only = String(localized: "Saving power", bundle: .texts)
         // The rows' titles.
-        let strictness = String(localized: "Strictness", bundle: .module)
+        let strictness = String(localized: "Strictness", bundle: .texts)
         // Which one.
-        let camera = String(localized: "Camera", bundle: .module)
+        let camera = String(localized: "Camera", bundle: .texts)
         // When the display wakes.
-        let wake = String(localized: "Look when the display wakes up", bundle: .module)
+        let wake = String(localized: "Look when the display wakes up", bundle: .texts)
         // After a key.
-        let key = String(localized: "Look after a single key press", bundle: .module)
+        let key = String(localized: "Look after a single key press", bundle: .texts)
         // How often.
-        let days = String(localized: "Ask for Touch ID", bundle: .module)
+        let days = String(localized: "Ask for Touch ID", bundle: .texts)
         // In the dark.
-        let light = String(localized: "Light up my face in the dark", bundle: .module)
+        let light = String(localized: "Light up my face in the dark", bundle: .texts)
         // Nothing else.
-        let onlyThis = String(localized: "Face Unlock only", bundle: .module)
+        let onlyThis = String(localized: "Face Unlock only", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "person.fill.viewfinder",
@@ -44,7 +44,7 @@ extension FaceUnlockFeature {
                         // The same as at setup.
                         Text(
                             "A convenience, not security. Your Mac's camera can't see depth, so a good photo or video of you might pass, and a close relative might too. macOS still asks for your password after a restart.",
-                            bundle: .module)
+                            bundle: .texts)
                     } icon: {
                         // A warning.
                         Image(systemName: "exclamationmark.shield").foregroundStyle(.orange)
@@ -68,14 +68,14 @@ extension FaceUnlockFeature {
                         detail: String(
                             localized:
                                 "And after each start of BetterNotchOut. Without it, Face Unlock doesn't unlock anything.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: AuthorizationWindow.choices.map { days in
                             // One day, or several.
                             SettingChoice(
                                 days,
                                 days == 1
-                                    ? String(localized: "Every day", bundle: .module)
-                                    : String(localized: "Every \(days) days", bundle: .module))
+                                    ? String(localized: "Every day", bundle: .texts)
+                                    : String(localized: "Every \(days) days", bundle: .texts))
                         })
                 },
             ]
@@ -107,7 +107,7 @@ extension FaceUnlockFeature {
                             detail: String(
                                 localized:
                                     "Press Space or Shift once on the lock screen. If you go on typing, Face Unlock stays out of the way.",
-                                bundle: .module))
+                                bundle: .texts))
                     },
                     // In the dark.
                     SettingsRow(id: "light", title: light, section: looking, keywords: ["dark", "screen"]) {
@@ -116,7 +116,7 @@ extension FaceUnlockFeature {
                             settings: settings, key: FaceUnlockSettings.screenLight, title: light,
                             detail: String(
                                 localized: "The edges of the screen turn bright while the camera looks.",
-                                bundle: .module))
+                                bundle: .texts))
                     },
                     // Everything else off.
                     SettingsRow(id: "only", title: onlyThis, section: only, keywords: ["battery", "power"]) {
@@ -147,18 +147,18 @@ private struct FaceUnlockSetupRow: View {
                     // Everything.
                     case .notSetUp, .needsSetup:
                         // The whole setup, where it's possible.
-                        Button(String(localized: "Set Up…", bundle: .module)) { feature.openSetup(.everything) }
+                        Button(String(localized: "Set Up…", bundle: .texts)) { feature.openSetup(.everything) }
                             .disabled(!feature.model.isSupported)
                     // Touch ID.
                     case .needsConfirmation:
                         // Asks.
-                        Button(String(localized: "Confirm…", bundle: .module)) { Task { await feature.confirm() } }
+                        Button(String(localized: "Confirm…", bundle: .texts)) { Task { await feature.confirm() } }
                         // Changing it.
                         scanAgain(feature)
                     // The password.
                     case .needsPassword:
                         // The setup, without the beginning.
-                        Button(String(localized: "New Password…", bundle: .module)) { feature.openSetup(.password) }
+                        Button(String(localized: "New Password…", bundle: .texts)) { feature.openSetup(.password) }
                         // Changing the face.
                         scanAgain(feature)
                     // The face, or whoever wants to change it.
@@ -197,7 +197,7 @@ private struct FaceUnlockSetupRow: View {
     /// - Parameter feature: The feature.
     private func scanAgain(_ feature: FaceUnlockFeature) -> some View {
         // Only the face.
-        Button(String(localized: "Scan Again…", bundle: .module)) { feature.openSetup(.face) }
+        Button(String(localized: "Scan Again…", bundle: .texts)) { feature.openSetup(.face) }
     }
 
     /// The state in a few words.
@@ -206,21 +206,21 @@ private struct FaceUnlockSetupRow: View {
         // One each.
         switch state {
         // Nothing stored.
-        case .notSetUp: String(localized: "Not set up", bundle: .module)
+        case .notSetUp: String(localized: "Not set up", bundle: .texts)
         // Touch ID.
-        case .needsConfirmation: String(localized: "Waiting for Touch ID", bundle: .module)
+        case .needsConfirmation: String(localized: "Waiting for Touch ID", bundle: .texts)
         // The chip or Vision.
-        case .unsupported: String(localized: "Not possible on this Mac", bundle: .module)
+        case .unsupported: String(localized: "Not possible on this Mac", bundle: .texts)
         // Everything.
-        case .needsSetup: String(localized: "It has to be set up again", bundle: .module)
+        case .needsSetup: String(localized: "It has to be set up again", bundle: .texts)
         // The password.
-        case .needsPassword: String(localized: "Your password has to be checked again", bundle: .module)
+        case .needsPassword: String(localized: "Your password has to be checked again", bundle: .texts)
         // The face.
-        case .needsFace: String(localized: "Your face has to be scanned again", bundle: .module)
+        case .needsFace: String(localized: "Your face has to be scanned again", bundle: .texts)
         // Permissions.
-        case .needsPermission: String(localized: "Waiting for a permission", bundle: .module)
+        case .needsPermission: String(localized: "Waiting for a permission", bundle: .texts)
         // Fine.
-        case .ready: String(localized: "Ready", bundle: .module)
+        case .ready: String(localized: "Ready", bundle: .texts)
         }
     }
 
@@ -231,35 +231,35 @@ private struct FaceUnlockSetupRow: View {
         switch state {
         // Nothing stored.
         case .notSetUp:
-            String(localized: "You'll need your Mac's password, a camera and a minute.", bundle: .module)
+            String(localized: "You'll need your Mac's password, a camera and a minute.", bundle: .texts)
         // Touch ID.
         case .needsConfirmation:
-            String(localized: "Confirm that it's you, and Face Unlock works at the next lock.", bundle: .module)
+            String(localized: "Confirm that it's you, and Face Unlock works at the next lock.", bundle: .texts)
         // The chip or Vision.
         case .unsupported:
             String(
                 localized: "Face Unlock needs a Mac with a Secure Enclave and a macOS that can tell faces apart.",
-                bundle: .module)
+                bundle: .texts)
         // Everything.
         case .needsSetup:
-            String(localized: "What's stored in the Keychain can't be read, or something changed it.", bundle: .module)
+            String(localized: "What's stored in the Keychain can't be read, or something changed it.", bundle: .texts)
         // The password.
         case .needsPassword:
             String(
                 localized:
                     "Face Unlock couldn't tell whether the stored one still works, so it isn't typed any more. Your face is scanned again as well.",
-                bundle: .module)
+                bundle: .texts)
         // The face.
         case .needsFace:
-            String(localized: "This version of macOS describes faces in another way.", bundle: .module)
+            String(localized: "This version of macOS describes faces in another way.", bundle: .texts)
         // Permissions.
         case .needsPermission:
-            String(localized: "Face Unlock needs the camera and Accessibility.", bundle: .module)
+            String(localized: "Face Unlock needs the camera and Accessibility.", bundle: .texts)
         // Fine.
         case .ready:
             String(
                 localized: "Your password and your face are in the Keychain, and only this Mac can read them.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 }
@@ -276,8 +276,8 @@ private struct RemoveFaceButton: View {
         // Red.
         Button(
             isRemoving
-                ? String(localized: "Click again to remove", bundle: .module)
-                : String(localized: "Remove…", bundle: .module), role: .destructive
+                ? String(localized: "Click again to remove", bundle: .texts)
+                : String(localized: "Remove…", bundle: .texts), role: .destructive
         ) {
             // The second click.
             if isRemoving { Task { await remove() } }
@@ -311,11 +311,11 @@ private struct FaceUnlockStoredRow: View {
             }
         } label: {
             // How to go on.
-            Text("Turn on Face Unlock and allow both permissions to use it.", bundle: .module)
+            Text("Turn on Face Unlock and allow both permissions to use it.", bundle: .texts)
             // What's still there.
             if hasItems {
                 // Said plainly.
-                Text("Your password and your face are still stored in the Keychain.", bundle: .module)
+                Text("Your password and your face are still stored in the Keychain.", bundle: .texts)
             }
         }
         // Looked up when somebody looks. Nothing is read.
@@ -340,8 +340,8 @@ private struct FaceCameraRow: View {
             detail: String(
                 localized:
                     "For scanning your face. The lock screen uses the same one, or the Mac's own. To use another USB camera there, scan your face again with it.",
-                bundle: .module),
-            choices: [SettingChoice("", String(localized: "Automatic", bundle: .module))]
+                bundle: .texts),
+            choices: [SettingChoice("", String(localized: "Automatic", bundle: .texts))]
                 + choices.map { SettingChoice($0.id.device, $0.name) } + missing
         )
         // Looked up when somebody looks. This doesn't turn a camera on.
@@ -355,7 +355,7 @@ private struct FaceCameraRow: View {
         // It's there, or none was chosen.
         guard !id.isEmpty, !choices.contains(where: { $0.id.device == id }) else { return [] }
         // By no name.
-        return [SettingChoice(id, String(localized: "A camera that isn't connected", bundle: .module))]
+        return [SettingChoice(id, String(localized: "A camera that isn't connected", bundle: .texts))]
     }
 }
 
@@ -388,7 +388,7 @@ private struct OnlyFaceUnlockRow: View {
             // In more words.
             Text(
                 "Hides the island and stops every other feature until you turn this off. Their settings stay.",
-                bundle: .module)
+                bundle: .texts)
         }
         // It has to be on itself.
         .disabled(!settings[SettingKey<Bool>("feature.\(FaceUnlockFeature.id.rawValue).enabled", default: false)])

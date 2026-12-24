@@ -120,7 +120,7 @@ struct CalendarTabView: View {
                     Image(systemName: "plus")
                 }
                 // Explained.
-                .help(Text("New Event", bundle: .module))
+                .help(Text("New Event", bundle: .texts))
             }
             // Refresh.
             Button(action: onRefresh) {
@@ -130,7 +130,7 @@ struct CalendarTabView: View {
                     .symbolEffect(.pulse, isActive: model.isRefreshing)
             }
             // Explained.
-            .help(Text("Refresh", bundle: .module))
+            .help(Text("Refresh", bundle: .texts))
             // Open Calendar.
             Button {
                 // Calendar itself.
@@ -140,7 +140,7 @@ struct CalendarTabView: View {
                 Image(systemName: "calendar")
             }
             // Explained.
-            .help(Text("Open Calendar", bundle: .module))
+            .help(Text("Open Calendar", bundle: .texts))
         }
         // Plain icon buttons.
         .buttonStyle(.plain)
@@ -153,7 +153,7 @@ struct CalendarTabView: View {
         // Text and button.
         HStack {
             // Why.
-            Text("Your Mac's calendars need access.", bundle: .module)
+            Text("Your Mac's calendars need access.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Secondary.
@@ -163,8 +163,8 @@ struct CalendarTabView: View {
             // Ask or open settings.
             Button(
                 model.access == .denied
-                    ? String(localized: "Open System Settings", bundle: .module)
-                    : String(localized: "Allow Access", bundle: .module)
+                    ? String(localized: "Open System Settings", bundle: .texts)
+                    : String(localized: "Allow Access", bundle: .texts)
             ) {
                 // The matching action.
                 if model.access == .denied { onOpenSettings() } else { onRequestAccess() }
@@ -232,7 +232,7 @@ struct CalendarTabView: View {
                     showsAllReminders = true
                 } label: {
                     // "Show 4 more".
-                    Text("Show \(visible.hidden) more", bundle: .module)
+                    Text("Show \(visible.hidden) more", bundle: .texts)
                         // Small.
                         .font(theme.font(.caption))
                         // Dimmed.
@@ -259,7 +259,7 @@ struct CalendarTabView: View {
         // An empty today.
         if isToday && day.allDay.isEmpty && day.timed.isEmpty && model.reminders.isEmpty {
             // Nothing planned.
-            Text("Nothing else today.", bundle: .module)
+            Text("Nothing else today.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Faint.

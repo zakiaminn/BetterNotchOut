@@ -65,10 +65,10 @@ struct DisplaysTab: View {
             }
             // The brightness.
             slider(
-                String(localized: "Brightness", bundle: .module), symbol: "sun.max", value: display.brightness
+                String(localized: "Brightness", bundle: .texts), symbol: "sun.max", value: display.brightness
             ) { model.setBrightness($0, of: display.id) }
             // Darker than that.
-            slider(String(localized: "Extra dim", bundle: .module), symbol: "moon", value: display.dim) {
+            slider(String(localized: "Extra dim", bundle: .texts), symbol: "moon", value: display.dim) {
                 // The picture.
                 model.setDim($0, of: display.id)
             }
@@ -76,7 +76,7 @@ struct DisplaysTab: View {
             if let contrast = display.contrast {
                 // The contrast.
                 slider(
-                    String(localized: "Contrast", bundle: .module), symbol: "circle.lefthalf.filled",
+                    String(localized: "Contrast", bundle: .texts), symbol: "circle.lefthalf.filled",
                     value: contrast.share
                 ) {
                     // Over the cable.
@@ -89,7 +89,7 @@ struct DisplaysTab: View {
                 IslandNote(
                     Text(
                         "This monitor doesn't take brightness from your Mac, so the picture is darkened.",
-                        bundle: .module))
+                        bundle: .texts))
             }
         }
     }
@@ -101,8 +101,8 @@ struct DisplaysTab: View {
         if display.rates.count > 1 {
             // The refresh rates, highest first.
             choice(
-                display.rate.map(DisplayState.text) ?? String(localized: "Refresh rate", bundle: .module),
-                label: String(localized: "Refresh rate", bundle: .module), choices: display.rates.sorted(by: >),
+                display.rate.map(DisplayState.text) ?? String(localized: "Refresh rate", bundle: .texts),
+                label: String(localized: "Refresh rate", bundle: .texts), choices: display.rates.sorted(by: >),
                 isCurrent: { $0 == display.rate }, name: DisplayState.text,
                 choose: { onRate($0, display.id) })
         }
@@ -110,16 +110,16 @@ struct DisplaysTab: View {
         if let input = display.input {
             // The inputs.
             choice(
-                MonitorInput(rawValue: input)?.name ?? String(localized: "Input", bundle: .module),
-                label: String(localized: "Input", bundle: .module), choices: MonitorInput.allCases,
+                MonitorInput(rawValue: input)?.name ?? String(localized: "Input", bundle: .texts),
+                label: String(localized: "Input", bundle: .texts), choices: MonitorInput.allCases,
                 isCurrent: { $0.rawValue == input }, name: \.name, choose: { model.setInput($0, of: display.id) })
         }
         // Monitors that say how white their white is.
         if let preset = display.colorPreset {
             // The white points.
             choice(
-                ColorTemperature(rawValue: preset)?.name ?? String(localized: "Color", bundle: .module),
-                label: String(localized: "Color temperature", bundle: .module), choices: ColorTemperature.allCases,
+                ColorTemperature(rawValue: preset)?.name ?? String(localized: "Color", bundle: .texts),
+                label: String(localized: "Color temperature", bundle: .texts), choices: ColorTemperature.allCases,
                 isCurrent: { $0.rawValue == preset }, name: \.name, choose: { model.setTemperature($0, of: display.id) }
             )
         }

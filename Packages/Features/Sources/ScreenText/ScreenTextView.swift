@@ -27,12 +27,12 @@ struct ScreenTextView: View {
             // The three ways in.
             HStack(spacing: 8) {
                 // Copy text.
-                readButton(.text, title: String(localized: "Copy Text", bundle: .module), symbol: "text.viewfinder")
+                readButton(.text, title: String(localized: "Copy Text", bundle: .texts), symbol: "text.viewfinder")
                 // Scan a code.
-                readButton(.code, title: String(localized: "Scan Code", bundle: .module), symbol: "qrcode.viewfinder")
+                readButton(.code, title: String(localized: "Scan Code", bundle: .texts), symbol: "qrcode.viewfinder")
                 // Ask.
                 readButton(
-                    .ask, title: String(localized: "Ask About Area", bundle: .module), symbol: "sparkle.magnifyingglass"
+                    .ask, title: String(localized: "Ask About Area", bundle: .texts), symbol: "sparkle.magnifyingglass"
                 )
             }
             // Screen Recording missing.
@@ -40,12 +40,12 @@ struct ScreenTextView: View {
                 // A note and a button.
                 HStack {
                     // Why nothing works.
-                    Text("Screen Recording is off for BetterNotchOut.", bundle: .module).foregroundStyle(
+                    Text("Screen Recording is off for BetterNotchOut.", bundle: .texts).foregroundStyle(
                         theme.secondary)
                     // Push right.
                     Spacer()
                     // Ask.
-                    Button(String(localized: "Allow", bundle: .module), action: onAllow)
+                    Button(String(localized: "Allow", bundle: .texts), action: onAllow)
                 }
                 // Small.
                 .font(theme.font(.caption))
@@ -84,7 +84,7 @@ struct ScreenTextView: View {
                 // A hint.
                 Text(
                     "Pick an area to copy its text, scan the codes on this screen, or ask Claude about an area.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
@@ -107,7 +107,7 @@ struct ScreenTextView: View {
             // The question and the button.
             HStack {
                 // Typed.
-                TextField(String(localized: "Ask about this area…", bundle: .module), text: $model.question)
+                TextField(String(localized: "Ask about this area…", bundle: .texts), text: $model.question)
                     // Return sends.
                     .onSubmit(onAsk)
                     // Plain, like the rest of the island.
@@ -118,18 +118,18 @@ struct ScreenTextView: View {
                     ProgressView().controlSize(.small)
                 } else {
                     // Send.
-                    Button(String(localized: "Ask", bundle: .module), action: onAsk)
+                    Button(String(localized: "Ask", bundle: .texts), action: onAsk)
                         // Needs a question.
                         .disabled(model.question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             // What leaves the Mac.
-            Text("Asking sends this picture and your question to Anthropic.", bundle: .module)
+            Text("Asking sends this picture and your question to Anthropic.", bundle: .texts)
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         } else {
             // How to turn it on.
-            Text("Add an Anthropic API key in Settings → Screen Text to ask Claude about this area.", bundle: .module)
+            Text("Add an Anthropic API key in Settings → Screen Text to ask Claude about this area.", bundle: .texts)
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         }
@@ -138,7 +138,7 @@ struct ScreenTextView: View {
             // Markdown links and emphasis, selectable.
             Text(Self.markdown(answer)).textSelection(.enabled).font(theme.font(.caption))
             // Copy it.
-            Button(String(localized: "Copy Answer", bundle: .module)) { onCopy(answer) }.font(theme.font(.caption))
+            Button(String(localized: "Copy Answer", bundle: .texts)) { onCopy(answer) }.font(theme.font(.caption))
         }
         // A problem asking.
         if let problem = model.problem {
@@ -190,9 +190,9 @@ struct ScreenTextView: View {
             // Push the buttons right.
             Spacer()
             // Copy.
-            Button(String(localized: "Copy", bundle: .module)) { onCopy(code.payload) }
+            Button(String(localized: "Copy", bundle: .texts)) { onCopy(code.payload) }
             // Open, only when asked.
-            if let url = code.url { Button(String(localized: "Open", bundle: .module)) { onOpen(url) } }
+            if let url = code.url { Button(String(localized: "Open", bundle: .texts)) { onOpen(url) } }
         }
         // Small.
         .font(theme.font(.caption))

@@ -36,7 +36,7 @@ enum DesktopWidgetKind: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each. Those that show another feature's data share its name.
         switch self {
         // Our own.
-        case .clock: String(localized: "Clock", bundle: .module)
+        case .clock: String(localized: "Clock", bundle: .texts)
         // The feature's.
         case .worldClock: GlanceKind.clocks.title
         // The feature's.
@@ -44,15 +44,15 @@ enum DesktopWidgetKind: String, Codable, CaseIterable, Identifiable, Sendable {
         // The feature's.
         case .weather: GlanceKind.weather.title
         // Our own.
-        case .sun: String(localized: "Sunrise and Sunset", bundle: .module)
+        case .sun: String(localized: "Sunrise and Sunset", bundle: .texts)
         // Our own.
-        case .calendar: String(localized: "Calendar", bundle: .module)
+        case .calendar: String(localized: "Calendar", bundle: .texts)
         // Our own.
-        case .batteries: String(localized: "Batteries", bundle: .module)
+        case .batteries: String(localized: "Batteries", bundle: .texts)
         // The feature's.
         case .system: GlanceKind.system.title
         // Our own.
-        case .photo: String(localized: "Photo", bundle: .module)
+        case .photo: String(localized: "Photo", bundle: .texts)
         }
     }
 
@@ -154,15 +154,15 @@ enum DesktopWidgetSize: String, Codable, CaseIterable, Identifiable, Sendable {
         // One each.
         switch self {
         // One.
-        case .small: String(localized: "Small", bundle: .module)
+        case .small: String(localized: "Small", bundle: .texts)
         // Two wide.
-        case .medium: String(localized: "Medium", bundle: .module)
+        case .medium: String(localized: "Medium", bundle: .texts)
         // Two high.
-        case .tall: String(localized: "Tall", bundle: .module)
+        case .tall: String(localized: "Tall", bundle: .texts)
         // Four.
-        case .large: String(localized: "Large", bundle: .module)
+        case .large: String(localized: "Large", bundle: .texts)
         // Eight.
-        case .extraLarge: String(localized: "Extra Large", bundle: .module)
+        case .extraLarge: String(localized: "Extra Large", bundle: .texts)
         }
     }
 
@@ -237,11 +237,11 @@ enum DesktopPhotoPace: String, SettingValue, CaseIterable {
         // One each.
         switch self {
         // Five minutes.
-        case .fast: String(localized: "Every 5 minutes", bundle: .module)
+        case .fast: String(localized: "Every 5 minutes", bundle: .texts)
         // An hour.
-        case .hourly: String(localized: "Every hour", bundle: .module)
+        case .hourly: String(localized: "Every hour", bundle: .texts)
         // A day.
-        case .daily: String(localized: "Every day", bundle: .module)
+        case .daily: String(localized: "Every day", bundle: .texts)
         }
     }
 }

@@ -11,9 +11,9 @@ extension BreakRemindersFeature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let reminders = String(localized: "Reminders", bundle: .module)
+        let reminders = String(localized: "Reminders", bundle: .texts)
         // Breaks.
-        let breaks = String(localized: "Breaks", bundle: .module)
+        let breaks = String(localized: "Breaks", bundle: .texts)
         // One row per kind.
         let kindRows = BreakKind.allCases.map { kind in
             // The row.
@@ -32,7 +32,7 @@ extension BreakRemindersFeature {
             rows: [context.enabledRow()] + kindRows + [
                 // The custom text.
                 SettingsRow(
-                    id: "customText", title: String(localized: "Custom reminder text", bundle: .module),
+                    id: "customText", title: String(localized: "Custom reminder text", bundle: .texts),
                     section: reminders, keywords: ["custom", "text", "message"]
                 ) {
                     // A text field.
@@ -40,20 +40,20 @@ extension BreakRemindersFeature {
                 },
                 // What counts as a break.
                 SettingsRow(
-                    id: "awayMinutes", title: String(localized: "Time away that counts as a break", bundle: .module),
+                    id: "awayMinutes", title: String(localized: "Time away that counts as a break", bundle: .texts),
                     section: breaks, keywords: ["away", "idle", "lock", "sleep"]
                 ) {
                     // A few lengths.
                     ChoicePickerRow(
                         settings: settings, key: BreakSettings.awayMinutes,
-                        title: String(localized: "Time away that counts as a break", bundle: .module),
+                        title: String(localized: "Time away that counts as a break", bundle: .texts),
                         detail: String(
                             localized:
                                 "Reminders wait during calls, full-screen apps and presentations, and start over when you come back from a break.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [2, 5, 10, 15].map {
                             // n minutes.
-                            SettingChoice($0, String(localized: "\($0) min", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0) min", bundle: .texts))
                         })
                 },
             ], settingPrefixes: ["breaks."])
@@ -66,16 +66,16 @@ extension BreakRemindersFeature {
         switch kind {
         case .eyes:
             // 20-20-20.
-            return String(localized: "Rest your eyes (20-20-20)", bundle: .module)
+            return String(localized: "Rest your eyes (20-20-20)", bundle: .texts)
         case .stand:
             // Stand.
-            return String(localized: "Stand up", bundle: .module)
+            return String(localized: "Stand up", bundle: .texts)
         case .water:
             // Water.
-            return String(localized: "Drink water", bundle: .module)
+            return String(localized: "Drink water", bundle: .texts)
         case .custom:
             // The user's own.
-            return String(localized: "Your own reminder", bundle: .module)
+            return String(localized: "Your own reminder", bundle: .texts)
         }
     }
 }
@@ -108,7 +108,7 @@ struct BreakKindRow: View {
             // Controls on the right.
             Spacer()
             // Every n minutes.
-            Text("Every \(minutes.wrappedValue) min", bundle: .module)
+            Text("Every \(minutes.wrappedValue) min", bundle: .texts)
                 // Digits don't jiggle.
                 .monospacedDigit()
                 // Dimmed while off.
@@ -118,7 +118,7 @@ struct BreakKindRow: View {
             // The interval.
             Stepper(value: minutes, in: BreakSettings.minutesRange, step: 5) {
                 // Read aloud only.
-                Text("Every \(minutes.wrappedValue) min", bundle: .module)
+                Text("Every \(minutes.wrappedValue) min", bundle: .texts)
             }
             // Just the arrows.
             .labelsHidden()
@@ -144,9 +144,9 @@ struct BreakTextRow: View {
     var body: some View {
         // Bound straight to the setting.
         TextField(
-            String(localized: "Custom reminder text", bundle: .module),
+            String(localized: "Custom reminder text", bundle: .texts),
             text: Binding(
                 get: { settings[BreakSettings.customText] }, set: { settings[BreakSettings.customText] = $0 }),
-            prompt: Text("Time for a break", bundle: .module))
+            prompt: Text("Time for a break", bundle: .texts))
     }
 }

@@ -17,14 +17,14 @@ final class LockWidgetsFeature: Feature {
     /// The name.
     static var displayName: String {
         // Localized.
-        String(localized: "Lock Screen Widgets", bundle: .module)
+        String(localized: "Lock Screen Widgets", bundle: .texts)
     }
     /// What it does, in a sentence.
     static var summary: String {
         // Localized.
         String(
             localized: "Music, timers, events, weather and lyrics on the lock screen, under the clock.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The one that runs, for the buttons on the settings page.
     private(set) static weak var running: LockWidgetsFeature?
@@ -77,11 +77,11 @@ final class LockWidgetsFeature: Feature {
             // Two.
             [
                 IslandCommand(
-                    id: "lockWidgets.preview", title: String(localized: "Preview Lock Screen Widgets", bundle: .module),
+                    id: "lockWidgets.preview", title: String(localized: "Preview Lock Screen Widgets", bundle: .texts),
                     systemImage: "eye", keywords: ["lock", "widgets", "lyrics"]
                 ) { self?.preview() },
                 IslandCommand(
-                    id: "lockWidgets.report", title: String(localized: "Copy Lock Screen Report", bundle: .module),
+                    id: "lockWidgets.report", title: String(localized: "Copy Lock Screen Report", bundle: .texts),
                     systemImage: "doc.on.clipboard", keywords: ["lock", "debug"]
                 ) { Task { await self?.copyReport() } },
             ]
@@ -265,7 +265,7 @@ final class LockWidgetsFeature: Feature {
         // Said.
         context.showPopup(
             IslandPopup(
-                systemImage: "doc.on.clipboard", title: String(localized: "Report copied", bundle: .module),
+                systemImage: "doc.on.clipboard", title: String(localized: "Report copied", bundle: .texts),
                 duration: 2.5))
     }
 }
@@ -310,7 +310,7 @@ private struct LockPreviewBackdrop: View {
                     // The field.
                     Capsule().fill(.white.opacity(0.2)).frame(width: 180, height: 30)
                     // How to get out.
-                    Text("Preview. Click anywhere to close.", bundle: .module).font(.system(size: 13, weight: .medium))
+                    Text("Preview. Click anywhere to close.", bundle: .texts).font(.system(size: 13, weight: .medium))
                 }
                 // Where macOS has it.
                 .padding(.bottom, proxy.size.height * 0.05)

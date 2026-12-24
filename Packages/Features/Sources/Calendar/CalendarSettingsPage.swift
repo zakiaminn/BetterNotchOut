@@ -13,21 +13,21 @@ extension CalendarFeature {
         // Shorthand.
         let settings = context.settings
         // Headings.
-        let sources = String(localized: "Calendars", bundle: .module)
+        let sources = String(localized: "Calendars", bundle: .texts)
         // The agenda heading.
-        let agenda = String(localized: "Agenda", bundle: .module)
+        let agenda = String(localized: "Agenda", bundle: .texts)
         // The island heading.
-        let island = String(localized: "Before a meeting", bundle: .module)
+        let island = String(localized: "Before a meeting", bundle: .texts)
         // The alert heading.
-        let alert = String(localized: "Full-screen alert", bundle: .module)
+        let alert = String(localized: "Full-screen alert", bundle: .texts)
         // The menu bar heading.
-        let menuBar = String(localized: "Menu bar", bundle: .module)
+        let menuBar = String(localized: "Menu bar", bundle: .texts)
         // Minutes, for the pickers.
         let minutes: (Int) -> String = { count in
             // "At the start" for zero.
             count == 0
-                ? String(localized: "At the start", bundle: .module)
-                : String(localized: "\(count) min before", bundle: .module)
+                ? String(localized: "At the start", bundle: .texts)
+                : String(localized: "\(count) min before", bundle: .texts)
         }
         // The page.
         return SettingsPage(
@@ -40,7 +40,7 @@ extension CalendarFeature {
                 context.enabledRow(),
                 // Access.
                 SettingsRow(
-                    id: "access", title: String(localized: "Access", bundle: .module), section: sources,
+                    id: "access", title: String(localized: "Access", bundle: .texts), section: sources,
                     keywords: ["permission", "privacy", "allow", "reminders"]
                 ) {
                     // Calendars and Reminders.
@@ -48,7 +48,7 @@ extension CalendarFeature {
                 },
                 // Which calendars show.
                 SettingsRow(
-                    id: "calendars", title: String(localized: "Shown calendars", bundle: .module), section: sources,
+                    id: "calendars", title: String(localized: "Shown calendars", bundle: .texts), section: sources,
                     keywords: ["google", "outlook", "exchange", "icloud", "hide", "accounts"]
                 ) {
                     // Toggles per calendar.
@@ -56,7 +56,7 @@ extension CalendarFeature {
                 },
                 // .ics links.
                 SettingsRow(
-                    id: "subscriptions", title: String(localized: "Calendar links (.ics)", bundle: .module),
+                    id: "subscriptions", title: String(localized: "Calendar links (.ics)", bundle: .texts),
                     section: sources, keywords: ["ics", "webcal", "subscribe", "link", "url"]
                 ) {
                     // List and add form.
@@ -64,7 +64,7 @@ extension CalendarFeature {
                 },
                 // CalDAV.
                 SettingsRow(
-                    id: "caldav", title: String(localized: "CalDAV accounts", bundle: .module), section: sources,
+                    id: "caldav", title: String(localized: "CalDAV accounts", bundle: .texts), section: sources,
                     keywords: ["caldav", "fastmail", "nextcloud", "server", "account"]
                 ) {
                     // List and add form.
@@ -72,42 +72,42 @@ extension CalendarFeature {
                 },
                 // Agenda length.
                 SettingsRow(
-                    id: "agendaDays", title: String(localized: "Days in the agenda", bundle: .module), section: agenda,
+                    id: "agendaDays", title: String(localized: "Days in the agenda", bundle: .texts), section: agenda,
                     keywords: ["week", "days", "agenda"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.agendaDays,
-                        title: String(localized: "Days in the agenda", bundle: .module),
+                        title: String(localized: "Days in the agenda", bundle: .texts),
                         choices: [1, 3, 5, 7, 14].map {
-                            SettingChoice($0, String(localized: "\($0) days", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0) days", bundle: .texts))
                         })
                 },
                 // Reminders inline.
                 SettingsRow(
-                    id: "showReminders", title: String(localized: "Show due reminders", bundle: .module),
+                    id: "showReminders", title: String(localized: "Show due reminders", bundle: .texts),
                     section: agenda, keywords: ["reminders", "todo", "due"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.showReminders,
-                        title: String(localized: "Show due reminders", bundle: .module),
-                        detail: String(localized: "Reminders due today appear above today's events.", bundle: .module))
+                        title: String(localized: "Show due reminders", bundle: .texts),
+                        detail: String(localized: "Reminders due today appear above today's events.", bundle: .texts))
                 },
                 // Declined events.
                 SettingsRow(
-                    id: "showDeclined", title: String(localized: "Show declined events", bundle: .module),
+                    id: "showDeclined", title: String(localized: "Show declined events", bundle: .texts),
                     section: agenda, keywords: ["declined", "rsvp"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.showDeclined,
-                        title: String(localized: "Show declined events", bundle: .module),
-                        detail: String(localized: "Declined events never count down or alert.", bundle: .module))
+                        title: String(localized: "Show declined events", bundle: .texts),
+                        detail: String(localized: "Declined events never count down or alert.", bundle: .texts))
                 },
                 // Default calendar.
                 SettingsRow(
-                    id: "defaultCalendar", title: String(localized: "New events go to", bundle: .module),
+                    id: "defaultCalendar", title: String(localized: "New events go to", bundle: .texts),
                     section: agenda, keywords: ["default", "calendar", "new event"]
                 ) {
                     // The writable calendars.
@@ -115,104 +115,104 @@ extension CalendarFeature {
                 },
                 // Default length.
                 SettingsRow(
-                    id: "defaultDuration", title: String(localized: "New event length", bundle: .module),
+                    id: "defaultDuration", title: String(localized: "New event length", bundle: .texts),
                     section: agenda, keywords: ["duration", "length"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.defaultDuration,
-                        title: String(localized: "New event length", bundle: .module),
+                        title: String(localized: "New event length", bundle: .texts),
                         choices: [15, 30, 45, 60, 90, 120].map {
                             SettingChoice($0, CalendarFormatting.duration(minutes: $0))
                         })
                 },
                 // The countdown.
                 SettingsRow(
-                    id: "islandEnabled", title: String(localized: "Count down on the island", bundle: .module),
+                    id: "islandEnabled", title: String(localized: "Count down on the island", bundle: .texts),
                     section: island, keywords: ["countdown", "upcoming", "island", "live activity"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.islandEnabled,
-                        title: String(localized: "Count down on the island", bundle: .module),
+                        title: String(localized: "Count down on the island", bundle: .texts),
                         detail: String(
                             localized: "The next meeting shows beside the notch, with a ring while it runs.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Lead time.
                 SettingsRow(
-                    id: "islandLead", title: String(localized: "Start the countdown", bundle: .module),
+                    id: "islandLead", title: String(localized: "Start the countdown", bundle: .texts),
                     section: island, keywords: ["lead", "minutes", "before"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.islandLeadMinutes,
-                        title: String(localized: "Start the countdown", bundle: .module),
+                        title: String(localized: "Start the countdown", bundle: .texts),
                         choices: CalendarSettings.islandLeadChoices.map { SettingChoice($0, minutes($0)) })
                 },
                 // When it goes.
                 SettingsRow(
-                    id: "islandEnd", title: String(localized: "Take it off the island", bundle: .module),
+                    id: "islandEnd", title: String(localized: "Take it off the island", bundle: .texts),
                     section: island, keywords: ["dismiss", "end", "stay"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.islandEnd,
-                        title: String(localized: "Take it off the island", bundle: .module),
+                        title: String(localized: "Take it off the island", bundle: .texts),
                         choices: [
                             // At the start.
-                            SettingChoice(.atStart, String(localized: "When it starts", bundle: .module)),
+                            SettingChoice(.atStart, String(localized: "When it starts", bundle: .texts)),
                             // At the end.
-                            SettingChoice(.atEnd, String(localized: "When it ends", bundle: .module)),
+                            SettingChoice(.atEnd, String(localized: "When it ends", bundle: .texts)),
                             // By hand.
                             SettingChoice(
-                                .untilDismissed, String(localized: "When I join or dismiss it", bundle: .module)),
+                                .untilDismissed, String(localized: "When I join or dismiss it", bundle: .texts)),
                         ])
                 },
                 // The alert.
                 SettingsRow(
-                    id: "alertEnabled", title: String(localized: "Full-screen meeting alert", bundle: .module),
+                    id: "alertEnabled", title: String(localized: "Full-screen meeting alert", bundle: .texts),
                     section: alert, keywords: ["alert", "full screen", "takeover", "join"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.alertEnabled,
-                        title: String(localized: "Full-screen meeting alert", bundle: .module),
+                        title: String(localized: "Full-screen meeting alert", bundle: .texts),
                         detail: String(
                             localized: "Covers every display with a Join button when a meeting is about to start.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Only with a link.
                 SettingsRow(
-                    id: "alertOnlyWithLink", title: String(localized: "Only for online meetings", bundle: .module),
+                    id: "alertOnlyWithLink", title: String(localized: "Only for online meetings", bundle: .texts),
                     section: alert, keywords: ["link", "zoom", "meet", "teams"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.alertOnlyWithLink,
-                        title: String(localized: "Only for online meetings", bundle: .module),
-                        detail: String(localized: "Skip events without a meeting link.", bundle: .module))
+                        title: String(localized: "Only for online meetings", bundle: .texts),
+                        detail: String(localized: "Skip events without a meeting link.", bundle: .texts))
                 },
                 // Timing.
                 SettingsRow(
-                    id: "alertTiming", title: String(localized: "Show the alert", bundle: .module), section: alert,
+                    id: "alertTiming", title: String(localized: "Show the alert", bundle: .texts), section: alert,
                     keywords: ["timing", "minutes", "before"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.alertMinutesBefore,
-                        title: String(localized: "Show the alert", bundle: .module),
+                        title: String(localized: "Show the alert", bundle: .texts),
                         choices: CalendarSettings.alertChoices.map { SettingChoice($0, minutes($0)) })
                 },
                 // Preview.
                 SettingsRow(
-                    id: "alertPreview", title: String(localized: "Preview the alert", bundle: .module), section: alert,
+                    id: "alertPreview", title: String(localized: "Preview the alert", bundle: .texts), section: alert,
                     keywords: ["preview", "test"]
                 ) {
                     // A button.
-                    LabeledContent(String(localized: "Preview the alert", bundle: .module)) {
+                    LabeledContent(String(localized: "Preview the alert", bundle: .texts)) {
                         // Show it with a sample meeting.
-                        Button(String(localized: "Preview", bundle: .module)) {
+                        Button(String(localized: "Preview", bundle: .texts)) {
                             // Show it.
                             CalendarFeature.previewAlert(settings: settings)
                         }
@@ -220,60 +220,60 @@ extension CalendarFeature {
                 },
                 // The menu bar item.
                 SettingsRow(
-                    id: "menuBarEnabled", title: String(localized: "Calendar in the menu bar", bundle: .module),
+                    id: "menuBarEnabled", title: String(localized: "Calendar in the menu bar", bundle: .texts),
                     section: menuBar, keywords: ["menu bar", "status item", "next meeting"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: settings, key: CalendarSettings.menuBarEnabled,
-                        title: String(localized: "Calendar in the menu bar", bundle: .module),
+                        title: String(localized: "Calendar in the menu bar", bundle: .texts),
                         detail: String(
-                            localized: "The next meeting and a month view, one click away.", bundle: .module))
+                            localized: "The next meeting and a month view, one click away.", bundle: .texts))
                 },
                 // Its style.
                 SettingsRow(
-                    id: "menuBarStyle", title: String(localized: "Menu bar shows", bundle: .module), section: menuBar,
+                    id: "menuBarStyle", title: String(localized: "Menu bar shows", bundle: .texts), section: menuBar,
                     keywords: ["date", "icon", "style"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.menuBarStyle,
-                        title: String(localized: "Menu bar shows", bundle: .module),
+                        title: String(localized: "Menu bar shows", bundle: .texts),
                         choices: [
                             // The meeting.
-                            SettingChoice(.nextMeeting, String(localized: "Next meeting", bundle: .module)),
+                            SettingChoice(.nextMeeting, String(localized: "Next meeting", bundle: .texts)),
                             // The date.
-                            SettingChoice(.dateIcon, String(localized: "Today's date", bundle: .module)),
+                            SettingChoice(.dateIcon, String(localized: "Today's date", bundle: .texts)),
                             // Both.
-                            SettingChoice(.both, String(localized: "Both", bundle: .module)),
+                            SettingChoice(.both, String(localized: "Both", bundle: .texts)),
                         ])
                 },
                 // Days in its menu.
                 SettingsRow(
-                    id: "menuBarDays", title: String(localized: "Days in the menu", bundle: .module),
+                    id: "menuBarDays", title: String(localized: "Days in the menu", bundle: .texts),
                     section: menuBar, keywords: ["days", "menu"]
                 ) {
                     // A menu.
                     ChoicePickerRow(
                         settings: settings, key: CalendarSettings.menuBarDays,
-                        title: String(localized: "Days in the menu", bundle: .module),
+                        title: String(localized: "Days in the menu", bundle: .texts),
                         choices: [1, 2, 3, 5, 7].map {
-                            SettingChoice($0, String(localized: "\($0) days", bundle: .module))
+                            SettingChoice($0, String(localized: "\($0) days", bundle: .texts))
                         })
                 },
                 // Shortcuts.
                 SettingsRow(
-                    id: "shortcuts", title: String(localized: "Shortcuts", bundle: .module), section: menuBar,
+                    id: "shortcuts", title: String(localized: "Shortcuts", bundle: .texts), section: menuBar,
                     keywords: ["shortcut", "hotkey", "join", "open"]
                 ) {
                     // Two recorders.
                     VStack(alignment: .leading) {
                         // Join.
                         FeatureShortcutRow(
-                            name: joinShortcut, title: String(localized: "Join the next meeting", bundle: .module))
+                            name: joinShortcut, title: String(localized: "Join the next meeting", bundle: .texts))
                         // Open.
                         FeatureShortcutRow(
-                            name: openShortcut, title: String(localized: "Open the next event", bundle: .module))
+                            name: openShortcut, title: String(localized: "Open the next event", bundle: .texts))
                     }
                 },
             ])
@@ -290,9 +290,9 @@ struct CalendarAccessSettingsRow: View {
         // Calendars, then Reminders.
         VStack(alignment: .leading, spacing: 6) {
             // Calendars.
-            line(.calendars, title: String(localized: "Calendars", bundle: .module))
+            line(.calendars, title: String(localized: "Calendars", bundle: .texts))
             // Reminders.
-            line(.reminders, title: String(localized: "Reminders", bundle: .module))
+            line(.reminders, title: String(localized: "Reminders", bundle: .texts))
         }
         // Make sure both can be asked for, even while the feature is off.
         .onAppear {
@@ -317,20 +317,20 @@ struct CalendarAccessSettingsRow: View {
                 // Allowed.
                 case .granted:
                     // A green tick.
-                    Label(String(localized: "Allowed", bundle: .module), systemImage: "checkmark.circle.fill")
+                    Label(String(localized: "Allowed", bundle: .texts), systemImage: "checkmark.circle.fill")
                         // Green.
                         .foregroundStyle(.green)
                 // Refused.
                 case .denied:
                     // Only System Settings can change it.
-                    Button(String(localized: "Open System Settings", bundle: .module)) {
+                    Button(String(localized: "Open System Settings", bundle: .texts)) {
                         // The pane.
                         permissions.openSystemSettings(for: permission)
                     }
                 // Not asked.
                 case .unknown:
                     // macOS's prompt.
-                    Button(String(localized: "Allow Access", bundle: .module)) {
+                    Button(String(localized: "Allow Access", bundle: .texts)) {
                         // Ask.
                         Task { await permissions.request(permission) }
                     }
@@ -382,7 +382,7 @@ struct CalendarListSettingsRow: View {
                 // Nothing to list yet.
                 Text(
                     "Calendars appear here once Calendar is on and has access, or once a link or account is added.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small.
                 .font(.caption)
@@ -390,7 +390,7 @@ struct CalendarListSettingsRow: View {
                 .foregroundStyle(.secondary)
             }
             // Google, Outlook and Exchange come in through macOS.
-            Button(String(localized: "Add Google, Outlook or Exchange Account…", bundle: .module)) {
+            Button(String(localized: "Add Google, Outlook or Exchange Account…", bundle: .texts)) {
                 // Internet Accounts.
                 CalendarActions.openInternetAccounts()
             }
@@ -425,11 +425,11 @@ struct DefaultCalendarSettingsRow: View {
         if let model = CalendarFeature.liveModel, !model.writableCalendars.isEmpty {
             // The menu.
             Picker(
-                String(localized: "New events go to", bundle: .module),
+                String(localized: "New events go to", bundle: .texts),
                 selection: settings.binding(CalendarSettings.defaultCalendar)
             ) {
                 // macOS's default.
-                Text("Calendar's default", bundle: .module).tag("")
+                Text("Calendar's default", bundle: .texts).tag("")
                 // Each writable calendar.
                 ForEach(model.writableCalendars) { calendar in
                     // "Work (Google)".
@@ -438,9 +438,9 @@ struct DefaultCalendarSettingsRow: View {
             }
         } else {
             // Not yet.
-            LabeledContent(String(localized: "New events go to", bundle: .module)) {
+            LabeledContent(String(localized: "New events go to", bundle: .texts)) {
                 // macOS's default.
-                Text("Calendar's default", bundle: .module).foregroundStyle(.secondary)
+                Text("Calendar's default", bundle: .texts).foregroundStyle(.secondary)
             }
         }
     }
@@ -471,23 +471,23 @@ struct SubscriptionSettingsRow: View {
                     // Push Remove right.
                     Spacer()
                     // Remove.
-                    Button(String(localized: "Remove", bundle: .module)) { remove(subscription) }
+                    Button(String(localized: "Remove", bundle: .texts)) { remove(subscription) }
                 }
             }
             // The form.
             HStack {
                 // Name.
                 TextField(
-                    String(localized: "Name", bundle: .module), text: $name, prompt: Text("Name", bundle: .module)
+                    String(localized: "Name", bundle: .texts), text: $name, prompt: Text("Name", bundle: .texts)
                 )
                 // Narrow.
                 .frame(width: 120)
                 // Link.
                 TextField(
-                    String(localized: "webcal:// or https:// link", bundle: .module), text: $link,
-                    prompt: Text("webcal:// or https:// link", bundle: .module))
+                    String(localized: "webcal:// or https:// link", bundle: .texts), text: $link,
+                    prompt: Text("webcal:// or https:// link", bundle: .texts))
                 // Add.
-                Button(String(localized: "Add", bundle: .module)) { add() }
+                Button(String(localized: "Add", bundle: .texts)) { add() }
                     // Needs a link.
                     .disabled(link.isEmpty)
             }
@@ -500,7 +500,7 @@ struct SubscriptionSettingsRow: View {
             // Where to find links.
             Text(
                 "Google: Settings → your calendar → Secret address in iCal format. Outlook: Settings → Shared calendars → Publish.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.caption)
@@ -520,14 +520,14 @@ struct SubscriptionSettingsRow: View {
         // It must be a web link.
         guard RemoteCalendars.fetchURL(link) != nil else {
             // Explain.
-            error = String(localized: "That isn't a calendar link.", bundle: .module)
+            error = String(localized: "That isn't a calendar link.", bundle: .texts)
             // Not added.
             return
         }
         // A new subscription.
         let subscription = ICSSubscription(
             id: UUID().uuidString,
-            title: name.isEmpty ? String(localized: "Calendar", bundle: .module) : name)
+            title: name.isEmpty ? String(localized: "Calendar", bundle: .texts) : name)
         // The link goes to the Keychain.
         KeychainStore().setSecret(link.trimmingCharacters(in: .whitespaces), for: subscription.secretAccount)
         // The rest to the settings (which starts the fetch).
@@ -583,7 +583,7 @@ struct CalDAVSettingsRow: View {
                     // Push Remove right.
                     Spacer()
                     // Remove.
-                    Button(String(localized: "Remove", bundle: .module)) { remove(account) }
+                    Button(String(localized: "Remove", bundle: .texts)) { remove(account) }
                 }
             }
             // The form.
@@ -592,22 +592,22 @@ struct CalDAVSettingsRow: View {
                 GridRow {
                     // Name.
                     TextField(
-                        String(localized: "Name", bundle: .module), text: $name, prompt: Text("Name", bundle: .module))
+                        String(localized: "Name", bundle: .texts), text: $name, prompt: Text("Name", bundle: .texts))
                     // Server.
                     TextField(
-                        String(localized: "https://caldav.example.com", bundle: .module), text: $server,
-                        prompt: Text("https://caldav.example.com", bundle: .module))
+                        String(localized: "https://caldav.example.com", bundle: .texts), text: $server,
+                        prompt: Text("https://caldav.example.com", bundle: .texts))
                 }
                 // Username and password.
                 GridRow {
                     // Username.
                     TextField(
-                        String(localized: "Username", bundle: .module), text: $username,
-                        prompt: Text("Username", bundle: .module))
+                        String(localized: "Username", bundle: .texts), text: $username,
+                        prompt: Text("Username", bundle: .texts))
                     // Password, hidden.
                     SecureField(
-                        String(localized: "App password", bundle: .module), text: $password,
-                        prompt: Text("App password", bundle: .module))
+                        String(localized: "App password", bundle: .texts), text: $password,
+                        prompt: Text("App password", bundle: .texts))
                 }
             }
             // Bordered fields with their hints inside, not as form labels.
@@ -617,7 +617,7 @@ struct CalDAVSettingsRow: View {
             // Add, after checking.
             HStack {
                 // Add.
-                Button(String(localized: "Add Account", bundle: .module)) { add() }
+                Button(String(localized: "Add Account", bundle: .texts)) { add() }
                     // Needs everything.
                     .disabled(server.isEmpty || username.isEmpty || password.isEmpty || isChecking)
                 // Busy.
@@ -639,7 +639,7 @@ struct CalDAVSettingsRow: View {
         // The server's address.
         guard let url = URL(string: server.trimmingCharacters(in: .whitespaces)), url.scheme == "https" else {
             // Explain.
-            error = String(localized: "Enter the server's https:// address.", bundle: .module)
+            error = String(localized: "Enter the server's https:// address.", bundle: .texts)
             // Not added.
             return
         }
@@ -658,7 +658,7 @@ struct CalDAVSettingsRow: View {
                 // None is suspicious.
                 guard !calendars.isEmpty else {
                     // Explain.
-                    error = String(localized: "The account has no calendars.", bundle: .module)
+                    error = String(localized: "The account has no calendars.", bundle: .texts)
                     // Not busy.
                     isChecking = false
                     // Not added.

@@ -1,7 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Greeting" : {
 
+    },
+    "Play" : {
+
+    },
+    "Says hello in a few languages when BetterNotchOut starts." : {
+
+    },
+    "See it now" : {
+
+    }
   },
   "version" : "1.0"
 }

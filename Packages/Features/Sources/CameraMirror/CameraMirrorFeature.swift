@@ -122,14 +122,14 @@ final class CameraMirrorFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Camera Mirror", bundle: .module)
+        String(localized: "Camera Mirror", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Check how you look before a call. The camera is on only while the mirror is open.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// Opens the mirror.
     static let openShortcut = FeatureShortcut(id, "openMirror")
@@ -174,7 +174,7 @@ final class CameraMirrorFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Mirror", bundle: .module), systemImage: "person.crop.square",
+                id: Self.tabID, title: String(localized: "Mirror", bundle: .texts), systemImage: "person.crop.square",
                 preferredHeight: 210
             ) {
                 [model, settings = context.settings, weak self] in

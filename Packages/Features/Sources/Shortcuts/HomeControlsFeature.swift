@@ -15,12 +15,12 @@ final class HomeControlsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Home Controls", bundle: .module)
+        String(localized: "Home Controls", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A Home card of buttons that run your scene and accessory shortcuts.", bundle: .module)
+        String(localized: "A Home card of buttons that run your scene and accessory shortcuts.", bundle: .texts)
     }
 
     /// The card's ID.
@@ -65,7 +65,7 @@ final class HomeControlsFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Home Controls", bundle: .module), systemImage: "house",
+                id: Self.cardID, title: String(localized: "Home Controls", bundle: .texts), systemImage: "house",
                 order: 70, defaultSpan: .wide
             ) { [settings = context.settings] _ in
                 // The buttons, read from the saved list each time the card draws.

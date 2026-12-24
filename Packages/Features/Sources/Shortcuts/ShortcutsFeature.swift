@@ -15,12 +15,12 @@ final class ShortcutsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Shortcuts", bundle: .module)
+        String(localized: "Shortcuts", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A tab that searches and runs your Apple Shortcuts.", bundle: .module)
+        String(localized: "A tab that searches and runs your Apple Shortcuts.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -76,7 +76,7 @@ final class ShortcutsFeature: Feature {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Shortcuts", bundle: .module),
+                id: Self.tabID, title: String(localized: "Shortcuts", bundle: .texts),
                 systemImage: "square.2.layers.3d", order: 60, preferredHeight: 200
             ) { [settings = context.settings] in
                 // The list, search and run buttons.

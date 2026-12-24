@@ -20,14 +20,14 @@ final class SystemMonitorFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "System Monitor", bundle: .module)
+        String(localized: "System Monitor", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "See processor, graphics, memory, network and temperatures, and which apps use the most.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// The tab's ID.
     static let tabID = "systemMonitor"
@@ -64,7 +64,7 @@ final class SystemMonitorFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "System", bundle: .module), systemImage: "gauge.medium",
+                id: Self.tabID, title: String(localized: "System", bundle: .texts), systemImage: "gauge.medium",
                 order: 70, preferredHeight: 210
             ) { [model] in
                 // The numbers and the programs.
@@ -73,7 +73,7 @@ final class SystemMonitorFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "systemMonitor.card", title: String(localized: "System", bundle: .module),
+                id: "systemMonitor.card", title: String(localized: "System", bundle: .texts),
                 systemImage: "gauge.medium", order: 100, defaultSpan: .large
             ) { [model] span in
                 // The numbers.

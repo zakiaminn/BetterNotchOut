@@ -31,12 +31,12 @@ final class LowPowerFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Low Power Mode", bundle: .module)
+        String(localized: "Low Power Mode", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Switch Low Power Mode from the notch, without System Settings.", bundle: .module)
+        String(localized: "Switch Low Power Mode from the notch, without System Settings.", bundle: .texts)
     }
     /// Switches it from anywhere.
     static let shortcut = FeatureShortcut(LowPowerFeature.id, "toggle")
@@ -92,8 +92,8 @@ final class LowPowerFeature: Feature {
                 IslandCommand(
                     id: "lowPower.toggle",
                     title: isOn()
-                        ? String(localized: "Turn Low Power Mode Off", bundle: .module)
-                        : String(localized: "Turn Low Power Mode On", bundle: .module),
+                        ? String(localized: "Turn Low Power Mode Off", bundle: .texts)
+                        : String(localized: "Turn Low Power Mode On", bundle: .texts),
                     systemImage: "leaf", keywords: ["battery", "energy", "save", "low power"]
                 ) { self?.toggle() }
             ]
@@ -150,8 +150,8 @@ final class LowPowerFeature: Feature {
                 IslandPopup(
                     systemImage: isOn ? "leaf.fill" : "leaf",
                     title: isOn
-                        ? String(localized: "Low Power Mode on", bundle: .module)
-                        : String(localized: "Low Power Mode off", bundle: .module), duration: 2))
+                        ? String(localized: "Low Power Mode on", bundle: .texts)
+                        : String(localized: "Low Power Mode off", bundle: .texts), duration: 2))
         }
     }
 
@@ -167,14 +167,14 @@ final class LowPowerFeature: Feature {
                 context.enabledRow(),
                 // The shortcut.
                 SettingsRow(
-                    id: "shortcut", title: String(localized: "Switch Low Power Mode", bundle: .module),
-                    section: String(localized: "Shortcut", bundle: .module), keywords: ["hotkey", "keyboard"]
+                    id: "shortcut", title: String(localized: "Switch Low Power Mode", bundle: .texts),
+                    section: String(localized: "Shortcut", bundle: .texts), keywords: ["hotkey", "keyboard"]
                 ) {
                     // The recorder.
-                    FeatureShortcutRow(shortcut, title: String(localized: "Switch Low Power Mode", bundle: .module))
+                    FeatureShortcutRow(shortcut, title: String(localized: "Switch Low Power Mode", bundle: .texts))
                 },
                 // The helper.
-                context.helperRow(section: String(localized: "Helper", bundle: .module)),
+                context.helperRow(section: String(localized: "Helper", bundle: .texts)),
             ])
     }
 }

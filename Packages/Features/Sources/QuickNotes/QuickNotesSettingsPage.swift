@@ -21,7 +21,7 @@ extension QuickNotesFeature {
                 context.enabledRow(),
                 // The folder.
                 SettingsRow(
-                    id: "folder", title: String(localized: "Notes folder", bundle: .module),
+                    id: "folder", title: String(localized: "Notes folder", bundle: .texts),
                     keywords: ["folder", "notes", "apple notes", "save"]
                 ) {
                     // A text field.
@@ -53,11 +53,11 @@ struct QuickNotesFolderRow: View {
             .frame(width: 180)
         } label: {
             // The label.
-            Text("Notes folder", bundle: .module)
+            Text("Notes folder", bundle: .texts)
             // The explanation, shown smaller by the form.
             Text(
                 "In your default Notes account; made if it doesn't exist. The first save asks you to let BetterNotchOut control Notes.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 }

@@ -35,9 +35,9 @@ enum AgentApprovalsError: Error, Equatable, LocalizedError {
         // By reason.
         switch self {
         // Rare.
-        case .cannotListen: String(localized: "the hooks can't reach the app", bundle: .module)
+        case .cannotListen: String(localized: "the hooks can't reach the app", bundle: .texts)
         // Two copies.
-        case .otherCopy: String(localized: "another copy of BetterNotchOut does this already", bundle: .module)
+        case .otherCopy: String(localized: "another copy of BetterNotchOut does this already", bundle: .texts)
         }
     }
 }
@@ -55,7 +55,7 @@ final class AgentApprovalsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.
-        String(localized: "Agent Approvals", bundle: .module)
+        String(localized: "Agent Approvals", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
@@ -63,7 +63,7 @@ final class AgentApprovalsFeature: Feature {
         String(
             localized:
                 "Questions of Claude Code and Codex in the island: allow or deny without looking for the terminal, and see when a reply is done.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// What tests change.
@@ -168,7 +168,7 @@ final class AgentApprovalsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Agents", bundle: .module), systemImage: "checkmark.shield",
+                id: Self.tabID, title: String(localized: "Agents", bundle: .texts), systemImage: "checkmark.shield",
                 order: 92,
                 preferredHeight: 230
             ) { [weak self, model] in
@@ -492,7 +492,7 @@ final class AgentApprovalsFeature: Feature {
         // With a way to go there.
         context.showPopup(
             IslandPopup(
-                systemImage: "questionmark.bubble", title: String(localized: "\(name) needs you", bundle: .module),
+                systemImage: "questionmark.bubble", title: String(localized: "\(name) needs you", bundle: .texts),
                 duration: 12, alert: .agents,
                 card: IslandPopupCard(size: CGSize(width: 380, height: 84)) { [weak self] in
                     // What it says.
@@ -551,8 +551,8 @@ final class AgentApprovalsFeature: Feature {
         let title =
             reply.cost.map {
                 // The reply's own.
-                String(localized: "\(name) is done · \(UsageText.money($0.reply))", bundle: .module)
-            } ?? String(localized: "\(name) is done", bundle: .module)
+                String(localized: "\(name) is done · \(UsageText.money($0.reply))", bundle: .texts)
+            } ?? String(localized: "\(name) is done", bundle: .texts)
         // More of it under the pointer.
         context.showPopup(
             IslandPopup(

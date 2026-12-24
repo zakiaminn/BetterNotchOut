@@ -49,21 +49,21 @@ enum SearchEngineProblem: Error, Equatable, Sendable {
         // One sentence per case.
         switch self {
         // No name.
-        case .missingName: String(localized: "Give the engine a name.", bundle: .module)
+        case .missingName: String(localized: "Give the engine a name.", bundle: .texts)
         // No keyword.
-        case .missingKeyword: String(localized: "Give the engine a keyword.", bundle: .module)
+        case .missingKeyword: String(localized: "Give the engine a keyword.", bundle: .texts)
         // Bad keyword.
         case .invalidKeyword:
-            String(localized: "A keyword is one word, without spaces or a leading “!”.", bundle: .module)
+            String(localized: "A keyword is one word, without spaces or a leading “!”.", bundle: .texts)
         // Taken.
         case .keywordTaken(let name):
-            String(localized: "That keyword already searches \(name).", bundle: .module)
+            String(localized: "That keyword already searches \(name).", bundle: .texts)
         // No placeholder; the placeholder itself is passed in, so the key has no "%".
         case .missingPlaceholder:
-            String(localized: "Put \(SearchEngines.placeholder) in the URL where the search goes.", bundle: .module)
+            String(localized: "Put \(SearchEngines.placeholder) in the URL where the search goes.", bundle: .texts)
         // Not a URL.
         case .invalidURL:
-            String(localized: "The URL should start with https:// or an app's scheme.", bundle: .module)
+            String(localized: "The URL should start with https:// or an app's scheme.", bundle: .texts)
         }
     }
 }
@@ -87,39 +87,39 @@ enum SearchEngines {
         return [
             // Google.
             SearchEngine(
-                id: "google", name: String(localized: "Google", bundle: .module), keyword: "g",
+                id: "google", name: String(localized: "Google", bundle: .texts), keyword: "g",
                 template: "https://www.google.com/search?q=%s"),
             // DuckDuckGo.
             SearchEngine(
-                id: "duckduckgo", name: String(localized: "DuckDuckGo", bundle: .module), keyword: "d",
+                id: "duckduckgo", name: String(localized: "DuckDuckGo", bundle: .texts), keyword: "d",
                 template: "https://duckduckgo.com/?q=%s"),
             // Bing.
             SearchEngine(
-                id: "bing", name: String(localized: "Bing", bundle: .module), keyword: "b",
+                id: "bing", name: String(localized: "Bing", bundle: .texts), keyword: "b",
                 template: "https://www.bing.com/search?q=%s"),
             // Wikipedia in the user's language.
             SearchEngine(
-                id: "wikipedia", name: String(localized: "Wikipedia", bundle: .module), keyword: "w",
+                id: "wikipedia", name: String(localized: "Wikipedia", bundle: .texts), keyword: "w",
                 template: "https://\(language).wikipedia.org/wiki/Special:Search?search=%s"),
             // YouTube.
             SearchEngine(
-                id: "youtube", name: String(localized: "YouTube", bundle: .module), keyword: "yt",
+                id: "youtube", name: String(localized: "YouTube", bundle: .texts), keyword: "yt",
                 template: "https://www.youtube.com/results?search_query=%s"),
             // GitHub.
             SearchEngine(
-                id: "github", name: String(localized: "GitHub", bundle: .module), keyword: "gh",
+                id: "github", name: String(localized: "GitHub", bundle: .texts), keyword: "gh",
                 template: "https://github.com/search?q=%s"),
             // Stack Overflow.
             SearchEngine(
-                id: "stackoverflow", name: String(localized: "Stack Overflow", bundle: .module), keyword: "so",
+                id: "stackoverflow", name: String(localized: "Stack Overflow", bundle: .texts), keyword: "so",
                 template: "https://stackoverflow.com/search?q=%s"),
             // Apple Maps; on a Mac this link opens the Maps app.
             SearchEngine(
-                id: "maps", name: String(localized: "Apple Maps", bundle: .module), keyword: "m",
+                id: "maps", name: String(localized: "Apple Maps", bundle: .texts), keyword: "m",
                 template: "https://maps.apple.com/?q=%s"),
             // Amazon.
             SearchEngine(
-                id: "amazon", name: String(localized: "Amazon", bundle: .module), keyword: "a",
+                id: "amazon", name: String(localized: "Amazon", bundle: .texts), keyword: "a",
                 template: "https://www.amazon.com/s?k=%s"),
         ]
     }

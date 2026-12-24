@@ -13,9 +13,9 @@ extension WeatherFeature {
         // Shorthand.
         let settings = context.settings
         // The place heading.
-        let placeSection = String(localized: "Place", bundle: .module)
+        let placeSection = String(localized: "Place", bundle: .texts)
         // The display heading.
-        let display = String(localized: "Display", bundle: .module)
+        let display = String(localized: "Display", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -27,7 +27,7 @@ extension WeatherFeature {
                 context.enabledRow(),
                 // The city.
                 SettingsRow(
-                    id: "place", title: String(localized: "City", bundle: .module), section: placeSection,
+                    id: "place", title: String(localized: "City", bundle: .texts), section: placeSection,
                     keywords: ["city", "place", "location", "town", "search", "open-meteo"]
                 ) {
                     // The saved city and a search for another.
@@ -35,20 +35,20 @@ extension WeatherFeature {
                 },
                 // °C or °F.
                 SettingsRow(
-                    id: "unit", title: String(localized: "Temperature unit", bundle: .module), section: display,
+                    id: "unit", title: String(localized: "Temperature unit", bundle: .texts), section: display,
                     keywords: ["celsius", "fahrenheit", "unit", "degrees", "temperature"]
                 ) {
                     // Three segments.
                     ChoicePickerRow(
                         settings: settings, key: WeatherSettings.unit,
-                        title: String(localized: "Temperature unit", bundle: .module),
+                        title: String(localized: "Temperature unit", bundle: .texts),
                         choices: [
                             // The Mac's own choice.
-                            SettingChoice(.system, String(localized: "System", bundle: .module)),
+                            SettingChoice(.system, String(localized: "System", bundle: .texts)),
                             // Celsius.
-                            SettingChoice(.celsius, String(localized: "°C", bundle: .module)),
+                            SettingChoice(.celsius, String(localized: "°C", bundle: .texts)),
                             // Fahrenheit.
-                            SettingChoice(.fahrenheit, String(localized: "°F", bundle: .module)),
+                            SettingChoice(.fahrenheit, String(localized: "°F", bundle: .texts)),
                         ], segmented: true)
                 },
             ])
@@ -97,21 +97,21 @@ struct WeatherPlacePicker: View {
                         context.settings.reset(WeatherSettings.place)
                     } label: {
                         // Label.
-                        Text("Remove", bundle: .module)
+                        Text("Remove", bundle: .texts)
                     }
                 }
             } else {
                 // None yet.
-                Text("No city chosen yet.", bundle: .module)
+                Text("No city chosen yet.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
             // The search field and button.
             HStack {
                 // What to look for.
-                TextField(text: $query, prompt: Text("City name", bundle: .module)) {
+                TextField(text: $query, prompt: Text("City name", bundle: .texts)) {
                     // The label.
-                    Text("Find a city", bundle: .module)
+                    Text("Find a city", bundle: .texts)
                 }
                 // Return searches.
                 .onSubmit { search() }
@@ -126,7 +126,7 @@ struct WeatherPlacePicker: View {
                     search()
                 } label: {
                     // Label.
-                    Text("Search", bundle: .module)
+                    Text("Search", bundle: .texts)
                 }
                 // Needs two letters and the feature on.
                 .disabled(!canSearch)
@@ -134,7 +134,7 @@ struct WeatherPlacePicker: View {
             // Why searching is off.
             if !context.isEnabled {
                 // Explain.
-                Text("Turn Weather on to search.", bundle: .module)
+                Text("Turn Weather on to search.", bundle: .texts)
                     // Small.
                     .font(.caption)
                     // Dimmed.
@@ -168,14 +168,14 @@ struct WeatherPlacePicker: View {
                         choose(result)
                     } label: {
                         // Label.
-                        Text("Use", bundle: .module)
+                        Text("Use", bundle: .texts)
                     }
                 }
             }
             // What's sent.
             Text(
                 "Weather comes from Open-Meteo, which is sent the city's coordinates (and, when you search, the name you type). It updates at most every 30 minutes, and only while the card is on screen.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.caption)
@@ -213,12 +213,12 @@ struct WeatherPlacePicker: View {
                 // The places.
                 results = try await client.search(name, language: language)
                 // Say when nothing matched.
-                message = results.isEmpty ? String(localized: "No places found.", bundle: .module) : nil
+                message = results.isEmpty ? String(localized: "No places found.", bundle: .texts) : nil
             } catch {
                 // Nothing to pick.
                 results = []
                 // Say why.
-                message = String(localized: "The search didn't work: \(error.localizedDescription)", bundle: .module)
+                message = String(localized: "The search didn't work: \(error.localizedDescription)", bundle: .texts)
             }
             // Hide the spinner.
             isSearching = false

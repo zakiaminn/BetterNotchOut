@@ -51,7 +51,7 @@ final class SalesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Sales", bundle: .module)
+        String(localized: "Sales", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
@@ -59,7 +59,7 @@ final class SalesFeature: Feature {
         String(
             localized:
                 "Today's sales from Stripe, Lemon Squeezy or Gumroad on a Home card, with a ring toward your goal.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The card's ID.
@@ -146,7 +146,7 @@ final class SalesFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Sales", bundle: .module),
+                id: Self.cardID, title: String(localized: "Sales", bundle: .texts),
                 systemImage: "chart.line.uptrend.xyaxis", order: 90, defaultSpan: .wide
             ) { [weak self, model, settings = context.settings, locale] span in
                 // The total, the ring and the order count.
@@ -300,8 +300,8 @@ final class SalesFeature: Feature {
         let amount = SalesMoney.format(minor: counted.reduce(0) { $0 + $1.amount }, currency: currency, locale: locale)
         // One or several.
         return orders.count == 1
-            ? String(localized: "New sale: \(amount)", bundle: .module)
-            : String(localized: "\(orders.count) new sales: \(amount)", bundle: .module)
+            ? String(localized: "New sale: \(amount)", bundle: .texts)
+            : String(localized: "\(orders.count) new sales: \(amount)", bundle: .texts)
     }
 
     /// Re-reads which stores have keys and refreshes a visible card.

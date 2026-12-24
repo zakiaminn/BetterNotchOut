@@ -38,7 +38,7 @@ struct SettingsRootView: View {
                         .id(page.id)
                 } else {
                     // Nothing selected (only if there are no pages at all).
-                    Text("Choose a page", bundle: .module)
+                    Text("Choose a page", bundle: .texts)
                         // Dimmed.
                         .foregroundStyle(.secondary)
                 }
@@ -48,7 +48,7 @@ struct SettingsRootView: View {
             }
         }
         // The search field at the top of the sidebar.
-        .searchable(text: $navigation.query, placement: .sidebar, prompt: Text("Search settings", bundle: .module))
+        .searchable(text: $navigation.query, placement: .sidebar, prompt: Text("Search settings", bundle: .texts))
     }
 }
 
@@ -147,14 +147,14 @@ struct RestoreDefaultsRow: View {
             Button {
                 isAsking = true
             } label: {
-                Text("Restore Defaults…", bundle: .module)
+                Text("Restore Defaults…", bundle: .texts)
             }
             // Nothing was changed.
             .disabled(settings.restorable(page.settingPrefixes).isEmpty)
         }
         // What it does.
         .confirmationDialog(
-            Text("Restore the standard settings of “\(page.title)”?", bundle: .module), isPresented: $isAsking
+            Text("Restore the standard settings of “\(page.title)”?", bundle: .texts), isPresented: $isAsking
         ) {
             // Yes.
             Button(role: .destructive) {
@@ -162,14 +162,14 @@ struct RestoreDefaultsRow: View {
                 settings.restoreDefaults(page.settingPrefixes)
             } label: {
                 // What happens.
-                Text("Restore Defaults", bundle: .module)
+                Text("Restore Defaults", bundle: .texts)
             }
         } message: {
             // What doesn't change.
             Text(
                 """
                 Things you added yourself, like links, cities or to-dos, stay. Whatever is turned on stays on.
-                """, bundle: .module)
+                """, bundle: .texts)
         }
     }
 }
@@ -219,10 +219,10 @@ struct SettingsSearchResultsView: View {
                                 // Just the symbol.
                                 .buttonStyle(.plain)
                                 // On hover.
-                                .help(Text("Show in “\(result.page.title)”", bundle: .module))
+                                .help(Text("Show in “\(result.page.title)”", bundle: .texts))
                                 // For VoiceOver.
                                 .accessibilityLabel(
-                                    Text("Show “\(row.title)” in “\(result.page.title)”", bundle: .module))
+                                    Text("Show “\(row.title)” in “\(result.page.title)”", bundle: .texts))
                             }
                         }
                     } header: {
@@ -242,7 +242,7 @@ struct SettingsSearchResultsView: View {
             // Grouped style.
             .formStyle(.grouped)
             // Toolbar title.
-            .navigationTitle(Text("Search", bundle: .module))
+            .navigationTitle(Text("Search", bundle: .texts))
         }
     }
 }

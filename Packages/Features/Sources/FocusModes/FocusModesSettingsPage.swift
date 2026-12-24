@@ -13,11 +13,11 @@ extension FocusModesFeature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let switching = String(localized: "Switching", bundle: .module)
+        let switching = String(localized: "Switching", bundle: .texts)
         // Display.
-        let display = String(localized: "Show", bundle: .module)
+        let display = String(localized: "Show", bundle: .texts)
         // Permission.
-        let permission = String(localized: "Permission", bundle: .module)
+        let permission = String(localized: "Permission", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "moon.circle",
@@ -27,7 +27,7 @@ extension FocusModesFeature {
                 context.enabledRow(),
                 // The shortcuts.
                 SettingsRow(
-                    id: "shortcuts", title: String(localized: "Shortcut for each mode", bundle: .module),
+                    id: "shortcuts", title: String(localized: "Shortcut for each mode", bundle: .texts),
                     section: switching, keywords: ["shortcuts", "focus", "do not disturb", "switch"]
                 ) {
                     // A field per mode.
@@ -36,23 +36,23 @@ extension FocusModesFeature {
                 // The status icon.
                 SettingsRow(
                     id: "showStatus",
-                    title: String(localized: "Show the current mode beside the notch", bundle: .module),
+                    title: String(localized: "Show the current mode beside the notch", bundle: .texts),
                     section: display, keywords: ["status", "icon", "notch"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: FocusModesSettings.showStatus,
-                        title: String(localized: "Show the current mode beside the notch", bundle: .module))
+                        title: String(localized: "Show the current mode beside the notch", bundle: .texts))
                 },
                 // The popup.
                 SettingsRow(
-                    id: "popup", title: String(localized: "Show a popup when the Focus changes", bundle: .module),
+                    id: "popup", title: String(localized: "Show a popup when the Focus changes", bundle: .texts),
                     section: display, keywords: ["popup", "focus", "change", "notification"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: FocusModesSettings.popup,
-                        title: String(localized: "Show a popup when the Focus changes", bundle: .module))
+                        title: String(localized: "Show a popup when the Focus changes", bundle: .texts))
                 },
             ] + context.permissionRows(Array(requiredPermissions).sorted(), section: permission))
     }
@@ -76,7 +76,7 @@ struct FocusShortcutsRow: View {
             // How it works.
             Text(
                 "macOS doesn't let apps turn Focus modes on. Make a shortcut in Shortcuts with “Set Focus”, then type its name here.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.callout)
@@ -87,7 +87,7 @@ struct FocusShortcutsRow: View {
             // Nothing readable.
             if loaded, modes.isEmpty {
                 // Hint.
-                Text("No Focus modes found. Allow Full Disk Access below to read them.", bundle: .module)
+                Text("No Focus modes found. Allow Full Disk Access below to read them.", bundle: .texts)
                     // Small.
                     .font(.callout)
             }
@@ -99,7 +99,7 @@ struct FocusShortcutsRow: View {
             // Off.
             if !modes.isEmpty {
                 // Turning Focus off.
-                field(key: FocusShortcutMap.offKey, label: String(localized: "Off", bundle: .module))
+                field(key: FocusShortcutMap.offKey, label: String(localized: "Off", bundle: .texts))
             }
         }
         // Read the modes off the main thread.
@@ -134,7 +134,7 @@ struct FocusShortcutsRow: View {
         // Label and field.
         return LabeledContent(label) {
             // The shortcut's name.
-            TextField(label, text: binding, prompt: Text("Shortcut name", bundle: .module))
+            TextField(label, text: binding, prompt: Text("Shortcut name", bundle: .texts))
                 // No label inside.
                 .labelsHidden()
                 // A fixed width.

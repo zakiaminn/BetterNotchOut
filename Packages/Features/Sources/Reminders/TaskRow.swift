@@ -70,11 +70,11 @@ enum DueLabel {
         let day: String? =
             switch offset {
             // "Today".
-            case 0: String(localized: "Today", bundle: .module)
+            case 0: String(localized: "Today", bundle: .texts)
             // "Yesterday".
-            case -1: String(localized: "Yesterday", bundle: .module)
+            case -1: String(localized: "Yesterday", bundle: .texts)
             // "Tomorrow".
-            case 1: String(localized: "Tomorrow", bundle: .module)
+            case 1: String(localized: "Tomorrow", bundle: .texts)
             // Further away: spelled out below.
             default: nil
             }
@@ -83,6 +83,6 @@ enum DueLabel {
         // The day's name, or a short date like "Fri 18 Dec".
         let dayText = day ?? due.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
         // Add the time when there is one.
-        return hasTime ? String(localized: "\(dayText), \(time)", bundle: .module) : dayText
+        return hasTime ? String(localized: "\(dayText), \(time)", bundle: .texts) : dayText
     }
 }

@@ -8,7 +8,7 @@ extension CameraMirrorFeature {
         // The store.
         let settings = context.settings
         // Section name.
-        let look = String(localized: "Mirror", bundle: .module)
+        let look = String(localized: "Mirror", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "person.crop.square",
@@ -18,36 +18,36 @@ extension CameraMirrorFeature {
                 context.enabledRow(),
                 // Mirrored.
                 SettingsRow(
-                    id: "mirrored", title: String(localized: "Flip like a mirror", bundle: .module), section: look,
+                    id: "mirrored", title: String(localized: "Flip like a mirror", bundle: .texts), section: look,
                     keywords: ["flip", "mirror"]
                 ) {
                     // A switch.
                     SettingToggleRow(
                         settings: settings, key: CameraMirrorSettings.mirrored,
-                        title: String(localized: "Flip like a mirror", bundle: .module),
-                        detail: String(localized: "Off shows you as others see you on a call.", bundle: .module))
+                        title: String(localized: "Flip like a mirror", bundle: .texts),
+                        detail: String(localized: "Off shows you as others see you on a call.", bundle: .texts))
                 },
                 // Shape.
                 SettingsRow(
-                    id: "shape", title: String(localized: "Shape", bundle: .module), section: look,
+                    id: "shape", title: String(localized: "Shape", bundle: .texts), section: look,
                     keywords: ["circle", "round"]
                 ) {
                     // Two choices.
                     ChoicePickerRow(
                         settings: settings, key: CameraMirrorSettings.shape,
-                        title: String(localized: "Shape", bundle: .module),
+                        title: String(localized: "Shape", bundle: .texts),
                         choices: [
-                            SettingChoice("rounded", String(localized: "Rounded", bundle: .module)),
-                            SettingChoice("circle", String(localized: "Circle", bundle: .module)),
+                            SettingChoice("rounded", String(localized: "Rounded", bundle: .texts)),
+                            SettingChoice("circle", String(localized: "Circle", bundle: .texts)),
                         ], segmented: true)
                 },
                 // The shortcut.
                 SettingsRow(
-                    id: "openKey", title: String(localized: "Open the mirror", bundle: .module), section: look,
+                    id: "openKey", title: String(localized: "Open the mirror", bundle: .texts), section: look,
                     keywords: ["camera", "hotkey"]
                 ) {
                     // Recorder.
-                    FeatureShortcutRow(openShortcut, title: String(localized: "Open the mirror", bundle: .module))
+                    FeatureShortcutRow(openShortcut, title: String(localized: "Open the mirror", bundle: .texts))
                 },
             ])
     }

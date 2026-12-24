@@ -47,7 +47,7 @@ struct YearInReviewTab: View {
                         YearPictures.picture(of: summary, settings: settings).copy()
                     } label: {
                         // What it does.
-                        Text("Copy Image", bundle: .module)
+                        Text("Copy Image", bundle: .texts)
                     }
                     // Like the others.
                     .buttonStyle(IslandPillButtonStyle())
@@ -56,7 +56,7 @@ struct YearInReviewTab: View {
                         // Like the others.
                         .buttonStyle(IslandPillButtonStyle())
                         // The symbol alone isn't enough.
-                        .accessibilityLabel(Text("Share…", bundle: .module))
+                        .accessibilityLabel(Text("Share…", bundle: .texts))
                 }
             }
             // The numbers.
@@ -68,7 +68,7 @@ struct YearInReviewTab: View {
                 IslandNote(
                     Text(
                         "Nothing counted yet. This fills up while Activity, Screen Time, Network History or Song ID is on.",
-                        bundle: .module))
+                        bundle: .texts))
             }
         }
         // Like every tab.
@@ -122,13 +122,13 @@ struct YearReadyCard: View {
         // Side by side.
         HStack(spacing: 12) {
             // The words.
-            Text("Your \(title) is ready to look at.", bundle: .module)
+            Text("Your \(title) is ready to look at.", bundle: .texts)
                 // Strong.
                 .font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(2)
             // Between them.
             Spacer(minLength: 0)
             // To the tab.
-            Button(action: open) { Text("Open", bundle: .module) }
+            Button(action: open) { Text("Open", bundle: .texts) }
                 // Like the others on the island.
                 .buttonStyle(IslandPillButtonStyle(isProminent: true))
         }

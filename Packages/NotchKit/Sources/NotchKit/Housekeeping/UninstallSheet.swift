@@ -25,15 +25,15 @@ struct UninstallSheet: View {
             // The title.
             Text(
                 isDone
-                    ? String(localized: "BetterNotchOut is uninstalled", bundle: .module)
-                    : String(localized: "Uninstall BetterNotchOut?", bundle: .module)
+                    ? String(localized: "BetterNotchOut is uninstalled", bundle: .texts)
+                    : String(localized: "Uninstall BetterNotchOut?", bundle: .texts)
             )
             // Like an alert's.
             .font(.headline)
             // What stays.
             Text(
                 "Screenshots, recordings and notes you saved yourself stay where they are. This can't be undone.",
-                bundle: .module
+                bundle: .texts
             )
             // Dimmed.
             .foregroundStyle(.secondary)
@@ -52,7 +52,7 @@ struct UninstallSheet: View {
                 // Separates the choices.
                 Divider()
                 // The app.
-                Toggle(isOn: $choices.trashesApp) { Text("Move the app to the Trash", bundle: .module) }
+                Toggle(isOn: $choices.trashesApp) { Text("Move the app to the Trash", bundle: .texts) }
                     // Not while it's going on.
                     .disabled(housekeeper.isWorking)
                 // iCloud Drive, if there's something in it.
@@ -60,9 +60,9 @@ struct UninstallSheet: View {
                     // For every Mac, so it's off.
                     Toggle(isOn: $choices.clearsCloud) {
                         // The label.
-                        Text("Delete what it saved in iCloud Drive", bundle: .module)
+                        Text("Delete what it saved in iCloud Drive", bundle: .texts)
                         // Why it's off.
-                        Text("Your other Macs use that folder too.", bundle: .module)
+                        Text("Your other Macs use that folder too.", bundle: .texts)
                     }
                     // Not while it's going on.
                     .disabled(housekeeper.isWorking)
@@ -93,7 +93,7 @@ struct UninstallSheet: View {
                 Button {
                     housekeeper.leave()
                 } label: {
-                    Text("Quit", bundle: .module)
+                    Text("Quit", bundle: .texts)
                 }
                 // Return does it.
                 .keyboardShortcut(.defaultAction)
@@ -102,7 +102,7 @@ struct UninstallSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Cancel", bundle: .module)
+                    Text("Cancel", bundle: .texts)
                 }
                 // Esc does it.
                 .keyboardShortcut(.cancelAction)
@@ -115,7 +115,7 @@ struct UninstallSheet: View {
                         uninstall(ignoringProblems: true)
                     } label: {
                         // The rest goes.
-                        Text("Uninstall Anyway", bundle: .module)
+                        Text("Uninstall Anyway", bundle: .texts)
                     }
                     // Once.
                     .disabled(housekeeper.isWorking)
@@ -127,8 +127,8 @@ struct UninstallSheet: View {
                     // The first time or again.
                     Text(
                         hasBegun && !housekeeper.isWorking
-                            ? String(localized: "Try Again", bundle: .module)
-                            : String(localized: "Uninstall", bundle: .module))
+                            ? String(localized: "Try Again", bundle: .texts)
+                            : String(localized: "Uninstall", bundle: .texts))
                 }
                 // Once.
                 .disabled(housekeeper.isWorking)
@@ -208,13 +208,13 @@ private struct UninstallStepRow: View {
         // Each state.
         switch progress {
         // Going on.
-        case .working: String(localized: "In progress", bundle: .module)
+        case .working: String(localized: "In progress", bundle: .texts)
         // Finished.
-        case .done: String(localized: "Done", bundle: .module)
+        case .done: String(localized: "Done", bundle: .texts)
         // Wrong; the reason is read with the words.
-        case .failed: String(localized: "Failed", bundle: .module)
+        case .failed: String(localized: "Failed", bundle: .texts)
         // Left alone.
-        case .skipped: String(localized: "Skipped", bundle: .module)
+        case .skipped: String(localized: "Skipped", bundle: .texts)
         // Not yet.
         case .waiting, nil: ""
         }
@@ -225,20 +225,20 @@ private struct UninstallStepRow: View {
         // Each part.
         switch step {
         // Needs a password.
-        case .helper: String(localized: "The helper for charging and fans, which needs your password", bundle: .module)
+        case .helper: String(localized: "The helper for charging and fans, which needs your password", bundle: .texts)
         // Other programs' files.
         case .changes:
-            String(localized: "Lines in Claude Code's, Codex's and the Terminal's settings", bundle: .module)
+            String(localized: "Lines in Claude Code's, Codex's and the Terminal's settings", bundle: .texts)
         // At login.
-        case .loginItem: String(localized: "Opening at login", bundle: .module)
+        case .loginItem: String(localized: "Opening at login", bundle: .texts)
         // Secrets.
-        case .secrets: String(localized: "Passwords, keys and tokens in the Keychain", bundle: .module)
+        case .secrets: String(localized: "Passwords, keys and tokens in the Keychain", bundle: .texts)
         // Files.
-        case .files: String(localized: "Settings, histories, saved things and caches", bundle: .module)
+        case .files: String(localized: "Settings, histories, saved things and caches", bundle: .texts)
         // What macOS allows.
-        case .permissions: String(localized: "Permissions in System Settings", bundle: .module)
+        case .permissions: String(localized: "Permissions in System Settings", bundle: .texts)
         // The app.
-        case .app: String(localized: "The app itself", bundle: .module)
+        case .app: String(localized: "The app itself", bundle: .texts)
         }
     }
 }

@@ -56,6 +56,11 @@ step "appcast tests"
 # It decides what people are offered.
 Scripts/test-appcast.py
 
+# A translation with a missing placeholder could crash the app.
+step "translations"
+# Placeholders, plurals, and texts that are gone from the code.
+/usr/bin/python3 Scripts/languages.py check
+
 # Each package's unit tests.
 for package in "${PACKAGES[@]}"; do
     # Heading per package.

@@ -16,12 +16,12 @@ final class AskAIFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.
-        String(localized: "Ask AI", bundle: .module)
+        String(localized: "Ask AI", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // What it does.
-        String(localized: "A tab for chatting with Claude, using your own Anthropic API key.", bundle: .module)
+        String(localized: "A tab for chatting with Claude, using your own Anthropic API key.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -71,7 +71,7 @@ final class AskAIFeature: Feature {
             [
                 // Ready to type.
                 IslandCommand(
-                    id: "askAI.open", title: String(localized: "Ask Claude", bundle: .module), systemImage: "sparkles",
+                    id: "askAI.open", title: String(localized: "Ask Claude", bundle: .texts), systemImage: "sparkles",
                     keywords: ["ai", "chat", "claude", "question", "assistant"]
                 ) {
                     // With the keyboard.

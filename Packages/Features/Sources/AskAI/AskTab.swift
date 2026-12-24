@@ -63,7 +63,7 @@ struct AskTab: View {
                 // What's sent.
                 IslandNote(
                     Text(
-                        "Ask Claude anything. Only what you type here is sent, with your own API key.", bundle: .module)
+                        "Ask Claude anything. Only what you type here is sent, with your own API key.", bundle: .texts)
                 )
             }
         }
@@ -98,7 +98,7 @@ struct AskTab: View {
             // Grows with the question.
             TextField(text: $model.draft, axis: .vertical) {
                 // What to do.
-                Text("Ask Claude", bundle: .module)
+                Text("Ask Claude", bundle: .texts)
             }
             .textFieldStyle(.plain).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1...4)
             .focused($isTyping)
@@ -111,16 +111,16 @@ struct AskTab: View {
             // Stop, or send.
             if model.isAnswering {
                 // Stops.
-                AskButton(symbol: "stop.circle.fill", label: Text("Stop", bundle: .module), action: stopAnswer)
+                AskButton(symbol: "stop.circle.fill", label: Text("Stop", bundle: .texts), action: stopAnswer)
             } else {
                 // Sends.
-                AskButton(symbol: "arrow.up.circle.fill", label: Text("Send", bundle: .module), action: send)
+                AskButton(symbol: "arrow.up.circle.fill", label: Text("Send", bundle: .texts), action: send)
                     .disabled(!model.canSend)
             }
             // Starts over.
             if !model.turns.isEmpty {
                 // Empties it.
-                AskButton(symbol: "square.and.pencil", label: Text("New Chat", bundle: .module), action: clear)
+                AskButton(symbol: "square.and.pencil", label: Text("New Chat", bundle: .texts), action: clear)
             }
         }
         .padding(.horizontal, 10)
@@ -202,7 +202,7 @@ private struct AskTurnView: View {
                     // Turning.
                     ProgressView().controlSize(.mini)
                     // In words.
-                    IslandNote(Text("Thinking…", bundle: .module))
+                    IslandNote(Text("Thinking…", bundle: .texts))
                 }
             }
         } else {
@@ -216,13 +216,13 @@ private struct AskTurnView: View {
                     Button {
                         copy(turn.answer)
                     } label: {
-                        Text("Copy", bundle: .module)
+                        Text("Copy", bundle: .texts)
                     }
                 }
                 // Once more.
                 if canRepeat, let repeatLast {
                     // The same question.
-                    Button(action: repeatLast) { Text("Try Again", bundle: .module) }
+                    Button(action: repeatLast) { Text("Try Again", bundle: .texts) }
                 }
             }
             .buttonStyle(IslandPillButtonStyle())
@@ -249,13 +249,13 @@ private struct AskTurnView: View {
         // Nothing.
         case .answering, .done: nil
         // By the user.
-        case .stopped: String(localized: "Stopped.", bundle: .module)
+        case .stopped: String(localized: "Stopped.", bundle: .texts)
         // Cut off.
-        case .tooLong: String(localized: "The answer got too long and was cut off.", bundle: .module)
+        case .tooLong: String(localized: "The answer got too long and was cut off.", bundle: .texts)
         // In the usual words.
         case .failed(let error): error.message(page: page)
         // No network.
-        case .offline: String(localized: "The connection to Anthropic failed.", bundle: .module)
+        case .offline: String(localized: "The connection to Anthropic failed.", bundle: .texts)
         }
     }
 }
@@ -281,7 +281,7 @@ private struct AnswerCode: View {
             }
             .scrollIndicators(.never)
             // On the clipboard.
-            AskButton(symbol: "doc.on.doc", label: Text("Copy Code", bundle: .module)) { copy(text) }
+            AskButton(symbol: "doc.on.doc", label: Text("Copy Code", bundle: .texts)) { copy(text) }
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(theme.subtle))
@@ -296,7 +296,7 @@ extension AskAIFeature {
         // The settings.
         let settings = context.settings
         // The section.
-        let claude = String(localized: "Claude", bundle: .module)
+        let claude = String(localized: "Claude", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "sparkles",
@@ -306,7 +306,7 @@ extension AskAIFeature {
                 context.enabledRow(),
                 // The key.
                 SettingsRow(
-                    id: "anthropicKey", title: String(localized: "Anthropic API key", bundle: .module), section: claude,
+                    id: "anthropicKey", title: String(localized: "Anthropic API key", bundle: .texts), section: claude,
                     keywords: ["claude", "api", "key", "keychain"]
                 ) {
                     // The same one as elsewhere.
@@ -316,38 +316,38 @@ extension AskAIFeature {
                         // Who else uses it.
                         Text(
                             "Screen Text uses the same key. Anthropic bills your account for each question.",
-                            bundle: .module
+                            bundle: .texts
                         )
                         .font(.caption).foregroundStyle(.secondary)
                     }
                 },
                 // The model.
                 SettingsRow(
-                    id: "model", title: String(localized: "Model", bundle: .module), section: claude,
+                    id: "model", title: String(localized: "Model", bundle: .texts), section: claude,
                     keywords: ["opus", "sonnet", "haiku", "privacy", "retention"]
                 ) {
                     // Three to choose from.
                     ChoicePickerRow(
                         settings: settings, key: AskAISettings.model,
-                        title: String(localized: "Model", bundle: .module),
+                        title: String(localized: "Model", bundle: .texts),
                         detail: String(
                             localized:
                                 "The whole chat is sent with each question, and nothing else. It isn't saved on this Mac. Opus 5.6 only works if your organization lets Anthropic keep requests for 30 days.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: ClaudeModel.allCases.map { SettingChoice($0, $0.label) })
                 },
                 // How much it thinks.
                 SettingsRow(
-                    id: "thinksLonger", title: String(localized: "Think longer", bundle: .module), section: claude,
+                    id: "thinksLonger", title: String(localized: "Think longer", bundle: .texts), section: claude,
                     keywords: ["effort", "quality", "speed", "cost"]
                 ) {
                     // Its switch.
                     SettingToggleRow(
                         settings: settings, key: AskAISettings.thinksLonger,
-                        title: String(localized: "Think longer", bundle: .module),
+                        title: String(localized: "Think longer", bundle: .texts),
                         detail: String(
                             localized: "Better answers to hard questions, but slower and more expensive.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

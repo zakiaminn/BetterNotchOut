@@ -104,7 +104,7 @@ struct WelcomeTourView: View {
             .accessibilityElement()
             // Where we are.
             .accessibilityLabel(
-                Text("Page \(step.rawValue + 1) of \(WelcomeStep.allCases.count)", bundle: .module))
+                Text("Page \(step.rawValue + 1) of \(WelcomeStep.allCases.count)", bundle: .texts))
             // The buttons at the edges.
             HStack {
                 // On the first page there's nothing to go back to.
@@ -113,14 +113,14 @@ struct WelcomeTourView: View {
                     Button {
                         go(to: previous)
                     } label: {
-                        Text("Back", bundle: .module)
+                        Text("Back", bundle: .texts)
                     }
                 } else {
                     // Leave right away.
                     Button {
                         close()
                     } label: {
-                        Text("Skip Tour", bundle: .module)
+                        Text("Skip Tour", bundle: .texts)
                     }
                 }
                 // Between them.
@@ -131,7 +131,7 @@ struct WelcomeTourView: View {
                     Button {
                         go(to: next)
                     } label: {
-                        Text("Continue", bundle: .module)
+                        Text("Continue", bundle: .texts)
                     }
                     // Return does it.
                     .keyboardShortcut(.defaultAction)
@@ -140,7 +140,7 @@ struct WelcomeTourView: View {
                     Button {
                         close()
                     } label: {
-                        Text("Start Using It", bundle: .module)
+                        Text("Start Using It", bundle: .texts)
                     }
                     // Return does it.
                     .keyboardShortcut(.defaultAction)
@@ -159,10 +159,10 @@ struct WelcomeTourView: View {
     private var toolsPage: some View {
         // Heading over a form.
         WelcomeFormPage(
-            title: Text("Choose your tools", bundle: .module),
+            title: Text("Choose your tools", bundle: .texts),
             detail: Text(
                 "Only what you turn on runs. You'll find these and all the others in Settings → Features.",
-                bundle: .module)
+                bundle: .texts)
         ) {
             // Those this build has, in our order.
             ForEach(types(Self.suggestions), id: \.name) { item in
@@ -176,10 +176,10 @@ struct WelcomeTourView: View {
     private var permissionsPage: some View {
         // Heading over a form.
         WelcomeFormPage(
-            title: Text("What macOS asks you to allow", bundle: .module),
+            title: Text("What macOS asks you to allow", bundle: .texts),
             detail: Text(
                 "Without Accessibility, the island works, but it can't move windows or act in other apps. You can decide later in Settings → Permissions.",
-                bundle: .module)
+                bundle: .texts)
         ) {
             // Only when nothing else helps.
             if AppCopy.current.place == .translocated { MoveToApplicationsNote() }
@@ -195,8 +195,8 @@ struct WelcomeTourView: View {
     private var finishPage: some View {
         // Heading over a form.
         WelcomeFormPage(
-            title: Text("Nearly done", bundle: .module),
-            detail: Text("You can change all of this later in Settings.", bundle: .module)
+            title: Text("Nearly done", bundle: .texts),
+            detail: Text("You can change all of this later in Settings.", bundle: .texts)
         ) {
             // With the Mac.
             LoginItemRow(loginItem: services.loginItem)
@@ -205,10 +205,10 @@ struct WelcomeTourView: View {
                 // Off until the user wants it, because it goes to the network.
                 SettingToggleRow(
                     settings: services.settings, key: UpdateSettings.checksDaily,
-                    title: String(localized: "Look for updates every day", bundle: .module),
+                    title: String(localized: "Look for updates every day", bundle: .texts),
                     detail: String(
                         localized: "Reads a list of versions from GitHub. Nothing about you or your Mac is sent.",
-                        bundle: .module))
+                        bundle: .texts))
             }
             // Tips and the greeting.
             ForEach(types(Self.extras), id: \.name) { item in
@@ -224,13 +224,13 @@ struct WelcomeTourView: View {
                     // Then the page.
                     services.openSettings(CorePageID.guide)
                 } label: {
-                    Text("Open Guide", bundle: .module)
+                    Text("Open Guide", bundle: .texts)
                 }
             } label: {
                 // What it is.
-                Text("Settings guide", bundle: .module)
+                Text("Settings guide", bundle: .texts)
                 // What it's for.
-                Text("Takes you from “I want to…” to the right setting.", bundle: .module)
+                Text("Takes you from “I want to…” to the right setting.", bundle: .texts)
             }
         }
     }
@@ -331,10 +331,10 @@ private struct WelcomeHelloPage: View {
                 .frame(height: 280)
             // What it is.
             WelcomeHeading(
-                title: Text("Welcome to BetterNotchOut", bundle: .module),
+                title: Text("Welcome to BetterNotchOut", bundle: .texts),
                 detail: Text(
                     "It turns the notch into an island with the tools you use all day: music, calendar, timers, files and many more. It's free and open source, without an account or tracking.",
-                    bundle: .module)
+                    bundle: .texts)
             )
             // The picture has room of its own.
             .padding(.top, -16)
@@ -464,45 +464,45 @@ private struct WelcomeBasicsPage: View {
         VStack(spacing: 0) {
             // What this page is about.
             WelcomeHeading(
-                title: Text("How it works", bundle: .module),
-                detail: Text("Try it while this window is open.", bundle: .module))
+                title: Text("How it works", bundle: .texts),
+                detail: Text("Try it while this window is open.", bundle: .texts))
             // One row per way.
             VStack(alignment: .leading, spacing: 20) {
                 // Opening, the way it's set.
                 if settings[CoreSettings.openOnHover] {
                     // The pointer is enough.
                     WelcomeTip(
-                        systemImage: "cursorarrow.motionlines", title: Text("Point at the notch", bundle: .module),
-                        detail: Text("The island opens. Move away, and it closes again.", bundle: .module))
+                        systemImage: "cursorarrow.motionlines", title: Text("Point at the notch", bundle: .texts),
+                        detail: Text("The island opens. Move away, and it closes again.", bundle: .texts))
                 } else {
                     // A click.
                     WelcomeTip(
-                        systemImage: "cursorarrow.click", title: Text("Click the notch", bundle: .module),
-                        detail: Text("The island opens. Click anywhere else, and it closes again.", bundle: .module))
+                        systemImage: "cursorarrow.click", title: Text("Click the notch", bundle: .texts),
+                        detail: Text("The island opens. Click anywhere else, and it closes again.", bundle: .texts))
                 }
                 // Keys.
                 if let keys = KeyboardShortcuts.getShortcut(for: .toggleIsland) {
                     // From anywhere.
                     WelcomeTip(
-                        systemImage: "keyboard", title: Text("Press \(keys.description)", bundle: .module),
+                        systemImage: "keyboard", title: Text("Press \(keys.description)", bundle: .texts),
                         detail: Text(
-                            "Opens and closes it from any app. ⌘1 to ⌘9 and the arrows change tabs.", bundle: .module))
+                            "Opens and closes it from any app. ⌘1 to ⌘9 and the arrows change tabs.", bundle: .texts))
                 }
                 // The trackpad.
                 WelcomeTip(
-                    systemImage: "hand.draw", title: Text("Swipe with two fingers", bundle: .module),
+                    systemImage: "hand.draw", title: Text("Swipe with two fingers", bundle: .texts),
                     detail: Text(
-                        "Down opens the island, up closes it, and sideways goes to the next tab.", bundle: .module))
+                        "Down opens the island, up closes it, and sideways goes to the next tab.", bundle: .texts))
                 // Files.
                 WelcomeTip(
-                    systemImage: "tray.and.arrow.down", title: Text("Drop files on it", bundle: .module),
-                    detail: Text("They wait on the shelf until you need them somewhere else.", bundle: .module))
+                    systemImage: "tray.and.arrow.down", title: Text("Drop files on it", bundle: .texts),
+                    detail: Text("They wait on the shelf until you need them somewhere else.", bundle: .texts))
                 // Out of the way.
                 if let keys = KeyboardShortcuts.getShortcut(for: .hideIsland) {
                     // And back.
                     WelcomeTip(
-                        systemImage: "eye.slash", title: Text("Press \(keys.description) to hide it", bundle: .module),
-                        detail: Text("Press it again to bring the island back.", bundle: .module))
+                        systemImage: "eye.slash", title: Text("Press \(keys.description) to hide it", bundle: .texts),
+                        detail: Text("Press it again to bring the island back.", bundle: .texts))
                 }
             }
             // A comfortable line length.

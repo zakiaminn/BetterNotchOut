@@ -121,37 +121,37 @@ enum WeatherCondition: Equatable, Sendable {
         // One word or two per condition.
         switch self {
         // Code 0.
-        case .clear: String(localized: "Clear", bundle: .module)
+        case .clear: String(localized: "Clear", bundle: .texts)
         // Code 1.
-        case .mainlyClear: String(localized: "Mostly clear", bundle: .module)
+        case .mainlyClear: String(localized: "Mostly clear", bundle: .texts)
         // Code 2.
-        case .partlyCloudy: String(localized: "Some clouds", bundle: .module)
+        case .partlyCloudy: String(localized: "Some clouds", bundle: .texts)
         // Code 3.
-        case .overcast: String(localized: "Cloudy", bundle: .module)
+        case .overcast: String(localized: "Cloudy", bundle: .texts)
         // Fog.
-        case .fog: String(localized: "Fog", bundle: .module)
+        case .fog: String(localized: "Fog", bundle: .texts)
         // Drizzle.
-        case .drizzle: String(localized: "Drizzle", bundle: .module)
+        case .drizzle: String(localized: "Drizzle", bundle: .texts)
         // Freezing drizzle.
-        case .freezingDrizzle: String(localized: "Icy drizzle", bundle: .module)
+        case .freezingDrizzle: String(localized: "Icy drizzle", bundle: .texts)
         // Rain.
-        case .rain: String(localized: "Rain", bundle: .module)
+        case .rain: String(localized: "Rain", bundle: .texts)
         // Freezing rain.
-        case .freezingRain: String(localized: "Icy rain", bundle: .module)
+        case .freezingRain: String(localized: "Icy rain", bundle: .texts)
         // Snow.
-        case .snow: String(localized: "Snow", bundle: .module)
+        case .snow: String(localized: "Snow", bundle: .texts)
         // Snow grains.
-        case .snowGrains: String(localized: "Snow grains", bundle: .module)
+        case .snowGrains: String(localized: "Snow grains", bundle: .texts)
         // Rain showers.
-        case .rainShowers: String(localized: "Showers", bundle: .module)
+        case .rainShowers: String(localized: "Showers", bundle: .texts)
         // Snow showers.
-        case .snowShowers: String(localized: "Snow showers", bundle: .module)
+        case .snowShowers: String(localized: "Snow showers", bundle: .texts)
         // Thunderstorm.
-        case .thunderstorm: String(localized: "Storms", bundle: .module)
+        case .thunderstorm: String(localized: "Storms", bundle: .texts)
         // Thunderstorm with hail.
-        case .thunderstormWithHail: String(localized: "Storms and hail", bundle: .module)
+        case .thunderstormWithHail: String(localized: "Storms and hail", bundle: .texts)
         // Unknown code.
-        case .unknown: String(localized: "Unknown", bundle: .module)
+        case .unknown: String(localized: "Unknown", bundle: .texts)
         }
     }
 
@@ -272,17 +272,17 @@ enum AirQualityLevel: Equatable, Sendable {
         // One per band.
         switch self {
         // Fine for everyone.
-        case .good: String(localized: "Good", bundle: .module)
+        case .good: String(localized: "Good", bundle: .texts)
         // Acceptable.
-        case .moderate: String(localized: "Moderate", bundle: .module)
+        case .moderate: String(localized: "Moderate", bundle: .texts)
         // Sensitive people may feel it.
-        case .poorForSome: String(localized: "Poor for some", bundle: .module)
+        case .poorForSome: String(localized: "Poor for some", bundle: .texts)
         // Everyone may feel it.
-        case .unhealthy: String(localized: "Unhealthy", bundle: .module)
+        case .unhealthy: String(localized: "Unhealthy", bundle: .texts)
         // Health alert.
-        case .veryUnhealthy: String(localized: "Very unhealthy", bundle: .module)
+        case .veryUnhealthy: String(localized: "Very unhealthy", bundle: .texts)
         // Emergency.
-        case .hazardous: String(localized: "Hazardous", bundle: .module)
+        case .hazardous: String(localized: "Hazardous", bundle: .texts)
         }
     }
 
@@ -359,7 +359,7 @@ enum WeatherFormat {
         // The low.
         let lowText = temperature(low, unit: unit)
         // Labelled.
-        return String(localized: "H \(highText)  L \(lowText)", bundle: .module)
+        return String(localized: "H \(highText)  L \(lowText)", bundle: .texts)
     }
 
     /// How much a card of a size shows.

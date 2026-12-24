@@ -25,22 +25,22 @@ enum ObsidianError: Error, Equatable, Sendable {
         // One sentence per case.
         switch self {
         // Not set up.
-        case .notConfigured: String(localized: "Choose a vault and a note in Settings → Obsidian.", bundle: .module)
+        case .notConfigured: String(localized: "Choose a vault and a note in Settings → Obsidian.", bundle: .texts)
         // Escapes the vault.
-        case .outsideVault: String(localized: "The note isn't inside the vault.", bundle: .module)
+        case .outsideVault: String(localized: "The note isn't inside the vault.", bundle: .texts)
         // Not Markdown.
-        case .notMarkdown: String(localized: "Choose a Markdown (.md) note.", bundle: .module)
+        case .notMarkdown: String(localized: "Choose a Markdown (.md) note.", bundle: .texts)
         // Gone.
-        case .missing: String(localized: "The note isn't there any more.", bundle: .module)
+        case .missing: String(localized: "The note isn't there any more.", bundle: .texts)
         // Can't read.
-        case .unreadable: String(localized: "The note couldn't be read.", bundle: .module)
+        case .unreadable: String(localized: "The note couldn't be read.", bundle: .texts)
         // Too big.
-        case .tooLarge: String(localized: "The note is too large for a card.", bundle: .module)
+        case .tooLarge: String(localized: "The note is too large for a card.", bundle: .texts)
         // Changed underneath.
         case .lineChanged:
-            String(localized: "That line changed in the meantime, so it was left alone. Try again.", bundle: .module)
+            String(localized: "That line changed in the meantime, so it was left alone. Try again.", bundle: .texts)
         // Write failed.
-        case .writeFailed: String(localized: "The note couldn't be saved.", bundle: .module)
+        case .writeFailed: String(localized: "The note couldn't be saved.", bundle: .texts)
         }
     }
 }

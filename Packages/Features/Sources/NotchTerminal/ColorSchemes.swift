@@ -31,7 +31,7 @@ enum ColorScheme: String, CaseIterable, SettingValue {
         // By scheme.
         switch self {
         // Ours.
-        case .island: String(localized: "Island", bundle: .module)
+        case .island: String(localized: "Island", bundle: .texts)
         // Its name.
         case .catppuccin: "Catppuccin Mocha"
         // Its name.

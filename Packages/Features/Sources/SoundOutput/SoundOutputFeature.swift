@@ -31,12 +31,12 @@ final class SoundOutputFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Sound Output", bundle: .module)
+        String(localized: "Sound Output", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Switch speakers, headphones and displays from the notch.", bundle: .module)
+        String(localized: "Switch speakers, headphones and displays from the notch.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -89,7 +89,7 @@ final class SoundOutputFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "soundOutput", title: String(localized: "Sound", bundle: .module), systemImage: "hifispeaker.2",
+                id: "soundOutput", title: String(localized: "Sound", bundle: .texts), systemImage: "hifispeaker.2",
                 preferredHeight: 150
             ) { [model, weak self] in
                 // The list.
@@ -207,7 +207,7 @@ struct SoundOutputView: View {
                     // The slider.
                     Slider(value: Binding(get: { Double(volume) }, set: { onVolume(Float($0)) }), in: 0...1)
                         // Named for VoiceOver.
-                        .accessibilityLabel(Text("Volume", bundle: .module))
+                        .accessibilityLabel(Text("Volume", bundle: .texts))
                     // Loud.
                     Image(systemName: "speaker.wave.3.fill").font(theme.font(.caption))
                 }

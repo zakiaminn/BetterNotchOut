@@ -25,7 +25,7 @@ struct ChargeLimitTab: View {
             // Desktop Macs have nothing to limit.
             if model.wasRead, model.battery == nil {
                 // Said.
-                IslandNote(Text("This Mac has no battery.", bundle: .module))
+                IslandNote(Text("This Mac has no battery.", bundle: .texts))
             } else {
                 // Under each other.
                 VStack(alignment: .leading, spacing: 9) {
@@ -67,7 +67,7 @@ struct ChargeLimitTab: View {
             Spacer()
             // The switch.
             Toggle(
-                String(localized: "Limit charging", bundle: .module), isOn: settings.binding(ChargeLimitSettings.isOn)
+                String(localized: "Limit charging", bundle: .texts), isOn: settings.binding(ChargeLimitSettings.isOn)
             )
             // Small.
             .toggleStyle(.switch).controlSize(.mini)
@@ -80,13 +80,13 @@ struct ChargeLimitTab: View {
         // Side by side.
         HStack(spacing: 8) {
             // What it is.
-            Text("Stop at", bundle: .module).foregroundStyle(theme.secondary)
+            Text("Stop at", bundle: .texts).foregroundStyle(theme.secondary)
             // The slider.
             Slider(value: settings.binding(ChargeLimitSettings.percent), in: ChargeLimitSettings.range, step: 5)
                 // Small.
                 .controlSize(.small)
                 // For VoiceOver.
-                .accessibilityLabel(Text("Stop at", bundle: .module))
+                .accessibilityLabel(Text("Stop at", bundle: .texts))
             // The value, with digits that don't jiggle.
             Text(verbatim: "\(wish.percent)%").monospacedDigit().frame(width: 36, alignment: .trailing)
         }
@@ -98,16 +98,16 @@ struct ChargeLimitTab: View {
         HStack(spacing: 14) {
             // Drifting.
             Toggle(
-                String(localized: "Drift before recharging", bundle: .module),
+                String(localized: "Drift before recharging", bundle: .texts),
                 isOn: settings.binding(ChargeLimitSettings.sails))
             // Running down.
             Toggle(
-                String(localized: "Run down to it", bundle: .module),
+                String(localized: "Run down to it", bundle: .texts),
                 isOn: settings.binding(ChargeLimitSettings.discharges))
             // Apart.
             Spacer()
             // Before a trip.
-            Button(String(localized: "Charge to 100% once", bundle: .module)) { chargeFully() }
+            Button(String(localized: "Charge to 100% once", bundle: .texts)) { chargeFully() }
                 // Only with a limit in place.
                 .disabled(model.needsHelper || model.battery?.isPluggedIn == false)
         }

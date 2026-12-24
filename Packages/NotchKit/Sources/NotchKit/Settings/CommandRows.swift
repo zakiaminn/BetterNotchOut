@@ -154,7 +154,7 @@ public struct CommandChooser: View {
                 // A field over the list.
                 VStack(spacing: 8) {
                     // What to find.
-                    TextField(String(localized: "Search actions and apps", bundle: .module), text: $query)
+                    TextField(String(localized: "Search actions and apps", bundle: .texts), text: $query)
                         // A box.
                         .textFieldStyle(.roundedBorder)
                     // The commands.
@@ -251,13 +251,13 @@ public struct CommandRow: View {
                     // No button chrome.
                     .buttonStyle(.plain)
                     // What it does.
-                    .accessibilityLabel(Text("Remove \(command.title)", bundle: .module))
+                    .accessibilityLabel(Text("Remove \(command.title)", bundle: .texts))
                 } else {
                     // Nothing is.
-                    Text("Nothing", bundle: .module).foregroundStyle(.secondary)
+                    Text("Nothing", bundle: .texts).foregroundStyle(.secondary)
                 }
                 // Picks one.
-                CommandChooser(String(localized: "Choose…", bundle: .module), registry: registry) { command in
+                CommandChooser(String(localized: "Choose…", bundle: .texts), registry: registry) { command in
                     // Kept.
                     settings[key] = StoredList.encode([command])
                 }
@@ -311,7 +311,7 @@ public struct CommandListRow: View {
             // The label and the button.
             LabeledContent(title) {
                 // Adds one.
-                CommandChooser(String(localized: "Add…", bundle: .module), registry: registry) { command in
+                CommandChooser(String(localized: "Add…", bundle: .texts), registry: registry) { command in
                     // Once each, at the end.
                     settings[key] = StoredList.encode(commands.filter { $0.id != command.id } + [command])
                 }
@@ -327,9 +327,9 @@ public struct CommandListRow: View {
                     // Pushed apart.
                     Spacer()
                     // Earlier.
-                    moveButton("chevron.up", String(localized: "Move up", bundle: .module), index, -1, in: commands)
+                    moveButton("chevron.up", String(localized: "Move up", bundle: .texts), index, -1, in: commands)
                     // Later.
-                    moveButton("chevron.down", String(localized: "Move down", bundle: .module), index, 1, in: commands)
+                    moveButton("chevron.down", String(localized: "Move down", bundle: .texts), index, 1, in: commands)
                     // Takes it away; an empty list is what the user chose, so it's kept as one.
                     Button {
                         // The others.
@@ -341,7 +341,7 @@ public struct CommandListRow: View {
                     // No frame around it.
                     .buttonStyle(.borderless)
                     // What it does.
-                    .accessibilityLabel(Text("Remove \(command.title)", bundle: .module))
+                    .accessibilityLabel(Text("Remove \(command.title)", bundle: .texts))
                     // The last one stays, so the launcher is never empty.
                     .disabled(commands.count == 1)
                 }

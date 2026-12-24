@@ -48,7 +48,7 @@ struct BatteryCard: View {
                 }
             } else {
                 // A desktop Mac.
-                IslandNote(Text("This Mac has no battery.", bundle: .module))
+                IslandNote(Text("This Mac has no battery.", bundle: .texts))
             }
         }
         // Power and temperature move even when the level doesn't.

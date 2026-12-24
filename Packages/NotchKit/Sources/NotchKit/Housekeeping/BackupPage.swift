@@ -33,48 +33,48 @@ extension CoreSettingsPages {
     ///   - settings: Typed preferences.
     static func backup(_ services: HousekeepingServices, settings: SettingsStore) -> SettingsPage {
         // The headings.
-        let file = String(localized: "Settings file", bundle: .module)
+        let file = String(localized: "Settings file", bundle: .texts)
         // Between Macs.
-        let macs = String(localized: "Your other Macs", bundle: .module)
+        let macs = String(localized: "Your other Macs", bundle: .texts)
         // Back to the start.
-        let reset = String(localized: "Start over", bundle: .module)
+        let reset = String(localized: "Start over", bundle: .texts)
         // Away with it.
-        let remove = String(localized: "Uninstall", bundle: .module)
+        let remove = String(localized: "Uninstall", bundle: .texts)
         // Shorthand.
         let housekeeper = services.housekeeper
         // Build the page.
         return SettingsPage(
-            id: CorePageID.backup, title: String(localized: "Backup & Reset", bundle: .module),
+            id: CorePageID.backup, title: String(localized: "Backup & Reset", bundle: .texts),
             systemImage: "arrow.counterclockwise.circle", order: 60,
             rows: [
                 // Out.
                 SettingsRow(
-                    id: "export", title: String(localized: "Export settings", bundle: .module), section: file,
+                    id: "export", title: String(localized: "Export settings", bundle: .texts), section: file,
                     keywords: ["backup", "save", "copy", "move", "json"]
                 ) { ExportRow(housekeeper: housekeeper) },
                 // In.
                 SettingsRow(
-                    id: "import", title: String(localized: "Import settings", bundle: .module), section: file,
+                    id: "import", title: String(localized: "Import settings", bundle: .texts), section: file,
                     keywords: ["restore", "backup", "load", "json"]
                 ) { ImportRow(housekeeper: housekeeper) },
                 // Between Macs.
                 SettingsRow(
-                    id: "sync", title: String(localized: "Share settings through iCloud Drive", bundle: .module),
+                    id: "sync", title: String(localized: "Share settings through iCloud Drive", bundle: .texts),
                     section: macs, keywords: ["icloud", "sync", "macs", "cloud"]
                 ) { SyncRow(settings: settings, sync: services.sync) },
                 // The cache.
                 SettingsRow(
-                    id: "cache", title: String(localized: "Clear cache", bundle: .module), section: reset,
+                    id: "cache", title: String(localized: "Clear cache", bundle: .texts), section: reset,
                     keywords: ["space", "temporary", "downloaded"]
                 ) { CacheRow(housekeeper: housekeeper) },
                 // The settings, or everything.
                 SettingsRow(
-                    id: "reset", title: String(localized: "Reset BetterNotchOut", bundle: .module), section: reset,
+                    id: "reset", title: String(localized: "Reset BetterNotchOut", bundle: .texts), section: reset,
                     keywords: ["defaults", "erase", "factory", "delete", "data"]
                 ) { ResetRow(housekeeper: housekeeper) },
                 // The app.
                 SettingsRow(
-                    id: "uninstall", title: String(localized: "Uninstall BetterNotchOut", bundle: .module),
+                    id: "uninstall", title: String(localized: "Uninstall BetterNotchOut", bundle: .texts),
                     section: remove, keywords: ["remove", "delete", "trash", "hooks", "helper"]
                 ) { UninstallRow(housekeeper: housekeeper) },
             ])
@@ -96,17 +96,17 @@ private struct ExportRow: View {
             Button {
                 export()
             } label: {
-                Text("Export…", bundle: .module)
+                Text("Export…", bundle: .texts)
             }
         } label: {
             // The label.
-            Text("Export settings", bundle: .module)
+            Text("Export settings", bundle: .texts)
             // What's in the file, or what went wrong.
             Text(
                 problem
                     ?? String(
                         localized: "Everything you set up, as one file. Passwords, keys and histories aren't in it.",
-                        bundle: .module))
+                        bundle: .texts))
         }
     }
 
@@ -115,7 +115,7 @@ private struct ExportRow: View {
         // The settings as they are now.
         guard let data = try? housekeeper.exportSettings(), let backup = try? SettingsBackup(reading: data) else {
             // Shouldn't happen.
-            problem = String(localized: "The settings can't be read.", bundle: .module)
+            problem = String(localized: "The settings can't be read.", bundle: .texts)
             // Nothing to save.
             return
         }
@@ -157,20 +157,20 @@ private struct ImportRow: View {
             Button {
                 choose()
             } label: {
-                Text("Import…", bundle: .module)
+                Text("Import…", bundle: .texts)
             }
         } label: {
             // The label.
-            Text("Import settings", bundle: .module)
+            Text("Import settings", bundle: .texts)
             // What it does, or what went wrong.
             Text(
                 problem
                     ?? String(
-                        localized: "Replaces your settings with those in a file and restarts.", bundle: .module))
+                        localized: "Replaces your settings with those in a file and restarts.", bundle: .texts))
         }
         // Not without asking.
         .confirmationDialog(
-            Text("Replace your settings?", bundle: .module),
+            Text("Replace your settings?", bundle: .texts),
             isPresented: Binding(get: { backup != nil }, set: { if !$0 { backup = nil } }), presenting: backup
         ) { backup in
             // Yes.
@@ -178,7 +178,7 @@ private struct ImportRow: View {
                 restore(backup)
             } label: {
                 // What happens.
-                Text("Replace and Restart", bundle: .module)
+                Text("Replace and Restart", bundle: .texts)
             }
         } message: { backup in
             // From when, and what doesn't come along.
@@ -187,7 +187,7 @@ private struct ImportRow: View {
                 The file was made on \(backup.created.formatted(date: .long, time: .shortened)). Your histories \
                 and passwords stay as they are. Face Unlock, Agent Approvals, Long Commands and the Local API stay \
                 as they are too, because you have to turn those on yourself.
-                """, bundle: .module)
+                """, bundle: .texts)
         }
     }
 
@@ -208,10 +208,10 @@ private struct ImportRow: View {
         } catch SettingsBackup.Problem.tooNew {
             // This version doesn't know everything in it.
             problem = String(
-                localized: "This file comes from a newer version. Update BetterNotchOut first.", bundle: .module)
+                localized: "This file comes from a newer version. Update BetterNotchOut first.", bundle: .texts)
         } catch {
             // Anything else.
-            problem = String(localized: "This isn't a BetterNotchOut settings file.", bundle: .module)
+            problem = String(localized: "This isn't a BetterNotchOut settings file.", bundle: .texts)
         }
     }
 
@@ -235,7 +235,7 @@ private struct SyncRow: View {
         // Bound straight to the store.
         Toggle(isOn: settings.binding(SettingsSync.isOn)) {
             // The label.
-            Text("Share settings through iCloud Drive", bundle: .module)
+            Text("Share settings through iCloud Drive", bundle: .texts)
             // How it's going.
             Text(detail)
         }
@@ -251,16 +251,16 @@ private struct SyncRow: View {
                 localized: """
                     Your Macs keep the same settings through a folder in your iCloud Drive. Displays, folders and \
                     passwords stay on each Mac.
-                    """, bundle: .module)
+                    """, bundle: .texts)
         // What's missing.
         case .noCloud:
             String(
                 localized: "iCloud Drive is off. Turn it on in System Settings, then turn this off and on again.",
-                bundle: .module)
+                bundle: .texts)
         // When.
         case .synced(let date):
             String(
-                localized: "Up to date since \(date.formatted(date: .omitted, time: .shortened)).", bundle: .module)
+                localized: "Up to date since \(date.formatted(date: .omitted, time: .shortened)).", bundle: .texts)
         // Why not.
         case .failed(let reason): reason
         }
@@ -282,13 +282,13 @@ private struct CacheRow: View {
             Button {
                 clear()
             } label: {
-                Text("Clear", bundle: .module)
+                Text("Clear", bundle: .texts)
             }
             // Nothing to do.
             .disabled(size == 0)
         } label: {
             // The label.
-            Text("Clear cache", bundle: .module)
+            Text("Clear cache", bundle: .texts)
             // How much.
             Text(detail)
         }
@@ -301,12 +301,12 @@ private struct CacheRow: View {
         // Not known yet, or nothing.
         guard let size, size > 0 else {
             // What it is.
-            return String(localized: "Downloaded things that can be downloaded again.", bundle: .module)
+            return String(localized: "Downloaded things that can be downloaded again.", bundle: .texts)
         }
         // As Finder writes it.
         let amount = Int64(size).formatted(.byteCount(style: .file))
         // With what it is.
-        return String(localized: "\(amount) of downloaded things that can be downloaded again.", bundle: .module)
+        return String(localized: "\(amount) of downloaded things that can be downloaded again.", bundle: .texts)
     }
 
     /// Clears it and looks again.
@@ -338,34 +338,34 @@ private struct ResetRow: View {
             Button(role: .destructive) {
                 isAsking = true
             } label: {
-                Text("Reset…", bundle: .module)
+                Text("Reset…", bundle: .texts)
             }
             // Once.
             .disabled(housekeeper.isWorking)
         } label: {
             // The label.
-            Text("Reset BetterNotchOut", bundle: .module)
+            Text("Reset BetterNotchOut", bundle: .texts)
             // What it does, or what's in the way.
             Text(
                 problems.isEmpty
-                    ? String(localized: "Back to how it was on the first day.", bundle: .module)
+                    ? String(localized: "Back to how it was on the first day.", bundle: .texts)
                     : problems.joined(separator: "\n"))
         }
         // How much of it?
-        .confirmationDialog(Text("Reset BetterNotchOut?", bundle: .module), isPresented: $isAsking) {
+        .confirmationDialog(Text("Reset BetterNotchOut?", bundle: .texts), isPresented: $isAsking) {
             // The settings.
             Button(role: .destructive) {
                 reset(deletesData: false)
             } label: {
                 // Without the rest.
-                Text("Reset Settings", bundle: .module)
+                Text("Reset Settings", bundle: .texts)
             }
             // Everything.
             Button(role: .destructive) {
                 reset(deletesData: true)
             } label: {
                 // With the rest.
-                Text("Delete Settings and Data", bundle: .module)
+                Text("Delete Settings and Data", bundle: .texts)
             }
         } message: {
             // The difference.
@@ -374,7 +374,7 @@ private struct ResetRow: View {
                 Resetting the settings keeps your clipboard, shelf, histories and passwords. Deleting the data \
                 removes those too. Lines the app added to other programs' files are taken out either way. This \
                 can't be undone.
-                """, bundle: .module)
+                """, bundle: .texts)
         }
     }
 
@@ -401,15 +401,15 @@ private struct UninstallRow: View {
             Button(role: .destructive) {
                 isOpen = true
             } label: {
-                Text("Uninstall…", bundle: .module)
+                Text("Uninstall…", bundle: .texts)
             }
         } label: {
             // The label.
-            Text("Uninstall BetterNotchOut", bundle: .module)
+            Text("Uninstall BetterNotchOut", bundle: .texts)
             // Why not just the Trash.
             Text(
                 "Removes the app with everything it put on this Mac, which moving it to the Trash doesn't do.",
-                bundle: .module)
+                bundle: .texts)
         }
         // The rest happens there.
         .sheet(isPresented: $isOpen) { UninstallSheet(housekeeper: housekeeper) }

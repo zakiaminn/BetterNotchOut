@@ -46,12 +46,12 @@ final class UninstallerFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "App Uninstaller", bundle: .module)
+        String(localized: "App Uninstaller", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Move an app to the Trash together with the files it would leave behind.", bundle: .module)
+        String(localized: "Move an app to the Trash together with the files it would leave behind.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -99,7 +99,7 @@ final class UninstallerFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "uninstaller", title: String(localized: "Uninstall", bundle: .module), systemImage: "trash.square",
+                id: "uninstaller", title: String(localized: "Uninstall", bundle: .texts), systemImage: "trash.square",
                 order: 82, preferredHeight: 240
             ) { [weak self, model] in
                 // The apps, then one app's files.
@@ -165,7 +165,7 @@ final class UninstallerFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "exclamationmark.triangle",
-                    title: String(localized: "\(app.name) was asked to quit. Try again when it has.", bundle: .module),
+                    title: String(localized: "\(app.name) was asked to quit. Try again when it has.", bundle: .texts),
                     duration: 4))
             // Nothing moved.
             return
@@ -187,8 +187,8 @@ final class UninstallerFeature: Feature {
                 IslandPopup(
                     systemImage: refused.isEmpty ? "trash" : "exclamationmark.triangle",
                     title: refused.isEmpty
-                        ? String(localized: "\(app.name) is in the Trash", bundle: .module)
-                        : String(localized: "Some files of \(app.name) couldn't be moved", bundle: .module),
+                        ? String(localized: "\(app.name) is in the Trash", bundle: .texts)
+                        : String(localized: "Some files of \(app.name) couldn't be moved", bundle: .texts),
                     duration: 3))
             // All gone: back to the list.
             guard !refused.isEmpty else {
@@ -218,6 +218,6 @@ final class UninstallerFeature: Feature {
             rows: [context.enabledRow()]
                 + context.permissionRows(
                     [.fullDiskAccess],
-                    section: String(localized: "Optional: also finds sandboxed apps' files", bundle: .module)))
+                    section: String(localized: "Optional: also finds sandboxed apps' files", bundle: .texts)))
     }
 }

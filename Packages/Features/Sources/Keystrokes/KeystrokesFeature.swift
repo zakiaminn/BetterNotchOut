@@ -122,12 +122,12 @@ final class KeystrokesFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Keystroke Display", bundle: .module)
+        String(localized: "Keystroke Display", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Shows the keys you press as keycaps, for demos and recordings.", bundle: .module)
+        String(localized: "Shows the keys you press as keycaps, for demos and recordings.", bundle: .texts)
     }
     /// Turns the display on or off.
     static let toggleShortcut = FeatureShortcut(id, "toggleKeystrokes")
@@ -168,7 +168,7 @@ final class KeystrokesFeature: Feature {
         // On or off from the header.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "keystrokes.toggle", title: String(localized: "Show Keystrokes", bundle: .module),
+                id: "keystrokes.toggle", title: String(localized: "Show Keystrokes", bundle: .texts),
                 systemImage: "keyboard", activeSystemImage: "keyboard.fill",
                 isActive: { [model] _ in model.isShowing }
             ) { [weak self] _ in self?.toggle() })
@@ -234,8 +234,8 @@ final class KeystrokesFeature: Feature {
                 IslandPopup(
                     systemImage: "keyboard.badge.exclamationmark",
                     title: failure == .needsInputMonitoring
-                        ? String(localized: "Allow Input Monitoring to show keys", bundle: .module)
-                        : String(localized: "Keys can't be shown right now", bundle: .module),
+                        ? String(localized: "Allow Input Monitoring to show keys", bundle: .texts)
+                        : String(localized: "Keys can't be shown right now", bundle: .texts),
                     duration: 3))
         }
     }

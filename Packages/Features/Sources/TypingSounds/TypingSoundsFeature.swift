@@ -36,12 +36,12 @@ final class TypingSoundsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Typing Sounds", bundle: .module)
+        String(localized: "Typing Sounds", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Key clicks as you type, always silent in password fields.", bundle: .module)
+        String(localized: "Key clicks as you type, always silent in password fields.", bundle: .texts)
     }
     /// Only key presses (releases make no sound).
     static let keyPresses = TapEventMask([.keyDown])

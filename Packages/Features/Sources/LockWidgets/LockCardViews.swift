@@ -45,7 +45,7 @@ struct LockLineView: View {
                     .buttonStyle(.plain)
                     // For VoiceOver.
                     .accessibilityLabel(
-                        music.isPlaying ? Text("Pause", bundle: .module) : Text("Play", bundle: .module))
+                        music.isPlaying ? Text("Pause", bundle: .texts) : Text("Play", bundle: .texts))
                 }
             // The first timer.
             case .timers:
@@ -178,7 +178,7 @@ struct LockCardView: View {
                 // On.
                 if let focus = data.focus {
                     // Its name, and that it's on.
-                    fact(focus.name, Text("On", bundle: .module)) {
+                    fact(focus.name, Text("On", bundle: .texts)) {
                         // Its symbol in a circle.
                         Image(systemName: focus.systemImage).font(.system(size: 20, weight: .semibold))
                             // Night colors.
@@ -250,7 +250,7 @@ struct LockCardView: View {
                 // To the right.
                 Spacer(minLength: 4)
                 // It stands still.
-                if timer.isPaused { Text("Paused", bundle: .module).foregroundStyle(.white.opacity(0.7)) }
+                if timer.isPaused { Text("Paused", bundle: .texts).foregroundStyle(.white.opacity(0.7)) }
                 // Others.
                 if data.timers.count > 1 {
                     // How many.

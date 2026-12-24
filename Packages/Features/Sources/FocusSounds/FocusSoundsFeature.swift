@@ -24,12 +24,12 @@ final class FocusSoundsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Focus Sounds", bundle: .module)
+        String(localized: "Focus Sounds", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Rain, brown noise, wind and waves to help you concentrate.", bundle: .module)
+        String(localized: "Rain, brown noise, wind and waves to help you concentrate.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -68,7 +68,7 @@ final class FocusSoundsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "focusSounds", title: String(localized: "Sounds", bundle: .module), systemImage: "headphones",
+                id: "focusSounds", title: String(localized: "Sounds", bundle: .texts), systemImage: "headphones",
                 preferredHeight: 120
             ) { [player, settings, weak self] in
                 // Tiles and volume.
@@ -80,7 +80,7 @@ final class FocusSoundsFeature: Feature {
         // An optional Home card: the four tiles, off until the user adds it in Home's settings.
         context.addHomeCard(
             HomeCard(
-                id: "focusSounds.card", title: String(localized: "Focus Sounds", bundle: .module),
+                id: "focusSounds.card", title: String(localized: "Focus Sounds", bundle: .texts),
                 systemImage: "headphones", order: 60, showsByDefault: false, defaultSpan: .wide,
                 maximumSpan: HomeCardSpan(columns: 4, rows: 1)
             ) { [player, weak self] _ in
@@ -188,7 +188,7 @@ struct FocusSoundsView: View {
                 // The slider.
                 Slider(value: settings.binding(FocusSoundsSettings.volume), in: 0...1)
                     // Labelled for VoiceOver.
-                    .accessibilityLabel(Text("Volume", bundle: .module))
+                    .accessibilityLabel(Text("Volume", bundle: .texts))
                 // Loud end.
                 Image(systemName: "speaker.wave.3.fill").font(theme.font(.caption)).foregroundStyle(theme.secondary)
             }
@@ -197,7 +197,7 @@ struct FocusSoundsView: View {
             // The focus option.
             Toggle(isOn: settings.binding(FocusSoundsSettings.playDuringFocus)) {
                 // The label.
-                Text("Play during Pomodoro focus", bundle: .module).font(theme.font(.caption))
+                Text("Play during Pomodoro focus", bundle: .texts).font(theme.font(.caption))
             }
             // A small switch.
             .toggleStyle(.switch)
@@ -259,16 +259,16 @@ struct SoundTile: View {
         switch sound {
         case .rain:
             // Rain.
-            return String(localized: "Rain", bundle: .module)
+            return String(localized: "Rain", bundle: .texts)
         case .brownNoise:
             // Brown noise.
-            return String(localized: "Brown Noise", bundle: .module)
+            return String(localized: "Brown Noise", bundle: .texts)
         case .wind:
             // Wind.
-            return String(localized: "Wind", bundle: .module)
+            return String(localized: "Wind", bundle: .texts)
         case .waves:
             // Waves.
-            return String(localized: "Waves", bundle: .module)
+            return String(localized: "Waves", bundle: .texts)
         }
     }
 }

@@ -136,22 +136,22 @@ enum HUDLevels {
     ///   - muted: Whether the device is muted.
     static func volumeTitle(level: Float, muted: Bool) -> String {
         // Muted says so.
-        if muted { return String(localized: "Muted", bundle: .module) }
+        if muted { return String(localized: "Muted", bundle: .texts) }
         // Else the percentage.
-        return String(localized: "Volume \(percent(level))%", bundle: .module)
+        return String(localized: "Volume \(percent(level))%", bundle: .texts)
     }
 
     /// What VoiceOver reads for a display brightness HUD.
     /// - Parameter level: From 0 to 1.
     static func brightnessTitle(level: Float) -> String {
         // The percentage.
-        String(localized: "Brightness \(percent(level))%", bundle: .module)
+        String(localized: "Brightness \(percent(level))%", bundle: .texts)
     }
 
     /// What VoiceOver reads for a keyboard backlight HUD.
     /// - Parameter level: From 0 to 1.
     static func backlightTitle(level: Float) -> String {
         // The percentage.
-        String(localized: "Keyboard brightness \(percent(level))%", bundle: .module)
+        String(localized: "Keyboard brightness \(percent(level))%", bundle: .texts)
     }
 }

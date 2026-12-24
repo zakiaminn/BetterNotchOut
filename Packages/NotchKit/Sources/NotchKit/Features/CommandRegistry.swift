@@ -198,7 +198,7 @@ public enum CoreCommands {
                     // Opens the island on it.
                     IslandCommand(
                         id: "tab.\(tab.id)", title: tab.title,
-                        subtitle: String(localized: "Open in the island", bundle: .module),
+                        subtitle: String(localized: "Open in the island", bundle: .texts),
                         systemImage: tab.systemImage,
                         section: .tabs
                     ) { openTab(tab.id) }
@@ -227,18 +227,18 @@ public enum CoreCommands {
         [
             // The whole window.
             IslandCommand(
-                id: "app.settings", title: String(localized: "Open Settings", bundle: .module),
+                id: "app.settings", title: String(localized: "Open Settings", bundle: .texts),
                 systemImage: "gearshape",
                 keywords: ["preferences"]
             ) { actions.openSettings(nil) },
             // Hide or show.
             IslandCommand(
-                id: "app.hide", title: String(localized: "Hide or Show Island", bundle: .module),
+                id: "app.hide", title: String(localized: "Hide or Show Island", bundle: .texts),
                 systemImage: "eye.slash"
             ) { actions.toggleHidden() },
             // Quit and reopen.
             IslandCommand(
-                id: "app.restart", title: String(localized: "Restart BetterNotchOut", bundle: .module),
+                id: "app.restart", title: String(localized: "Restart BetterNotchOut", bundle: .texts),
                 systemImage: "arrow.clockwise"
             ) { AppLifecycle.restart() },
         ]
@@ -253,7 +253,7 @@ public enum CoreCommands {
         catalog.pages.flatMap { page in
             // The page itself.
             let whole = IslandCommand(
-                id: "settings.\(page.id)", title: page.title, subtitle: String(localized: "Settings", bundle: .module),
+                id: "settings.\(page.id)", title: page.title, subtitle: String(localized: "Settings", bundle: .texts),
                 systemImage: page.systemImage, section: .settings
             ) { actions.openSettings(page.id) }
             // Its rows; a feature's switch repeats the page's name, so it's left out.
@@ -261,7 +261,7 @@ public enum CoreCommands {
                 // Opens the page the row is on.
                 IslandCommand(
                     id: "settings.\(page.id).\(row.id)", title: row.title,
-                    subtitle: String(localized: "Settings → \(page.title)", bundle: .module),
+                    subtitle: String(localized: "Settings → \(page.title)", bundle: .texts),
                     systemImage: page.systemImage, keywords: row.keywords, section: .settings
                 ) { actions.openSettings(page.id) }
             }

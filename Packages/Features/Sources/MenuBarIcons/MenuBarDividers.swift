@@ -122,8 +122,8 @@ final class MenuBarDividers: NSObject, MenuBarDividing {
         arrow?.button?.image = NSImage(
             systemSymbolName: symbol,
             accessibilityDescription: reveal == .hidden
-                ? String(localized: "Show hidden icons", bundle: .module)
-                : String(localized: "Hide icons", bundle: .module))
+                ? String(localized: "Show hidden icons", bundle: .texts)
+                : String(localized: "Hide icons", bundle: .texts))
     }
 
     /// Takes the items out again.

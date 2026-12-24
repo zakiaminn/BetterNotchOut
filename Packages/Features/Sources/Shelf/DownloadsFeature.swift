@@ -66,14 +66,14 @@ final class DownloadsFeature: Feature {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Downloads", bundle: .module)
+        String(localized: "Downloads", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Shows downloads in progress beside the notch and puts AirDrop arrivals on the shelf.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// Off for a fresh install (macOS asks for the Downloads folder).
     static var isEnabledByDefault: Bool {
@@ -179,7 +179,7 @@ final class DownloadsFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "checkmark.circle.fill",
-                    title: String(localized: "Downloaded \(finished)", bundle: .module), duration: 2.5,
+                    title: String(localized: "Downloaded \(finished)", bundle: .texts), duration: 2.5,
                     alert: .files))
         }
         // Nothing left.
@@ -262,7 +262,7 @@ struct DownloadsRing: View {
         // Spoken.
         .accessibilityElement(children: .ignore)
         // "Downloading".
-        .accessibilityLabel(Text("Downloading", bundle: .module))
+        .accessibilityLabel(Text("Downloading", bundle: .texts))
         // The value.
         .accessibilityValue(Text((model.overall ?? 0).formatted(.percent.precision(.fractionLength(0)))))
     }
@@ -343,7 +343,7 @@ struct DownloadsList: View {
                     // Plain.
                     .buttonStyle(.borderless)
                     // Spoken.
-                    .accessibilityLabel(Text("Cancel Download", bundle: .module))
+                    .accessibilityLabel(Text("Cancel Download", bundle: .texts))
                 }
             }
         }
@@ -365,6 +365,6 @@ struct DownloadsList: View {
         // The total.
         let total = ByteCountFormatter.string(fromByteCount: entry.totalBytes, countStyle: .file)
         // Both.
-        return String(localized: "\(done) of \(total)", bundle: .module)
+        return String(localized: "\(done) of \(total)", bundle: .texts)
     }
 }

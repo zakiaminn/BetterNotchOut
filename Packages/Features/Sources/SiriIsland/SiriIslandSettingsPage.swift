@@ -8,11 +8,11 @@ extension SiriIslandFeature {
     /// - Parameter context: The settings context.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The section.
-        let section = String(localized: "Siri", bundle: .module)
+        let section = String(localized: "Siri", bundle: .texts)
         // Row titles.
-        let open = String(localized: "Open Siri", bundle: .module)
+        let open = String(localized: "Open Siri", bundle: .texts)
         // How it works.
-        let how = String(localized: "When it shows", bundle: .module)
+        let how = String(localized: "When it shows", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: SiriSymbol.name,
@@ -29,7 +29,7 @@ extension SiriIslandFeature {
                     // What to expect.
                     Text(
                         "The notch lights up while Siri is on screen, however you called it. Siri itself is set up in System Settings.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Smaller than rows.
                     .font(.callout)

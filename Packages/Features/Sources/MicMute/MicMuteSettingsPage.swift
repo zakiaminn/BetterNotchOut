@@ -11,7 +11,7 @@ extension MicMuteFeature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let controls = String(localized: "Controls", bundle: .module)
+        let controls = String(localized: "Controls", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "mic.slash",
@@ -21,26 +21,26 @@ extension MicMuteFeature {
                 context.enabledRow(),
                 // The shortcut.
                 SettingsRow(
-                    id: "shortcut", title: String(localized: "Mute or unmute", bundle: .module), section: controls,
+                    id: "shortcut", title: String(localized: "Mute or unmute", bundle: .texts), section: controls,
                     keywords: ["shortcut", "hotkey", "microphone", "mute"]
                 ) {
                     // A recorder.
-                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Mute or unmute", bundle: .module))
+                    FeatureShortcutRow(toggleShortcut, title: String(localized: "Mute or unmute", bundle: .texts))
                 },
                 // The status icon.
                 SettingsRow(
                     id: "showStatus",
-                    title: String(localized: "Show a red microphone beside the notch while muted", bundle: .module),
+                    title: String(localized: "Show a red microphone beside the notch while muted", bundle: .texts),
                     section: controls, keywords: ["status", "icon", "red", "notch"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: MicMuteSettings.showStatus,
-                        title: String(localized: "Show a red microphone beside the notch while muted", bundle: .module),
+                        title: String(localized: "Show a red microphone beside the notch while muted", bundle: .texts),
                         detail: String(
                             localized:
                                 "Mutes every microphone, including ones plugged in while muted. The header button lights up while they're muted.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

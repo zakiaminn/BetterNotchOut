@@ -63,7 +63,7 @@ struct RemindersCardView: View {
             // Title and count.
             HStack {
                 // The name.
-                Text("Reminders", bundle: .module)
+                Text("Reminders", bundle: .texts)
                     // Emphasized.
                     .font(theme.font(.caption).weight(.semibold))
                 // Push the count right.
@@ -123,10 +123,10 @@ struct RemindersContent: View {
         case .needsAccess:
             // Explanation and button.
             RemindersMessage(
-                text: String(localized: "BetterNotchOut needs access to show your reminders.", bundle: .module),
+                text: String(localized: "BetterNotchOut needs access to show your reminders.", bundle: .texts),
                 buttonTitle: model.accessWasDenied
-                    ? String(localized: "Open System Settings", bundle: .module)
-                    : String(localized: "Allow access", bundle: .module)
+                    ? String(localized: "Open System Settings", bundle: .texts)
+                    : String(localized: "Allow access", bundle: .texts)
             ) {
                 // Already refused: macOS won't ask again, so open the pane.
                 if model.accessWasDenied {
@@ -145,12 +145,12 @@ struct RemindersContent: View {
             // Where to add one.
             RemindersMessage(
                 text: String(
-                    localized: "Add your Todoist API token in Settings → Reminders to see your tasks.", bundle: .module),
+                    localized: "Add your Todoist API token in Settings → Reminders to see your tasks.", bundle: .texts),
                 buttonTitle: nil, action: nil)
         // Loading failed.
         case .failed(let message):
             // The reason and a retry.
-            RemindersMessage(text: message, buttonTitle: String(localized: "Try again", bundle: .module)) {
+            RemindersMessage(text: message, buttonTitle: String(localized: "Try again", bundle: .texts)) {
                 // Reload.
                 model.run {
                     // Fresh tasks.
@@ -192,7 +192,7 @@ struct RemindersList: View {
             // Nothing due.
             if model.tasks.isEmpty {
                 // All clear.
-                Text("Nothing due today.", bundle: .module)
+                Text("Nothing due today.", bundle: .texts)
                     // Caption size.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -261,9 +261,9 @@ struct RemindersRow: View {
             // Dimmed.
             .foregroundStyle(theme.secondary)
             // Tooltip.
-            .help(String(localized: "Complete", bundle: .module))
+            .help(String(localized: "Complete", bundle: .texts))
             // VoiceOver.
-            .accessibilityLabel(Text("Complete \(task.title)", bundle: .module))
+            .accessibilityLabel(Text("Complete \(task.title)", bundle: .texts))
             // Title over details.
             VStack(alignment: .leading, spacing: 0) {
                 // The title.
@@ -316,7 +316,7 @@ struct RemindersAddBar: View {
                 // Where the task is typed.
                 TextField(text: $model.draft) {
                     // Placeholder.
-                    Text("Add a task, like “Call the bank tomorrow at 10”", bundle: .module)
+                    Text("Add a task, like “Call the bank tomorrow at 10”", bundle: .texts)
                 }
                 // No bezel on the dark island.
                 .textFieldStyle(.plain)
@@ -338,7 +338,7 @@ struct RemindersAddBar: View {
                         model.setDestination("")
                     } label: {
                         // Label.
-                        Text("Default", bundle: .module)
+                        Text("Default", bundle: .texts)
                     }
                     // Each list or project.
                     ForEach(model.destinations) { destination in
@@ -363,7 +363,7 @@ struct RemindersAddBar: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
                 // Tooltip.
-                .help(String(localized: "Where new tasks go", bundle: .module))
+                .help(String(localized: "Where new tasks go", bundle: .texts))
                 // Add.
                 Button {
                     // Send it.
@@ -382,16 +382,16 @@ struct RemindersAddBar: View {
                 // Greyed out while blank or sending.
                 .disabled(model.preview == nil || model.isAdding)
                 // Tooltip.
-                .help(String(localized: "Add", bundle: .module))
+                .help(String(localized: "Add", bundle: .texts))
                 // VoiceOver.
-                .accessibilityLabel(Text("Add", bundle: .module))
+                .accessibilityLabel(Text("Add", bundle: .texts))
             }
             // The date read from the text, before anything is added.
             if let preview = model.preview, let due = preview.due {
                 // e.g. "Due tomorrow, 10:00".
                 Text(
                     "Due \(DueLabel.text(for: due, hasTime: preview.hasTime, now: model.now(), calendar: model.calendar))",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Caption size.
                 .font(theme.font(.caption))

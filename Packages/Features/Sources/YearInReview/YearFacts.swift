@@ -25,14 +25,14 @@ struct YearFact: Identifiable, Equatable {
             facts.append(
                 YearFact(
                     id: "apps", systemImage: "desktopcomputer",
-                    title: String(localized: "Time in apps", bundle: .module), value: time(totals.appSeconds)))
+                    title: String(localized: "Time in apps", bundle: .texts), value: time(totals.appSeconds)))
         }
         // Typing.
         if totals.keystrokes > 0 {
             // With separators.
             facts.append(
                 YearFact(
-                    id: "keys", systemImage: "keyboard", title: String(localized: "Keys pressed", bundle: .module),
+                    id: "keys", systemImage: "keyboard", title: String(localized: "Keys pressed", bundle: .texts),
                     value: totals.keystrokes.formatted()))
         }
         // Clicking.
@@ -41,7 +41,7 @@ struct YearFact: Identifiable, Equatable {
             facts.append(
                 YearFact(
                     id: "clicks", systemImage: "cursorarrow.click",
-                    title: String(localized: "Clicks", bundle: .module), value: totals.clicks.formatted()))
+                    title: String(localized: "Clicks", bundle: .texts), value: totals.clicks.formatted()))
         }
         // Moving.
         if totals.meters >= 1 {
@@ -49,14 +49,14 @@ struct YearFact: Identifiable, Equatable {
             facts.append(
                 YearFact(
                     id: "pointer", systemImage: "cursorarrow.motionlines",
-                    title: String(localized: "Pointer travel", bundle: .module), value: distance(totals.meters)))
+                    title: String(localized: "Pointer travel", bundle: .texts), value: distance(totals.meters)))
         }
         // Concentrating.
         if totals.focusMinutes >= 1 {
             // Hours.
             facts.append(
                 YearFact(
-                    id: "focus", systemImage: "target", title: String(localized: "Focus time", bundle: .module),
+                    id: "focus", systemImage: "target", title: String(localized: "Focus time", bundle: .texts),
                     value: time(totals.focusMinutes * 60)))
         }
         // The network.
@@ -64,7 +64,7 @@ struct YearFact: Identifiable, Equatable {
             // Gigabytes.
             facts.append(
                 YearFact(
-                    id: "data", systemImage: "arrow.up.arrow.down", title: String(localized: "Data", bundle: .module),
+                    id: "data", systemImage: "arrow.up.arrow.down", title: String(localized: "Data", bundle: .texts),
                     value: ReadingText.data(totals.bytes)))
         }
         // Music.
@@ -73,7 +73,7 @@ struct YearFact: Identifiable, Equatable {
             facts.append(
                 YearFact(
                     id: "songs", systemImage: "music.note",
-                    title: String(localized: "Songs identified", bundle: .module), value: totals.songs.formatted()))
+                    title: String(localized: "Songs identified", bundle: .texts), value: totals.songs.formatted()))
         }
         // In this order.
         return facts

@@ -47,12 +47,12 @@ struct SystemMonitorTab: View {
             // What they're sorted by.
             Picker(selection: settings.binding(SystemMonitorSettings.sortsByEnergy)) {
                 // Processor use.
-                Text("CPU", bundle: .module).tag(false)
+                Text("CPU", bundle: .texts).tag(false)
                 // Power.
-                Text("Energy", bundle: .module).tag(true)
+                Text("Energy", bundle: .texts).tag(true)
             } label: {
                 // For VoiceOver.
-                Text("Sort by", bundle: .module)
+                Text("Sort by", bundle: .texts)
             }
             // Two halves of one control.
             .pickerStyle(.segmented)
@@ -144,13 +144,13 @@ struct SystemNumbers: View {
             VStack(alignment: .leading, spacing: isLow ? 3 : 4) {
                 // The processor.
                 IslandValueRow(
-                    String(localized: "CPU", bundle: .module), value: ReadingText.percent(reading.processor))
+                    String(localized: "CPU", bundle: .texts), value: ReadingText.percent(reading.processor))
                 // Its chart.
                 if showsCharts { chart(model.processorHistory) }
                 // The graphics, where the Mac says.
                 if let graphics = reading.graphics {
                     // How busy.
-                    IslandValueRow(String(localized: "GPU", bundle: .module), value: ReadingText.percent(graphics))
+                    IslandValueRow(String(localized: "GPU", bundle: .texts), value: ReadingText.percent(graphics))
                     // Its chart.
                     if showsCharts { chart(model.graphicsHistory) }
                 }
@@ -158,7 +158,7 @@ struct SystemNumbers: View {
                 if let memory = reading.memory {
                     // Used of all, or just how full.
                     IslandValueRow(
-                        String(localized: "Memory", bundle: .module),
+                        String(localized: "Memory", bundle: .texts),
                         value: isNarrow ? ReadingText.percent(memory.usedShare) : Self.text(for: memory))
                     // How full.
                     if !isLow { IslandMeter(level: memory.usedShare) }
@@ -170,7 +170,7 @@ struct SystemNumbers: View {
                     // The temperatures, or only the first one that answers.
                     if let text = Self.text(for: reading.temperatures, limit: isNarrow ? 1 : 3) {
                         // The chip, battery and storage.
-                        IslandValueRow(String(localized: "Temperature", bundle: .module), value: text)
+                        IslandValueRow(String(localized: "Temperature", bundle: .texts), value: text)
                     }
                 }
             }
@@ -191,12 +191,12 @@ struct SystemNumbers: View {
         // Both don't fit beside their name.
         if isNarrow {
             // In.
-            IslandValueRow(String(localized: "Download", bundle: .module), value: download)
+            IslandValueRow(String(localized: "Download", bundle: .texts), value: download)
             // Out.
-            IslandValueRow(String(localized: "Upload", bundle: .module), value: upload)
+            IslandValueRow(String(localized: "Upload", bundle: .texts), value: upload)
         } else {
             // Together.
-            IslandValueRow(String(localized: "Network", bundle: .module), value: "↓ \(download)  ↑ \(upload)")
+            IslandValueRow(String(localized: "Network", bundle: .texts), value: "↓ \(download)  ↑ \(upload)")
         }
     }
 
@@ -212,10 +212,10 @@ struct SystemNumbers: View {
     static func text(for memory: MemoryUsage) -> String {
         // Used and all of it.
         let used = String(
-            localized: "\(ReadingText.memory(memory.used)) of \(ReadingText.memory(memory.total))", bundle: .module)
+            localized: "\(ReadingText.memory(memory.used)) of \(ReadingText.memory(memory.total))", bundle: .texts)
         // What didn't fit.
         return memory.swap == 0
-            ? used : String(localized: "\(used), \(ReadingText.memory(memory.swap)) swapped", bundle: .module)
+            ? used : String(localized: "\(used), \(ReadingText.memory(memory.swap)) swapped", bundle: .texts)
     }
 
     /// The temperatures as text, or nil when no sensor answers.
@@ -225,9 +225,9 @@ struct SystemNumbers: View {
     static func text(for temperatures: TemperatureSummary, limit: Int = 3) -> String? {
         // Each part that has a sensor.
         let parts = [
-            temperatures.chip.map { String(localized: "Chip \(ReadingText.temperature($0))", bundle: .module) },
-            temperatures.battery.map { String(localized: "Battery \(ReadingText.temperature($0))", bundle: .module) },
-            temperatures.storage.map { String(localized: "SSD \(ReadingText.temperature($0))", bundle: .module) },
+            temperatures.chip.map { String(localized: "Chip \(ReadingText.temperature($0))", bundle: .texts) },
+            temperatures.battery.map { String(localized: "Battery \(ReadingText.temperature($0))", bundle: .texts) },
+            temperatures.storage.map { String(localized: "SSD \(ReadingText.temperature($0))", bundle: .texts) },
         ].compactMap { $0 }
         // One line, or nothing.
         return parts.isEmpty ? nil : parts.prefix(limit).joined(separator: " · ")

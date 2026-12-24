@@ -52,14 +52,14 @@ final class PaletteFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Command Palette", bundle: .module)
+        String(localized: "Command Palette", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Find actions, apps and files, do sums, convert, search and translate from one field.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The tab's ID.
@@ -140,7 +140,7 @@ final class PaletteFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Command Palette", bundle: .module), systemImage: "command",
+                id: Self.tabID, title: String(localized: "Command Palette", bundle: .texts), systemImage: "command",
                 order: 35, preferredHeight: 290
             ) { [model] in PaletteTabView(model: model) })
         // ⌘K while the island is open.
@@ -319,7 +319,7 @@ final class PaletteFeature: Feature {
         if let search = WebSearch(query, settings: context.settings) {
             // The row.
             let row = PaletteRow(
-                id: "palette.web", title: String(localized: "Search \(search.engine)", bundle: .module),
+                id: "palette.web", title: String(localized: "Search \(search.engine)", bundle: .texts),
                 subtitle: search.query, systemImage: "magnifyingglass"
             ) { [environment] in environment.open(search.url) }
             // First when asked for, last otherwise.
@@ -386,8 +386,8 @@ final class PaletteFeature: Feature {
         found.answer = [
             PaletteRow(
                 id: "palette.answer", title: display,
-                subtitle: String(localized: "\(query) · ECB rate of \(date)", bundle: .module), systemImage: "banknote",
-                hint: String(localized: "Copy", bundle: .module)
+                subtitle: String(localized: "\(query) · ECB rate of \(date)", bundle: .texts), systemImage: "banknote",
+                hint: String(localized: "Copy", bundle: .texts)
             ) { [environment] in environment.copy(plain) }
         ]
         // Shown.
@@ -431,7 +431,7 @@ final class PaletteFeature: Feature {
         PaletteRow(
             id: "palette.answer", title: unit.isEmpty ? answer.display : "\(answer.display) \(unit)", subtitle: query,
             systemImage: unit.isEmpty ? "equal" : "arrow.left.arrow.right",
-            hint: String(localized: "Copy", bundle: .module)
+            hint: String(localized: "Copy", bundle: .texts)
         ) { [environment] in environment.copy(answer.plain) }
     }
 
@@ -440,8 +440,8 @@ final class PaletteFeature: Feature {
     private func translationRow(_ request: TextTranslation) -> PaletteRow {
         // Into which language, when it isn't the usual one.
         let title =
-            request.targetName.map { String(localized: "Translate to \($0)", bundle: .module) }
-            ?? String(localized: "Translate", bundle: .module)
+            request.targetName.map { String(localized: "Translate to \($0)", bundle: .texts) }
+            ?? String(localized: "Translate", bundle: .texts)
         // The row.
         return PaletteRow(
             id: "palette.translate", title: title, subtitle: request.text, systemImage: "character.bubble",

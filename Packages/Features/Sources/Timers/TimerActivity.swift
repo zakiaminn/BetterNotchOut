@@ -200,7 +200,7 @@ struct TimerHoverControls: View {
             if model.countdown.isFinished {
                 // Stop.
                 TimerButton(
-                    systemImage: "stop.fill", label: String(localized: "Stop", bundle: .module), prominent: true
+                    systemImage: "stop.fill", label: String(localized: "Stop", bundle: .texts), prominent: true
                 ) {
                     // Silence and reset.
                     model.stopTimer()
@@ -210,16 +210,16 @@ struct TimerHoverControls: View {
                 TimerButton(
                     systemImage: model.countdown.isRunning ? "pause.fill" : "play.fill",
                     label: model.countdown.isRunning
-                        ? String(localized: "Pause", bundle: .module) : String(localized: "Resume", bundle: .module),
+                        ? String(localized: "Pause", bundle: .texts) : String(localized: "Resume", bundle: .texts),
                     prominent: true
                 ) { model.toggleTimer() }
                 // One more minute.
-                TimerButton(systemImage: "plus", label: String(localized: "Add a minute", bundle: .module)) {
+                TimerButton(systemImage: "plus", label: String(localized: "Add a minute", bundle: .texts)) {
                     // +1 min.
                     model.addMinute()
                 }
                 // Stop.
-                TimerButton(systemImage: "xmark", label: String(localized: "Stop", bundle: .module)) {
+                TimerButton(systemImage: "xmark", label: String(localized: "Stop", bundle: .texts)) {
                     // Reset.
                     model.stopTimer()
                 }
@@ -229,16 +229,16 @@ struct TimerHoverControls: View {
             TimerButton(
                 systemImage: model.pomodoro.isRunning ? "pause.fill" : "play.fill",
                 label: model.pomodoro.isRunning
-                    ? String(localized: "Pause", bundle: .module) : String(localized: "Start", bundle: .module),
+                    ? String(localized: "Pause", bundle: .texts) : String(localized: "Start", bundle: .texts),
                 prominent: true
             ) { model.togglePomodoro() }
             // Skip to the next phase.
-            TimerButton(systemImage: "forward.end.fill", label: String(localized: "Skip", bundle: .module)) {
+            TimerButton(systemImage: "forward.end.fill", label: String(localized: "Skip", bundle: .texts)) {
                 // Next phase.
                 model.skipPomodoro()
             }
             // End the cycle.
-            TimerButton(systemImage: "xmark", label: String(localized: "Stop", bundle: .module)) {
+            TimerButton(systemImage: "xmark", label: String(localized: "Stop", bundle: .texts)) {
                 // Reset.
                 model.resetPomodoro()
             }
@@ -247,11 +247,11 @@ struct TimerHoverControls: View {
             TimerButton(
                 systemImage: model.stopwatch.isRunning ? "pause.fill" : "play.fill",
                 label: model.stopwatch.isRunning
-                    ? String(localized: "Pause", bundle: .module) : String(localized: "Resume", bundle: .module),
+                    ? String(localized: "Pause", bundle: .texts) : String(localized: "Resume", bundle: .texts),
                 prominent: true
             ) { model.toggleStopwatch() }
             // Reset.
-            TimerButton(systemImage: "xmark", label: String(localized: "Reset", bundle: .module)) {
+            TimerButton(systemImage: "xmark", label: String(localized: "Reset", bundle: .texts)) {
                 // Back to zero.
                 model.resetStopwatch()
             }

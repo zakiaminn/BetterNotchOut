@@ -216,11 +216,11 @@ public final class PermissionsCenter {
     /// The Accessibility descriptor.
     static let accessibilityDescriptor = PermissionDescriptor(
         permission: .accessibility,
-        title: String(localized: "Accessibility", bundle: .module),
+        title: String(localized: "Accessibility", bundle: .texts),
         reason: String(
             localized:
                 "Lets BetterNotchOut work with other apps' windows: snapping windows, showing and moving notification banners, answering calls and pasting from clipboard history. The island itself works without it.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
         suggestsRestartAfterGrant: true,

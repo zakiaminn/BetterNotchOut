@@ -33,7 +33,7 @@ struct QuestionCountdown: View {
         Text(timerInterval: min(Date(), deadline)...deadline, countsDown: true)
             .font(theme.font(.pill)).monospacedDigit().foregroundStyle(theme.secondary)
             .multilineTextAlignment(.trailing).frame(maxWidth: 44)
-            .help(Text("After this the question goes back to the terminal", bundle: .module))
+            .help(Text("After this the question goes back to the terminal", bundle: .texts))
     }
 }
 
@@ -47,15 +47,15 @@ enum QuestionWords {
         // By kind.
         switch pending.question.kind {
         // A command.
-        case .command: return String(localized: "\(name) wants to run this in \(project)", bundle: .module)
+        case .command: return String(localized: "\(name) wants to run this in \(project)", bundle: .texts)
         // A file.
-        case .change: return String(localized: "\(name) wants to change this in \(project)", bundle: .module)
+        case .change: return String(localized: "\(name) wants to change this in \(project)", bundle: .texts)
         // A file.
-        case .read: return String(localized: "\(name) wants to read this in \(project)", bundle: .module)
+        case .read: return String(localized: "\(name) wants to read this in \(project)", bundle: .texts)
         // The web.
-        case .web: return String(localized: "\(name) wants to look this up in \(project)", bundle: .module)
+        case .web: return String(localized: "\(name) wants to look this up in \(project)", bundle: .texts)
         // Anything else: the tool's name is the first line of the text, where it's never cut.
-        case .other: return String(localized: "\(name) wants to use this in \(project)", bundle: .module)
+        case .other: return String(localized: "\(name) wants to use this in \(project)", bundle: .texts)
         }
     }
 }
@@ -94,7 +94,7 @@ struct QuestionStrip: View {
                 // Others are waiting.
                 if model.pending.count > 1 {
                     // How many.
-                    Text("1 of \(model.pending.count)", bundle: .module).foregroundStyle(theme.secondary)
+                    Text("1 of \(model.pending.count)", bundle: .texts).foregroundStyle(theme.secondary)
                 }
             }
             .font(theme.font(.caption).weight(.semibold))
@@ -104,16 +104,16 @@ struct QuestionStrip: View {
             // The buttons.
             HStack(spacing: 8) {
                 // No.
-                Button(String(localized: "Deny", bundle: .module)) { act(.deny, question.id) }
+                Button(String(localized: "Deny", bundle: .texts)) { act(.deny, question.id) }
                     .buttonStyle(IslandPillButtonStyle()).disabled(!model.isArmed)
                 // Yes, or a look at all of it first.
                 if fits {
                     // This once.
-                    Button(String(localized: "Allow", bundle: .module)) { act(.allow, question.id) }
+                    Button(String(localized: "Allow", bundle: .texts)) { act(.allow, question.id) }
                         .buttonStyle(IslandPillButtonStyle(isProminent: true)).disabled(!model.isArmed || isCut)
                 } else {
                     // In the tab.
-                    Button(String(localized: "Review…", bundle: .module), action: review)
+                    Button(String(localized: "Review…", bundle: .texts), action: review)
                         .buttonStyle(IslandPillButtonStyle(isProminent: true))
                 }
                 // Apart.
@@ -216,7 +216,7 @@ struct TerminalButton: View {
         // Known.
         if let place {
             // The words say where it leads.
-            Button(String(localized: "Go to Terminal", bundle: .module)) { goTo(place) }.buttonStyle(
+            Button(String(localized: "Go to Terminal", bundle: .texts)) { goTo(place) }.buttonStyle(
                 IslandPillButtonStyle())
         }
     }
@@ -272,7 +272,7 @@ enum CostText {
         // Both numbers.
         String(
             localized: "\(UsageText.money(cost.reply)) for this reply, \(UsageText.money(cost.total)) in all",
-            bundle: .module)
+            bundle: .texts)
     }
 }
 
@@ -300,7 +300,7 @@ struct AgentsTab: View {
                 IslandNote(
                     Text(
                         "Questions of Claude Code and Codex show up here, and so do their last replies. Each agent's switch is in Settings.",
-                        bundle: .module))
+                        bundle: .texts))
             } else {
                 // The last replies.
                 ScrollView(.vertical, showsIndicators: false) {
@@ -343,7 +343,7 @@ private struct QuestionReview: View {
                 // So that nobody misses what's further down.
                 if !sawEnd {
                     // Why Allow doesn't work yet.
-                    Text("Scroll to the end to allow it", bundle: .module).font(theme.font(.caption))
+                    Text("Scroll to the end to allow it", bundle: .texts).font(theme.font(.caption))
                         .foregroundStyle(theme.secondary)
                 }
                 // The time that's left.
@@ -355,10 +355,10 @@ private struct QuestionReview: View {
             // The buttons.
             HStack(spacing: 8) {
                 // No.
-                Button(String(localized: "Deny", bundle: .module)) { act(.deny, question.id) }
+                Button(String(localized: "Deny", bundle: .texts)) { act(.deny, question.id) }
                     .buttonStyle(IslandPillButtonStyle())
                 // Yes.
-                Button(String(localized: "Allow", bundle: .module)) { act(.allow, question.id) }
+                Button(String(localized: "Allow", bundle: .texts)) { act(.allow, question.id) }
                     .buttonStyle(IslandPillButtonStyle(isProminent: true)).disabled(!sawEnd)
                 // Yes from now on.
                 Button(always) { act(.always, question.id) }
@@ -366,7 +366,7 @@ private struct QuestionReview: View {
                     .help(
                         Text(
                             "Only exactly this, only in this folder. You can take it back in Settings → Agent Approvals.",
-                            bundle: .module))
+                            bundle: .texts))
                 // Apart.
                 Spacer(minLength: 0)
                 // The way there.
@@ -381,8 +381,8 @@ private struct QuestionReview: View {
     private var always: String {
         // A file can change in other ways next time.
         question.question.kind == .change
-            ? String(localized: "Always Allow Changes to This File", bundle: .module)
-            : String(localized: "Always Allow Exactly This", bundle: .module)
+            ? String(localized: "Always Allow Changes to This File", bundle: .texts)
+            : String(localized: "Always Allow Exactly This", bundle: .texts)
     }
 }
 

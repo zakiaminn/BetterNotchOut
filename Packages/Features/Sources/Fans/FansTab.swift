@@ -27,7 +27,7 @@ struct FansTab: View {
                 // MacBook Airs.
                 if fans.isEmpty {
                     // Said.
-                    IslandNote(Text("This Mac has no fans, or they can't be read.", bundle: .module))
+                    IslandNote(Text("This Mac has no fans, or they can't be read.", bundle: .texts))
                 } else {
                     // Any number of them.
                     ScrollView {
@@ -69,7 +69,7 @@ struct FansTab: View {
                 // Which one.
                 Text(model.name(of: fan.id)).font(theme.font(.header))
                 // How fast, with digits that don't jiggle.
-                Text("\(Int(fan.speed)) rpm", bundle: .module).monospacedDigit().foregroundStyle(theme.secondary)
+                Text("\(Int(fan.speed)) rpm", bundle: .texts).monospacedDigit().foregroundStyle(theme.secondary)
                 // Apart.
                 Spacer()
                 // Who decides.
@@ -79,11 +79,11 @@ struct FansTab: View {
                         set: { mode in change(fan.id) { $0.mode = mode } })
                 ) {
                     // The firmware.
-                    Text("Auto", bundle: .module).tag(FanMode.automatic)
+                    Text("Auto", bundle: .texts).tag(FanMode.automatic)
                     // The user.
-                    Text("Manual", bundle: .module).tag(FanMode.manual)
+                    Text("Manual", bundle: .texts).tag(FanMode.manual)
                     // The temperature.
-                    Text("Curve", bundle: .module).tag(FanMode.curve)
+                    Text("Curve", bundle: .texts).tag(FanMode.curve)
                 } label: {
                     // For VoiceOver.
                     Text(model.name(of: fan.id))
@@ -109,20 +109,20 @@ struct FansTab: View {
         case .manual:
             // Slowest to fastest.
             slider(
-                String(localized: "At least", bundle: .module), value: choice.share, range: 0...1,
+                String(localized: "At least", bundle: .texts), value: choice.share, range: 0...1,
                 text: String(
-                    localized: "\(Int(fan.minimum + choice.share * (fan.maximum - fan.minimum))) rpm", bundle: .module)
+                    localized: "\(Int(fan.minimum + choice.share * (fan.maximum - fan.minimum))) rpm", bundle: .texts)
             ) { share in change(fan.id) { $0.share = share } }
         // Two temperatures.
         case .curve:
             // Where it starts.
             slider(
-                String(localized: "Starts at", bundle: .module), value: choice.from, range: FanChoice.temperatures,
+                String(localized: "Starts at", bundle: .texts), value: choice.from, range: FanChoice.temperatures,
                 text: ReadingText.temperature(choice.from)
             ) { celsius in change(fan.id) { $0.start(at: celsius.rounded()) } }
             // Where it's at full speed.
             slider(
-                String(localized: "Full speed at", bundle: .module), value: choice.to, range: FanChoice.temperatures,
+                String(localized: "Full speed at", bundle: .texts), value: choice.to, range: FanChoice.temperatures,
                 text: ReadingText.temperature(choice.to)
             ) { celsius in change(fan.id) { $0.end(at: celsius.rounded()) } }
         }
@@ -176,13 +176,13 @@ struct FansTab: View {
         } else if model.helper.status?.isTooHot == true {
             // The firmware has them.
             IslandNote(
-                Text("Your Mac is very warm, so macOS is running the fans until it cools down.", bundle: .module))
+                Text("Your Mac is very warm, so macOS is running the fans until it cools down.", bundle: .texts))
         } else if model.isActive {
             // Why a fan may be faster than set.
             IslandNote(
                 Text(
                     "Fans turn faster than set when your Mac gets warm, and go back to macOS at 95 °C.",
-                    bundle: .module))
+                    bundle: .texts))
         }
     }
 }

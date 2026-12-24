@@ -36,12 +36,12 @@ final class LidAwakeFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Awake with Lid Closed", bundle: .module)
+        String(localized: "Awake with Lid Closed", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Keep your Mac running with the lid closed, until you turn it off.", bundle: .module)
+        String(localized: "Keep your Mac running with the lid closed, until you turn it off.", bundle: .texts)
     }
     /// Switches it from anywhere.
     static let shortcut = FeatureShortcut(LidAwakeFeature.id, "toggle")
@@ -114,8 +114,8 @@ final class LidAwakeFeature: Feature {
                 IslandCommand(
                     id: "lidAwake.toggle",
                     title: state.isOn
-                        ? String(localized: "Sleep When the Lid Closes", bundle: .module)
-                        : String(localized: "Stay Awake with the Lid Closed", bundle: .module),
+                        ? String(localized: "Sleep When the Lid Closes", bundle: .texts)
+                        : String(localized: "Stay Awake with the Lid Closed", bundle: .texts),
                     systemImage: "laptopcomputer", keywords: ["lid", "clamshell", "awake", "sleep"]
                 ) { self?.toggle() }
             ]
@@ -187,8 +187,8 @@ final class LidAwakeFeature: Feature {
             self.say(
                 reason
                     ?? (isOn
-                        ? String(localized: "Your Mac stays awake with the lid closed", bundle: .module)
-                        : String(localized: "Your Mac sleeps when the lid closes", bundle: .module)),
+                        ? String(localized: "Your Mac stays awake with the lid closed", bundle: .texts)
+                        : String(localized: "Your Mac sleeps when the lid closes", bundle: .texts)),
                 symbol: "laptopcomputer")
         }
     }
@@ -238,7 +238,7 @@ final class LidAwakeFeature: Feature {
             battery.percent <= Int(context.settings[LidAwakeSettings.lowLevel])
         else { return }
         // Off, saying why.
-        set(false, reason: String(localized: "Battery low: your Mac can sleep again", bundle: .module))
+        set(false, reason: String(localized: "Battery low: your Mac can sleep again", bundle: .texts))
     }
 
     /// Disconnects mice and keyboards when the lid closes, and connects them when it opens.
@@ -273,7 +273,7 @@ final class LidAwakeFeature: Feature {
         turnedOff()
         // Worth knowing before closing the lid.
         say(
-            String(localized: "The helper stopped, so your Mac sleeps when the lid closes", bundle: .module),
+            String(localized: "The helper stopped, so your Mac sleeps when the lid closes", bundle: .texts),
             symbol: "exclamationmark.triangle")
     }
 
@@ -287,7 +287,7 @@ final class LidAwakeFeature: Feature {
             statusToken = context.showStatus(
                 IslandStatusItem(
                     id: "lidAwake.on", systemImage: "laptopcomputer", side: .leading,
-                    accessibilityLabel: String(localized: "Staying awake with the lid closed", bundle: .module)))
+                    accessibilityLabel: String(localized: "Staying awake with the lid closed", bundle: .texts)))
         } else if !wanted, let token = statusToken {
             // Gone.
             context.resources.release(token)

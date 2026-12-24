@@ -480,7 +480,7 @@ final class ClipboardStore: Sendable {
             // Make the default list if there are none.
             if try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM savedList") == 0 {
                 // Insert it.
-                try Self.insertList(db, name: String(localized: "Saved", bundle: .module), position: 0)
+                try Self.insertList(db, name: String(localized: "Saved", bundle: .texts), position: 0)
             }
             // All lists.
             return try Row.fetchAll(db, sql: "SELECT * FROM savedList ORDER BY position, id").map(Self.list)

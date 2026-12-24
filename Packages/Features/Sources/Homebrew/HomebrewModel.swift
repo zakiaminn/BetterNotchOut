@@ -90,7 +90,7 @@ final class HomebrewModel {
     /// - Parameter package: The package.
     func install(_ package: BrewPackage) {
         // One job.
-        run(String(localized: "Installing \(package.title)", bundle: .module), on: package) { client, onLine in
+        run(String(localized: "Installing \(package.title)", bundle: .texts), on: package) { client, onLine in
             // Homebrew does the rest.
             try await client.install(package, onLine: onLine)
         }
@@ -100,7 +100,7 @@ final class HomebrewModel {
     /// - Parameter package: The package.
     func upgrade(_ package: BrewPackage) {
         // One job.
-        run(String(localized: "Updating \(package.title)", bundle: .module), on: package) { client, onLine in
+        run(String(localized: "Updating \(package.title)", bundle: .texts), on: package) { client, onLine in
             // Homebrew does the rest.
             try await client.upgrade(package, onLine: onLine)
         }
@@ -109,7 +109,7 @@ final class HomebrewModel {
     /// Updates everything.
     func upgradeAll() {
         // One job.
-        run(String(localized: "Updating everything", bundle: .module), on: nil) { client, onLine in
+        run(String(localized: "Updating everything", bundle: .texts), on: nil) { client, onLine in
             // Homebrew does the rest.
             try await client.upgradeAll(onLine: onLine)
         }
@@ -119,7 +119,7 @@ final class HomebrewModel {
     /// - Parameter package: The package.
     func uninstall(_ package: BrewPackage) {
         // One job.
-        run(String(localized: "Removing \(package.title)", bundle: .module), on: package) { client, onLine in
+        run(String(localized: "Removing \(package.title)", bundle: .texts), on: package) { client, onLine in
             // Homebrew does the rest.
             try await client.uninstall(package, onLine: onLine)
         }

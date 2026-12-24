@@ -11,9 +11,9 @@ extension QuickSearchFeature {
         // Shorthand.
         let settings = context.settings
         // The engines heading.
-        let engines = String(localized: "Engines", bundle: .module)
+        let engines = String(localized: "Engines", bundle: .texts)
         // The custom heading.
-        let custom = String(localized: "Your engines", bundle: .module)
+        let custom = String(localized: "Your engines", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -25,7 +25,7 @@ extension QuickSearchFeature {
                 context.enabledRow(),
                 // The default engine.
                 SettingsRow(
-                    id: "defaultEngine", title: String(localized: "Default engine", bundle: .module),
+                    id: "defaultEngine", title: String(localized: "Default engine", bundle: .texts),
                     section: engines, keywords: ["default", "engine", "duckduckgo", "google", "search"]
                 ) {
                     // A menu of every engine.
@@ -33,7 +33,7 @@ extension QuickSearchFeature {
                 },
                 // The built-in keywords.
                 SettingsRow(
-                    id: "keywords", title: String(localized: "Keywords", bundle: .module), section: engines,
+                    id: "keywords", title: String(localized: "Keywords", bundle: .texts), section: engines,
                     keywords: ["keyword", "shortcut", "bang", "youtube", "github", "wikipedia"]
                 ) {
                     // A list.
@@ -41,7 +41,7 @@ extension QuickSearchFeature {
                 },
                 // The user's engines.
                 SettingsRow(
-                    id: "customEngines", title: String(localized: "Your engines", bundle: .module), section: custom,
+                    id: "customEngines", title: String(localized: "Your engines", bundle: .texts), section: custom,
                     keywords: ["custom", "add", "engine", "template", "url"]
                 ) {
                     // List and form.
@@ -71,11 +71,11 @@ struct QuickSearchDefaultEngineRow: View {
             }
         } label: {
             // The label.
-            Text("Default engine", bundle: .module)
+            Text("Default engine", bundle: .texts)
             // Why DuckDuckGo.
             Text(
                 "Used when you don't type a keyword. DuckDuckGo doesn't keep a profile of your searches.",
-                bundle: .module)
+                bundle: .texts)
         }
         // A pop-up menu.
         .pickerStyle(.menu)
@@ -89,7 +89,7 @@ struct QuickSearchKeywordList: View {
         // A small column.
         VStack(alignment: .leading, spacing: 4) {
             // How keywords work.
-            Text("Type a keyword and a space before your search, like “yt cats”.", bundle: .module)
+            Text("Type a keyword and a space before your search, like “yt cats”.", bundle: .texts)
                 // Dimmed.
                 .foregroundStyle(.secondary)
             // One line per engine.
@@ -132,7 +132,7 @@ struct QuickSearchCustomEnginesRow: View {
             // None yet.
             if engines.isEmpty {
                 // Say so.
-                Text("You haven't added any engines.", bundle: .module)
+                Text("You haven't added any engines.", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(.secondary)
             }
@@ -174,7 +174,7 @@ struct QuickSearchCustomEnginesRow: View {
                     // No bezel.
                     .buttonStyle(.borderless)
                     // Named for VoiceOver.
-                    .accessibilityLabel(Text("Remove \(engine.name)", bundle: .module))
+                    .accessibilityLabel(Text("Remove \(engine.name)", bundle: .texts))
                 }
             }
             // The form.
@@ -189,18 +189,18 @@ struct QuickSearchCustomEnginesRow: View {
             // Name and keyword side by side.
             HStack {
                 // The name.
-                TextField(text: $name, prompt: Text("Name", bundle: .module)) {
+                TextField(text: $name, prompt: Text("Name", bundle: .texts)) {
                     // The label, for VoiceOver.
-                    Text("Name", bundle: .module)
+                    Text("Name", bundle: .texts)
                 }
                 // Bordered, with the hint inside rather than as a form label.
                 .textFieldStyle(.roundedBorder)
                 // The hint says what the field is.
                 .labelsHidden()
                 // The keyword.
-                TextField(text: $keyword, prompt: Text("Keyword", bundle: .module)) {
+                TextField(text: $keyword, prompt: Text("Keyword", bundle: .texts)) {
                     // The label, for VoiceOver.
-                    Text("Keyword", bundle: .module)
+                    Text("Keyword", bundle: .texts)
                 }
                 // Bordered, with the hint inside rather than as a form label.
                 .textFieldStyle(.roundedBorder)
@@ -211,10 +211,10 @@ struct QuickSearchCustomEnginesRow: View {
             }
             // The template, full width.
             TextField(
-                text: $template, prompt: Text("URL with \(SearchEngines.placeholder) for the search", bundle: .module)
+                text: $template, prompt: Text("URL with \(SearchEngines.placeholder) for the search", bundle: .texts)
             ) {
                 // The label, for VoiceOver.
-                Text("URL with \(SearchEngines.placeholder) for the search", bundle: .module)
+                Text("URL with \(SearchEngines.placeholder) for the search", bundle: .texts)
             }
             // Bordered, with the hint inside rather than as a form label.
             .textFieldStyle(.roundedBorder)
@@ -246,7 +246,7 @@ struct QuickSearchCustomEnginesRow: View {
                     add()
                 } label: {
                     // Label.
-                    Text("Add Engine", bundle: .module)
+                    Text("Add Engine", bundle: .texts)
                 }
                 // Off until something is typed.
                 .disabled(name.isEmpty && keyword.isEmpty && template.isEmpty)

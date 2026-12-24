@@ -23,7 +23,7 @@ struct ColorPickerView: View {
                 // Pick.
                 Button(action: onPick) {
                     // Icon and label.
-                    Label(String(localized: "Pick Color", bundle: .module), systemImage: "eyedropper")
+                    Label(String(localized: "Pick Color", bundle: .texts), systemImage: "eyedropper")
                         // Room inside.
                         .padding(.horizontal, 12).padding(.vertical, 6)
                         // The whole tile is clickable.
@@ -47,7 +47,7 @@ struct ColorPickerView: View {
             // The swatches.
             if model.recent.isEmpty {
                 // A hint.
-                Text("Colors you pick appear here. Click one to copy it.", bundle: .module)
+                Text("Colors you pick appear here. Click one to copy it.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else {

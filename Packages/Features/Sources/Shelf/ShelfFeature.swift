@@ -18,14 +18,14 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Shelf", bundle: .module)
+        String(localized: "Shelf", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Drop files on the island to keep them handy, then drag them out, AirDrop or convert them.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On for a fresh install: dropping onto the island needs no permission and costs nothing idle.
     static var isEnabledByDefault: Bool {
@@ -79,7 +79,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The tab, removed automatically on stop.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Shelf", bundle: .module), systemImage: "tray.full",
+                id: Self.tabID, title: String(localized: "Shelf", bundle: .texts), systemImage: "tray.full",
                 order: 45, preferredHeight: 200
             ) { [model] in
                 // The tab.
@@ -202,7 +202,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
                 self?.context.logger.info("shelf added \(added.count, privacy: .public) files")
             } catch {
                 // Explain.
-                self?.show(message: String(localized: "Couldn't add that file.", bundle: .module))
+                self?.show(message: String(localized: "Couldn't add that file.", bundle: .texts))
             }
             // Show them.
             self?.refresh()
@@ -234,7 +234,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // Several.
         panel.allowsMultipleSelection = true
         // The button.
-        panel.prompt = String(localized: "Add to Shelf", bundle: .module)
+        panel.prompt = String(localized: "Add to Shelf", bundle: .texts)
         // Bring the app forward for the panel.
         NSApp.activate()
         // Show it.
@@ -309,7 +309,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // AirDrop off or unavailable.
         guard AirDrop.canSend(urls) else {
             // Explain.
-            show(message: String(localized: "AirDrop isn't available.", bundle: .module))
+            show(message: String(localized: "AirDrop isn't available.", bundle: .texts))
             // Done.
             return
         }
@@ -327,7 +327,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The files.
         let inputs = urls(for: ids)
         // Run.
-        runTool(String(localized: "Converting…", bundle: .module)) { folder in
+        runTool(String(localized: "Converting…", bundle: .texts)) { folder in
             // Each image.
             try inputs.map { try ImageTools.convert($0, to: format, in: folder) }
         }
@@ -341,7 +341,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The target.
         let target = context.settings[ShelfSettings.compressTarget]
         // Run.
-        runTool(String(localized: "Compressing…", bundle: .module)) { folder in
+        runTool(String(localized: "Compressing…", bundle: .texts)) { folder in
             // Each image.
             try inputs.map { try ImageTools.compress($0, targetBytes: target, in: folder) }
         }
@@ -353,7 +353,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The files.
         let inputs = urls(for: ids)
         // Run.
-        runTool(String(localized: "Zipping…", bundle: .module)) { folder in
+        runTool(String(localized: "Zipping…", bundle: .texts)) { folder in
             // One archive.
             [try await ArchiveTools.zip(inputs, in: folder)]
         }
@@ -365,7 +365,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The file.
         let input = store.url(for: item)
         // Run.
-        runTool(String(localized: "Unzipping…", bundle: .module)) { folder in
+        runTool(String(localized: "Unzipping…", bundle: .texts)) { folder in
             // One folder.
             [try await ArchiveTools.unzip(input, in: folder)]
         }
@@ -377,7 +377,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The files.
         let inputs = urls(for: ids)
         // Run.
-        runTool(String(localized: "Merging…", bundle: .module)) { folder in
+        runTool(String(localized: "Merging…", bundle: .texts)) { folder in
             // One document.
             [try PDFMerger.merge(inputs, in: folder)]
         }
@@ -391,7 +391,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         // The width.
         let width = context.settings[ShelfSettings.gifWidth]
         // Run.
-        runTool(String(localized: "Making GIF…", bundle: .module)) { folder in
+        runTool(String(localized: "Making GIF…", bundle: .texts)) { folder in
             // One GIF.
             [try await GIFMaker.makeGIF(from: input, width: width, in: folder)]
         }
@@ -441,14 +441,14 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
                     self?.show(
                         message: String(
                             localized: "Saved to \(first.deletingLastPathComponent().lastPathComponent)",
-                            bundle: .module))
+                            bundle: .texts))
                 }
             } catch {
                 // Explain without file names in the log.
                 self?.context.logger.error(
                     "shelf tool failed: \(String(describing: type(of: error)), privacy: .public)")
                 // And in the tab.
-                self?.show(message: String(localized: "That didn't work for these files.", bundle: .module))
+                self?.show(message: String(localized: "That didn't work for these files.", bundle: .texts))
             }
             // No spinner.
             self?.model.busy = nil
@@ -647,7 +647,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
                 // Log.
                 self?.context.logger.error("localsend failed to start: \(error.localizedDescription, privacy: .public)")
                 // Explain.
-                self?.show(message: String(localized: "LocalSend couldn't start.", bundle: .module))
+                self?.show(message: String(localized: "LocalSend couldn't start.", bundle: .texts))
             }
         }
     }
@@ -736,7 +736,7 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         context.showPopup(
             IslandPopup(
                 systemImage: "tray.and.arrow.down",
-                title: String(localized: "Received from \(alias)", bundle: .module), alert: .files))
+                title: String(localized: "Received from \(alias)", bundle: .texts), alert: .files))
     }
 
     // MARK: Messages

@@ -23,11 +23,11 @@ struct HomebrewTab: View {
                 // What to find, and updating everything.
                 HStack(spacing: 8) {
                     // The field.
-                    IslandSearchField(text: $model.query, prompt: String(localized: "Search Homebrew", bundle: .module))
+                    IslandSearchField(text: $model.query, prompt: String(localized: "Search Homebrew", bundle: .texts))
                     // Only when there's something to update.
                     if model.outdatedCount > 0 {
                         // All of them.
-                        Button(String(localized: "Update All (\(model.outdatedCount))", bundle: .module)) {
+                        Button(String(localized: "Update All (\(model.outdatedCount))", bundle: .texts)) {
                             // One job.
                             model.upgradeAll()
                         }
@@ -43,7 +43,7 @@ struct HomebrewTab: View {
                 list
             } else {
                 // Where to get it.
-                IslandNote(Text("Homebrew isn't installed on this Mac. You can get it from brew.sh.", bundle: .module))
+                IslandNote(Text("Homebrew isn't installed on this Mac. You can get it from brew.sh.", bundle: .texts))
             }
         }
         // As every tab.
@@ -67,7 +67,7 @@ struct HomebrewTab: View {
                 // Apart.
                 Spacer(minLength: 4)
                 // Stops it.
-                Button(String(localized: "Stop", bundle: .module)) { model.cancel() }
+                Button(String(localized: "Stop", bundle: .texts)) { model.cancel() }
                     // A pill.
                     .buttonStyle(IslandPillButtonStyle())
             }
@@ -83,9 +83,9 @@ struct HomebrewTab: View {
                 // Why, and the way out.
                 HStack(spacing: 8) {
                     // Why.
-                    IslandNote(Text("This one asks for your password. Run it in Terminal:", bundle: .module))
+                    IslandNote(Text("This one asks for your password. Run it in Terminal:", bundle: .texts))
                     // The command.
-                    Button(String(localized: "Copy Command", bundle: .module)) {
+                    Button(String(localized: "Copy Command", bundle: .texts)) {
                         // Emptied.
                         NSPasteboard.general.clearContents()
                         // Ready to paste.
@@ -112,7 +112,7 @@ struct HomebrewTab: View {
             // Nothing.
             if packages.isEmpty {
                 // Say so.
-                IslandNote(Text("Nothing found.", bundle: .module))
+                IslandNote(Text("Nothing found.", bundle: .texts))
             } else {
                 // Any number of them.
                 ScrollView {
@@ -163,21 +163,21 @@ struct HomebrewTab: View {
         // Not there yet.
         if package.installed == nil {
             // Get it.
-            Button(String(localized: "Install", bundle: .module)) { model.install(package) }
+            Button(String(localized: "Install", bundle: .texts)) { model.install(package) }
                 // A pill.
                 .buttonStyle(IslandPillButtonStyle())
         } else {
             // A newer one exists.
             if package.isOutdated {
                 // Get it.
-                Button(String(localized: "Update", bundle: .module)) { model.upgrade(package) }
+                Button(String(localized: "Update", bundle: .texts)) { model.upgrade(package) }
                     // The thing to do.
                     .buttonStyle(IslandPillButtonStyle(isProminent: true))
             }
             // The second click removes it.
             if removing == package.id {
                 // Sure.
-                Button(String(localized: "Remove", bundle: .module)) {
+                Button(String(localized: "Remove", bundle: .texts)) {
                     // Not asked any more.
                     removing = nil
                     // Off it goes.
@@ -199,7 +199,7 @@ struct HomebrewTab: View {
                 // Dim.
                 .foregroundStyle(theme.secondary)
                 // For VoiceOver.
-                .accessibilityLabel(Text("Remove \(package.title)…", bundle: .module))
+                .accessibilityLabel(Text("Remove \(package.title)…", bundle: .texts))
             }
         }
     }

@@ -91,13 +91,13 @@ private struct LockWidgetsSample {
     var music: MusicGlance {
         // Made up, half way through.
         MusicGlance(
-            title: String(localized: "Song Title", bundle: .module),
-            subtitle: String(localized: "Artist", bundle: .module), isPlaying: false, duration: 200,
+            title: String(localized: "Song Title", bundle: .texts),
+            subtitle: String(localized: "Artist", bundle: .texts), isPlaying: false, duration: 200,
             lyrics: (0..<6).map { index in
                 // Placeholder lines.
                 GlanceLyric(
                     time: Double(index) * 20,
-                    text: String(localized: "Line \(index + 1) of the lyrics", bundle: .module))
+                    text: String(localized: "Line \(index + 1) of the lyrics", bundle: .texts))
             }, position: { _ in 80 }, lyricIndex: { _ in 2 }, lyricDates: { _ in [] }, control: { _ in })
     }
 
@@ -117,7 +117,7 @@ private struct LockWidgetsSample {
         [(1, 2), (3, 4)].map { start, end in
             // Hours from now.
             EventGlance(
-                id: "sample\(start)", title: String(localized: "Event", bundle: .module),
+                id: "sample\(start)", title: String(localized: "Event", bundle: .texts),
                 start: now.addingTimeInterval(Double(start) * 3600), end: now.addingTimeInterval(Double(end) * 3600))
         }
     }
@@ -128,22 +128,22 @@ private struct LockWidgetsSample {
         (1...2).map { index in
             // Without a time.
             ReminderGlance(
-                id: "sample\(index)", title: String(localized: "Reminder", bundle: .module), due: now, hasTime: false)
+                id: "sample\(index)", title: String(localized: "Reminder", bundle: .texts), due: now, hasTime: false)
         }
     }
 
     /// A Focus.
     var focus: FocusGlance {
         // The one everybody has.
-        FocusGlance(name: String(localized: "Do Not Disturb", bundle: .module), systemImage: "moon.fill")
+        FocusGlance(name: String(localized: "Do Not Disturb", bundle: .texts), systemImage: "moon.fill")
     }
 
     /// The weather.
     var weather: WeatherGlance {
         // A fair day, with a sunset later.
         WeatherGlance(
-            place: String(localized: "Your city", bundle: .module), temperature: "18°",
-            condition: String(localized: "Some clouds", bundle: .module), systemImage: "cloud.sun.fill", high: "21°",
+            place: String(localized: "Your city", bundle: .texts), temperature: "18°",
+            condition: String(localized: "Some clouds", bundle: .texts), systemImage: "cloud.sun.fill", high: "21°",
             low: "12°", sunsets: [now.addingTimeInterval(3 * 3600)])
     }
 
@@ -158,10 +158,10 @@ private struct LockWidgetsSample {
         // One of them is low.
         [
             DeviceGlance(
-                id: "sample1", name: String(localized: "Headphones", bundle: .module), percent: 64,
+                id: "sample1", name: String(localized: "Headphones", bundle: .texts), percent: 64,
                 systemImage: "headphones"),
             DeviceGlance(
-                id: "sample2", name: String(localized: "Mouse", bundle: .module), percent: 18,
+                id: "sample2", name: String(localized: "Mouse", bundle: .texts), percent: 18,
                 systemImage: "computermouse"),
         ]
     }

@@ -285,7 +285,7 @@ final class FaceSetupModel {
         (isBusy, problem) = (true, nil)
         // The system's dialog.
         let isConfirmed = await parts.owner.confirm(
-            reason: String(localized: "set up Face Unlock on this Mac", bundle: .module))
+            reason: String(localized: "set up Face Unlock on this Mac", bundle: .texts))
         // Done.
         isBusy = false
         // Closed or given up meanwhile.

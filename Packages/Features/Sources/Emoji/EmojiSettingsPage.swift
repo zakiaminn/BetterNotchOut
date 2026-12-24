@@ -10,15 +10,15 @@ extension EmojiFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // The picker.
-        let picker = String(localized: "Picker", bundle: .module)
+        let picker = String(localized: "Picker", bundle: .texts)
         // Row titles.
-        let open = String(localized: "Open the emoji picker", bundle: .module)
+        let open = String(localized: "Open the emoji picker", bundle: .texts)
         // Skin.
-        let tone = String(localized: "Skin tone", bundle: .module)
+        let tone = String(localized: "Skin tone", bundle: .texts)
         // Forgetting.
-        let clear = String(localized: "Clear recent emoji", bundle: .module)
+        let clear = String(localized: "Clear recent emoji", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "face.smiling",
@@ -41,7 +41,7 @@ extension EmojiFeature {
                     // A button.
                     LabeledContent(clear) {
                         // Right away.
-                        Button(String(localized: "Clear", bundle: .module)) { settings[EmojiSettings.recent] = [] }
+                        Button(String(localized: "Clear", bundle: .texts)) { settings[EmojiSettings.recent] = [] }
                     }
                 },
             ])

@@ -31,13 +31,13 @@ enum QuickActionKind: String, Codable, CaseIterable, Sendable {
         // One name per kind.
         switch self {
         // Web page.
-        case .link: String(localized: "Link", bundle: .module)
+        case .link: String(localized: "Link", bundle: .texts)
         // App URL.
-        case .appURL: String(localized: "App URL", bundle: .module)
+        case .appURL: String(localized: "App URL", bundle: .texts)
         // App.
-        case .app: String(localized: "App", bundle: .module)
+        case .app: String(localized: "App", bundle: .texts)
         // Shortcut.
-        case .shortcut: String(localized: "Shortcut", bundle: .module)
+        case .shortcut: String(localized: "Shortcut", bundle: .texts)
         }
     }
 
@@ -46,13 +46,13 @@ enum QuickActionKind: String, Codable, CaseIterable, Sendable {
         // One hint per kind.
         switch self {
         // A web address.
-        case .link: String(localized: "example.com", bundle: .module)
+        case .link: String(localized: "example.com", bundle: .texts)
         // An app's URL.
-        case .appURL: String(localized: "app://path", bundle: .module)
+        case .appURL: String(localized: "app://path", bundle: .texts)
         // A bundle ID.
-        case .app: String(localized: "com.example.App", bundle: .module)
+        case .app: String(localized: "com.example.App", bundle: .texts)
         // A shortcut's name.
-        case .shortcut: String(localized: "Shortcut name", bundle: .module)
+        case .shortcut: String(localized: "Shortcut name", bundle: .texts)
         }
     }
 

@@ -14,14 +14,14 @@ struct WhatsNewView: View {
         VStack(spacing: 0) {
             // Which version.
             WelcomeHeading(
-                title: Text("What’s New in BetterNotchOut \(notes?.version ?? AppVersion.short)", bundle: .module),
+                title: Text("What’s New in BetterNotchOut \(notes?.version ?? AppVersion.short)", bundle: .texts),
                 detail: Text(verbatim: notes?.introduction ?? ""))
             // The points.
             ScrollView {
                 // From the left.
                 VStack(alignment: .leading, spacing: 12) {
                     // Nothing's written down for this version.
-                    if notes == nil { Text("There's nothing written down for this version.", bundle: .module) }
+                    if notes == nil { Text("There's nothing written down for this version.", bundle: .texts) }
                     // Each point.
                     ForEach(notes?.points ?? [], id: \.self) { point in
                         // A dot in line with the first line.
@@ -49,12 +49,12 @@ struct WhatsNewView: View {
                 // Every version there was.
                 if let url = URL(string: "https://github.com/zakiaminn/BetterNotchOut/releases") {
                     // In the browser.
-                    Link(destination: url) { Text("All Versions on GitHub", bundle: .module) }
+                    Link(destination: url) { Text("All Versions on GitHub", bundle: .texts) }
                 }
                 // Between them.
                 Spacer()
                 // Closes the window.
-                Button(action: close) { Text("Done", bundle: .module) }
+                Button(action: close) { Text("Done", bundle: .texts) }
                     // Return does it.
                     .keyboardShortcut(.defaultAction)
                     // Easy to hit.

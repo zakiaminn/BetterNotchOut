@@ -75,7 +75,7 @@ final class MessageCardModel {
     /// What it says, or that it's a picture or file.
     var text: String {
         // A picture alone has no words.
-        message.text.isEmpty ? String(localized: "Sent an attachment", bundle: .module) : message.text
+        message.text.isEmpty ? String(localized: "Sent an attachment", bundle: .texts) : message.text
     }
 
     /// Whether there's something to send and nothing on its way.
@@ -144,7 +144,7 @@ struct MessageCard: View {
             // No button look.
             .buttonStyle(.plain)
             // What a click does.
-            .accessibilityHint(Text("Opens the conversation in Messages", bundle: .module))
+            .accessibilityHint(Text("Opens the conversation in Messages", bundle: .texts))
             // At the bottom.
             Spacer(minLength: 0)
             // The answer.
@@ -175,14 +175,14 @@ struct MessageCard: View {
                     if model.didCopy {
                         // Done.
                         Label {
-                            Text("Copied", bundle: .module)
+                            Text("Copied", bundle: .texts)
                         } icon: {
                             Image(systemName: "checkmark")
                         }
                     } else {
                         // To do.
                         Label {
-                            Text("Copy \(code)", bundle: .module)
+                            Text("Copy \(code)", bundle: .texts)
                         } icon: {
                             Image(systemName: "doc.on.doc")
                         }
@@ -194,12 +194,12 @@ struct MessageCard: View {
             // Sent, or still to write.
             if model.sending == .sent {
                 // Done.
-                IslandNote(Text("Sent", bundle: .module))
+                IslandNote(Text("Sent", bundle: .texts))
             } else {
                 // The field.
-                TextField(text: $model.reply, prompt: Text("Reply", bundle: .module)) {
+                TextField(text: $model.reply, prompt: Text("Reply", bundle: .texts)) {
                     // For VoiceOver.
-                    Text("Reply to \(model.sender)", bundle: .module)
+                    Text("Reply to \(model.sender)", bundle: .texts)
                 }
                 // Drawn by us.
                 .textFieldStyle(.plain).font(theme.font(.body))
@@ -215,7 +215,7 @@ struct MessageCard: View {
                 .disabled(model.sending == .sending)
                 // The button.
                 CallButton(
-                    "arrow.up", label: String(localized: "Send", bundle: .module),
+                    "arrow.up", label: String(localized: "Send", bundle: .texts),
                     color: model.canSend ? theme.accent : nil, size: 24, action: model.send
                 )
                 // Something to send.

@@ -72,8 +72,8 @@ struct PaletteTabView: View {
                 .accessibilityHidden(true)
             // The text.
             TextField(
-                text: $model.query, prompt: Text("Search, calculate, convert, translate…", bundle: .module)
-            ) { Text("Search", bundle: .module) }
+                text: $model.query, prompt: Text("Search, calculate, convert, translate…", bundle: .texts)
+            ) { Text("Search", bundle: .texts) }
             // No box of its own.
             .textFieldStyle(.plain)
             // Readable.
@@ -249,7 +249,7 @@ struct PaletteTranslationView: View {
                 // No bar.
                 .scrollIndicators(.never)
                 // What the keys do.
-                Text("Return copies it. Escape goes back.", bundle: .module)
+                Text("Return copies it. Escape goes back.", bundle: .texts)
                     // Small.
                     .font(theme.font(.caption))
                     // Quiet.

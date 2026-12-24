@@ -80,12 +80,12 @@ final class HyperKeyFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Hyper Key", bundle: .module)
+        String(localized: "Hyper Key", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Hold Caps Lock for ⌃⌥⇧⌘, tap it for Escape.", bundle: .module)
+        String(localized: "Hold Caps Lock for ⌃⌥⇧⌘, tap it for Escape.", bundle: .texts)
     }
 
     /// The Escape key.

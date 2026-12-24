@@ -42,12 +42,12 @@ final class EmojiFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Emoji", bundle: .module)
+        String(localized: "Emoji", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Find an emoji by name and type it into any app.", bundle: .module)
+        String(localized: "Find an emoji by name and type it into any app.", bundle: .texts)
     }
 
     /// The tab's ID.
@@ -107,7 +107,7 @@ final class EmojiFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Emoji", bundle: .module), systemImage: "face.smiling",
+                id: Self.tabID, title: String(localized: "Emoji", bundle: .texts), systemImage: "face.smiling",
                 order: 42, preferredHeight: 230
             ) { [model] in EmojiTabView(model: model) })
         // The shortcut.
@@ -233,7 +233,7 @@ final class EmojiFeature: Feature {
             // Say so.
             return context.showPopup(
                 IslandPopup(
-                    systemImage: "doc.on.clipboard", title: String(localized: "Copied \(text)", bundle: .module)))
+                    systemImage: "doc.on.clipboard", title: String(localized: "Copied \(text)", bundle: .texts)))
         }
         // After the one before.
         let previous = typing

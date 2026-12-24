@@ -11,9 +11,9 @@ extension NotchTerminalFeature {
         // The settings.
         let settings = context.settings
         // How it looks.
-        let looks = String(localized: "Looks", bundle: .module)
+        let looks = String(localized: "Looks", bundle: .texts)
         // How it's used.
-        let use = String(localized: "Use", bundle: .module)
+        let use = String(localized: "Use", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "apple.terminal",
@@ -23,18 +23,18 @@ extension NotchTerminalFeature {
                 context.enabledRow(),
                 // The colors.
                 SettingsRow(
-                    id: "scheme", title: String(localized: "Colors", bundle: .module), section: looks,
+                    id: "scheme", title: String(localized: "Colors", bundle: .texts), section: looks,
                     keywords: ["scheme", "theme", "color"] + ColorScheme.allCases.map(\.displayName)
                 ) {
                     // One of several.
                     ChoicePickerRow(
                         settings: settings, key: TerminalSettings.scheme,
-                        title: String(localized: "Colors", bundle: .module),
+                        title: String(localized: "Colors", bundle: .texts),
                         choices: ColorScheme.allCases.map { SettingChoice($0, $0.displayName) })
                 },
                 // The font.
                 SettingsRow(
-                    id: "font", title: String(localized: "Font", bundle: .module), section: looks,
+                    id: "font", title: String(localized: "Font", bundle: .texts), section: looks,
                     keywords: ["nerd font", "powerline", "powerlevel10k", "icons", "family"]
                 ) {
                     // One of the installed ones.
@@ -42,33 +42,33 @@ extension NotchTerminalFeature {
                 },
                 // Its size.
                 SettingsRow(
-                    id: "fontSize", title: String(localized: "Text size", bundle: .module), section: looks,
+                    id: "fontSize", title: String(localized: "Text size", bundle: .texts), section: looks,
                     keywords: ["zoom", "bigger", "smaller"]
                 ) {
                     // A slider.
                     NumberSliderRow(
                         settings: settings, key: TerminalSettings.fontSize,
-                        title: String(localized: "Text size", bundle: .module), range: TerminalSettings.sizes, step: 1,
+                        title: String(localized: "Text size", bundle: .texts), range: TerminalSettings.sizes, step: 1,
                         format: NumberSliderRow.points)
                 },
                 // The Meta key.
                 SettingsRow(
-                    id: "optionIsMeta", title: String(localized: "Use ⌥ as the Meta key", bundle: .module),
+                    id: "optionIsMeta", title: String(localized: "Use ⌥ as the Meta key", bundle: .texts),
                     section: use,
                     keywords: ["option", "alt", "meta", "emacs", "keyboard"]
                 ) {
                     // Its switch.
                     SettingToggleRow(
                         settings: settings, key: TerminalSettings.optionIsMeta,
-                        title: String(localized: "Use ⌥ as the Meta key", bundle: .module),
+                        title: String(localized: "Use ⌥ as the Meta key", bundle: .texts),
                         detail: String(
                             localized:
                                 "For Emacs and similar programs. Characters that need ⌥, such as @ or [ on some keyboards, can't be typed then.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // The other terminal.
                 SettingsRow(
-                    id: "app", title: String(localized: "Your terminal app", bundle: .module), section: use,
+                    id: "app", title: String(localized: "Your terminal app", bundle: .texts), section: use,
                     keywords: ["iterm", "ghostty", "warp", "kitty", "folder", "open"]
                 ) {
                     // One of the installed ones.
@@ -76,25 +76,25 @@ extension NotchTerminalFeature {
                 },
                 // The keys.
                 SettingsRow(
-                    id: "keys", title: String(localized: "Keys", bundle: .module), section: use,
+                    id: "keys", title: String(localized: "Keys", bundle: .texts), section: use,
                     keywords: ["shortcut", "clear", "copy", "paste", "find", "zoom", "esc"]
                 ) {
                     // In words.
                     Text(
                         "⌘K clears, ⌘C copies, ⌘V pastes, ⌘F finds, ⌘+ and ⌘− change the text size, and ⌘W closes the island. While you type in the terminal, Esc goes to the shell and the island stays open until you click elsewhere.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 },
                 // What becomes of the shell.
                 SettingsRow(
-                    id: "shell", title: String(localized: "The shell", bundle: .module), section: use,
+                    id: "shell", title: String(localized: "The shell", bundle: .texts), section: use,
                     keywords: ["zsh", "quit", "background", "process"]
                 ) {
                     // In words.
                     Text(
                         "The shell starts when you first open the tab and keeps running while the island is closed. It ends when you quit the app or turn this off, and so does everything that still runs in it.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 },
@@ -116,23 +116,23 @@ private struct FontRow: View {
         // A menu.
         Picker(selection: settings.binding(TerminalSettings.font)) {
             // Automatic.
-            Text("Automatic", bundle: .module).tag("")
+            Text("Automatic", bundle: .texts).tag("")
             // Apart.
             Divider()
             // Each.
             ForEach(families, id: \.self) { Text(verbatim: $0).tag($0) }
         } label: {
             // Its name.
-            Text("Font", bundle: .module)
+            Text("Font", bundle: .texts)
             // What automatic means here.
             if let nerdFont {
                 // The one with icons.
-                Text("Automatic uses \(nerdFont), which has the icons that many prompts need.", bundle: .module)
+                Text("Automatic uses \(nerdFont), which has the icons that many prompts need.", bundle: .texts)
             } else if !families.isEmpty {
                 // How to get one.
                 Text(
                     "Prompts like Powerlevel10k need the icons of a Nerd Font. None is installed; once one is, Automatic uses it.",
-                    bundle: .module)
+                    bundle: .texts)
             }
         }
         .onAppear { families = TerminalFonts.families() }
@@ -154,9 +154,9 @@ private struct TerminalAppRow: View {
             ForEach(apps) { Text(verbatim: $0.name).tag($0.id) }
         } label: {
             // Its name.
-            Text("Your terminal app", bundle: .module)
+            Text("Your terminal app", bundle: .texts)
             // What it's for.
-            Text("Opens the folder you're in when you click the window button in the tab.", bundle: .module)
+            Text("Opens the folder you're in when you click the window button in the tab.", bundle: .texts)
         }
         .onAppear { apps = TerminalApps.installed() }
     }

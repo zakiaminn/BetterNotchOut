@@ -9,7 +9,7 @@ extension SystemMonitorFeature {
         // Shorthand.
         let settings = context.settings
         // The heading.
-        let options = String(localized: "Options", bundle: .module)
+        let options = String(localized: "Options", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "gauge.medium",
@@ -19,28 +19,28 @@ extension SystemMonitorFeature {
                 context.enabledRow(),
                 // How often.
                 SettingsRow(
-                    id: "interval", title: String(localized: "Update every", bundle: .module), section: options,
+                    id: "interval", title: String(localized: "Update every", bundle: .texts), section: options,
                     keywords: ["interval", "seconds", "refresh"]
                 ) {
                     // A few seconds.
                     ChoicePickerRow(
                         settings: settings, key: SystemMonitorSettings.interval,
-                        title: String(localized: "Update every", bundle: .module),
-                        choices: [1, 2, 5].map { SettingChoice($0, String(localized: "\($0) s", bundle: .module)) })
+                        title: String(localized: "Update every", bundle: .texts),
+                        choices: [1, 2, 5].map { SettingChoice($0, String(localized: "\($0) s", bundle: .texts)) })
                 },
                 // What programs are sorted by.
                 SettingsRow(
-                    id: "sortsByEnergy", title: String(localized: "Sort apps by energy", bundle: .module),
+                    id: "sortsByEnergy", title: String(localized: "Sort apps by energy", bundle: .texts),
                     section: options, keywords: ["energy", "power", "cpu", "processes"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: SystemMonitorSettings.sortsByEnergy,
-                        title: String(localized: "Sort apps by energy", bundle: .module),
+                        title: String(localized: "Sort apps by energy", bundle: .texts),
                         detail: String(
                             localized:
                                 "Macs that don't count energy sort by processor use instead. The Mac is read only while the tab or the card is open.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

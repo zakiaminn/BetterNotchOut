@@ -80,12 +80,12 @@ final class SmoothScrollingFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Smooth Scrolling", bundle: .module)
+        String(localized: "Smooth Scrolling", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
-        String(localized: "Makes a wheel mouse glide like a trackpad.", bundle: .module)
+        String(localized: "Makes a wheel mouse glide like a trackpad.", bundle: .texts)
     }
 
     /// The feature's context.

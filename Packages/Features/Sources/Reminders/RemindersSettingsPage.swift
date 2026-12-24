@@ -13,7 +13,7 @@ extension RemindersFeature {
         // Shorthand.
         let settings = context.settings
         // The Todoist heading.
-        let todoist = String(localized: "Todoist", bundle: .module)
+        let todoist = String(localized: "Todoist", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -25,27 +25,27 @@ extension RemindersFeature {
                 context.enabledRow(),
                 // Where tasks come from.
                 SettingsRow(
-                    id: "source", title: String(localized: "Tasks from", bundle: .module),
+                    id: "source", title: String(localized: "Tasks from", bundle: .texts),
                     keywords: ["source", "reminders", "todoist", "tasks", "apple"]
                 ) {
                     // Two side-by-side choices.
                     ChoicePickerRow(
                         settings: settings, key: RemindersSettings.source,
-                        title: String(localized: "Tasks from", bundle: .module),
+                        title: String(localized: "Tasks from", bundle: .texts),
                         detail: String(
                             localized:
                                 "Pick the list or project new tasks go to from the menu beside the field in the Reminders tab.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [
                             // Apple Reminders.
-                            SettingChoice(.appleReminders, String(localized: "Apple Reminders", bundle: .module)),
+                            SettingChoice(.appleReminders, String(localized: "Apple Reminders", bundle: .texts)),
                             // Todoist.
-                            SettingChoice(.todoist, String(localized: "Todoist", bundle: .module)),
+                            SettingChoice(.todoist, String(localized: "Todoist", bundle: .texts)),
                         ], segmented: true)
                 },
                 // The token.
                 SettingsRow(
-                    id: "todoistToken", title: String(localized: "API token", bundle: .module), section: todoist,
+                    id: "todoistToken", title: String(localized: "API token", bundle: .texts), section: todoist,
                     keywords: ["todoist", "token", "api", "key"]
                 ) {
                     // Field, buttons and state; the Keychain is read only when the row shows.
@@ -75,9 +75,9 @@ struct TodoistTokenRow: View {
             // Field and buttons.
             HStack {
                 // Hidden typing.
-                SecureField(text: $typed, prompt: Text("API token", bundle: .module)) {
+                SecureField(text: $typed, prompt: Text("API token", bundle: .texts)) {
                     // The label, for VoiceOver.
-                    Text("API token", bundle: .module)
+                    Text("API token", bundle: .texts)
                 }
                 // Bordered, with the hint inside rather than as a form label.
                 .textFieldStyle(.roundedBorder)
@@ -93,7 +93,7 @@ struct TodoistTokenRow: View {
                     isSaved = true
                 } label: {
                     // Label.
-                    Text("Save", bundle: .module)
+                    Text("Save", bundle: .texts)
                 }
                 // Nothing typed, nothing to save.
                 .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -107,7 +107,7 @@ struct TodoistTokenRow: View {
                         isSaved = false
                     } label: {
                         // Label.
-                        Text("Remove", bundle: .module)
+                        Text("Remove", bundle: .texts)
                     }
                 }
             }
@@ -127,7 +127,7 @@ struct TodoistTokenRow: View {
                     NSWorkspace.shared.open(url)
                 } label: {
                     // Label.
-                    Text("Find your token in Todoist", bundle: .module)
+                    Text("Find your token in Todoist", bundle: .texts)
                 }
                 // Looks like a link.
                 .buttonStyle(.link)
@@ -151,13 +151,13 @@ struct TodoistTokenRow: View {
         // Saved or not.
         let state =
             isSaved == true
-            ? String(localized: "A token is saved in the Keychain.", bundle: .module)
-            : String(localized: "No token saved.", bundle: .module)
+            ? String(localized: "A token is saved in the Keychain.", bundle: .texts)
+            : String(localized: "No token saved.", bundle: .texts)
         // What turning it on sends.
         let privacy = String(
             localized:
                 "With Todoist picked, the tab sends this token to Todoist to read, add and complete your tasks.",
-            bundle: .module)
+            bundle: .texts)
         // Both.
         return state + " " + privacy
     }

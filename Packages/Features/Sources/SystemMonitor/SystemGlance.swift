@@ -9,7 +9,7 @@ extension SystemMonitorModel {
         // The processor is always there.
         var meters = [
             SystemGlance.Meter(
-                name: String(localized: "CPU", bundle: .module), systemImage: "cpu", level: reading.processor,
+                name: String(localized: "CPU", bundle: .texts), systemImage: "cpu", level: reading.processor,
                 text: ReadingText.percent(reading.processor))
         ]
         // The graphics processor, where it tells.
@@ -17,7 +17,7 @@ extension SystemMonitorModel {
             // Added.
             meters.append(
                 SystemGlance.Meter(
-                    name: String(localized: "GPU", bundle: .module), systemImage: "square.stack.3d.up", level: graphics,
+                    name: String(localized: "GPU", bundle: .texts), systemImage: "square.stack.3d.up", level: graphics,
                     text: ReadingText.percent(graphics)))
         }
         // The memory.
@@ -25,7 +25,7 @@ extension SystemMonitorModel {
             // Added.
             meters.append(
                 SystemGlance.Meter(
-                    name: String(localized: "Memory", bundle: .module), systemImage: "memorychip",
+                    name: String(localized: "Memory", bundle: .texts), systemImage: "memorychip",
                     level: memory.usedShare, text: ReadingText.percent(memory.usedShare)))
         }
         // The chip's temperature, up to the point where it slows itself down.
@@ -33,7 +33,7 @@ extension SystemMonitorModel {
             // Added.
             meters.append(
                 SystemGlance.Meter(
-                    name: String(localized: "Chip", bundle: .module), systemImage: "thermometer.medium",
+                    name: String(localized: "Chip", bundle: .texts), systemImage: "thermometer.medium",
                     level: min(max(chip / 105, 0), 1), text: ReadingText.temperature(chip)))
         }
         // All of them.

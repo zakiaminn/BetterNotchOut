@@ -36,24 +36,24 @@ struct WiFiTab: View {
                     VStack(spacing: 4) {
                         // How strong.
                         IslandValueRow(
-                            String(localized: "Signal", bundle: .module), value: "\(details.signal) dBm")
+                            String(localized: "Signal", bundle: .texts), value: "\(details.signal) dBm")
                         // How loud everything else is.
-                        IslandValueRow(String(localized: "Noise", bundle: .module), value: "\(details.noise) dBm")
+                        IslandValueRow(String(localized: "Noise", bundle: .texts), value: "\(details.noise) dBm")
                         // The difference is what counts.
                         IslandValueRow(
-                            String(localized: "Signal over noise", bundle: .module), value: "\(details.margin) dB")
+                            String(localized: "Signal over noise", bundle: .texts), value: "\(details.margin) dB")
                     }
                     // The channel.
                     VStack(spacing: 4) {
                         // Band, channel and width.
-                        IslandValueRow(String(localized: "Channel", bundle: .module), value: Self.channel(details))
+                        IslandValueRow(String(localized: "Channel", bundle: .texts), value: Self.channel(details))
                         // How fast.
                         IslandValueRow(
-                            String(localized: "Link speed", bundle: .module), value: Self.speed(details.rate))
+                            String(localized: "Link speed", bundle: .texts), value: Self.speed(details.rate))
                         // Which Wi-Fi.
                         if let generation = details.generation {
                             // As on the box.
-                            IslandValueRow(String(localized: "Standard", bundle: .module), value: generation)
+                            IslandValueRow(String(localized: "Standard", bundle: .texts), value: generation)
                         }
                     }
                 }
@@ -61,7 +61,7 @@ struct WiFiTab: View {
                 password(of: details)
             } else if model.wasRead {
                 // Off or not connected.
-                IslandNote(Text("This Mac isn't connected to Wi-Fi.", bundle: .module))
+                IslandNote(Text("This Mac isn't connected to Wi-Fi.", bundle: .texts))
             }
         }
         // As every tab.
@@ -80,7 +80,7 @@ struct WiFiTab: View {
             // As full as the signal.
             Image(systemName: "wifi", variableValue: Double(details.bars) / 4)
             // The name, when macOS gives it.
-            Text(details.name ?? String(localized: "Wi-Fi", bundle: .module)).lineLimit(1)
+            Text(details.name ?? String(localized: "Wi-Fi", bundle: .texts)).lineLimit(1)
         }
         // A heading.
         .font(theme.font(.header))
@@ -99,7 +99,7 @@ struct WiFiTab: View {
             IslandNote(
                 Text(
                     "Allow Location in Settings → Wi-Fi to see the network's name and look up its password.",
-                    bundle: .module))
+                    bundle: .texts))
         } else {
             // One line.
             HStack(spacing: 8) {
@@ -108,11 +108,11 @@ struct WiFiTab: View {
                 // Not asked for.
                 case .hidden:
                     // macOS asks the user next.
-                    Button(String(localized: "Show Password…", bundle: .module)) { onReveal() }
+                    Button(String(localized: "Show Password…", bundle: .texts)) { onReveal() }
                 // macOS is asking.
                 case .asking:
                     // A moment.
-                    IslandNote(Text("Waiting for macOS…", bundle: .module))
+                    IslandNote(Text("Waiting for macOS…", bundle: .texts))
                 // There it is.
                 case .shown(let password):
                     // Every character tells.
@@ -120,15 +120,15 @@ struct WiFiTab: View {
                         // Can be selected.
                         .textSelection(.enabled).lineLimit(1)
                     // To share it.
-                    Button(String(localized: "Copy", bundle: .module)) { onCopy(password) }
+                    Button(String(localized: "Copy", bundle: .texts)) { onCopy(password) }
                     // Away again.
-                    Button(String(localized: "Hide", bundle: .module)) { onHide() }
+                    Button(String(localized: "Hide", bundle: .texts)) { onHide() }
                 // It can't be shown.
                 case .failed(let error):
                     // Why.
                     IslandNote(Text(Self.text(for: error)))
                     // Once more.
-                    Button(String(localized: "Try Again", bundle: .module)) { onReveal() }
+                    Button(String(localized: "Try Again", bundle: .texts)) { onReveal() }
                 }
             }
             // Pills.
@@ -151,7 +151,7 @@ struct WiFiTab: View {
     /// - Parameter megabits: Megabits each second.
     static func speed(_ megabits: Double) -> String {
         // Whole megabits.
-        String(localized: "\(Int(megabits.rounded())) Mbps", bundle: .module)
+        String(localized: "\(Int(megabits.rounded())) Mbps", bundle: .texts)
     }
 
     /// Why a password can't be shown.
@@ -160,9 +160,9 @@ struct WiFiTab: View {
         // One sentence each.
         switch error {
         // Never saved, or saved by a company profile.
-        case .notFound: String(localized: "This Mac has no saved password for this network.", bundle: .module)
+        case .notFound: String(localized: "This Mac has no saved password for this network.", bundle: .texts)
         // The user closed the prompt.
-        case .refused: String(localized: "macOS wasn't allowed to show it.", bundle: .module)
+        case .refused: String(localized: "macOS wasn't allowed to show it.", bundle: .texts)
         }
     }
 }

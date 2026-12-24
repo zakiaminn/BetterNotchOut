@@ -10,25 +10,25 @@ extension WindowSnappingFeature {
         // The store.
         let settings = context.settings
         // The sections.
-        let access = String(localized: "Permission", bundle: .module)
+        let access = String(localized: "Permission", bundle: .texts)
         // Shortcuts.
-        let keyboard = String(localized: "Keyboard", bundle: .module)
+        let keyboard = String(localized: "Keyboard", bundle: .texts)
         // The notch.
-        let notch = String(localized: "Notch and tiles", bundle: .module)
+        let notch = String(localized: "Notch and tiles", bundle: .texts)
         // The zones.
-        let zones = String(localized: "Zones", bundle: .module)
+        let zones = String(localized: "Zones", bundle: .texts)
         // Row titles.
-        let left = String(localized: "Snap to the left half", bundle: .module)
+        let left = String(localized: "Snap to the left half", bundle: .texts)
         // Full.
-        let full = String(localized: "Fill the screen", bundle: .module)
+        let full = String(localized: "Fill the screen", bundle: .texts)
         // Right.
-        let right = String(localized: "Snap to the right half", bundle: .module)
+        let right = String(localized: "Snap to the right half", bundle: .texts)
         // Dragging.
-        let drag = String(localized: "Drag windows to the notch", bundle: .module)
+        let drag = String(localized: "Drag windows to the notch", bundle: .texts)
         // Columns.
-        let perRow = String(localized: "Tiles per row", bundle: .module)
+        let perRow = String(localized: "Tiles per row", bundle: .texts)
         // Gaps.
-        let gap = String(localized: "Space between windows", bundle: .module)
+        let gap = String(localized: "Space between windows", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "rectangle.split.2x1",
@@ -57,7 +57,7 @@ extension WindowSnappingFeature {
                         detail: String(
                             localized:
                                 "The tiles open when a window reaches the notch. If macOS fills the screen instead, turn off “Drag windows to menu bar to fill screen” in System Settings → Desktop & Dock.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Columns.
                 SettingsRow(id: "perRow", title: perRow, section: notch, keywords: ["columns", "grid"]) {
@@ -105,16 +105,16 @@ struct SnapZoneEditor: View {
             // Add and reset.
             HStack {
                 // A new zone in the middle.
-                Button(String(localized: "Add Zone", bundle: .module)) { save(zones + [SnapZones.custom()]) }
+                Button(String(localized: "Add Zone", bundle: .texts)) { save(zones + [SnapZones.custom()]) }
                 // Back to the built-in list.
-                Button(String(localized: "Reset Zones", bundle: .module)) { save(SnapZones.builtIn) }
+                Button(String(localized: "Reset Zones", bundle: .texts)) { save(SnapZones.builtIn) }
                     // Nothing to reset.
                     .disabled(settings[WindowSnappingSettings.zones].isEmpty)
             }
             // What the numbers mean.
             Text(
                 "Left, top, width and height are percentages of the screen. Hidden zones still work from the command palette.",
-                bundle: .module
+                bundle: .texts
             )
             // Smaller.
             .font(.callout)
@@ -153,7 +153,7 @@ struct SnapZoneRow: View {
             // Whether it has a tile.
             Toggle(isOn: Binding(get: { zone.isShown }, set: { changed(\.isShown, $0) })) {
                 // For VoiceOver.
-                Text("Show Tile", bundle: .module)
+                Text("Show Tile", bundle: .texts)
             }
             // A small box.
             .toggleStyle(.checkbox)
@@ -169,7 +169,7 @@ struct SnapZoneRow: View {
                 prompt: Text(verbatim: SnapZones.title(of: zone))
             ) {
                 // For VoiceOver.
-                Text("Name", bundle: .module)
+                Text("Name", bundle: .texts)
             }
             // Boxed.
             .textFieldStyle(.roundedBorder)
@@ -178,13 +178,13 @@ struct SnapZoneRow: View {
             // Enough for a short name.
             .frame(minWidth: 90)
             // The four numbers.
-            percent(\.x, Text("Left", bundle: .module))
+            percent(\.x, Text("Left", bundle: .texts))
             // Top.
-            percent(\.y, Text("Top", bundle: .module))
+            percent(\.y, Text("Top", bundle: .texts))
             // Width.
-            percent(\.width, Text("Width", bundle: .module))
+            percent(\.width, Text("Width", bundle: .texts))
             // Height.
-            percent(\.height, Text("Height", bundle: .module))
+            percent(\.height, Text("Height", bundle: .texts))
             // Order and removal.
             buttons
         }
@@ -205,7 +205,7 @@ struct SnapZoneRow: View {
             // Already first.
             .disabled(isFirst)
             // Spoken.
-            .accessibilityLabel(Text("Move Up", bundle: .module))
+            .accessibilityLabel(Text("Move Up", bundle: .texts))
             // Down.
             Button {
                 // One place.
@@ -217,7 +217,7 @@ struct SnapZoneRow: View {
             // Already last.
             .disabled(isLast)
             // Spoken.
-            .accessibilityLabel(Text("Move Down", bundle: .module))
+            .accessibilityLabel(Text("Move Down", bundle: .texts))
             // Gone for good; built-in zones are hidden instead.
             Button {
                 // Removed.
@@ -229,7 +229,7 @@ struct SnapZoneRow: View {
             // Only the user's own.
             .disabled(!zone.isCustom)
             // Spoken.
-            .accessibilityLabel(Text("Remove", bundle: .module))
+            .accessibilityLabel(Text("Remove", bundle: .texts))
         }
         // Just the symbols.
         .buttonStyle(.borderless)

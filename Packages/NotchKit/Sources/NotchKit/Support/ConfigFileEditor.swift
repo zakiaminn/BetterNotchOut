@@ -27,16 +27,16 @@ public struct ConfigFileEditor: Sendable {
             // Each one.
             switch self {
             // Unreadable.
-            case .unreadable: String(localized: "\(file) can't be read, so nothing was changed.", bundle: .module)
+            case .unreadable: String(localized: "\(file) can't be read, so nothing was changed.", bundle: .texts)
             // Read-only.
-            case .readOnly: String(localized: "\(file) can't be changed: it's read-only.", bundle: .module)
+            case .readOnly: String(localized: "\(file) can't be changed: it's read-only.", bundle: .texts)
             // Busy.
-            case .busy: String(localized: "Another program is changing \(file). Try again.", bundle: .module)
+            case .busy: String(localized: "Another program is changing \(file). Try again.", bundle: .texts)
             // Malformed.
             case .malformed:
                 String(
                     localized: "\(file) has a mistake in it, so nothing was changed. Fix it and try again.",
-                    bundle: .module)
+                    bundle: .texts)
             }
         }
     }

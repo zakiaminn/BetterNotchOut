@@ -137,7 +137,7 @@ public struct TimeoutPickerRow: View {
                 // Zero means never.
                 if seconds == 0 {
                     // "Never".
-                    Text("Never", bundle: .module).tag(seconds)
+                    Text("Never", bundle: .texts).tag(seconds)
                 } else {
                     // e.g. "8 seconds".
                     Text(Duration.seconds(seconds), format: .units(allowed: [.seconds, .minutes], width: .wide))
@@ -190,10 +190,10 @@ struct FeatureToggleRow: View {
             // The missing permissions, as System Settings calls them.
             let names = missing.map { registry.name(of: $0) }.formatted(.list(type: .and))
             // What it waits for.
-            parts.append(String(localized: "Waiting for permission: \(names)", bundle: .module))
+            parts.append(String(localized: "Waiting for permission: \(names)", bundle: .texts))
         case .failed(let message):
             // Show the error.
-            parts.append(String(localized: "Couldn't start: \(message)", bundle: .module))
+            parts.append(String(localized: "Couldn't start: \(message)", bundle: .texts))
         default:
             // Nothing to add.
             break
@@ -240,7 +240,7 @@ struct PermissionRow: View {
             // Which features wait for it.
             if !neededBy.isEmpty {
                 // By name.
-                Text("Needed by: \(neededBy.formatted(.list(type: .and)))", bundle: .module)
+                Text("Needed by: \(neededBy.formatted(.list(type: .and)))", bundle: .texts)
                     // Smaller.
                     .font(.callout)
                     // Dimmed.
@@ -258,7 +258,7 @@ struct PermissionRow: View {
                         Task { await center.request(descriptor.permission) }
                     } label: {
                         // Label.
-                        Text("Ask macOS", bundle: .module)
+                        Text("Ask macOS", bundle: .texts)
                     }
                 }
                 // Always offer the pane, so the user can also turn it off.
@@ -267,7 +267,7 @@ struct PermissionRow: View {
                     center.openSystemSettings(for: descriptor.permission)
                 } label: {
                     // Label.
-                    Text("Open System Settings", bundle: .module)
+                    Text("Open System Settings", bundle: .texts)
                 }
                 // Some grants only apply after a relaunch.
                 if descriptor.suggestsRestartAfterGrant {
@@ -277,7 +277,7 @@ struct PermissionRow: View {
                         AppLifecycle.restart()
                     } label: {
                         // Label.
-                        Text("Restart App", bundle: .module)
+                        Text("Restart App", bundle: .texts)
                     }
                 }
             }
@@ -301,7 +301,7 @@ struct PermissionBadge: View {
         case .granted:
             // Allowed.
             Label {
-                Text("Allowed", bundle: .module)
+                Text("Allowed", bundle: .texts)
             } icon: {
                 Image(systemName: "checkmark.circle.fill")
             }
@@ -310,7 +310,7 @@ struct PermissionBadge: View {
         case .denied:
             // Not allowed.
             Label {
-                Text("Not allowed", bundle: .module)
+                Text("Not allowed", bundle: .texts)
             } icon: {
                 Image(systemName: "exclamationmark.circle.fill")
             }
@@ -319,7 +319,7 @@ struct PermissionBadge: View {
         case .unknown:
             // Still checking.
             Label {
-                Text("Checking…", bundle: .module)
+                Text("Checking…", bundle: .texts)
             } icon: {
                 Image(systemName: "clock")
             }
@@ -346,11 +346,11 @@ struct LoginItemRow: View {
                 })
         ) {
             // Label.
-            Text("Open at login", bundle: .module)
+            Text("Open at login", bundle: .texts)
             // Explanation or problem.
             if loginItem.needsApproval {
                 // macOS is waiting for the user.
-                Text("macOS needs your approval in System Settings → General → Login Items.", bundle: .module)
+                Text("macOS needs your approval in System Settings → General → Login Items.", bundle: .texts)
             } else if let error = loginItem.lastError {
                 // Show the error.
                 Text(error)
@@ -364,7 +364,7 @@ struct LoginItemRow: View {
                 loginItem.openSystemSettings()
             } label: {
                 // Label.
-                Text("Open Login Items", bundle: .module)
+                Text("Open Login Items", bundle: .texts)
             }
         }
     }

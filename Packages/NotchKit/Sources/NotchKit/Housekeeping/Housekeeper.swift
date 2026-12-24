@@ -79,7 +79,7 @@ public struct HousekeepingTools {
                 // Gone.
                 guard helper.installation == .installed || helper.installation == .outdated else { return nil }
                 // Why not; the user may have changed their mind.
-                return helper.problem ?? String(localized: "The helper is still installed.", bundle: .module)
+                return helper.problem ?? String(localized: "The helper is still installed.", bundle: .texts)
             },
             forgetPermissions: { bundleID in
                 // Only for this one app. Without an identifier it would be for all of them.
@@ -333,7 +333,7 @@ public final class Housekeeper {
         // Passwords, keys and tokens.
         progress[.secrets] =
             tools.secrets.removeAll(services: places.keychainServices)
-            ? .done : .failed([String(localized: "Some Keychain entries couldn't be deleted.", bundle: .module)])
+            ? .done : .failed([String(localized: "Some Keychain entries couldn't be deleted.", bundle: .texts)])
         // Files.
         progress[.files] = removeFiles(clearsCloud: choices.clearsCloud)
         // macOS's list of what the app may do.
@@ -343,7 +343,7 @@ public final class Housekeeper {
             // To the Trash, where it can still be taken out again.
             progress[.app] =
                 tools.trashApp()
-                ? .done : .failed([String(localized: "Drag BetterNotchOut to the Trash yourself.", bundle: .module)])
+                ? .done : .failed([String(localized: "Drag BetterNotchOut to the Trash yourself.", bundle: .texts)])
         } else {
             // It stays.
             progress[.app] = .skipped

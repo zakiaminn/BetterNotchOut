@@ -72,13 +72,13 @@ struct EmptyShelf: View {
                 // Dim.
                 .foregroundStyle(theme.secondary)
             // Text.
-            Text("Drop files here to keep them handy.", bundle: .module)
+            Text("Drop files here to keep them handy.", bundle: .texts)
                 // Body.
                 .font(theme.font(.body))
                 // Dim.
                 .foregroundStyle(theme.secondary)
             // Browse.
-            Button(String(localized: "Choose Files…", bundle: .module)) { model.delegate?.browse() }
+            Button(String(localized: "Choose Files…", bundle: .texts)) { model.delegate?.browse() }
                 // Small.
                 .controlSize(.small)
         }
@@ -113,9 +113,9 @@ struct OfferBanner: View {
             // Push the buttons right.
             Spacer(minLength: 4)
             // Decline.
-            Button(String(localized: "Decline", bundle: .module)) { model.delegate?.answerOffer(false) }
+            Button(String(localized: "Decline", bundle: .texts)) { model.delegate?.answerOffer(false) }
             // Accept.
-            Button(String(localized: "Accept", bundle: .module)) { model.delegate?.answerOffer(true) }
+            Button(String(localized: "Accept", bundle: .texts)) { model.delegate?.answerOffer(true) }
                 // The default.
                 .keyboardShortcut(.defaultAction)
         }
@@ -137,11 +137,11 @@ struct OfferBanner: View {
         // One file: its name.
         if offer.fileNames.count == 1, let name = offer.fileNames.first {
             // "Pixel wants to send photo.jpg (2 MB)".
-            return String(localized: "\(offer.alias) wants to send \(name) (\(size))", bundle: .module)
+            return String(localized: "\(offer.alias) wants to send \(name) (\(size))", bundle: .texts)
         }
         // Several.
         return String(
-            localized: "\(offer.alias) wants to send \(offer.fileNames.count) files (\(size))", bundle: .module)
+            localized: "\(offer.alias) wants to send \(offer.fileNames.count) files (\(size))", bundle: .texts)
     }
 }
 
@@ -240,7 +240,7 @@ struct ShelfToolbar: View {
                 Image(systemName: "plus")
             }
             // Spoken.
-            .accessibilityLabel(Text("Add Files", bundle: .module))
+            .accessibilityLabel(Text("Add Files", bundle: .texts))
             // AirDrop the selection.
             Button {
                 // Send.
@@ -250,7 +250,7 @@ struct ShelfToolbar: View {
                 Image(systemName: "airplayaudio")
             }
             // Spoken.
-            .accessibilityLabel(Text("AirDrop", bundle: .module))
+            .accessibilityLabel(Text("AirDrop", bundle: .texts))
             // What a running tool is doing.
             if let busy = model.busy {
                 // Spinner.
@@ -264,7 +264,7 @@ struct ShelfToolbar: View {
             // Push right.
             Spacer()
             // The count.
-            Text("\(model.items.count) items", bundle: .module)
+            Text("\(model.items.count) items", bundle: .texts)
                 // Caption.
                 .font(theme.font(.caption))
                 // Dim.
@@ -278,7 +278,7 @@ struct ShelfToolbar: View {
                 Image(systemName: "trash")
             }
             // Spoken.
-            .accessibilityLabel(Text("Clear Shelf", bundle: .module))
+            .accessibilityLabel(Text("Clear Shelf", bundle: .texts))
         }
         // Plain buttons.
         .buttonStyle(.borderless)
@@ -458,19 +458,19 @@ enum ShelfMenu {
         // Their URLs.
         let urls = targets.compactMap { model.delegate?.url(for: $0) }
         // Open.
-        menu.addItem(ClosureMenuItem(String(localized: "Open", bundle: .module)) { model.delegate?.open(item) })
+        menu.addItem(ClosureMenuItem(String(localized: "Open", bundle: .texts)) { model.delegate?.open(item) })
         // Show in Finder.
         menu.addItem(
-            ClosureMenuItem(String(localized: "Show in Finder", bundle: .module)) { model.delegate?.reveal(item) })
+            ClosureMenuItem(String(localized: "Show in Finder", bundle: .texts)) { model.delegate?.reveal(item) })
         // AirDrop.
-        menu.addItem(ClosureMenuItem(String(localized: "AirDrop…", bundle: .module)) { model.delegate?.airDrop(ids) })
+        menu.addItem(ClosureMenuItem(String(localized: "AirDrop…", bundle: .texts)) { model.delegate?.airDrop(ids) })
         // Divider.
         menu.addItem(.separator())
         // Images: convert and compress.
         if urls.allSatisfy(ImageTools.isImage) {
             // A submenu of formats.
             let convert = NSMenuItem(
-                title: String(localized: "Convert to", bundle: .module), action: nil, keyEquivalent: "")
+                title: String(localized: "Convert to", bundle: .texts), action: nil, keyEquivalent: "")
             // Its menu.
             let formats = NSMenu()
             // Each format.
@@ -484,32 +484,32 @@ enum ShelfMenu {
             menu.addItem(convert)
             // Compress.
             menu.addItem(
-                ClosureMenuItem(String(localized: "Compress", bundle: .module)) { model.delegate?.compress(ids) })
+                ClosureMenuItem(String(localized: "Compress", bundle: .texts)) { model.delegate?.compress(ids) })
         }
         // Several PDFs: merge.
         if urls.count > 1, urls.allSatisfy(PDFMerger.isPDF) {
             // Merge.
             menu.addItem(
-                ClosureMenuItem(String(localized: "Merge PDFs", bundle: .module)) { model.delegate?.mergePDFs(ids) })
+                ClosureMenuItem(String(localized: "Merge PDFs", bundle: .texts)) { model.delegate?.mergePDFs(ids) })
         }
         // One video: GIF.
         if targets.count == 1, let url = urls.first, GIFMaker.isVideo(url) {
             // GIF.
             menu.addItem(
-                ClosureMenuItem(String(localized: "Make GIF", bundle: .module)) { model.delegate?.makeGIF(item) })
+                ClosureMenuItem(String(localized: "Make GIF", bundle: .texts)) { model.delegate?.makeGIF(item) })
         }
         // One zip: unzip.
         if targets.count == 1, urls.first?.pathExtension.lowercased() == "zip" {
             // Unzip.
-            menu.addItem(ClosureMenuItem(String(localized: "Unzip", bundle: .module)) { model.delegate?.unzip(item) })
+            menu.addItem(ClosureMenuItem(String(localized: "Unzip", bundle: .texts)) { model.delegate?.unzip(item) })
         }
         // Zip.
-        menu.addItem(ClosureMenuItem(String(localized: "Zip", bundle: .module)) { model.delegate?.zip(ids) })
+        menu.addItem(ClosureMenuItem(String(localized: "Zip", bundle: .texts)) { model.delegate?.zip(ids) })
         // Divider.
         menu.addItem(.separator())
         // Remove.
         menu.addItem(
-            ClosureMenuItem(String(localized: "Remove from Shelf", bundle: .module)) { model.delegate?.remove(ids) })
+            ClosureMenuItem(String(localized: "Remove from Shelf", bundle: .texts)) { model.delegate?.remove(ids) })
         // Done.
         return menu
     }

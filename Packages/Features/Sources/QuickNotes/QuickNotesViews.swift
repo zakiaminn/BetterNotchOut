@@ -31,7 +31,7 @@ struct QuickNotesTabView: View {
                     // Only while empty.
                     if model.draft.isEmpty {
                         // The hint.
-                        Text("Jot something down…", bundle: .module)
+                        Text("Jot something down…", bundle: .texts)
                             // Body size.
                             .font(theme.font(.body))
                             // Dimmed.
@@ -54,7 +54,7 @@ struct QuickNotesTabView: View {
                     model.clear()
                 } label: {
                     // Label.
-                    Text("Clear", bundle: .module)
+                    Text("Clear", bundle: .texts)
                 }
                 // Small.
                 .controlSize(.small)
@@ -63,7 +63,7 @@ struct QuickNotesTabView: View {
                 // Save it.
                 Button(action: save) {
                     // Label.
-                    Text("Save to Notes", bundle: .module)
+                    Text("Save to Notes", bundle: .texts)
                 }
                 // Small.
                 .controlSize(.small)
@@ -99,7 +99,7 @@ struct QuickNotesCardView: View {
             // Title and save button.
             HStack {
                 // The name.
-                Text("Quick Notes", bundle: .module)
+                Text("Quick Notes", bundle: .texts)
                     // Emphasized.
                     .font(theme.font(.caption).weight(.semibold))
                     // Never cut short by the status beside it.
@@ -123,14 +123,14 @@ struct QuickNotesCardView: View {
                 // Nothing to save, or saving.
                 .disabled(!model.canSave)
                 // Tooltip.
-                .help(String(localized: "Save to Notes", bundle: .module))
+                .help(String(localized: "Save to Notes", bundle: .texts))
                 // VoiceOver.
-                .accessibilityLabel(Text("Save to Notes", bundle: .module))
+                .accessibilityLabel(Text("Save to Notes", bundle: .texts))
             }
             // The note, growing to the card's height.
             TextField(text: $model.draft, axis: .vertical) {
                 // Placeholder.
-                Text("Jot something down…", bundle: .module)
+                Text("Jot something down…", bundle: .texts)
             }
             // No bezel on the dark island.
             .textFieldStyle(.plain)
@@ -165,19 +165,19 @@ struct QuickNotesStatusText: View {
             // Where it will go.
             case .idle:
                 // e.g. "Saves to the Notes folder".
-                Text("Saves to the \(model.folder) folder", bundle: .module)
+                Text("Saves to the \(model.folder) folder", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(theme.secondary)
             // Running.
             case .saving:
                 // Saving…
-                Text("Saving…", bundle: .module)
+                Text("Saving…", bundle: .texts)
                     // Dimmed.
                     .foregroundStyle(theme.secondary)
             // Done.
             case .saved:
                 // Saved.
-                Text("Saved to Notes", bundle: .module)
+                Text("Saved to Notes", bundle: .texts)
                     // Accent.
                     .foregroundStyle(theme.accent)
             // Failed.

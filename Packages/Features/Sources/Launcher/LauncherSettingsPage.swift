@@ -8,15 +8,15 @@ extension LauncherFeature {
     /// - Parameter context: The settings context.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The sections.
-        let wheel = String(localized: "Wheel", bundle: .module)
+        let wheel = String(localized: "Wheel", bundle: .texts)
         // What's pinned.
-        let pinned = String(localized: "Pinned", bundle: .module)
+        let pinned = String(localized: "Pinned", bundle: .texts)
         // Row titles.
-        let hold = String(localized: "Hold for the wheel", bundle: .module)
+        let hold = String(localized: "Hold for the wheel", bundle: .texts)
         // How it works.
-        let how = String(localized: "How the wheel works", bundle: .module)
+        let how = String(localized: "How the wheel works", bundle: .texts)
         // The list.
-        let items = String(localized: "Apps and actions", bundle: .module)
+        let items = String(localized: "Apps and actions", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "square.grid.3x3",
@@ -34,7 +34,7 @@ extension LauncherFeature {
                     // In two sentences.
                     Text(
                         "Hold the shortcut, move the pointer towards an icon and let go. The first \(LauncherItems.wheelLimit) are on the wheel; a quick tap opens the tab with all of them.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Smaller.
                     .font(.callout)

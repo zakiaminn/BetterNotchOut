@@ -19,6 +19,9 @@
     "%@ has a mistake in it, so nothing was changed. Fix it and try again." : {
 
     },
+    "%@ of downloaded things that can be downloaded again." : {
+
+    },
     "%@/s" : {
 
     },
@@ -31,7 +34,13 @@
     "%lld°" : {
 
     },
+    "12 hours" : {
+
+    },
     "12-hour" : {
+
+    },
+    "24 hours" : {
 
     },
     "24-hour" : {
@@ -67,6 +76,9 @@
     "Add App…" : {
 
     },
+    "Add diagnostics" : {
+
+    },
     "Add to Favorites" : {
 
     },
@@ -79,6 +91,9 @@
     "All Tools" : {
 
     },
+    "All Versions on GitHub" : {
+
+    },
     "Allowed" : {
 
     },
@@ -86,6 +101,9 @@
 
     },
     "Always hide" : {
+
+    },
+    "An idea" : {
 
     },
     "Animation speed" : {
@@ -119,6 +137,9 @@
     "Appearance" : {
 
     },
+    "Arrange windows with keys or by dragging" : {
+
+    },
     "Ask macOS" : {
 
     },
@@ -126,6 +147,15 @@
 
     },
     "Avoids opening it by accident." : {
+
+    },
+    "Back" : {
+
+    },
+    "Back to how it was on the first day." : {
+
+    },
+    "Backup & Reset" : {
 
     },
     "Balanced" : {
@@ -143,10 +173,22 @@
     "Beside the notch" : {
 
     },
+    "BetterNotchOut %@" : {
+
+    },
     "BetterNotchOut asks for other permissions only when you turn on a feature that needs one, and says why." : {
 
     },
+    "BetterNotchOut has to restart to use it." : {
+
+    },
+    "BetterNotchOut is uninstalled" : {
+
+    },
     "BetterNotchOut island" : {
+
+    },
+    "BetterNotchOut isn't in the list? Click + below the list and choose it in the Applications folder." : {
 
     },
     "BetterNotchOut Settings" : {
@@ -156,6 +198,9 @@
 
     },
     "BetterNotchOut wants to remove its helper and undo everything it changed." : {
+
+    },
+    "BetterNotchOut was updated to %@" : {
 
     },
     "Black" : {
@@ -176,13 +221,28 @@
     "Calendars" : {
 
     },
+    "Calm the animations down" : {
+
+    },
     "Camera" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Change the order of the tabs" : {
 
     },
     "Charge limits, fan speeds, Low Power Mode and staying awake with the lid closed need a small helper that runs as administrator. It takes only those few commands, only from this app. Removing it puts everything back." : {
 
     },
     "Charging, fans and sleep go back to how macOS handles them. The features that need the helper stop working until you install it again." : {
+
+    },
+    "Check for updates" : {
+
+    },
+    "Check Now" : {
 
     },
     "Checking…" : {
@@ -192,6 +252,12 @@
 
     },
     "Choose hugging the notch or a floating pill for each display in Behavior → Displays." : {
+
+    },
+    "Choose what it opens with" : {
+
+    },
+    "Choose your tools" : {
 
     },
     "Choose…" : {
@@ -204,6 +270,12 @@
 
     },
     "Claude's answer couldn't be read." : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear cache" : {
 
     },
     "Clear history" : {
@@ -222,6 +294,18 @@
 
     },
     "Click again to clear" : {
+
+    },
+    "Click Ask macOS, then Allow." : {
+
+    },
+    "Click Ask macOS, then Open System Settings in macOS's message. It opens Privacy & Security → %@." : {
+
+    },
+    "Click Open System Settings. It opens Privacy & Security → %@." : {
+
+    },
+    "Click the notch" : {
 
     },
     "Clock" : {
@@ -251,10 +335,22 @@
     "Color-coded levels" : {
 
     },
+    "Come back here and click Restart App, so that it takes effect." : {
+
+    },
     "Compact" : {
 
     },
     "Contacts" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Continue on GitHub…" : {
+
+    },
+    "Copied" : {
 
     },
     "Copy" : {
@@ -264,6 +360,12 @@
 
     },
     "Couldn't start: %@" : {
+
+    },
+    "Crash reports" : {
+
+    },
+    "Crash reports on this Mac" : {
 
     },
     "Create a key in the Claude Console at platform.claude.com. It's kept in your Keychain." : {
@@ -281,7 +383,22 @@
     "Default" : {
 
     },
+    "Delete All" : {
+
+    },
+    "Delete Settings and Data" : {
+
+    },
+    "Delete what it saved in iCloud Drive" : {
+
+    },
+    "Details" : {
+
+    },
     "Device Batteries" : {
+
+    },
+    "Diagnostics" : {
 
     },
     "Displays" : {
@@ -290,16 +407,37 @@
     "Dock at the bottom" : {
 
     },
+    "Done" : {
+
+    },
     "Double-click to open" : {
 
     },
+    "Down opens the island, up closes it, and sideways goes to the next tab." : {
+
+    },
+    "Downloaded things that can be downloaded again." : {
+
+    },
+    "Drag BetterNotchOut to the Trash yourself." : {
+
+    },
+    "Drag one into the form on GitHub to add it to an issue." : {
+
+    },
     "Drag to capture an area · Space for windows · Esc to cancel" : {
+
+    },
+    "Drop files on it" : {
 
     },
     "Dynamic" : {
 
     },
     "Dynamic fits each tab, up to the maximum." : {
+
+    },
+    "Each language is one text file. Corrections and new languages are welcome." : {
 
     },
     "Edit" : {
@@ -314,6 +452,15 @@
     "Esc always closes the open island." : {
 
     },
+    "Everything you set up, as one file. Passwords, keys and histories aren't in it." : {
+
+    },
+    "Export settings" : {
+
+    },
+    "Export…" : {
+
+    },
     "Extra height" : {
 
     },
@@ -323,16 +470,25 @@
     "Fade the bottom edge" : {
 
     },
+    "Failed" : {
+
+    },
     "Favorite (in the tab bar)" : {
 
     },
     "Features" : {
 
     },
+    "Feedback" : {
+
+    },
     "Fill" : {
 
     },
     "Fill opacity" : {
+
+    },
+    "Find out why something doesn't work" : {
 
     },
     "Finds the person you type when sending a quick message, and shows the name and picture of who calls or writes to you. Nothing is copied or sent anywhere." : {
@@ -351,6 +507,9 @@
 
     },
     "Font" : {
+
+    },
+    "For every time in BetterNotchOut. Other apps aren't changed." : {
 
     },
     "Force Quit" : {
@@ -383,7 +542,13 @@
     "Gestures" : {
 
     },
+    "Getting to know it" : {
+
+    },
     "Give each tab its own shortcut in Tabs." : {
+
+    },
+    "Give it a color or make it see-through" : {
 
     },
     "Glass" : {
@@ -393,6 +558,9 @@
 
     },
     "Gradient angle" : {
+
+    },
+    "Guide" : {
 
     },
     "Hang up" : {
@@ -405,6 +573,9 @@
 
     },
     "Height" : {
+
+    },
+    "Help with a translation" : {
 
     },
     "Helper" : {
@@ -440,6 +611,12 @@
     "Hide Island" : {
 
     },
+    "Hide it in full screen" : {
+
+    },
+    "Hide it in some apps" : {
+
+    },
     "Hide or Show Island" : {
 
     },
@@ -464,13 +641,37 @@
     "Hover delay" : {
 
     },
+    "How it works" : {
+
+    },
+    "How the island works, and a few choices to start with." : {
+
+    },
+    "How to allow it" : {
+
+    },
     "Hug the notch" : {
+
+    },
+    "iCloud Drive is off. Turn it on in System Settings, then turn this off and on again." : {
 
     },
     "Icons, accents and levels stay white." : {
 
     },
+    "Import settings" : {
+
+    },
+    "Import…" : {
+
+    },
     "In full screen" : {
+
+    },
+    "In one sentence" : {
+
+    },
+    "In progress" : {
 
     },
     "In screenshots and recordings" : {
@@ -482,6 +683,9 @@
     "Input Monitoring" : {
 
     },
+    "Install updates by itself" : {
+
+    },
     "Install…" : {
 
     },
@@ -491,10 +695,25 @@
     "Island size" : {
 
     },
+    "It turns the notch into an island with the tools you use all day: music, calendar, timers, files and many more. It's free and open source, without an account or tracking." : {
+
+    },
+    "It's about" : {
+
+    },
     "Jumps to Now Playing or a running timer when one is active." : {
 
     },
     "Keep a line under popups" : {
+
+    },
+    "Keep crash reports" : {
+
+    },
+    "Keep it open longer" : {
+
+    },
+    "Keep it out of screenshots and shared screens" : {
 
     },
     "Keep showing" : {
@@ -503,7 +722,16 @@
     "Keyboard" : {
 
     },
+    "Language" : {
+
+    },
+    "Language & Time" : {
+
+    },
     "Large" : {
+
+    },
+    "Last checked %@." : {
 
     },
     "Last used tab" : {
@@ -527,10 +755,25 @@
     "Linear gradient" : {
 
     },
+    "Lines in Claude Code's, Codex's and the Terminal's settings" : {
+
+    },
     "Live activities" : {
 
     },
+    "Loads an update in the background and installs it when BetterNotchOut quits." : {
+
+    },
     "Location" : {
+
+    },
+    "Look for updates every day" : {
+
+    },
+    "Looking after it" : {
+
+    },
+    "Looks" : {
 
     },
     "Low levels turn red, middle ones amber, good ones green." : {
@@ -542,7 +785,16 @@
     "macOS needs your approval in System Settings → General → Login Items." : {
 
     },
+    "macOS runs a temporary copy of BetterNotchOut, and permissions won't stay with it. Quit, move BetterNotchOut into the Applications folder and open it there." : {
+
+    },
     "macOS tells only apps with Location access which Wi-Fi network you're on. BetterNotchOut reads the network's name and never your position." : {
+
+    },
+    "Make the island smaller or bigger" : {
+
+    },
+    "Make the text bigger" : {
 
     },
     "Material" : {
@@ -584,7 +836,13 @@
     "Move down" : {
 
     },
+    "Move the app to the Trash" : {
+
+    },
     "Move to All Tools" : {
+
+    },
+    "Move to Applications" : {
 
     },
     "Move to Menu Bar" : {
@@ -596,7 +854,16 @@
     "Mute" : {
 
     },
+    "Nearly done" : {
+
+    },
+    "Needed by: %@" : {
+
+    },
     "Never" : {
+
+    },
+    "New things earlier, with more bugs." : {
 
     },
     "Next track" : {
@@ -611,6 +878,9 @@
     "No notch" : {
 
     },
+    "No question comes up? macOS asks only once. Open System Settings and turn on BetterNotchOut under Privacy & Security → %@." : {
+
+    },
     "No tabs yet" : {
 
     },
@@ -621,6 +891,9 @@
 
     },
     "Not allowed" : {
+
+    },
+    "Not checked yet." : {
 
     },
     "Notch and screen corners" : {
@@ -641,7 +914,13 @@
     "Now Playing" : {
 
     },
+    "Offer beta versions" : {
+
+    },
     "On displays without a notch." : {
+
+    },
+    "Only what you turn on runs. You'll find these and all the others in Settings → Features." : {
 
     },
     "Open %@" : {
@@ -650,16 +929,25 @@
     "Open at login" : {
 
     },
+    "Open Guide" : {
+
+    },
     "Open in the island" : {
 
     },
     "Open Island" : {
 
     },
+    "Open it with other keys" : {
+
+    },
     "Open Login Items" : {
 
     },
     "Open on" : {
+
+    },
+    "Open on GitHub" : {
 
     },
     "Open on the current activity" : {
@@ -677,10 +965,25 @@
     "Open System Settings" : {
 
     },
+    "Open the island only when I click it" : {
+
+    },
     "Open when hovering" : {
 
     },
     "Opening" : {
+
+    },
+    "Opening and closing" : {
+
+    },
+    "Opening at login" : {
+
+    },
+    "Opens and closes it from any app. ⌘1 to ⌘9 and the arrows change tabs." : {
+
+    },
+    "Opens GitHub's form in your browser with this text. Nothing is sent until you submit it there, and issues are public." : {
 
     },
     "Other permissions" : {
@@ -690,6 +993,19 @@
 
     },
     "Overdue" : {
+
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Passwords, keys and tokens in the Keychain" : {
 
     },
     "Paste" : {
@@ -704,10 +1020,16 @@
     "Permissions" : {
 
     },
+    "Permissions in System Settings" : {
+
+    },
     "Pin" : {
 
     },
     "Play" : {
+
+    },
+    "Point at the notch" : {
 
     },
     "Position" : {
@@ -716,7 +1038,16 @@
     "Presets" : {
 
     },
+    "Press %@" : {
+
+    },
+    "Press %@ to hide it" : {
+
+    },
     "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way." : {
+
+    },
+    "Press it again to bring the island back." : {
 
     },
     "Previous track" : {
@@ -725,7 +1056,16 @@
     "Privacy" : {
 
     },
+    "Put my own buttons beside the notch" : {
+
+    },
+    "Quit" : {
+
+    },
     "Radial gradient" : {
+
+    },
+    "Reads a list of versions from GitHub. Nothing about you or your Mac is sent." : {
 
     },
     "Recovery" : {
@@ -737,6 +1077,9 @@
     "Reduce motion" : {
 
     },
+    "Releases on GitHub" : {
+
+    },
     "Reminders" : {
 
     },
@@ -746,16 +1089,52 @@
     "Remove %@" : {
 
     },
+    "Remove it completely" : {
+
+    },
     "Remove the helper?" : {
 
     },
     "Remove…" : {
 
     },
+    "Removes the app with everything it put on this Mac, which moving it to the Trash doesn't do." : {
+
+    },
+    "Replace and Restart" : {
+
+    },
+    "Replace your settings?" : {
+
+    },
+    "Replaces your settings with those in a file and restarts." : {
+
+    },
+    "Report a problem" : {
+
+    },
+    "Report a problem or suggest something" : {
+
+    },
     "Reset" : {
 
     },
+    "Reset BetterNotchOut" : {
+
+    },
+    "Reset BetterNotchOut?" : {
+
+    },
+    "Reset Settings" : {
+
+    },
     "Reset to black" : {
+
+    },
+    "Reset…" : {
+
+    },
+    "Resetting the settings keeps your clipboard, shelf, histories and passwords. Deleting the data removes those too. Lines the app added to other programs' files are taken out either way. This can't be undone." : {
 
     },
     "Resize panel" : {
@@ -770,13 +1149,28 @@
     "Restart BetterNotchOut" : {
 
     },
+    "Restart Now" : {
+
+    },
     "Resting the pointer on an activity shows its controls instead of opening the panel. Click to open." : {
+
+    },
+    "Restore Defaults" : {
+
+    },
+    "Restore Defaults…" : {
+
+    },
+    "Restore the standard settings of “%@”?" : {
 
     },
     "Round the screen corners" : {
 
     },
     "Rounded" : {
+
+    },
+    "Same as the Mac" : {
 
     },
     "Save" : {
@@ -791,6 +1185,9 @@
     "Screen sharing" : {
 
     },
+    "Screenshots, recordings and notes you saved yourself stay where they are. This can't be undone." : {
+
+    },
     "Search" : {
 
     },
@@ -801,6 +1198,15 @@
 
     },
     "Second color" : {
+
+    },
+    "See it only when there's news" : {
+
+    },
+    "See notifications at the notch" : {
+
+    },
+    "See volume and brightness at the notch" : {
 
     },
     "Select All" : {
@@ -815,6 +1221,15 @@
     "Settings → %@" : {
 
     },
+    "Settings file" : {
+
+    },
+    "Settings guide" : {
+
+    },
+    "Settings, histories, saved things and caches" : {
+
+    },
     "Settings…" : {
 
     },
@@ -827,13 +1242,38 @@
     "Shape per display" : {
 
     },
+    "Share settings through iCloud Drive" : {
+
+    },
     "Shortcut" : {
 
     },
     "Shortcuts" : {
 
     },
+    "Show" : {
+
+    },
+    "Show “%@” in “%@”" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show “%1$@” in “%2$@”"
+          }
+        }
+      }
+    },
     "Show details on hover" : {
+
+    },
+    "Show in “%@”" : {
+
+    },
+    "Show in Finder" : {
+
+    },
+    "Show it on some displays only" : {
 
     },
     "Show names on hover" : {
@@ -843,6 +1283,9 @@
 
     },
     "Show the island on" : {
+
+    },
+    "Show the time beside the notch" : {
 
     },
     "Show the time on the pill" : {
@@ -863,6 +1306,12 @@
     "Size" : {
 
     },
+    "Skip Tour" : {
+
+    },
+    "Skipped" : {
+
+    },
     "Small" : {
 
     },
@@ -870,6 +1319,12 @@
 
     },
     "Solid" : {
+
+    },
+    "Some Keychain entries couldn't be deleted." : {
+
+    },
+    "Something doesn't work" : {
 
     },
     "Source code" : {
@@ -887,6 +1342,18 @@
     "Standard" : {
 
     },
+    "Start it with my Mac" : {
+
+    },
+    "Start over" : {
+
+    },
+    "Start Using It" : {
+
+    },
+    "Staying out of the way" : {
+
+    },
     "Steps aside when the front app's menus are long enough to reach the island. Needs Accessibility." : {
 
     },
@@ -897,6 +1364,9 @@
 
     },
     "Swipe down on the island to open it, up to close it, sideways in the top row to change tabs." : {
+
+    },
+    "Swipe with two fingers" : {
 
     },
     "System" : {
@@ -914,6 +1384,12 @@
     "Tabs in the minimal layout" : {
 
     },
+    "Take my settings to another Mac" : {
+
+    },
+    "Takes you from “I want to…” to the right setting." : {
+
+    },
     "Text" : {
 
     },
@@ -929,13 +1405,31 @@
     "The answer ran out of room. Try a narrower question." : {
 
     },
+    "The app itself" : {
+
+    },
+    "The file was made on %@. Your histories and passwords stay as they are. Face Unlock, Agent Approvals, Long Commands and the Local API stay as they are too, because you have to turn those on yourself." : {
+
+    },
     "The helper doesn't answer. Installing it again usually helps." : {
+
+    },
+    "The helper for charging and fans, which needs your password" : {
+
+    },
+    "The helper is still installed." : {
 
     },
     "The helper isn't installed." : {
 
     },
     "The island never opens on hover or click and only shows notifications. Right-click it for Settings." : {
+
+    },
+    "The island opens. Click anywhere else, and it closes again." : {
+
+    },
+    "The island opens. Move away, and it closes again." : {
 
     },
     "The lock screen can show the island and its widgets on this Mac." : {
@@ -959,13 +1453,40 @@
     "The server didn't answer." : {
 
     },
+    "The settings can't be read." : {
+
+    },
+    "The switch is on, but it still says “Not allowed” here? Select BetterNotchOut, remove it with −, and add it again with +. macOS keeps a switch for the old copy when the app was replaced by one with another signature." : {
+
+    },
+    "The text is too long for a link. It's on the clipboard: paste it into the form." : {
+
+    },
     "The title can have at most %lld characters." : {
+
+    },
+    "There are none." : {
+
+    },
+    "There's nothing written down for this version." : {
+
+    },
+    "They wait on the shelf until you need them somewhere else." : {
+
+    },
+    "Things you added yourself, like links, cities or to-dos, stay. Whatever is turned on stays on." : {
 
     },
     "This build doesn't include any features yet." : {
 
     },
     "This copy of BetterNotchOut was built without its helper. It can't change fan speeds, Low Power Mode or staying awake with the lid closed, and sets only the charge limits macOS offers itself." : {
+
+    },
+    "This file comes from a newer version. Update BetterNotchOut first." : {
+
+    },
+    "This isn't a BetterNotchOut settings file." : {
 
     },
     "This Mac can't do that." : {
@@ -980,16 +1501,34 @@
     "Timer" : {
 
     },
+    "Title" : {
+
+    },
     "Today" : {
 
     },
     "Too many messages. Try again in a moment." : {
 
     },
+    "Tools" : {
+
+    },
+    "Tour" : {
+
+    },
     "Trackpad haptics" : {
 
     },
+    "Translated by a machine. Nobody has checked it yet." : {
+
+    },
     "Translucency" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Try it while this window is open." : {
 
     },
     "Turn it on or off in General → Recovery." : {
@@ -1004,6 +1543,12 @@
     "Turn on Links and Shortcuts in BetterNotchOut's settings to show messages." : {
 
     },
+    "Turn on the switch next to BetterNotchOut. macOS may want your password or fingerprint." : {
+
+    },
+    "Turn tools on or off" : {
+
+    },
     "Two-finger swipes" : {
 
     },
@@ -1016,13 +1561,37 @@
     "Undo" : {
 
     },
+    "Uninstall" : {
+
+    },
+    "Uninstall Anyway" : {
+
+    },
+    "Uninstall BetterNotchOut" : {
+
+    },
+    "Uninstall BetterNotchOut?" : {
+
+    },
+    "Uninstall…" : {
+
+    },
     "Unmute" : {
 
     },
     "Up Next" : {
 
     },
+    "Up to date since %@." : {
+
+    },
     "Update…" : {
+
+    },
+    "Updates" : {
+
+    },
+    "Updates aren't set up in this build. New versions are on GitHub." : {
 
     },
     "Use Default" : {
@@ -1032,6 +1601,9 @@
 
     },
     "Version" : {
+
+    },
+    "Versions, permissions and which features are on. No names, files or accounts." : {
 
     },
     "Visibility" : {
@@ -1055,6 +1627,33 @@
     "Weekday, month and day" : {
 
     },
+    "Welcome to BetterNotchOut" : {
+
+    },
+    "What changed in BetterNotchOut %@." : {
+
+    },
+    "What did you do, what happened, and what did you expect?" : {
+
+    },
+    "What GitHub gets" : {
+
+    },
+    "What macOS asks you to allow" : {
+
+    },
+    "What would you like to do, and when?" : {
+
+    },
+    "What’s New" : {
+
+    },
+    "What’s New in BetterNotchOut %@" : {
+
+    },
+    "When BetterNotchOut crashes, macOS gives it a report. The last five stay on this Mac and are never sent." : {
+
+    },
     "When two things happen at once, each gets one side of the notch." : {
 
     },
@@ -1067,10 +1666,28 @@
     "With none chosen, every favorite shows." : {
 
     },
+    "Without Accessibility, the island works, but it can't move windows or act in other apps. You can decide later in Settings → Permissions." : {
+
+    },
     "World Clock" : {
 
     },
+    "Write an issue" : {
+
+    },
     "You can always click the island or press the shortcut to open it." : {
+
+    },
+    "You can change all of this later in Settings." : {
+
+    },
+    "Your Macs keep the same settings through a folder in your iCloud Drive. Displays, folders and passwords stay on each Mac." : {
+
+    },
+    "Your other Macs" : {
+
+    },
+    "Your other Macs use that folder too." : {
 
     }
   },

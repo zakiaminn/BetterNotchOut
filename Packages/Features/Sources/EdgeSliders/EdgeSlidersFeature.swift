@@ -77,14 +77,14 @@ final class EdgeSlidersFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Trackpad Edge Sliders", bundle: .module)
+        String(localized: "Trackpad Edge Sliders", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Slide one finger along a trackpad edge to change volume, brightness or the backlight.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The feature's context.
@@ -237,7 +237,7 @@ final class EdgeSlidersFeature: Feature {
         // Shown.
         show(
             symbol: level == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill",
-            title: String(localized: "Volume", bundle: .module), level: level)
+            title: String(localized: "Volume", bundle: .texts), level: level)
     }
 
     /// Changes the display's brightness and shows it.
@@ -252,7 +252,7 @@ final class EdgeSlidersFeature: Feature {
         // Set.
         await environment.display.setBrightness(level, of: display)
         // Shown.
-        show(symbol: "sun.max.fill", title: String(localized: "Brightness", bundle: .module), level: level)
+        show(symbol: "sun.max.fill", title: String(localized: "Brightness", bundle: .texts), level: level)
     }
 
     /// Changes the keyboard backlight and shows it.
@@ -267,7 +267,7 @@ final class EdgeSlidersFeature: Feature {
         // Set.
         await environment.backlight.setBrightness(level, of: keyboard)
         // Shown.
-        show(symbol: "light.max", title: String(localized: "Keyboard Brightness", bundle: .module), level: level)
+        show(symbol: "light.max", title: String(localized: "Keyboard Brightness", bundle: .texts), level: level)
     }
 
     /// Shows a level popup that updates in place while the finger keeps sliding.

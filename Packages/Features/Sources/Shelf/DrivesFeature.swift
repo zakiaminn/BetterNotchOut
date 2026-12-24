@@ -47,14 +47,14 @@ final class DrivesFeature: Feature {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Drives", bundle: .module)
+        String(localized: "Drives", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Shows drives and disk images as you connect them, with Eject and app install.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On for a fresh install: DiskArbitration needs no permission and costs nothing idle.
     static var isEnabledByDefault: Bool {
@@ -158,7 +158,7 @@ final class DrivesFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "checkmark.circle",
-                        title: String(localized: "\(name) can be unplugged", bundle: .module), duration: 2.5))
+                        title: String(localized: "\(name) can be unplugged", bundle: .texts), duration: 2.5))
             }
         // Pulled out while mounted.
         case .removed(let bsdName, let name, let wasMounted):
@@ -172,7 +172,7 @@ final class DrivesFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "exclamationmark.triangle",
-                        title: String(localized: "\(name) wasn't ejected", bundle: .module), duration: 3,
+                        title: String(localized: "\(name) wasn't ejected", bundle: .texts), duration: 3,
                         alert: .devices, importance: .urgent))
             }
         }
@@ -261,7 +261,7 @@ final class DrivesFeature: Feature {
         // Busy.
         model.drives[bsdName]?.isBusy = true
         // Say so.
-        model.drives[bsdName]?.status = String(localized: "Ejecting…", bundle: .module)
+        model.drives[bsdName]?.status = String(localized: "Ejecting…", bundle: .texts)
         // Off the main thread (unmounting can take a while).
         context.resources.task { [weak self] in
             // Unmount and eject.
@@ -283,7 +283,7 @@ final class DrivesFeature: Feature {
             self?.model.drives[bsdName]?.isBusy = false
             // Explain.
             self?.model.drives[bsdName]?.status = String(
-                localized: "In use; quit apps using it and try again.", bundle: .module)
+                localized: "In use; quit apps using it and try again.", bundle: .texts)
         }
     }
 
@@ -295,7 +295,7 @@ final class DrivesFeature: Feature {
         // Busy.
         model.drives[bsdName]?.isBusy = true
         // Say so.
-        model.drives[bsdName]?.status = String(localized: "Installing…", bundle: .module)
+        model.drives[bsdName]?.status = String(localized: "Installing…", bundle: .texts)
         // Apps running now (never replaced).
         let running = Set(
             NSWorkspace.shared.runningApplications.compactMap { $0.bundleURL?.standardizedFileURL.path })
@@ -324,7 +324,7 @@ final class DrivesFeature: Feature {
                         systemImage: "checkmark.circle.fill",
                         title: String(
                             localized: "Installed \(installed.deletingPathExtension().lastPathComponent)",
-                            bundle: .module), duration: 2.5))
+                            bundle: .texts), duration: 2.5))
                 // Eject the image.
                 self?.eject(bsdName)
             // Failed.
@@ -334,8 +334,8 @@ final class DrivesFeature: Feature {
                 // Explain.
                 self?.model.drives[bsdName]?.status =
                     (error as? DiskImageInstaller.InstallError) == .running
-                    ? String(localized: "Quit the app first, then try again.", bundle: .module)
-                    : String(localized: "Couldn't copy the app to Applications.", bundle: .module)
+                    ? String(localized: "Quit the app first, then try again.", bundle: .texts)
+                    : String(localized: "Couldn't copy the app to Applications.", bundle: .texts)
             }
         }
     }
@@ -423,7 +423,7 @@ struct DriveCard: View {
                         model.eject(bsdName)
                     } label: {
                         // The eject symbol.
-                        Label(String(localized: "Eject", bundle: .module), systemImage: "eject.fill")
+                        Label(String(localized: "Eject", bundle: .texts), systemImage: "eject.fill")
                     }
                     // Off while busy.
                     .disabled(state.isBusy)
@@ -438,7 +438,7 @@ struct DriveCard: View {
                         // "Install Foo".
                         Label(
                             String(
-                                localized: "Install \(app.deletingPathExtension().lastPathComponent)", bundle: .module),
+                                localized: "Install \(app.deletingPathExtension().lastPathComponent)", bundle: .texts),
                             systemImage: "square.and.arrow.down")
                     }
                     // Off while busy.
@@ -469,11 +469,11 @@ struct DriveCard: View {
         // No total.
         guard let total = info.totalBytes else {
             // "12 GB free".
-            return String(localized: "\(freeText) free", bundle: .module)
+            return String(localized: "\(freeText) free", bundle: .texts)
         }
         // Both.
         let totalText = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
         // "12 GB free of 64 GB".
-        return String(localized: "\(freeText) free of \(totalText)", bundle: .module)
+        return String(localized: "\(freeText) free of \(totalText)", bundle: .texts)
     }
 }

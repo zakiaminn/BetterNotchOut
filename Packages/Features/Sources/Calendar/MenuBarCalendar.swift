@@ -96,7 +96,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
         } else {
             // The plain calendar icon, shown when there's no meeting text.
             button.image = NSImage(
-                systemSymbolName: "calendar", accessibilityDescription: String(localized: "Calendar", bundle: .module))
+                systemSymbolName: "calendar", accessibilityDescription: String(localized: "Calendar", bundle: .texts))
         }
         // The meeting text for that style and "both".
         let text =
@@ -130,7 +130,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
             // "Review at 14:00".
             let time = CalendarFormatting.startTime(of: event)
             // Joined.
-            return String(localized: "\(name) at \(time)", bundle: .module)
+            return String(localized: "\(name) at \(time)", bundle: .texts)
         }
         // Not today.
         return ""
@@ -174,7 +174,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
                 if let link = event.meetingLink {
                     // "Join on Zoom".
                     let join = NSMenuItem(
-                        title: String(localized: "Join on \(link.service.displayName)", bundle: .module),
+                        title: String(localized: "Join on \(link.service.displayName)", bundle: .texts),
                         action: #selector(joinEvent(_:)), keyEquivalent: "")
                     // Indented under the event.
                     join.indentationLevel = 1
@@ -193,7 +193,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
         if days.allSatisfy({ $0.allDay.isEmpty && $0.timed.isEmpty }) {
             // Say so.
             let empty = NSMenuItem(
-                title: String(localized: "No events", bundle: .module), action: nil, keyEquivalent: "")
+                title: String(localized: "No events", bundle: .texts), action: nil, keyEquivalent: "")
             // Not clickable.
             empty.isEnabled = false
             // Add it.
@@ -203,7 +203,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         // Open Calendar.
         let open = NSMenuItem(
-            title: String(localized: "Open Calendar", bundle: .module), action: #selector(openCalendar),
+            title: String(localized: "Open Calendar", bundle: .texts), action: #selector(openCalendar),
             keyEquivalent: "")
         // Handled here.
         open.target = self

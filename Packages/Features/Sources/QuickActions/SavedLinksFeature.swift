@@ -12,12 +12,12 @@ final class SavedLinksFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Saved Links", bundle: .module)
+        String(localized: "Saved Links", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A Home card of your favorite links, one click from the notch.", bundle: .module)
+        String(localized: "A Home card of your favorite links, one click from the notch.", bundle: .texts)
     }
 
     /// The card's ID.
@@ -51,7 +51,7 @@ final class SavedLinksFeature: Feature {
         // The card, removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Saved Links", bundle: .module), systemImage: "link",
+                id: Self.cardID, title: String(localized: "Saved Links", bundle: .texts), systemImage: "link",
                 order: 85, defaultSpan: .large
             ) { [weak self, settings = context.settings] _ in
                 // The links, read from the saved list each time the card draws.

@@ -103,19 +103,19 @@ public final class IslandServices {
         // Pin keeps the panel open.
         registry.add(
             IslandHeaderButton(
-                id: HeaderButtonID.pin, title: String(localized: "Pin", bundle: .module), systemImage: "pin",
+                id: HeaderButtonID.pin, title: String(localized: "Pin", bundle: .texts), systemImage: "pin",
                 activeSystemImage: "pin.fill", isActive: { $0.island.isPinned },
                 action: { $0.island.setPinned(!$0.island.isPinned) }))
         // Settings opens the Settings window.
         registry.add(
             IslandHeaderButton(
-                id: HeaderButtonID.settings, title: String(localized: "Settings", bundle: .module),
+                id: HeaderButtonID.settings, title: String(localized: "Settings", bundle: .texts),
                 systemImage: "gearshape", activeSystemImage: nil, isActive: { _ in false },
                 action: { $0.actions.openSettings(nil) }))
         // Hide takes every island off screen until it's shown again.
         registry.add(
             IslandHeaderButton(
-                id: HeaderButtonID.hide, title: String(localized: "Hide Island", bundle: .module),
+                id: HeaderButtonID.hide, title: String(localized: "Hide Island", bundle: .texts),
                 systemImage: "eye.slash", activeSystemImage: nil, isActive: { _ in false },
                 action: { $0.actions.toggleHidden() }))
     }

@@ -33,11 +33,11 @@ struct PermissionGuide {
         guard Self.listed.contains(permission) else {
             // And what to do after a "Don't Allow".
             return [
-                String(localized: "Click Ask macOS, then Allow.", bundle: .module),
+                String(localized: "Click Ask macOS, then Allow.", bundle: .texts),
                 String(
                     localized:
                         "No question comes up? macOS asks only once. Open System Settings and turn on BetterNotchOut under Privacy & Security → \(title).",
-                    bundle: .module),
+                    bundle: .texts),
             ]
         }
         // Full Disk Access is never asked for.
@@ -45,36 +45,36 @@ struct PermissionGuide {
             permission == .fullDiskAccess
             ? [
                 String(
-                    localized: "Click Open System Settings. It opens Privacy & Security → \(title).", bundle: .module)
+                    localized: "Click Open System Settings. It opens Privacy & Security → \(title).", bundle: .texts)
             ]
             : [
                 String(
                     localized:
                         "Click Ask macOS, then Open System Settings in macOS's message. It opens Privacy & Security → \(title).",
-                    bundle: .module)
+                    bundle: .texts)
             ]
         // The switch.
         steps.append(
             String(
                 localized: "Turn on the switch next to BetterNotchOut. macOS may want your password or fingerprint.",
-                bundle: .module))
+                bundle: .texts))
         // The usual trouble.
         steps.append(
             String(
                 localized:
                     "BetterNotchOut isn't in the list? Click + below the list and choose it in the Applications folder.",
-                bundle: .module))
+                bundle: .texts))
         // The other usual trouble.
         steps.append(
             String(
                 localized:
                     "The switch is on, but it still says “Not allowed” here? Select BetterNotchOut, remove it with −, and add it again with +. macOS keeps a switch for the old copy when the app was replaced by one with another signature.",
-                bundle: .module))
+                bundle: .texts))
         // Only for some.
         if needsRestart {
             // The app can do it.
             steps.append(
-                String(localized: "Come back here and click Restart App, so that it takes effect.", bundle: .module))
+                String(localized: "Come back here and click Restart App, so that it takes effect.", bundle: .texts))
         }
         // Done.
         return steps
@@ -119,7 +119,7 @@ struct PermissionStepsView: View {
             .textSelection(.enabled)
         } label: {
             // The question it answers.
-            Text("How to allow it", bundle: .module)
+            Text("How to allow it", bundle: .texts)
                 // Fits the steps.
                 .font(.callout)
         }
@@ -140,7 +140,7 @@ struct MoveToApplicationsNote: View {
                 // What to do.
                 Text(
                     "macOS runs a temporary copy of BetterNotchOut, and permissions won't stay with it. Quit, move BetterNotchOut into the Applications folder and open it there.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // As many lines as it needs.
                 .fixedSize(horizontal: false, vertical: true)
@@ -198,18 +198,18 @@ struct DiagnosticsRow: View {
                     // Before and after.
                     if isCopied {
                         // Done.
-                        Text("Copied", bundle: .module)
+                        Text("Copied", bundle: .texts)
                     } else {
                         // Do it.
-                        Text("Copy", bundle: .module)
+                        Text("Copy", bundle: .texts)
                     }
                 }
             } label: {
                 // What it is.
-                Text("Diagnostics", bundle: .module)
+                Text("Diagnostics", bundle: .texts)
                 // What's in it, and what isn't.
                 Text(
-                    "Versions, permissions and which features are on. No names, files or accounts.", bundle: .module)
+                    "Versions, permissions and which features are on. No names, files or accounts.", bundle: .texts)
             }
         }
         // The word changes back.

@@ -17,8 +17,8 @@ extension NetworkHistoryFeature {
                 context.enabledRow(),
                 // Clearing.
                 SettingsRow(
-                    id: "clear", title: String(localized: "Clear history", bundle: .module),
-                    section: String(localized: "History", bundle: .module),
+                    id: "clear", title: String(localized: "Clear history", bundle: .texts),
+                    section: String(localized: "History", bundle: .texts),
                     keywords: ["delete", "clear", "reset", "history"]
                 ) {
                     // Asks first.
@@ -26,7 +26,7 @@ extension NetworkHistoryFeature {
                         detail: String(
                             localized:
                                 "Counts only amounts, never what you visit. A year is kept on this Mac. Traffic while the Mac sleeps isn't counted.",
-                            bundle: .module),
+                            bundle: .texts),
                         isAvailable: { FileManager.default.fileExists(atPath: file.url.path) },
                         clear: {
                             // The file, also while the feature is off.

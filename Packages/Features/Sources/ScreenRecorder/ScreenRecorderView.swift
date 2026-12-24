@@ -36,7 +36,7 @@ struct ScreenRecorderView: View {
                     // Push Stop right.
                     Spacer()
                     // Saves the recording.
-                    Button(String(localized: "Stop", bundle: .module), action: onStop)
+                    Button(String(localized: "Stop", bundle: .texts), action: onStop)
                         // Not while finishing.
                         .disabled(model.isBusy)
                 }
@@ -45,24 +45,24 @@ struct ScreenRecorderView: View {
                 HStack(spacing: 8) {
                     // An area (Space picks a window).
                     startButton(
-                        .area, title: String(localized: "Record Area", bundle: .module),
+                        .area, title: String(localized: "Record Area", bundle: .texts),
                         symbol: "rectangle.dashed.badge.record")
                     // A whole display.
-                    startButton(.screen, title: String(localized: "Record Screen", bundle: .module), symbol: "display")
+                    startButton(.screen, title: String(localized: "Record Screen", bundle: .texts), symbol: "display")
                 }
                 // The options.
                 HStack(spacing: 12) {
                     // What the Mac plays.
-                    option(String(localized: "Sound", bundle: .module), key: ScreenRecorderSettings.systemAudio)
+                    option(String(localized: "Sound", bundle: .texts), key: ScreenRecorderSettings.systemAudio)
                     // The microphone, when this Mac can.
                     if ScreenRecordingOptions.supportsMicrophoneAndClicks {
                         // The switch.
-                        option(String(localized: "Mic", bundle: .module), key: ScreenRecorderSettings.microphone)
+                        option(String(localized: "Mic", bundle: .texts), key: ScreenRecorderSettings.microphone)
                         // Clicks.
-                        option(String(localized: "Clicks", bundle: .module), key: ScreenRecorderSettings.showClicks)
+                        option(String(localized: "Clicks", bundle: .texts), key: ScreenRecorderSettings.showClicks)
                     }
                     // The pointer.
-                    option(String(localized: "Pointer", bundle: .module), key: ScreenRecorderSettings.showCursor)
+                    option(String(localized: "Pointer", bundle: .texts), key: ScreenRecorderSettings.showCursor)
                 }
             }
             // Screen Recording missing.
@@ -70,13 +70,13 @@ struct ScreenRecorderView: View {
                 // A note and a button.
                 HStack {
                     // Why nothing works.
-                    Text("Screen Recording is off for BetterNotchOut.", bundle: .module)
+                    Text("Screen Recording is off for BetterNotchOut.", bundle: .texts)
                         // Small and dim.
                         .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // Push the button right.
                     Spacer()
                     // Ask.
-                    Button(String(localized: "Allow", bundle: .module), action: onAllow)
+                    Button(String(localized: "Allow", bundle: .texts), action: onAllow)
                 }
             } else if let problem = model.problem {
                 // The last problem.
@@ -91,9 +91,9 @@ struct ScreenRecorderView: View {
                     // Push the buttons right.
                     Spacer()
                     // Play it.
-                    Button(String(localized: "Open", bundle: .module)) { onOpen(file) }
+                    Button(String(localized: "Open", bundle: .texts)) { onOpen(file) }
                     // Find it.
-                    Button(String(localized: "Show in Finder", bundle: .module)) { onReveal(file) }
+                    Button(String(localized: "Show in Finder", bundle: .texts)) { onReveal(file) }
                 }
             }
         }

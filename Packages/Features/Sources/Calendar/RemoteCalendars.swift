@@ -143,7 +143,7 @@ struct RemoteCalendars: Sendable {
             // Missing or bad link.
             return RemoteCalendarResult(
                 errors: [
-                    subscription.id: String(localized: "The link is missing or isn't a web link.", bundle: .module)
+                    subscription.id: String(localized: "The link is missing or isn't a web link.", bundle: .texts)
                 ])
         }
         // Download and parse.
@@ -153,7 +153,7 @@ struct RemoteCalendars: Sendable {
             // Calendar files start with this line; anything else is probably a login page.
             guard String(decoding: data.prefix(64), as: UTF8.self).uppercased().contains("BEGIN:VCALENDAR") else {
                 // Not a calendar.
-                throw HTTPError.unreadable(String(localized: "not a calendar file", bundle: .module))
+                throw HTTPError.unreadable(String(localized: "not a calendar file", bundle: .texts))
             }
             // Parse it.
             let file = ICSParser.parse(String(decoding: data, as: UTF8.self))
@@ -183,7 +183,7 @@ struct RemoteCalendars: Sendable {
         else {
             // Missing details.
             return RemoteCalendarResult(
-                errors: [account.id: String(localized: "The server or password is missing.", bundle: .module)])
+                errors: [account.id: String(localized: "The server or password is missing.", bundle: .texts)])
         }
         // The client.
         let client = CalDAVClient(serverURL: server, username: account.username, password: password, http: http)

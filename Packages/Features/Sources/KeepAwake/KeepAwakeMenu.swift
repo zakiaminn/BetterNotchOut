@@ -42,18 +42,18 @@ enum KeepAwakeMenu {
             // "For 30 min".
             let title = String(
                 localized: "For \(lengthFormatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes)")",
-                bundle: .module)
+                bundle: .texts)
             // Turns it on for that long.
             menu.addItem(ClosureMenuItem(title: title) { controller.turnOn(.duration(.seconds(minutes * 60))) })
         }
         // Until turned off.
         menu.addItem(
-            ClosureMenuItem(title: String(localized: "Until Turned Off", bundle: .module)) {
+            ClosureMenuItem(title: String(localized: "Until Turned Off", bundle: .texts)) {
                 // No end.
                 controller.turnOn(.indefinitely)
             })
         // A submenu of times.
-        let untilItem = NSMenuItem(title: String(localized: "Until", bundle: .module), action: nil, keyEquivalent: "")
+        let untilItem = NSMenuItem(title: String(localized: "Until", bundle: .texts), action: nil, keyEquivalent: "")
         // Its menu.
         let untilMenu = NSMenu()
         // The next eight whole hours.
@@ -72,7 +72,7 @@ enum KeepAwakeMenu {
             menu.addItem(.separator())
             // Turns it off.
             menu.addItem(
-                ClosureMenuItem(title: String(localized: "Turn Off", bundle: .module)) { controller.turnOff() })
+                ClosureMenuItem(title: String(localized: "Turn Off", bundle: .texts)) { controller.turnOff() })
         }
         // The finished menu.
         return menu
@@ -84,14 +84,14 @@ enum KeepAwakeMenu {
     ///   - formatter: Formats the end time.
     static func headingTitle(for controller: KeepAwakeController, formatter: DateFormatter) -> String {
         // Off.
-        guard controller.isOn else { return String(localized: "Keep Awake: Off", bundle: .module) }
+        guard controller.isOn else { return String(localized: "Keep Awake: Off", bundle: .texts) }
         // On with an end.
         if let end = controller.endsAt {
             // With the time.
-            return String(localized: "Keep Awake: On until \(formatter.string(from: end))", bundle: .module)
+            return String(localized: "Keep Awake: On until \(formatter.string(from: end))", bundle: .texts)
         }
         // On with no end.
-        return String(localized: "Keep Awake: On", bundle: .module)
+        return String(localized: "Keep Awake: On", bundle: .texts)
     }
 }
 
@@ -139,7 +139,7 @@ final class KeepAwakeStatusItem: NSObject {
         let symbol = controller.isOn ? "cup.and.saucer.fill" : "cup.and.saucer"
         // The icon, described for VoiceOver.
         item.button?.image = NSImage(
-            systemSymbolName: symbol, accessibilityDescription: String(localized: "Keep Awake", bundle: .module))
+            systemSymbolName: symbol, accessibilityDescription: String(localized: "Keep Awake", bundle: .texts))
         // The state as a tooltip.
         item.button?.toolTip = KeepAwakeMenu.headingTitle(for: controller, formatter: Self.timeFormatter)
     }

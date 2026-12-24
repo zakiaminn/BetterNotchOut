@@ -41,7 +41,7 @@ struct NotchCard: View {
                 // Down.
                 Spacer()
                 // Whose.
-                Text("My notch", bundle: .module).font(.system(size: 34, weight: .bold, design: .rounded))
+                Text("My notch", bundle: .texts).font(.system(size: 34, weight: .bold, design: .rounded))
                 // A name, not translated.
                 Text(verbatim: "BetterNotchOut").font(.system(size: 19, weight: .semibold, design: .rounded))
                     // Quieter.
@@ -75,17 +75,17 @@ struct NotchCard: View {
             // Three cards.
             HStack(spacing: 10) {
                 // Music.
-                NotchCardTile(systemImage: "music.note", title: Text("Your music", bundle: .module)) {
+                NotchCardTile(systemImage: "music.note", title: Text("Your music", bundle: .texts)) {
                     // Half way through.
                     IslandMeter(level: 0.55, higherIsBetter: true)
                 }
                 // Weather.
-                NotchCardTile(systemImage: "sun.max.fill", title: Text("Your weather", bundle: .module)) {
+                NotchCardTile(systemImage: "sun.max.fill", title: Text("Your weather", bundle: .texts)) {
                     // A sunny week.
                     IslandSparkline([0.2, 0.45, 0.35, 0.65, 0.85, 0.7, 1], capacity: 7)
                 }
                 // A timer.
-                NotchCardTile(systemImage: "timer", title: Text("Your day", bundle: .module)) {
+                NotchCardTile(systemImage: "timer", title: Text("Your day", bundle: .texts)) {
                     // Nearly there.
                     IslandMeter(level: 0.8, higherIsBetter: true)
                 }

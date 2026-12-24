@@ -11,7 +11,7 @@ extension TranslateFeature {
         // Shorthand.
         let settings = context.settings
         // The languages heading.
-        let languages = String(localized: "Languages", bundle: .module)
+        let languages = String(localized: "Languages", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -23,7 +23,7 @@ extension TranslateFeature {
                 context.enabledRow(),
                 // The target language.
                 SettingsRow(
-                    id: "targetLanguage", title: String(localized: "Translate into", bundle: .module),
+                    id: "targetLanguage", title: String(localized: "Translate into", bundle: .texts),
                     section: languages, keywords: ["language", "target", "translate", "into"]
                 ) {
                     // The picker, or why there isn't one.
@@ -31,13 +31,13 @@ extension TranslateFeature {
                 },
                 // Downloads and privacy.
                 SettingsRow(
-                    id: "downloads", title: String(localized: "Downloaded languages", bundle: .module),
+                    id: "downloads", title: String(localized: "Downloaded languages", bundle: .texts),
                     section: languages, keywords: ["download", "offline", "on-device", "privacy"]
                 ) {
                     // An explanation.
                     Text(
                         "Translation runs on this Mac and nothing is sent anywhere. The first time you translate between two languages, macOS asks to download them. Manage them in System Settings → General → Language & Region → Translation Languages.",
-                        bundle: .module
+                        bundle: .texts
                     )
                     // Dimmed.
                     .foregroundStyle(.secondary)
@@ -66,9 +66,9 @@ struct TranslateTargetRow: View {
                 EmptyView()
             } label: {
                 // The label.
-                Text("Translate into", bundle: .module)
+                Text("Translate into", bundle: .texts)
                 // Why not.
-                Text("Translation needs macOS 15 or later.", bundle: .module)
+                Text("Translation needs macOS 15 or later.", bundle: .texts)
             }
         }
     }
@@ -89,7 +89,7 @@ struct TranslateTargetPicker: View {
         // Bound to the setting.
         Picker(selection: settings.binding(TranslateSettings.targetLanguage)) {
             // macOS picks the user's language.
-            Text("Automatic", bundle: .module).tag("")
+            Text("Automatic", bundle: .texts).tag("")
             // A saved target before the list loads still has a matching item.
             if !target.isEmpty, !languages.contains(where: { $0.id == target }) {
                 // Its name.
@@ -102,9 +102,9 @@ struct TranslateTargetPicker: View {
             }
         } label: {
             // The label.
-            Text("Translate into", bundle: .module)
+            Text("Translate into", bundle: .texts)
             // What automatic means.
-            Text("Automatic uses your Mac's language. The tab remembers the last language you chose.", bundle: .module)
+            Text("Automatic uses your Mac's language. The tab remembers the last language you chose.", bundle: .texts)
         }
         // A pop-up menu.
         .pickerStyle(.menu)

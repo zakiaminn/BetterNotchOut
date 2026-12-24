@@ -21,9 +21,9 @@ enum ClipboardPane: String, CaseIterable, Sendable, Identifiable {
         // Per pane.
         switch self {
         // History.
-        case .history: return String(localized: "History", bundle: .module)
+        case .history: return String(localized: "History", bundle: .texts)
         // Saved.
-        case .saved: return String(localized: "Saved", bundle: .module)
+        case .saved: return String(localized: "Saved", bundle: .texts)
         }
     }
 }

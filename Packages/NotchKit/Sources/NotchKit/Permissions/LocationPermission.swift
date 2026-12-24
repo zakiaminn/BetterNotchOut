@@ -12,11 +12,11 @@ extension PermissionDescriptor {
     /// Location, asked for only to read the Wi-Fi network's name. No position is ever requested.
     public static let location = PermissionDescriptor(
         permission: .location,
-        title: String(localized: "Location", bundle: .module),
+        title: String(localized: "Location", bundle: .texts),
         reason: String(
             localized:
                 "macOS tells only apps with Location access which Wi-Fi network you're on. BetterNotchOut reads the network's name and never your position.",
-            bundle: .module),
+            bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")
             ?? URL(fileURLWithPath: "/System/Applications/System Settings.app"),
         suggestsRestartAfterGrant: false,

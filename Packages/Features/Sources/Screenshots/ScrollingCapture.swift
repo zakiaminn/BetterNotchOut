@@ -213,7 +213,7 @@ extension ScreenshotsFeature {
             fail(
                 String(
                     localized: "Scrolling captures need Accessibility for BetterNotchOut in System Settings.",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }

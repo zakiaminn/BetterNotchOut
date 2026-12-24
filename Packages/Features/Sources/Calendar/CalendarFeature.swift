@@ -24,14 +24,14 @@ final class CalendarFeature: Feature {
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Calendar", bundle: .module)
+        String(localized: "Calendar", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Your week with one-click Join, a countdown before meetings and an alert you can't miss.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On for a fresh install: Up Next is one of Home's default cards. It asks for nothing until
     /// the user clicks Allow Access.
@@ -171,7 +171,7 @@ final class CalendarFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Calendar", bundle: .module), systemImage: "calendar",
+                id: Self.tabID, title: String(localized: "Calendar", bundle: .texts), systemImage: "calendar",
                 order: 20, preferredHeight: 220
             ) { [model, weak self] in
                 // The agenda.
@@ -190,7 +190,7 @@ final class CalendarFeature: Feature {
         // Up Next: one of Home's defaults.
         context.addHomeCard(
             HomeCard(
-                id: "calendar.upNext", title: String(localized: "Up Next", bundle: .module), systemImage: "calendar",
+                id: "calendar.upNext", title: String(localized: "Up Next", bundle: .texts), systemImage: "calendar",
                 order: 20, defaultSpan: .wide
             ) { span in
                 // The card.
@@ -199,7 +199,7 @@ final class CalendarFeature: Feature {
         // The month: offered, not shown until the user adds it.
         context.addHomeCard(
             HomeCard(
-                id: "calendar.month", title: String(localized: "Calendar Month", bundle: .module),
+                id: "calendar.month", title: String(localized: "Calendar Month", bundle: .texts),
                 systemImage: "calendar.badge.clock", order: 25, showsByDefault: false, defaultSpan: .large,
                 minimumSpan: .large
             ) { _ in
@@ -520,10 +520,10 @@ final class CalendarFeature: Feature {
         let link = URL(string: "https://zoom.us/j/1234567890").map { MeetingLink(service: .zoom, url: $0) }
         // The event.
         let sample = CalendarEvent(
-            id: "preview", title: String(localized: "Design review", bundle: .module), start: start,
+            id: "preview", title: String(localized: "Design review", bundle: .texts), start: start,
             end: start.addingTimeInterval(1_800), isAllDay: false,
-            location: String(localized: "Room 4", bundle: .module), notes: nil, url: nil, calendarID: "preview",
-            calendarTitle: String(localized: "Work", bundle: .module), colorHex: "#5E9BFF", source: .system,
+            location: String(localized: "Room 4", bundle: .texts), notes: nil, url: nil, calendarID: "preview",
+            calendarTitle: String(localized: "Work", bundle: .texts), colorHex: "#5E9BFF", source: .system,
             systemIdentifier: nil, isEditable: false, isDeclined: false, meetingLink: link)
         // One controller for previews.
         let controller =

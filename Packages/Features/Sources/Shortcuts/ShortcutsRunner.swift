@@ -40,17 +40,17 @@ enum ShortcutsError: Error, Equatable, LocalizedError {
         switch self {
         // macOS 12 and later ship it, so this only happens on a damaged system.
         case .notInstalled:
-            String(localized: "The shortcuts command isn't available on this Mac.", bundle: .module)
+            String(localized: "The shortcuts command isn't available on this Mac.", bundle: .texts)
         // Process.run threw.
         case .launchFailed(let detail):
-            String(localized: "Shortcuts couldn't start: \(detail)", bundle: .module)
+            String(localized: "Shortcuts couldn't start: \(detail)", bundle: .texts)
         // A non-zero exit, with what the command printed when it said anything.
         case .failed(let status, let message):
             message.isEmpty
-                ? String(localized: "Shortcuts stopped with error \(Int(status)).", bundle: .module) : message
+                ? String(localized: "Shortcuts stopped with error \(Int(status)).", bundle: .texts) : message
         // The watchdog stopped it.
         case .timedOut:
-            String(localized: "Shortcuts took too long and was stopped.", bundle: .module)
+            String(localized: "Shortcuts took too long and was stopped.", bundle: .texts)
         }
     }
 }

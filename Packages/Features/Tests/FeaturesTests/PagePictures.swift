@@ -22,7 +22,8 @@ import Testing
 /// somebody uses the Mac, and in languages that are read from the right.
 ///
 /// `BNO_PICTURES=<folder> swift test --package-path Packages/Features --filter PagePictures`. Without the
-/// variable nothing happens.
+/// variable nothing happens. `BNO_PICTURES_RTL=1` draws from right to left, and `BNO_LANGUAGE` with
+/// `BNO_LANGUAGE_RESOURCES` in another language.
 @MainActor
 @Suite("Page pictures", .enabled(if: ProcessInfo.processInfo.environment["BNO_PICTURES"] != nil))
 struct PagePictures {
@@ -42,6 +43,8 @@ struct PagePictures {
     private func draw(_ view: some View, as name: String, size: CGSize) async throws {
         // Both directions.
         let content = view.environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)
+            // Dates and numbers, too.
+            .environment(\.locale, Languages.current == "en" ? .current : Locale(identifier: Languages.current))
         // Controls only look right in a window.
         let window = NSWindow(
             contentRect: CGRect(origin: CGPoint(x: -20_000, y: -20_000), size: size), styleMask: [.titled],
@@ -137,6 +140,8 @@ struct PagePictures {
         month.totals = YearTotals(keystrokes: 145_678, clicks: 22_345, apps: year.totals.apps.mapValues { $0 / 12 })
         // Preferences of its own.
         let settings = SettingsPagesTests.makeServices().settings
+        // Somewhere to put them; the tests run in any order.
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // The pictures as they're shared.
         for (name, summary) in [("year", year), ("month", month)] {
             // Drawn.

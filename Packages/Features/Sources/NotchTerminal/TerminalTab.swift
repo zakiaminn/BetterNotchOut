@@ -55,17 +55,17 @@ struct TerminalTab: View {
         // Apart.
         Spacer(minLength: 0)
         // The search.
-        button("magnifyingglass", String(localized: "Find (⌘F)", bundle: .module)) { session.isSearching = true }
+        button("magnifyingglass", String(localized: "Find (⌘F)", bundle: .texts)) { session.isSearching = true }
         // Somewhere with more room.
         button(
-            "macwindow.badge.plus", String(localized: "Open this folder in your terminal app", bundle: .module),
+            "macwindow.badge.plus", String(localized: "Open this folder in your terminal app", bundle: .texts),
             action: openFolder)
     }
 
     /// The field, the hits and the arrows.
     @ViewBuilder private var search: some View {
         // Return goes to the next one up.
-        TextField(text: $session.query) { Text("Find", bundle: .module) }
+        TextField(text: $session.query) { Text("Find", bundle: .texts) }
             .textFieldStyle(.plain).font(theme.font(.caption)).focused($isFieldFocused)
             .onSubmit { session.find(forward: false) }
             .onExitCommand { session.endSearch() }
@@ -78,11 +78,11 @@ struct TerminalTab: View {
                 .font(theme.font(.caption)).monospacedDigit().foregroundStyle(theme.secondary)
         }
         // Up.
-        button("chevron.up", String(localized: "Previous (⇧⌘G)", bundle: .module)) { session.find(forward: false) }
+        button("chevron.up", String(localized: "Previous (⇧⌘G)", bundle: .texts)) { session.find(forward: false) }
         // Down.
-        button("chevron.down", String(localized: "Next (⌘G)", bundle: .module)) { session.find(forward: true) }
+        button("chevron.down", String(localized: "Next (⌘G)", bundle: .texts)) { session.find(forward: true) }
         // Away.
-        button("xmark", String(localized: "Done", bundle: .module)) { session.endSearch() }
+        button("xmark", String(localized: "Done", bundle: .texts)) { session.endSearch() }
     }
 
     /// What's shown after "exit".
@@ -90,9 +90,9 @@ struct TerminalTab: View {
         // On one line.
         HStack(spacing: 10) {
             // What happened.
-            Text("The shell has ended.", bundle: .module).font(theme.font(.caption))
+            Text("The shell has ended.", bundle: .texts).font(theme.font(.caption))
             // Another one.
-            Button(String(localized: "Start Again", bundle: .module)) {
+            Button(String(localized: "Start Again", bundle: .texts)) {
                 // Below the old text.
                 session.startAgain()
                 // Ready to type.

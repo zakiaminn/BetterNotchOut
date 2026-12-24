@@ -113,7 +113,7 @@ struct IslandRootView: View {
         // VoiceOver sees one container named after the app.
         .accessibilityElement(children: .contain)
         // Its label.
-        .accessibilityLabel(Text("BetterNotchOut island", bundle: .module))
+        .accessibilityLabel(Text("BetterNotchOut island", bundle: .texts))
     }
 
     /// How opaque the island is at a pose.

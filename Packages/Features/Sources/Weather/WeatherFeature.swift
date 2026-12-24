@@ -20,13 +20,13 @@ final class WeatherFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Weather", bundle: .module)
+        String(localized: "Weather", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
-            localized: "Conditions, forecast and air quality for a city you choose, on a Home card.", bundle: .module)
+            localized: "Conditions, forecast and air quality for a city you choose, on a Home card.", bundle: .texts)
     }
 
     /// The Home card's ID.
@@ -74,7 +74,7 @@ final class WeatherFeature: Feature {
         // The card, on Home by default once the feature is on; removed automatically on stop.
         context.addHomeCard(
             HomeCard(
-                id: Self.cardID, title: String(localized: "Weather", bundle: .module), systemImage: "cloud.sun",
+                id: Self.cardID, title: String(localized: "Weather", bundle: .texts), systemImage: "cloud.sun",
                 order: 20, showsByDefault: true, defaultSpan: .wide, minimumSpan: .small,
                 maximumSpan: HomeCardSpan(columns: 4, rows: 3)
             ) { [weak self] span in

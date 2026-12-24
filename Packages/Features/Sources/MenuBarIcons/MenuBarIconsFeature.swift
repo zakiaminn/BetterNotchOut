@@ -28,12 +28,12 @@ final class MenuBarIconsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Hide Menu Bar Icons", bundle: .module)
+        String(localized: "Hide Menu Bar Icons", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Tuck menu bar icons behind an arrow and show them when you need them.", bundle: .module)
+        String(localized: "Tuck menu bar icons behind an arrow and show them when you need them.", bundle: .texts)
     }
     /// Shows or hides the icons; no keys until the user records some.
     static let shortcut = FeatureShortcut(id, "toggle")
@@ -155,7 +155,7 @@ final class MenuBarIconsFeature: Feature {
             context.showPopup(
                 IslandPopup(
                     systemImage: "menubar.arrow.up.rectangle",
-                    title: String(localized: "Hold ⌘ and drag the line to the left of the arrow", bundle: .module),
+                    title: String(localized: "Hold ⌘ and drag the line to the left of the arrow", bundle: .texts),
                     duration: 4))
             // Still showing.
             return
@@ -262,8 +262,8 @@ final class MenuBarIconsFeature: Feature {
         let toggle = IslandCommand(
             id: "menuBarIcons.toggle",
             title: reveal == .hidden
-                ? String(localized: "Show Hidden Menu Bar Icons", bundle: .module)
-                : String(localized: "Hide Menu Bar Icons", bundle: .module),
+                ? String(localized: "Show Hidden Menu Bar Icons", bundle: .texts)
+                : String(localized: "Hide Menu Bar Icons", bundle: .texts),
             systemImage: "menubar.rectangle", keywords: ["menu bar", "icons", "status"]
         ) { [weak self] in self?.toggle() }
         // Only useful with apps on the list.
@@ -273,7 +273,7 @@ final class MenuBarIconsFeature: Feature {
             toggle,
             IslandCommand(
                 id: "menuBarIcons.move",
-                title: String(localized: "Move Always-Shown Icons Next to the Clock", bundle: .module),
+                title: String(localized: "Move Always-Shown Icons Next to the Clock", bundle: .texts),
                 systemImage: "menubar.arrow.up.rectangle", keywords: ["menu bar", "icons", "arrange"]
             ) { [weak self] in self?.moveAlwaysShown() },
         ]

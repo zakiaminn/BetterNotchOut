@@ -88,7 +88,7 @@ public final class WelcomeController: NSObject, NSWindowDelegate {
         // The first page.
         show(
             WelcomeTourView(services: services) { [weak self] in self?.close() },
-            title: String(localized: "Welcome to BetterNotchOut", bundle: .module))
+            title: String(localized: "Welcome to BetterNotchOut", bundle: .texts))
     }
 
     /// Opens the list of what changed in this version.
@@ -96,7 +96,7 @@ public final class WelcomeController: NSObject, NSWindowDelegate {
         // The part of the changelog.
         show(
             WhatsNewView(notes: .current) { [weak self] in self?.close() },
-            title: String(localized: "What’s New", bundle: .module))
+            title: String(localized: "What’s New", bundle: .texts))
     }
 
     /// Asks on the island whether to see what changed.
@@ -118,7 +118,7 @@ public final class WelcomeController: NSObject, NSWindowDelegate {
         activities.post(
             IslandPopup(
                 systemImage: "sparkles",
-                title: String(localized: "BetterNotchOut was updated to \(AppVersion.short)", bundle: .module),
+                title: String(localized: "BetterNotchOut was updated to \(AppVersion.short)", bundle: .texts),
                 duration: 12, alert: .updates, card: card, id: id))
     }
 
@@ -193,7 +193,7 @@ private struct UpdatedCard: View {
         // Side by side.
         HStack(spacing: 12) {
             // What happened.
-            Text("BetterNotchOut was updated to \(version)", bundle: .module)
+            Text("BetterNotchOut was updated to \(version)", bundle: .texts)
                 // Readable at a glance.
                 .font(theme.font(.body))
                 // Bright.
@@ -203,7 +203,7 @@ private struct UpdatedCard: View {
             // Between them.
             Spacer(minLength: 0)
             // The list.
-            Button(action: open) { Text("What’s New", bundle: .module) }
+            Button(action: open) { Text("What’s New", bundle: .texts) }
                 // Like the others on the island.
                 .buttonStyle(IslandPillButtonStyle(isProminent: true))
         }

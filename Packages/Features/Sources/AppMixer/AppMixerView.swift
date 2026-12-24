@@ -34,7 +34,7 @@ struct AppMixerView: View {
                 accessNote
             } else if model.apps.isEmpty {
                 // Nothing playing.
-                Text("Apps show up here while they play sound.", bundle: .module)
+                Text("Apps show up here while they play sound.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
             } else {
@@ -68,7 +68,7 @@ struct AppMixerView: View {
             // Explain.
             Text(
                 "The mixer needs System Audio Recording to change an app's sound. Untouched apps are never recorded.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(theme.font(.caption)).foregroundStyle(theme.secondary)
@@ -78,7 +78,7 @@ struct AppMixerView: View {
                 onAllow()
             } label: {
                 // Label.
-                Text("Allow", bundle: .module)
+                Text("Allow", bundle: .texts)
             }
             // Island style.
             .buttonStyle(.plain).padding(.horizontal, 10).padding(.vertical, 4)
@@ -89,14 +89,14 @@ struct AppMixerView: View {
             // Where to turn it on.
             Text(
                 "Turn on System Audio Recording for BetterNotchOut in System Settings → Privacy & Security to use the mixer.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         // Can't tell.
         default:
             // The mixer stays off.
-            Text("The mixer can't check System Audio Recording on this Mac, so it stays off.", bundle: .module)
+            Text("The mixer can't check System Audio Recording on this Mac, so it stays off.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         }
@@ -126,7 +126,7 @@ struct AppMixerView: View {
                     in: 0...1
                 )
                 // Named for VoiceOver.
-                .accessibilityLabel(Text("\(app.name) volume", bundle: .module))
+                .accessibilityLabel(Text("\(app.name) volume", bundle: .texts))
                 // Open or close the EQ.
                 Button {
                     // Toggle.
@@ -138,7 +138,7 @@ struct AppMixerView: View {
                 // No chrome.
                 .buttonStyle(.plain)
                 // Named for VoiceOver.
-                .accessibilityLabel(Text("EQ and output", bundle: .module))
+                .accessibilityLabel(Text("EQ and output", bundle: .texts))
             }
             // The EQ and output, when open.
             if expanded == app.id { details(app, mix: mix) }
@@ -158,13 +158,13 @@ struct AppMixerView: View {
         // The three bands.
         HStack(spacing: 8) {
             // Bass.
-            band(String(localized: "Bass", bundle: .module), value: mix.bass) {
+            band(String(localized: "Bass", bundle: .texts), value: mix.bass) {
                 onMix(app.id, Self.with(mix, bass: $0))
             }
             // Mid.
-            band(String(localized: "Mid", bundle: .module), value: mix.mid) { onMix(app.id, Self.with(mix, mid: $0)) }
+            band(String(localized: "Mid", bundle: .texts), value: mix.mid) { onMix(app.id, Self.with(mix, mid: $0)) }
             // Treble.
-            band(String(localized: "Treble", bundle: .module), value: mix.treble) {
+            band(String(localized: "Treble", bundle: .texts), value: mix.treble) {
                 onMix(app.id, Self.with(mix, treble: $0))
             }
         }
@@ -178,7 +178,7 @@ struct AppMixerView: View {
                     onOutput(app.id, nil)
                 } label: {
                     // Label.
-                    Text("Same as the Mac", bundle: .module)
+                    Text("Same as the Mac", bundle: .texts)
                 }
                 // Each device.
                 ForEach(model.devices) { device in
@@ -199,7 +199,7 @@ struct AppMixerView: View {
                 onReset(app.id)
             } label: {
                 // Label.
-                Text("Reset", bundle: .module)
+                Text("Reset", bundle: .texts)
             }
             // No chrome.
             .buttonStyle(.plain)
@@ -234,7 +234,7 @@ struct AppMixerView: View {
             return device.name
         }
         // The system's.
-        return String(localized: "Same as the Mac", bundle: .module)
+        return String(localized: "Same as the Mac", bundle: .texts)
     }
 
     /// A mix with one value changed.

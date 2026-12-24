@@ -19,7 +19,7 @@ struct QuickMessageTabView: View {
             // "To", the field and the service.
             HStack(spacing: 6) {
                 // The label.
-                Text("To:", bundle: .module)
+                Text("To:", bundle: .texts)
                     // Caption size.
                     .font(theme.font(.caption))
                     // Dimmed.
@@ -27,7 +27,7 @@ struct QuickMessageTabView: View {
                 // A number, an address or a name.
                 TextField(text: $model.recipientText) {
                     // Placeholder.
-                    Text("Name, phone number or email", bundle: .module)
+                    Text("Name, phone number or email", bundle: .texts)
                 }
                 // No bezel on the dark island.
                 .textFieldStyle(.plain)
@@ -36,12 +36,12 @@ struct QuickMessageTabView: View {
                 // iMessage or SMS.
                 Picker(selection: $model.service) {
                     // iMessage.
-                    Text("iMessage", bundle: .module).tag(MessageService.iMessage)
+                    Text("iMessage", bundle: .texts).tag(MessageService.iMessage)
                     // SMS.
-                    Text("SMS", bundle: .module).tag(MessageService.sms)
+                    Text("SMS", bundle: .texts).tag(MessageService.sms)
                 } label: {
                     // Hidden label for VoiceOver.
-                    Text("Send as", bundle: .module)
+                    Text("Send as", bundle: .texts)
                 }
                 // Two segments.
                 .pickerStyle(.segmented)
@@ -59,7 +59,7 @@ struct QuickMessageTabView: View {
             // The message.
             TextField(text: $model.message, axis: .vertical) {
                 // Placeholder.
-                Text("Message", bundle: .module)
+                Text("Message", bundle: .texts)
             }
             // No bezel on the dark island.
             .textFieldStyle(.plain)
@@ -108,7 +108,7 @@ struct QuickMessageLookupView: View {
                 // Explanation and button.
                 HStack(spacing: 6) {
                     // Why.
-                    Text("Allow Contacts to find people by name.", bundle: .module)
+                    Text("Allow Contacts to find people by name.", bundle: .texts)
                         // Caption size.
                         .font(theme.font(.caption))
                         // Dimmed.
@@ -129,7 +129,7 @@ struct QuickMessageLookupView: View {
                     } label: {
                         // "Allow" or "Open System Settings".
                         model.accessWasDenied
-                            ? Text("Open System Settings", bundle: .module) : Text("Allow", bundle: .module)
+                            ? Text("Open System Settings", bundle: .texts) : Text("Allow", bundle: .texts)
                     }
                     // Small.
                     .controlSize(.small)
@@ -145,7 +145,7 @@ struct QuickMessageLookupView: View {
                 // Found nobody.
                 if model.matches.isEmpty {
                     // Say so.
-                    Text("No contact with that name.", bundle: .module)
+                    Text("No contact with that name.", bundle: .texts)
                         // Caption size.
                         .font(theme.font(.caption))
                         // Dimmed.
@@ -224,7 +224,7 @@ struct QuickMessageSendRow: View {
                     model.cancelSend()
                 } label: {
                     // Label.
-                    Text("Cancel", bundle: .module)
+                    Text("Cancel", bundle: .texts)
                 }
                 // Small.
                 .controlSize(.small)
@@ -239,7 +239,7 @@ struct QuickMessageSendRow: View {
                     }
                 } label: {
                     // Label.
-                    Text("Send", bundle: .module)
+                    Text("Send", bundle: .texts)
                 }
                 // Small.
                 .controlSize(.small)
@@ -260,7 +260,7 @@ struct QuickMessageSendRow: View {
                     model.askToSend()
                 } label: {
                     // Label.
-                    Text("Send…", bundle: .module)
+                    Text("Send…", bundle: .texts)
                 }
                 // Small.
                 .controlSize(.small)
@@ -277,9 +277,9 @@ struct QuickMessageSendRow: View {
         // One sentence per service, so translators see whole sentences.
         switch model.service {
         // iMessage.
-        case .iMessage: return Text("Send to \(recipient) by iMessage?", bundle: .module)
+        case .iMessage: return Text("Send to \(recipient) by iMessage?", bundle: .texts)
         // SMS.
-        case .sms: return Text("Send to \(recipient) by SMS?", bundle: .module)
+        case .sms: return Text("Send to \(recipient) by SMS?", bundle: .texts)
         }
     }
 
@@ -295,11 +295,11 @@ struct QuickMessageSendRow: View {
             // Running.
             case .sending:
                 // Sending…
-                Text("Sending…", bundle: .module).foregroundStyle(theme.secondary)
+                Text("Sending…", bundle: .texts).foregroundStyle(theme.secondary)
             // Done.
             case .sent:
                 // Sent.
-                Text("Sent.", bundle: .module).foregroundStyle(theme.accent)
+                Text("Sent.", bundle: .texts).foregroundStyle(theme.accent)
             // Failed.
             case .failed(let message):
                 // The reason.

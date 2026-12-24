@@ -93,6 +93,8 @@ targets:
         # A program of its own, below.
         excludes:
           - Updater
+          # Packed by a script, below.
+          - Languages
       # The app shows its own part after an update (APP-03).
       - path: CHANGELOG.md
         buildPhase: resources
@@ -117,6 +119,13 @@ targets:
       - package: NotchUI
       # Every feature.
       - package: Features
+    # The translations, in the compact form the app reads (docs/adr/0013).
+    postBuildScripts:
+      - name: Pack languages
+        script: |
+          /usr/bin/python3 "$SRCROOT/Scripts/languages.py" pack "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+        # Every time: it takes less than a second.
+        basedOnDependencyAnalysis: false
     settings:
       base:
         # The bundle identifier, from Config/App.xcconfig: builds from source and releases differ.

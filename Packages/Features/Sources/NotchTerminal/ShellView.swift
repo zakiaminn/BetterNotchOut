@@ -50,7 +50,7 @@ final class ShellView: TerminalView {
         // Told about keys.
         terminalDelegate = bridge
         // Says something to VoiceOver.
-        setAccessibilityLabel(String(localized: "Terminal", bundle: .module))
+        setAccessibilityLabel(String(localized: "Terminal", bundle: .texts))
     }
 
     // MARK: The shell

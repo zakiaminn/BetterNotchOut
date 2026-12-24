@@ -21,31 +21,31 @@ public enum EditMenu {
         // The app menu's place.
         bar.addItem(NSMenuItem())
         // Edit's title.
-        let title = String(localized: "Edit", bundle: .module)
+        let title = String(localized: "Edit", bundle: .texts)
         // Edit's place.
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         // Its items.
         let edit = NSMenu(title: title)
         // Undo; the text field being edited answers it.
         edit.addItem(
-            withTitle: String(localized: "Undo", bundle: .module), action: Selector(("undo:")), keyEquivalent: "z")
+            withTitle: String(localized: "Undo", bundle: .texts), action: Selector(("undo:")), keyEquivalent: "z")
         // Redo; the capital letter means ⇧⌘Z.
         edit.addItem(
-            withTitle: String(localized: "Redo", bundle: .module), action: Selector(("redo:")), keyEquivalent: "Z")
+            withTitle: String(localized: "Redo", bundle: .texts), action: Selector(("redo:")), keyEquivalent: "Z")
         // Cut.
         edit.addItem(
-            withTitle: String(localized: "Cut", bundle: .module), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+            withTitle: String(localized: "Cut", bundle: .texts), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         // Copy.
         edit.addItem(
-            withTitle: String(localized: "Copy", bundle: .module), action: #selector(NSText.copy(_:)),
+            withTitle: String(localized: "Copy", bundle: .texts), action: #selector(NSText.copy(_:)),
             keyEquivalent: "c")
         // Paste.
         edit.addItem(
-            withTitle: String(localized: "Paste", bundle: .module), action: #selector(NSText.paste(_:)),
+            withTitle: String(localized: "Paste", bundle: .texts), action: #selector(NSText.paste(_:)),
             keyEquivalent: "v")
         // Select all.
         edit.addItem(
-            withTitle: String(localized: "Select All", bundle: .module), action: #selector(NSText.selectAll(_:)),
+            withTitle: String(localized: "Select All", bundle: .texts), action: #selector(NSText.selectAll(_:)),
             keyEquivalent: "a")
         // In the bar.
         item.submenu = edit

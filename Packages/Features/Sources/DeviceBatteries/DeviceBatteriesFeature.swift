@@ -85,14 +85,14 @@ final class DeviceBatteriesFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Device Batteries", bundle: .module)
+        String(localized: "Device Batteries", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "See your keyboard, mouse and trackpad batteries, and get a warning when one runs low.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// How often to read: battery levels change slowly, and a reading costs one wakeup.
     static let interval: TimeInterval = 10 * 60
@@ -131,7 +131,7 @@ final class DeviceBatteriesFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "deviceBatteries.card", title: String(localized: "Batteries", bundle: .module),
+                id: "deviceBatteries.card", title: String(localized: "Batteries", bundle: .texts),
                 systemImage: "battery.75percent", order: 60, defaultSpan: .wide
             ) { [model] span in
                 // The list.
@@ -210,7 +210,7 @@ final class DeviceBatteriesFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "battery.25percent",
-                        title: String(localized: "\(battery.name) battery low: \(battery.percent)%", bundle: .module),
+                        title: String(localized: "\(battery.name) battery low: \(battery.percent)%", bundle: .texts),
                         duration: 4, alert: .battery))
             // Full.
             case .full(let battery):
@@ -218,7 +218,7 @@ final class DeviceBatteriesFeature: Feature {
                 context.showPopup(
                     IslandPopup(
                         systemImage: "battery.100percent.bolt",
-                        title: String(localized: "\(battery.name) is fully charged", bundle: .module), duration: 3,
+                        title: String(localized: "\(battery.name) is fully charged", bundle: .texts), duration: 3,
                         alert: .battery))
             }
         }
@@ -239,7 +239,7 @@ struct DeviceBatteriesCard: View {
         // Nothing to show.
         if model.batteries.isEmpty {
             // Explain.
-            Text("No accessories with a battery are connected.", bundle: .module)
+            Text("No accessories with a battery are connected.", bundle: .texts)
                 // Small and dim.
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                 // Centered.

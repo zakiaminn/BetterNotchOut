@@ -29,14 +29,14 @@ final class KeyboardCleanerFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Keyboard Cleaner", bundle: .module)
+        String(localized: "Keyboard Cleaner", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
         String(
             localized: "Locks the keyboard for a minute so you can wipe it; hold to black out the screen too.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// On by default: it only adds a header button the user can pick.
     static var isEnabledByDefault: Bool {
@@ -93,7 +93,7 @@ final class KeyboardCleanerFeature: Feature {
         // The header button.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: Self.buttonID, title: String(localized: "Clean Keyboard", bundle: .module),
+                id: Self.buttonID, title: String(localized: "Clean Keyboard", bundle: .texts),
                 systemImage: "keyboard", activeSystemImage: "keyboard.fill",
                 isActive: { [lock] _ in lock.isLocked },
                 holdAction: { [weak self] _ in
@@ -172,7 +172,7 @@ final class KeyboardCleanerFeature: Feature {
                 statusToken = context.showStatus(
                     IslandStatusItem(
                         id: Self.statusID, systemImage: "lock.fill", side: .trailing,
-                        accessibilityLabel: String(localized: "Keyboard locked for cleaning", bundle: .module)))
+                        accessibilityLabel: String(localized: "Keyboard locked for cleaning", bundle: .texts)))
             }
             // The black screens, once, when asked.
             if lock.blackout && blackoutToken == nil {
@@ -279,14 +279,14 @@ struct LockHoverView: View {
             // What's going on.
             VStack(alignment: .leading, spacing: 2) {
                 // The title.
-                Text("Keyboard locked", bundle: .module).font(.system(size: 12, weight: .semibold))
+                Text("Keyboard locked", bundle: .texts).font(.system(size: 12, weight: .semibold))
                 // The countdown.
                 LockCountdown(lock: lock)
             }
             // Push the button right.
             Spacer(minLength: 8)
             // Unlock.
-            Button(String(localized: "Unlock", bundle: .module)) { lock.unlock() }
+            Button(String(localized: "Unlock", bundle: .texts)) { lock.unlock() }
                 // Small.
                 .controlSize(.small)
         }

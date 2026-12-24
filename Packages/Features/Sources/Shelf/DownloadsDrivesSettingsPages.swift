@@ -17,17 +17,17 @@ extension DownloadsFeature {
                 context.enabledRow(),
                 // AirDrop to shelf.
                 SettingsRow(
-                    id: "airDropToShelf", title: String(localized: "Put AirDrop files on the shelf", bundle: .module),
+                    id: "airDropToShelf", title: String(localized: "Put AirDrop files on the shelf", bundle: .texts),
                     keywords: ["airdrop", "shelf", "receive"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: context.settings, key: ShelfSettings.airDropToShelf,
-                        title: String(localized: "Put AirDrop files on the shelf", bundle: .module),
+                        title: String(localized: "Put AirDrop files on the shelf", bundle: .texts),
                         detail: String(
                             localized:
                                 "Files you receive with AirDrop also appear on the shelf. The originals stay in Downloads.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }
@@ -48,16 +48,16 @@ extension DrivesFeature {
                 // Install offer.
                 SettingsRow(
                     id: "offerInstall",
-                    title: String(localized: "Offer to install apps from disk images", bundle: .module),
+                    title: String(localized: "Offer to install apps from disk images", bundle: .texts),
                     keywords: ["dmg", "install", "applications", "disk image"]
                 ) {
                     // Toggle.
                     SettingToggleRow(
                         settings: context.settings, key: ShelfSettings.offerInstall,
-                        title: String(localized: "Offer to install apps from disk images", bundle: .module),
+                        title: String(localized: "Offer to install apps from disk images", bundle: .texts),
                         detail: String(
                             localized: "An Install button copies the app to Applications, then ejects the image.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }

@@ -40,12 +40,12 @@ final class PortsFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Open Ports", bundle: .module)
+        String(localized: "Open Ports", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See which programs listen on a network port, and stop them in one click.", bundle: .module)
+        String(localized: "See which programs listen on a network port, and stop them in one click.", bundle: .texts)
     }
     /// How long a program gets to stop by itself.
     static let patience: Duration = .seconds(3)
@@ -85,7 +85,7 @@ final class PortsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "ports", title: String(localized: "Ports", bundle: .module), systemImage: "network", order: 76,
+                id: "ports", title: String(localized: "Ports", bundle: .texts), systemImage: "network", order: 76,
                 preferredHeight: 200
             ) { [weak self, model] in
                 // The list, read again while it's open.
@@ -102,7 +102,7 @@ final class PortsFeature: Feature {
                 // Stops it.
                 IslandCommand(
                     id: "ports.stop.\(listener.id)",
-                    title: String(localized: "Stop \(listener.name) on port \(String(listener.port))", bundle: .module),
+                    title: String(localized: "Stop \(listener.name) on port \(String(listener.port))", bundle: .texts),
                     systemImage: "network.slash", keywords: ["port", "kill", "listener", "server"]
                 ) { self?.stop(listener) }
             }
@@ -198,18 +198,18 @@ final class PortsFeature: Feature {
                 context.enabledRow(),
                 // macOS's own.
                 SettingsRow(
-                    id: "showsSystem", title: String(localized: "Show macOS services", bundle: .module),
-                    section: String(localized: "Options", bundle: .module),
+                    id: "showsSystem", title: String(localized: "Show macOS services", bundle: .texts),
+                    section: String(localized: "Options", bundle: .texts),
                     keywords: ["system", "services", "daemons"]
                 ) {
                     // The toggle.
                     SettingToggleRow(
                         settings: settings, key: PortsSettings.showsSystem,
-                        title: String(localized: "Show macOS services", bundle: .module),
+                        title: String(localized: "Show macOS services", bundle: .texts),
                         detail: String(
                             localized:
                                 "Lists AirPlay, sharing and other parts of macOS too. Programs of other users are never listed.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
             ])
     }
@@ -235,7 +235,7 @@ struct PortsTab: View {
             // Nothing to show.
             if model.listeners.isEmpty, model.wasRead {
                 // Say so.
-                IslandNote(Text("No program of yours is listening on a port.", bundle: .module))
+                IslandNote(Text("No program of yours is listening on a port.", bundle: .texts))
             } else {
                 // Any number of them.
                 ScrollView {
@@ -269,7 +269,7 @@ struct PortsTab: View {
             // Bare.
             .buttonStyle(.plain)
             // What a click does.
-            .help(Text("Open in the browser", bundle: .module))
+            .help(Text("Open in the browser", bundle: .texts))
             // The program.
             Text(listener.name).lineLimit(1)
             // Its number, to tell two apart.
@@ -279,9 +279,9 @@ struct PortsTab: View {
                 // A globe.
                 Image(systemName: "globe").foregroundStyle(theme.secondary)
                     // What it means.
-                    .help(Text("Other devices on your network can reach it", bundle: .module))
+                    .help(Text("Other devices on your network can reach it", bundle: .texts))
                     // For VoiceOver.
-                    .accessibilityLabel(Text("Reachable from your network", bundle: .module))
+                    .accessibilityLabel(Text("Reachable from your network", bundle: .texts))
             }
             // Apart.
             Spacer(minLength: 4)
@@ -302,9 +302,9 @@ struct PortsTab: View {
     /// - Parameter listener: The port.
     private func title(for listener: ListeningPort) -> String {
         // Asked a moment ago.
-        if model.stopping.contains(listener.processID) { return String(localized: "Stopping…", bundle: .module) }
+        if model.stopping.contains(listener.processID) { return String(localized: "Stopping…", bundle: .texts) }
         // It ignored the first request.
         return model.stubborn.contains(listener.processID)
-            ? String(localized: "Force Stop", bundle: .module) : String(localized: "Stop", bundle: .module)
+            ? String(localized: "Force Stop", bundle: .texts) : String(localized: "Stop", bundle: .texts)
     }
 }

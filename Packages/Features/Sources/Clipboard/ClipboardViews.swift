@@ -67,7 +67,7 @@ struct ClipboardTabView: View {
                     // Dim.
                     .foregroundStyle(theme.secondary)
                 // The field.
-                TextField(String(localized: "Search", bundle: .module), text: Bindable(model).query)
+                TextField(String(localized: "Search", bundle: .texts), text: Bindable(model).query)
                     // No box; the capsule is the box.
                     .textFieldStyle(.plain)
                     // Track focus.
@@ -104,7 +104,7 @@ struct ClipboardTabView: View {
         if model.isPaused {
             // Explain.
             NoteRow(
-                systemImage: "pause.circle", text: String(localized: "History is paused.", bundle: .module),
+                systemImage: "pause.circle", text: String(localized: "History is paused.", bundle: .texts),
                 button: nil, action: {})
         }
         // Picks paste, but Accessibility is missing.
@@ -112,8 +112,8 @@ struct ClipboardTabView: View {
             // Explain, with a way to fix it.
             NoteRow(
                 systemImage: "lock",
-                text: String(localized: "Picks are copied. Allow Accessibility to paste them.", bundle: .module),
-                button: String(localized: "Allow…", bundle: .module)
+                text: String(localized: "Picks are copied. Allow Accessibility to paste them.", bundle: .texts),
+                button: String(localized: "Allow…", bundle: .texts)
             ) {
                 // Open System Settings.
                 model.delegate?.openAccessibilitySettings()
@@ -177,7 +177,7 @@ struct KindFilterMenu: View {
         // A menu of kinds.
         Menu {
             // All kinds.
-            Button(String(localized: "All", bundle: .module)) { model.kindFilter = nil }
+            Button(String(localized: "All", bundle: .texts)) { model.kindFilter = nil }
             // Divider.
             Divider()
             // Each kind.
@@ -202,7 +202,7 @@ struct KindFilterMenu: View {
         // Narrow.
         .fixedSize()
         // Spoken name.
-        .accessibilityLabel(Text("Filter", bundle: .module))
+        .accessibilityLabel(Text("Filter", bundle: .texts))
     }
 }
 
@@ -220,8 +220,8 @@ struct ClipHistoryList: View {
             // Centered hint.
             Text(
                 model.query.isEmpty
-                    ? String(localized: "Things you copy show up here.", bundle: .module)
-                    : String(localized: "No matches.", bundle: .module)
+                    ? String(localized: "Things you copy show up here.", bundle: .texts)
+                    : String(localized: "No matches.", bundle: .texts)
             )
             // Caption.
             .font(theme.font(.caption))
@@ -396,17 +396,17 @@ struct ClipMenu: View {
     /// The menu items.
     var body: some View {
         // Paste.
-        Button(String(localized: "Paste", bundle: .module)) { model.delegate?.pick(clip.id, plainText: false) }
+        Button(String(localized: "Paste", bundle: .texts)) { model.delegate?.pick(clip.id, plainText: false) }
         // Plain text, for clips that have text.
         if clip.text != nil {
             // CLIP-04.
-            Button(String(localized: "Paste as Plain Text", bundle: .module)) {
+            Button(String(localized: "Paste as Plain Text", bundle: .texts)) {
                 // Plain.
                 model.delegate?.pick(clip.id, plainText: true)
             }
         }
         // Copy only.
-        Button(String(localized: "Copy", bundle: .module)) { model.delegate?.copy(clip.id) }
+        Button(String(localized: "Copy", bundle: .texts)) { model.delegate?.copy(clip.id) }
         // Smart actions for text.
         if let text = clip.text {
             // Divider.
@@ -419,7 +419,7 @@ struct ClipMenu: View {
             // Rewrite on-device.
             if model.rewriteAvailable {
                 // A submenu of styles.
-                Menu(String(localized: "Rewrite", bundle: .module)) {
+                Menu(String(localized: "Rewrite", bundle: .texts)) {
                     // Each style.
                     ForEach(RewriteStyle.allCases) { style in
                         // Its button.
@@ -431,7 +431,7 @@ struct ClipMenu: View {
         // Divider.
         Divider()
         // Save into a list.
-        Menu(String(localized: "Save to", bundle: .module)) {
+        Menu(String(localized: "Save to", bundle: .texts)) {
             // Each list.
             ForEach(model.lists) { list in
                 // Its button.
@@ -441,13 +441,13 @@ struct ClipMenu: View {
         // Pin.
         Button(
             clip.isPinned
-                ? String(localized: "Unpin", bundle: .module) : String(localized: "Pin", bundle: .module)
+                ? String(localized: "Unpin", bundle: .texts) : String(localized: "Pin", bundle: .texts)
         ) {
             // Toggle.
             model.delegate?.togglePin(clip)
         }
         // Delete.
-        Button(String(localized: "Delete", bundle: .module), role: .destructive) { model.delegate?.delete(clip.id) }
+        Button(String(localized: "Delete", bundle: .texts), role: .destructive) { model.delegate?.delete(clip.id) }
     }
 
     /// The smart actions offered for a text, per the settings.
@@ -542,7 +542,7 @@ struct SavedPaneView: View {
                 // Fixed width.
                 .frame(width: 160)
                 // New list.
-                TextField(String(localized: "New list", bundle: .module), text: $newListName)
+                TextField(String(localized: "New list", bundle: .texts), text: $newListName)
                     // Plain.
                     .textFieldStyle(.roundedBorder)
                     // Narrow.
@@ -571,7 +571,7 @@ struct SavedPaneView: View {
                 // Plain.
                 .buttonStyle(.borderless)
                 // Spoken name.
-                .accessibilityLabel(Text("New snippet", bundle: .module))
+                .accessibilityLabel(Text("New snippet", bundle: .texts))
             }
             // The form.
             if adding {
@@ -581,7 +581,7 @@ struct SavedPaneView: View {
             // The items.
             if model.savedItems.isEmpty {
                 // Hint.
-                Text("Save clips here from their menu, or add a snippet with +.", bundle: .module)
+                Text("Save clips here from their menu, or add a snippet with +.", bundle: .texts)
                     // Caption.
                     .font(theme.font(.caption))
                     // Dim.
@@ -615,17 +615,17 @@ struct SavedPaneView: View {
         // Fields and a button.
         HStack(spacing: 6) {
             // Title.
-            TextField(String(localized: "Title", bundle: .module), text: $newTitle)
+            TextField(String(localized: "Title", bundle: .texts), text: $newTitle)
                 // Narrow.
                 .frame(width: 90)
             // Text.
-            TextField(String(localized: "Text", bundle: .module), text: $newText)
+            TextField(String(localized: "Text", bundle: .texts), text: $newText)
             // Abbreviation.
-            TextField(String(localized: "Abbreviation", bundle: .module), text: $newAbbreviation)
+            TextField(String(localized: "Abbreviation", bundle: .texts), text: $newAbbreviation)
                 // Narrow.
                 .frame(width: 90)
             // Add.
-            Button(String(localized: "Add", bundle: .module)) {
+            Button(String(localized: "Add", bundle: .texts)) {
                 // Needs text.
                 guard !newText.isEmpty else { return }
                 // Add it.
@@ -704,9 +704,9 @@ struct SavedItemRow: View {
         // Delete.
         .contextMenu {
             // Paste.
-            Button(String(localized: "Paste", bundle: .module)) { model.delegate?.pickSaved(item) }
+            Button(String(localized: "Paste", bundle: .texts)) { model.delegate?.pickSaved(item) }
             // Delete.
-            Button(String(localized: "Delete", bundle: .module), role: .destructive) {
+            Button(String(localized: "Delete", bundle: .texts), role: .destructive) {
                 // Remove.
                 model.delegate?.deleteSaved(item.id)
             }
@@ -755,7 +755,7 @@ struct ClipboardStripView: View {
             // Off the corner.
             .padding(6)
             // Spoken name.
-            .accessibilityLabel(Text("Close", bundle: .module))
+            .accessibilityLabel(Text("Close", bundle: .texts))
         }
         // Dark glass.
         .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 18))
@@ -830,15 +830,15 @@ extension ClipKind {
         // Per kind.
         switch self {
         // Text.
-        case .text: return String(localized: "Text", bundle: .module)
+        case .text: return String(localized: "Text", bundle: .texts)
         // Links.
-        case .link: return String(localized: "Links", bundle: .module)
+        case .link: return String(localized: "Links", bundle: .texts)
         // Colors.
-        case .color: return String(localized: "Colors", bundle: .module)
+        case .color: return String(localized: "Colors", bundle: .texts)
         // Images.
-        case .image: return String(localized: "Images", bundle: .module)
+        case .image: return String(localized: "Images", bundle: .texts)
         // Files.
-        case .file: return String(localized: "Files", bundle: .module)
+        case .file: return String(localized: "Files", bundle: .texts)
         }
     }
 
@@ -878,29 +878,29 @@ extension SmartAction {
         switch self {
         // Call.
         case .call(let number):
-            return [SmartMenuItem(title: String(localized: "Call \(number)", bundle: .module), url: url)]
+            return [SmartMenuItem(title: String(localized: "Call \(number)", bundle: .texts), url: url)]
         // Mail.
         case .email(let address):
-            return [SmartMenuItem(title: String(localized: "Write to \(address)", bundle: .module), url: url)]
+            return [SmartMenuItem(title: String(localized: "Write to \(address)", bundle: .texts), url: url)]
         // JSON.
         case .formatJSON:
-            return [SmartMenuItem(title: String(localized: "Copy Formatted JSON", bundle: .module), text: copiedText)]
+            return [SmartMenuItem(title: String(localized: "Copy Formatted JSON", bundle: .texts), text: copiedText)]
         // Math.
         case .calculate(let result):
-            return [SmartMenuItem(title: String(localized: "Copy Result: \(result)", bundle: .module), text: result)]
+            return [SmartMenuItem(title: String(localized: "Copy Result: \(result)", bundle: .texts), text: result)]
         // Colors: each format.
         case .convertColor(let hex, let rgb, let hsl):
             // One entry per format.
             return [hex, rgb, hsl].map { (format: String) in
                 // Copy that format.
-                SmartMenuItem(title: String(localized: "Copy as \(format)", bundle: .module), text: format)
+                SmartMenuItem(title: String(localized: "Copy as \(format)", bundle: .texts), text: format)
             }
         // Clean link.
         case .cleanLink:
-            return [SmartMenuItem(title: String(localized: "Copy Clean Link", bundle: .module), text: copiedText)]
+            return [SmartMenuItem(title: String(localized: "Copy Clean Link", bundle: .texts), text: copiedText)]
         // Open link.
         case .openLink:
-            return [SmartMenuItem(title: String(localized: "Open Link", bundle: .module), url: url)]
+            return [SmartMenuItem(title: String(localized: "Open Link", bundle: .texts), url: url)]
         }
     }
 

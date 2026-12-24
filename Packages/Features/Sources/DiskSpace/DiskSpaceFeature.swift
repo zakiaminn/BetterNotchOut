@@ -27,12 +27,12 @@ final class DiskSpaceFeature: Feature {
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Disk Space", bundle: .module)
+        String(localized: "Disk Space", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "See how full your disks are, and eject external ones.", bundle: .module)
+        String(localized: "See how full your disks are, and eject external ones.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -65,7 +65,7 @@ final class DiskSpaceFeature: Feature {
         // The card.
         context.addHomeCard(
             HomeCard(
-                id: "diskSpace.card", title: String(localized: "Disks", bundle: .module), systemImage: "internaldrive",
+                id: "diskSpace.card", title: String(localized: "Disks", bundle: .texts), systemImage: "internaldrive",
                 order: 104, defaultSpan: .wide
             ) { [weak self, model] span in
                 // The list, read again while it's open.
@@ -93,7 +93,7 @@ final class DiskSpaceFeature: Feature {
                 // Ejects it.
                 IslandCommand(
                     id: "diskSpace.eject.\(volume.path)",
-                    title: String(localized: "Eject \(volume.name)", bundle: .module), systemImage: "eject",
+                    title: String(localized: "Eject \(volume.name)", bundle: .texts), systemImage: "eject",
                     keywords: ["disk", "drive", "unmount"]
                 ) { self?.eject(volume) }
             }
@@ -150,8 +150,8 @@ final class DiskSpaceFeature: Feature {
                 IslandPopup(
                     systemImage: worked ? "eject.fill" : "exclamationmark.triangle",
                     title: worked
-                        ? String(localized: "\(volume.name) can be unplugged", bundle: .module)
-                        : String(localized: "\(volume.name) is in use", bundle: .module), duration: 3))
+                        ? String(localized: "\(volume.name) can be unplugged", bundle: .texts)
+                        : String(localized: "\(volume.name) is in use", bundle: .texts), duration: 3))
         }
     }
 
@@ -198,7 +198,7 @@ struct DiskSpaceCard: View {
                         // Apart.
                         Spacer(minLength: 4)
                         // What's left.
-                        Text("\(ReadingText.data(volume.free)) free", bundle: .module).monospacedDigit()
+                        Text("\(ReadingText.data(volume.free)) free", bundle: .texts).monospacedDigit()
                             // Dim.
                             .foregroundStyle(theme.secondary)
                         // Only what can be unplugged.
@@ -216,7 +216,7 @@ struct DiskSpaceCard: View {
                             // One at a time.
                             .disabled(model.ejecting != nil)
                             // For VoiceOver.
-                            .accessibilityLabel(Text("Eject \(volume.name)", bundle: .module))
+                            .accessibilityLabel(Text("Eject \(volume.name)", bundle: .texts))
                         }
                     }
                     // One line.

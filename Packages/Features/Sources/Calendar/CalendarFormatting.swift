@@ -39,17 +39,17 @@ enum CalendarFormatting {
             // Minutes to go.
             let left = duration(minutes: minutes(from: now, to: event.start))
             // "in 5 min".
-            return String(localized: "in \(left)", bundle: .module)
+            return String(localized: "in \(left)", bundle: .texts)
         }
         // While it runs.
         if now < event.end {
             // Minutes left.
             let left = duration(minutes: minutes(from: now, to: event.end))
             // "12 min left".
-            return String(localized: "\(left) left", bundle: .module)
+            return String(localized: "\(left) left", bundle: .texts)
         }
         // Over.
-        return String(localized: "Ended", bundle: .module)
+        return String(localized: "Ended", bundle: .texts)
     }
 
     /// The island's short countdown: "5m" before the start, "12m" left while it runs, "Now" in the
@@ -64,9 +64,9 @@ enum CalendarFormatting {
             return duration(minutes: minutes(from: now, to: event.start), abbreviated: true)
         }
         // Over.
-        guard now < event.end else { return String(localized: "Ended", bundle: .module) }
+        guard now < event.end else { return String(localized: "Ended", bundle: .texts) }
         // The first minute.
-        if now.timeIntervalSince(event.start) < 60 { return String(localized: "Now", bundle: .module) }
+        if now.timeIntervalSince(event.start) < 60 { return String(localized: "Now", bundle: .texts) }
         // "12m".
         return duration(minutes: minutes(from: now, to: event.end), abbreviated: true)
     }
@@ -75,7 +75,7 @@ enum CalendarFormatting {
     /// - Parameter event: The event.
     static func timeRange(of event: CalendarEvent) -> String {
         // All-day events have no times.
-        guard !event.isAllDay else { return String(localized: "All day", bundle: .module) }
+        guard !event.isAllDay else { return String(localized: "All day", bundle: .texts) }
         // The start to the end, times only.
         return (event.start..<max(event.end, event.start)).formatted(date: .omitted, time: .shortened)
     }
@@ -84,7 +84,7 @@ enum CalendarFormatting {
     /// - Parameter event: The event.
     static func startTime(of event: CalendarEvent) -> String {
         // All-day events have no time.
-        guard !event.isAllDay else { return String(localized: "All day", bundle: .module) }
+        guard !event.isAllDay else { return String(localized: "All day", bundle: .texts) }
         // The time only.
         return event.start.formatted(date: .omitted, time: .shortened)
     }
@@ -96,12 +96,12 @@ enum CalendarFormatting {
     ///   - now: The moment.
     static func dayTitle(_ day: Date, calendar: Calendar, now: Date) -> String {
         // Today.
-        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "Today", bundle: .module) }
+        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "Today", bundle: .texts) }
         // Tomorrow.
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(day, inSameDayAs: tomorrow)
         {
             // Tomorrow.
-            return String(localized: "Tomorrow", bundle: .module)
+            return String(localized: "Tomorrow", bundle: .texts)
         }
         // The weekday, day and month.
         return day.formatted(.dateTime.weekday(.wide).day().month(.wide))
@@ -133,12 +133,12 @@ enum CalendarFormatting {
     ///   - now: The moment.
     static func dayName(_ day: Date, calendar: Calendar, now: Date) -> String {
         // Today.
-        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "Today", bundle: .module) }
+        if calendar.isDate(day, inSameDayAs: now) { return String(localized: "Today", bundle: .texts) }
         // Tomorrow.
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(day, inSameDayAs: tomorrow)
         {
             // Tomorrow.
-            return String(localized: "Tomorrow", bundle: .module)
+            return String(localized: "Tomorrow", bundle: .texts)
         }
         // Whole days between the two.
         let days =

@@ -154,14 +154,14 @@ final class ScreenshotsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Screenshots", bundle: .module)
+        String(localized: "Screenshots", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Capture an area, a window or the screen, then mark it up, frame it and save it.",
-            bundle: .module)
+            bundle: .texts)
     }
 
     /// The area shortcut.
@@ -217,7 +217,7 @@ final class ScreenshotsFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: "screenshots", title: String(localized: "Capture", bundle: .module),
+                id: "screenshots", title: String(localized: "Capture", bundle: .texts),
                 systemImage: "camera.viewfinder", preferredHeight: 150
             ) { [model, weak self] in
                 // The tab's view.
@@ -229,7 +229,7 @@ final class ScreenshotsFeature: Feature {
         // A header button for an area capture.
         context.addHeaderButton(
             IslandHeaderButton(
-                id: "screenshots.area", title: String(localized: "Capture an area", bundle: .module),
+                id: "screenshots.area", title: String(localized: "Capture an area", bundle: .texts),
                 systemImage: "camera.viewfinder"
             ) { [weak self] _ in self?.capture(.area) })
         // The shortcuts.
@@ -298,7 +298,7 @@ final class ScreenshotsFeature: Feature {
                 String(
                     localized:
                         "\(engine.appName) didn't respond. Check it's installed and its URL scheme is turned on.",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }
@@ -312,7 +312,7 @@ final class ScreenshotsFeature: Feature {
             fail(
                 String(
                     localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                    bundle: .module))
+                    bundle: .texts))
             // Done.
             return
         }
@@ -440,7 +440,7 @@ final class ScreenshotsFeature: Feature {
             // A short note.
             context.showPopup(
                 IslandPopup(
-                    systemImage: "camera.viewfinder", title: String(localized: "Screenshot saved", bundle: .module),
+                    systemImage: "camera.viewfinder", title: String(localized: "Screenshot saved", bundle: .texts),
                     duration: 2))
         // Nothing.
         case .none:
@@ -474,7 +474,7 @@ final class ScreenshotsFeature: Feature {
         Self.copyImage(data, url: url)
         // Say so.
         context.showPopup(
-            IslandPopup(systemImage: "doc.on.doc", title: String(localized: "Copied", bundle: .module), duration: 1.5))
+            IslandPopup(systemImage: "doc.on.doc", title: String(localized: "Copied", bundle: .texts), duration: 1.5))
     }
 
     /// Shows a screenshot in Finder.
@@ -532,11 +532,11 @@ final class ScreenshotsFeature: Feature {
         case .notAllowed:
             String(
                 localized: "Allow Screen Recording for BetterNotchOut in System Settings, then try again.",
-                bundle: .module)
+                bundle: .texts)
         // Gone.
-        case .nothingToCapture: String(localized: "There was nothing to capture there.", bundle: .module)
+        case .nothingToCapture: String(localized: "There was nothing to capture there.", bundle: .texts)
         // Anything else.
-        case .failed(let reason): String(localized: "The capture failed: \(reason)", bundle: .module)
+        case .failed(let reason): String(localized: "The capture failed: \(reason)", bundle: .texts)
         }
     }
 

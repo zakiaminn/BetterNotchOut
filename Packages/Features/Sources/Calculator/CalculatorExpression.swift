@@ -33,32 +33,32 @@ enum CalculatorError: Error, Equatable, Sendable {
         // One sentence per case.
         switch self {
         // Nothing typed.
-        case .empty: String(localized: "Type a sum.", bundle: .module)
+        case .empty: String(localized: "Type a sum.", bundle: .texts)
         // A stray character.
         case .unexpectedCharacter(let text):
-            String(localized: "“\(text)” isn't something the calculator understands.", bundle: .module)
+            String(localized: "“\(text)” isn't something the calculator understands.", bundle: .texts)
         // Cut short.
-        case .unexpectedEnd: String(localized: "The sum isn't finished.", bundle: .module)
+        case .unexpectedEnd: String(localized: "The sum isn't finished.", bundle: .texts)
         // Out of place.
-        case .unexpectedToken(let text): String(localized: "“\(text)” is in the wrong place.", bundle: .module)
+        case .unexpectedToken(let text): String(localized: "“\(text)” is in the wrong place.", bundle: .texts)
         // Unknown name.
-        case .unknownName(let name): String(localized: "There's no function called “\(name)”.", bundle: .module)
+        case .unknownName(let name): String(localized: "There's no function called “\(name)”.", bundle: .texts)
         // A function without parentheses.
         case .missingArgument(let name):
-            String(localized: "Put what “\(name)” applies to in parentheses.", bundle: .module)
+            String(localized: "Put what “\(name)” applies to in parentheses.", bundle: .texts)
         // Unclosed parenthesis.
-        case .missingClosingParenthesis: String(localized: "A parenthesis is never closed.", bundle: .module)
+        case .missingClosingParenthesis: String(localized: "A parenthesis is never closed.", bundle: .texts)
         // "of" without a percentage.
         case .ofNeedsPercent:
-            String(localized: "Use “of” after a percentage, as in \("10% of 200").", bundle: .module)
+            String(localized: "Use “of” after a percentage, as in \("10% of 200").", bundle: .texts)
         // Division by zero.
-        case .divisionByZero: String(localized: "You can't divide by zero.", bundle: .module)
+        case .divisionByZero: String(localized: "You can't divide by zero.", bundle: .texts)
         // `ans` with no history.
-        case .noPreviousResult: String(localized: "There's no previous result for “ans” yet.", bundle: .module)
+        case .noPreviousResult: String(localized: "There's no previous result for “ans” yet.", bundle: .texts)
         // Not a real number.
-        case .undefined: String(localized: "The result isn't a real number.", bundle: .module)
+        case .undefined: String(localized: "The result isn't a real number.", bundle: .texts)
         // Overflow.
-        case .tooLarge: String(localized: "The result is too large.", bundle: .module)
+        case .tooLarge: String(localized: "The result is too large.", bundle: .texts)
         }
     }
 }

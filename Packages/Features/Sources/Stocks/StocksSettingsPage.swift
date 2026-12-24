@@ -13,15 +13,15 @@ extension StocksFeature {
         // Shorthand.
         let settings = context.settings
         // The watchlist heading.
-        let watchlist = String(localized: "Watchlist", bundle: .module)
+        let watchlist = String(localized: "Watchlist", bundle: .texts)
         // The data heading.
-        let data = String(localized: "Quotes", bundle: .module)
+        let data = String(localized: "Quotes", bundle: .texts)
         // The alerts heading.
-        let alerts = String(localized: "Price alerts", bundle: .module)
+        let alerts = String(localized: "Price alerts", bundle: .texts)
         // The notch heading.
-        let notch = String(localized: "Beside the notch", bundle: .module)
+        let notch = String(localized: "Beside the notch", bundle: .texts)
         // The logos heading.
-        let logos = String(localized: "Logos", bundle: .module)
+        let logos = String(localized: "Logos", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id),
@@ -33,7 +33,7 @@ extension StocksFeature {
                 context.enabledRow(),
                 // The tickers.
                 SettingsRow(
-                    id: "symbols", title: String(localized: "Tickers", bundle: .module), section: watchlist,
+                    id: "symbols", title: String(localized: "Tickers", bundle: .texts), section: watchlist,
                     keywords: ["ticker", "symbol", "watchlist", "stock", "add"]
                 ) {
                     // Add, reorder and remove.
@@ -41,27 +41,27 @@ extension StocksFeature {
                 },
                 // The provider.
                 SettingsRow(
-                    id: "provider", title: String(localized: "Quotes from", bundle: .module), section: data,
+                    id: "provider", title: String(localized: "Quotes from", bundle: .texts), section: data,
                     keywords: ["provider", "yahoo", "finnhub", "api", "key", "data"]
                 ) {
                     // A menu of two, with what's sent.
                     ChoicePickerRow(
                         settings: settings, key: StocksSettings.provider,
-                        title: String(localized: "Quotes from", bundle: .module),
+                        title: String(localized: "Quotes from", bundle: .texts),
                         detail: String(
                             localized:
                                 "Your tickers are sent to the provider you pick, every two minutes while the Stocks card is on screen or the ticker is showing, and never otherwise.",
-                            bundle: .module),
+                            bundle: .texts),
                         choices: [
                             // Keyless.
-                            SettingChoice(.yahoo, String(localized: "Yahoo Finance (no key)", bundle: .module)),
+                            SettingChoice(.yahoo, String(localized: "Yahoo Finance (no key)", bundle: .texts)),
                             // With a key.
-                            SettingChoice(.finnhub, String(localized: "Finnhub (your own key)", bundle: .module)),
+                            SettingChoice(.finnhub, String(localized: "Finnhub (your own key)", bundle: .texts)),
                         ])
                 },
                 // The Finnhub key.
                 SettingsRow(
-                    id: "finnhubKey", title: String(localized: "Finnhub key", bundle: .module), section: data,
+                    id: "finnhubKey", title: String(localized: "Finnhub key", bundle: .texts), section: data,
                     keywords: ["finnhub", "api", "key", "token"]
                 ) {
                     // Saved to the Keychain.
@@ -69,7 +69,7 @@ extension StocksFeature {
                 },
                 // Alerts.
                 SettingsRow(
-                    id: "alerts", title: String(localized: "Price alerts", bundle: .module), section: alerts,
+                    id: "alerts", title: String(localized: "Price alerts", bundle: .texts), section: alerts,
                     keywords: ["alert", "price", "above", "below", "notify", "popup"]
                 ) {
                     // Add and remove.
@@ -77,21 +77,21 @@ extension StocksFeature {
                 },
                 // The ticker.
                 SettingsRow(
-                    id: "ticker", title: String(localized: "Ticker beside the notch", bundle: .module), section: notch,
+                    id: "ticker", title: String(localized: "Ticker beside the notch", bundle: .texts), section: notch,
                     keywords: ["ticker", "notch", "live", "activity", "market"]
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
                         settings: settings, key: StocksSettings.ticker,
-                        title: String(localized: "Ticker beside the notch", bundle: .module),
+                        title: String(localized: "Ticker beside the notch", bundle: .texts),
                         detail: String(
                             localized:
                                 "Shows each ticker's change in turn while the market is open, and goes quiet when it's closed.",
-                            bundle: .module))
+                            bundle: .texts))
                 },
                 // Logos.
                 SettingsRow(
-                    id: "logos", title: String(localized: "Company logos", bundle: .module), section: logos,
+                    id: "logos", title: String(localized: "Company logos", bundle: .texts), section: logos,
                     keywords: ["logo", "icon", "favicon", "company"]
                 ) {
                     // Toggle plus the domain list.
@@ -99,11 +99,11 @@ extension StocksFeature {
                         // The switch.
                         SettingToggleRow(
                             settings: settings, key: StocksSettings.logos,
-                            title: String(localized: "Company logos", bundle: .module),
+                            title: String(localized: "Company logos", bundle: .texts),
                             detail: String(
                                 localized:
                                     "Each logo is the icon from the company's own website, which sees a request from your Mac.",
-                                bundle: .module))
+                                bundle: .texts))
                         // Where each logo comes from.
                         LogoDomainEditor(settings: settings)
                     }
@@ -128,9 +128,9 @@ struct WatchlistEditor: View {
             // Add a ticker.
             HStack {
                 // What to add.
-                TextField(text: $entry, prompt: Text("AAPL, MSFT, ^GSPC…", bundle: .module)) {
+                TextField(text: $entry, prompt: Text("AAPL, MSFT, ^GSPC…", bundle: .texts)) {
                     // The label.
-                    Text("Add a ticker", bundle: .module)
+                    Text("Add a ticker", bundle: .texts)
                 }
                 // Return adds.
                 .onSubmit { add() }
@@ -140,7 +140,7 @@ struct WatchlistEditor: View {
                     add()
                 } label: {
                     // Label.
-                    Text("Add", bundle: .module)
+                    Text("Add", bundle: .texts)
                 }
                 // Only valid tickers, and only while there's room.
                 .disabled(StockSymbol.normalized(entry) == nil || symbols.count >= StocksSettings.maximumSymbols)
@@ -168,7 +168,7 @@ struct WatchlistEditor: View {
                     // Not for the first.
                     .disabled(index == 0)
                     // Named for VoiceOver and the tooltip.
-                    .help(Text("Move up", bundle: .module))
+                    .help(Text("Move up", bundle: .texts))
                     // Down.
                     Button {
                         // One place later.
@@ -182,7 +182,7 @@ struct WatchlistEditor: View {
                     // Not for the last.
                     .disabled(index == symbols.count - 1)
                     // Named for VoiceOver and the tooltip.
-                    .help(Text("Move down", bundle: .module))
+                    .help(Text("Move down", bundle: .texts))
                     // Remove.
                     Button {
                         // Take it off.
@@ -194,13 +194,13 @@ struct WatchlistEditor: View {
                     // Borderless, like a list control.
                     .buttonStyle(.borderless)
                     // Named for VoiceOver and the tooltip.
-                    .help(Text("Remove \(symbol)", bundle: .module))
+                    .help(Text("Remove \(symbol)", bundle: .texts))
                 }
             }
             // How many fit.
             Text(
                 "Up to \(StocksSettings.maximumSymbols) tickers. The card shows as many as fit its height.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.caption)
@@ -272,9 +272,9 @@ struct FinnhubKeyRow: View {
             // The field and buttons.
             HStack {
                 // Hidden as it's typed.
-                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .module)) {
+                SecureField(text: $entry, prompt: Text("Paste your key", bundle: .texts)) {
                     // The label.
-                    Text("Finnhub key", bundle: .module)
+                    Text("Finnhub key", bundle: .texts)
                 }
                 // Save.
                 Button {
@@ -287,7 +287,7 @@ struct FinnhubKeyRow: View {
                     hasKey = secrets.secret(for: FinnhubProvider.keyAccount) != nil
                 } label: {
                     // Label.
-                    Text("Save", bundle: .module)
+                    Text("Save", bundle: .texts)
                 }
                 // Needs something typed.
                 .disabled(entry.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -299,7 +299,7 @@ struct FinnhubKeyRow: View {
                     hasKey = false
                 } label: {
                     // Label.
-                    Text("Remove", bundle: .module)
+                    Text("Remove", bundle: .texts)
                 }
                 // Only when there's one.
                 .disabled(!hasKey)
@@ -307,8 +307,8 @@ struct FinnhubKeyRow: View {
             // The state and where to get a key.
             Text(
                 hasKey
-                    ? String(localized: "A key is saved in your Keychain.", bundle: .module)
-                    : String(localized: "Get a free key at finnhub.io. It's kept in your Keychain.", bundle: .module)
+                    ? String(localized: "A key is saved in your Keychain.", bundle: .texts)
+                    : String(localized: "Get a free key at finnhub.io. It's kept in your Keychain.", bundle: .texts)
             )
             // Small.
             .font(.caption)
@@ -362,7 +362,7 @@ struct PriceAlertEditor: View {
                     // Borderless, like a list control.
                     .buttonStyle(.borderless)
                     // Named for VoiceOver and the tooltip.
-                    .help(Text("Remove alert", bundle: .module))
+                    .help(Text("Remove alert", bundle: .texts))
                 }
             }
             // The form.
@@ -376,7 +376,7 @@ struct PriceAlertEditor: View {
                     }
                 } label: {
                     // Hidden label for VoiceOver.
-                    Text("Ticker", bundle: .module)
+                    Text("Ticker", bundle: .texts)
                 }
                 // Just the menu.
                 .labelsHidden()
@@ -385,12 +385,12 @@ struct PriceAlertEditor: View {
                 // Above or below.
                 Picker(selection: $direction) {
                     // Above.
-                    Text("above", bundle: .module).tag(PriceAlert.Direction.above)
+                    Text("above", bundle: .texts).tag(PriceAlert.Direction.above)
                     // Below.
-                    Text("below", bundle: .module).tag(PriceAlert.Direction.below)
+                    Text("below", bundle: .texts).tag(PriceAlert.Direction.below)
                 } label: {
                     // Hidden label for VoiceOver.
-                    Text("Direction", bundle: .module)
+                    Text("Direction", bundle: .texts)
                 }
                 // Side by side.
                 .pickerStyle(.segmented)
@@ -399,9 +399,9 @@ struct PriceAlertEditor: View {
                 // Narrow.
                 .frame(width: 130)
                 // The price.
-                TextField(text: $priceText, prompt: Text("Price", bundle: .module)) {
+                TextField(text: $priceText, prompt: Text("Price", bundle: .texts)) {
                     // Hidden label for VoiceOver.
-                    Text("Price", bundle: .module)
+                    Text("Price", bundle: .texts)
                 }
                 // Just the field.
                 .labelsHidden()
@@ -413,7 +413,7 @@ struct PriceAlertEditor: View {
                     add()
                 } label: {
                     // Label.
-                    Text("Add", bundle: .module)
+                    Text("Add", bundle: .texts)
                 }
                 // Needs a ticker and a price.
                 .disabled(!symbols.contains(symbol) || parsedPrice == nil)
@@ -421,7 +421,7 @@ struct PriceAlertEditor: View {
             // When alerts are checked.
             Text(
                 "An alert pops up once each time the price crosses it. Prices are checked while the Stocks card is on screen or the ticker is showing.",
-                bundle: .module
+                bundle: .texts
             )
             // Small.
             .font(.caption)
@@ -456,9 +456,9 @@ struct PriceAlertEditor: View {
         // Which way.
         switch alert.direction {
         // Above.
-        case .above: return String(localized: "\(alert.symbol) above \(price)", bundle: .module)
+        case .above: return String(localized: "\(alert.symbol) above \(price)", bundle: .texts)
         // Below.
-        case .below: return String(localized: "\(alert.symbol) below \(price)", bundle: .module)
+        case .below: return String(localized: "\(alert.symbol) below \(price)", bundle: .texts)
         }
     }
 
@@ -507,7 +507,7 @@ struct LogoDomainEditor: View {
                 // How it works.
                 Text(
                     "Press Return to save. Leave a field empty to use the built-in website, if there is one.",
-                    bundle: .module
+                    bundle: .texts
                 )
                 // Small.
                 .font(.caption)
@@ -541,7 +541,7 @@ struct LogoDomainField: View {
             // The domain; the built-in one shows as the placeholder.
             TextField(text: $text, prompt: Text(StockLogos.knownDomains[symbol] ?? "company.com")) {
                 // The label.
-                Text("Website for \(symbol)", bundle: .module)
+                Text("Website for \(symbol)", bundle: .texts)
             }
             // Just the field.
             .labelsHidden()

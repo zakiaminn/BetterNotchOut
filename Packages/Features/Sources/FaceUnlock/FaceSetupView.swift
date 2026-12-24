@@ -93,24 +93,24 @@ struct FaceSetupView: View {
             case .done:
                 // Said.
                 page(
-                    "checkmark.circle", Text("Face Unlock is ready", bundle: .module),
+                    "checkmark.circle", Text("Face Unlock is ready", bundle: .texts),
                     Text(
                         "Lock your Mac and wake it with a key. Look at the camera and blink. Your password still works, and macOS asks for it after a restart.",
-                        bundle: .module))
+                        bundle: .texts))
                 // Room.
                 Spacer()
                 // Finished.
-                button(Text("Done", bundle: .module)) { close() }
+                button(Text("Done", bundle: .texts)) { close() }
             // It didn't.
             case .failed:
                 // Said.
                 page(
-                    "exclamationmark.triangle", Text("The Keychain didn't store it", bundle: .module),
-                    Text("Nothing was kept. Close this window and start again.", bundle: .module))
+                    "exclamationmark.triangle", Text("The Keychain didn't store it", bundle: .texts),
+                    Text("Nothing was kept. Close this window and start again.", bundle: .texts))
                 // Room.
                 Spacer()
                 // Finished.
-                button(Text("Close", bundle: .module)) { close() }
+                button(Text("Close", bundle: .texts)) { close() }
             }
         }
         // Away from the edges.
@@ -121,10 +121,10 @@ struct FaceSetupView: View {
     @ViewBuilder private var welcome: some View {
         // The warning, in the title.
         page(
-            "exclamationmark.shield", Text("A convenience, not security", bundle: .module),
+            "exclamationmark.shield", Text("A convenience, not security", bundle: .texts),
             Text(
                 "A Mac's camera can't see depth. Face Unlock looks for a blink or a turning head, but a good photo or a video of you might still pass, and so might somebody who looks a lot like you. If your Mac holds things that must stay secret, use Touch ID or your password instead.",
-                bundle: .module))
+                bundle: .texts))
         // What happens with the data.
         VStack(alignment: .leading, spacing: 8) {
             // The password.
@@ -132,7 +132,7 @@ struct FaceSetupView: View {
                 // Where it is.
                 Text(
                     "Your Mac's password is kept in the Keychain, encrypted so that only this Mac can read it, and typed into the lock screen for you.",
-                    bundle: .module)
+                    bundle: .texts)
             } icon: {
                 // A key.
                 Image(systemName: "key")
@@ -140,7 +140,7 @@ struct FaceSetupView: View {
             // The face.
             Label {
                 // Where it is.
-                Text("Your face stays on this Mac, as numbers and not as pictures.", bundle: .module)
+                Text("Your face stays on this Mac, as numbers and not as pictures.", bundle: .texts)
             } icon: {
                 // A face.
                 Image(systemName: "person.crop.circle")
@@ -150,7 +150,7 @@ struct FaceSetupView: View {
                 // When it's on.
                 Text(
                     "The camera is on for a few seconds when the locked Mac wakes up, and after a single key press there.",
-                    bundle: .module)
+                    bundle: .texts)
             } icon: {
                 // A camera.
                 Image(systemName: "camera")
@@ -163,24 +163,24 @@ struct FaceSetupView: View {
         // Read and understood.
         Toggle(isOn: $model.understands) {
             // In the user's words.
-            Text("I understand that Face Unlock can be fooled", bundle: .module)
+            Text("I understand that Face Unlock can be fooled", bundle: .texts)
         }
         // A box.
         .toggleStyle(.checkbox)
         // On.
-        button(Text("Continue", bundle: .module)) { model.accept() }.disabled(!model.understands)
+        button(Text("Continue", bundle: .texts)) { model.accept() }.disabled(!model.understands)
     }
 
     /// The Mac's password.
     @ViewBuilder private var passwordStep: some View {
         // What for.
         page(
-            "key", Text("Your Mac's password", bundle: .module),
+            "key", Text("Your Mac's password", bundle: .texts),
             Text(
                 "It's checked by macOS and then kept in the Keychain, encrypted with a key that never leaves this Mac's Secure Enclave. A backup has it only in that form.",
-                bundle: .module))
+                bundle: .texts))
         // The field. macOS keeps other apps from reading what's typed here.
-        SecureField(text: $password) { Text("Password", bundle: .module) }
+        SecureField(text: $password) { Text("Password", bundle: .texts) }
             // Return checks it.
             .textFieldStyle(.roundedBorder).frame(width: 260).onSubmit(checkPassword)
             // Not after too many tries.
@@ -190,7 +190,7 @@ struct FaceSetupView: View {
         // Room.
         Spacer()
         // Check.
-        button(Text("Check", bundle: .module), action: checkPassword)
+        button(Text("Check", bundle: .texts), action: checkPassword)
             // Something to check.
             .disabled(password.isEmpty || model.isBusy || model.problem == .tooManyTries)
     }
@@ -209,21 +209,21 @@ struct FaceSetupView: View {
     @ViewBuilder private var permissions: some View {
         // What for.
         page(
-            "hand.raised", Text("Two permissions", bundle: .module),
+            "hand.raised", Text("Two permissions", bundle: .texts),
             Text(
                 "The camera is needed to see you, and Accessibility to type your password into the lock screen.",
-                bundle: .module))
+                bundle: .texts))
         // Both.
         if let center = model.permissions {
             // The camera.
-            permission(.camera, Text("Camera", bundle: .module), center)
+            permission(.camera, Text("Camera", bundle: .texts), center)
             // Typing.
-            permission(.accessibility, Text("Accessibility", bundle: .module), center)
+            permission(.accessibility, Text("Accessibility", bundle: .texts), center)
         }
         // Room.
         Spacer()
         // On.
-        button(Text("Continue", bundle: .module)) { model.permissionsGranted() }.disabled(!model.isAllowed)
+        button(Text("Continue", bundle: .texts)) { model.permissionsGranted() }.disabled(!model.isAllowed)
     }
 
     /// One permission with its button.
@@ -243,10 +243,10 @@ struct FaceSetupView: View {
                 // Done.
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     // For VoiceOver.
-                    .accessibilityLabel(Text("Allowed", bundle: .module))
+                    .accessibilityLabel(Text("Allowed", bundle: .texts))
             } else {
                 // Asks.
-                Button(String(localized: "Allow…", bundle: .module)) {
+                Button(String(localized: "Allow…", bundle: .texts)) {
                     // macOS asks, or System Settings opens.
                     Task { await center.request(permission) }
                 }
@@ -284,30 +284,30 @@ struct FaceSetupView: View {
         // Which camera it is, once that's known.
         if let name = model.cameraName {
             // Its own name.
-            Text("Camera: \(name)", bundle: .module).font(.callout).foregroundStyle(.secondary)
+            Text("Camera: \(name)", bundle: .texts).font(.callout).foregroundStyle(.secondary)
         }
         // What went wrong.
         problem
         // Room.
         Spacer()
         // Only when there was a problem.
-        if model.problem != nil { button(Text("Try again", bundle: .module)) { model.startScan() } }
+        if model.problem != nil { button(Text("Try again", bundle: .texts)) { model.startScan() } }
     }
 
     /// Touch ID.
     @ViewBuilder private var confirm: some View {
         // What for.
         page(
-            "touchid", Text("Confirm that it's you", bundle: .module),
+            "touchid", Text("Confirm that it's you", bundle: .texts),
             Text(
                 "Touch ID, or your password on a Mac without it. Face Unlock asks for this again every few days and after each start of the app.",
-                bundle: .module))
+                bundle: .texts))
         // What went wrong.
         problem
         // Room.
         Spacer()
         // Ask.
-        button(Text("Confirm", bundle: .module)) { Task { await model.confirm() } }.disabled(model.isBusy)
+        button(Text("Confirm", bundle: .texts)) { Task { await model.confirm() } }.disabled(model.isBusy)
     }
 
     /// What went wrong, in words.
@@ -358,19 +358,19 @@ enum FaceSetupText {
         // One each.
         switch pose {
         // The front.
-        case .front: String(localized: "Look at the camera", bundle: .module)
+        case .front: String(localized: "Look at the camera", bundle: .texts)
         // A side.
-        case .side: String(localized: "Slowly turn your head to one side", bundle: .module)
+        case .side: String(localized: "Slowly turn your head to one side", bundle: .texts)
         // The other.
-        case .otherSide: String(localized: "Now to the other side", bundle: .module)
+        case .otherSide: String(localized: "Now to the other side", bundle: .texts)
         // Up or down.
-        case .chin: String(localized: "Lift or lower your chin", bundle: .module)
+        case .chin: String(localized: "Lift or lower your chin", bundle: .texts)
         // The other way.
-        case .otherChin: String(localized: "Now the other way", bundle: .module)
+        case .otherChin: String(localized: "Now the other way", bundle: .texts)
         // The last one.
-        case .blink: String(localized: "Look at the camera and blink", bundle: .module)
+        case .blink: String(localized: "Look at the camera and blink", bundle: .texts)
         // Done.
-        case nil: String(localized: "Done", bundle: .module)
+        case nil: String(localized: "Done", bundle: .texts)
         }
     }
 
@@ -380,21 +380,21 @@ enum FaceSetupText {
         // One each.
         switch hint {
         // Nobody.
-        case .noFace: String(localized: "No face to be seen", bundle: .module)
+        case .noFace: String(localized: "No face to be seen", bundle: .texts)
         // Two.
-        case .several: String(localized: "Only one person, please", bundle: .module)
+        case .several: String(localized: "Only one person, please", bundle: .texts)
         // Too small.
-        case .tooFar: String(localized: "Come a little closer", bundle: .module)
+        case .tooFar: String(localized: "Come a little closer", bundle: .texts)
         // Too dark.
-        case .tooDark: String(localized: "It's too dark here", bundle: .module)
+        case .tooDark: String(localized: "It's too dark here", bundle: .texts)
         // Moved.
-        case .blurry: String(localized: "Hold still for a moment", bundle: .module)
+        case .blurry: String(localized: "Hold still for a moment", bundle: .texts)
         // Another one.
-        case .otherFace: String(localized: "That's a different face", bundle: .module)
+        case .otherFace: String(localized: "That's a different face", bundle: .texts)
         // A phone.
-        case .picture: String(localized: "That looks like a picture", bundle: .module)
+        case .picture: String(localized: "That looks like a picture", bundle: .texts)
         // Not far enough.
-        case .pose: String(localized: "A little more", bundle: .module)
+        case .pose: String(localized: "A little more", bundle: .texts)
         }
     }
 
@@ -404,18 +404,18 @@ enum FaceSetupText {
         // One each.
         switch problem {
         // Not the password.
-        case .wrongPassword: String(localized: "That isn't your Mac's password.", bundle: .module)
+        case .wrongPassword: String(localized: "That isn't your Mac's password.", bundle: .texts)
         // Too often.
         case .tooManyTries:
-            String(localized: "That's enough tries for now. Close this window and start again later.", bundle: .module)
+            String(localized: "That's enough tries for now. Close this window and start again later.", bundle: .texts)
         // Nobody knows.
-        case .cannotCheck: String(localized: "macOS couldn't check the password.", bundle: .module)
+        case .cannotCheck: String(localized: "macOS couldn't check the password.", bundle: .texts)
         // No camera.
-        case .noCamera: String(localized: "The camera can't be used right now.", bundle: .module)
+        case .noCamera: String(localized: "The camera can't be used right now.", bundle: .texts)
         // No finger.
-        case .notConfirmed: String(localized: "That wasn't confirmed.", bundle: .module)
+        case .notConfirmed: String(localized: "That wasn't confirmed.", bundle: .texts)
         // Nobody finished it.
-        case .tookTooLong: String(localized: "That took too long, so it starts over here.", bundle: .module)
+        case .tookTooLong: String(localized: "That took too long, so it starts over here.", bundle: .texts)
         }
     }
 }

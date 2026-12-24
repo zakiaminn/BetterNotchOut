@@ -14,12 +14,12 @@ final class IslandMessagesFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Links and Shortcuts", bundle: .module)
+        String(localized: "Links and Shortcuts", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "Lets links and Shortcuts show a message on the island.", bundle: .module)
+        String(localized: "Lets links and Shortcuts show a message on the island.", bundle: .texts)
     }
 
     /// The services the registry gave us.
@@ -71,11 +71,11 @@ final class IslandMessagesFeature: Feature {
     /// - Parameter context: What the page reads and changes.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The heading.
-        let using = String(localized: "How to use it", bundle: .module)
+        let using = String(localized: "How to use it", bundle: .texts)
         // The rows' names.
-        let link = String(localized: "Link", bundle: .module)
+        let link = String(localized: "Link", bundle: .texts)
         // Shortcuts.
-        let shortcuts = String(localized: "Shortcuts", bundle: .module)
+        let shortcuts = String(localized: "Shortcuts", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "link",
@@ -95,7 +95,7 @@ final class IslandMessagesFeature: Feature {
                     // Where to find it.
                     LabeledContent(shortcuts) {
                         // In the Shortcuts app.
-                        Text("Add the action “Show Message on the Island”.", bundle: .module)
+                        Text("Add the action “Show Message on the Island”.", bundle: .texts)
                     }
                 },
             ])
@@ -128,7 +128,7 @@ struct ExampleLinkRow: View {
                     didCopy = true
                 } label: {
                     // Before and after.
-                    didCopy ? Text("Copied", bundle: .module) : Text("Copy example", bundle: .module)
+                    didCopy ? Text("Copied", bundle: .texts) : Text("Copy example", bundle: .texts)
                 }
             }
             // The link itself.
@@ -136,7 +136,7 @@ struct ExampleLinkRow: View {
             // What it can and can't do.
             Text(
                 "Titles can have 120 characters and messages 500, for 1 to 10 seconds. A message only shows words and says where it came from. It can't run anything or open files.",
-                bundle: .module
+                bundle: .texts
             )
             // Small and dim.
             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

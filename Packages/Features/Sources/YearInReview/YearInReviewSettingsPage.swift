@@ -12,7 +12,7 @@ extension YearInReviewFeature {
         // The island, for its look and its tabs.
         let island = context.island
         // The section with the pictures.
-        let pictures = String(localized: "Pictures", bundle: .module)
+        let pictures = String(localized: "Pictures", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "calendar.badge.clock",
@@ -22,19 +22,19 @@ extension YearInReviewFeature {
                 context.enabledRow(),
                 // The January popup.
                 SettingsRow(
-                    id: "announces", title: String(localized: "Say when a year is ready", bundle: .module),
+                    id: "announces", title: String(localized: "Say when a year is ready", bundle: .texts),
                     keywords: ["popup", "january", "notification"]
                 ) {
                     // Once a year.
                     SettingToggleRow(
                         settings: settings, key: YearSettings.announces,
-                        title: String(localized: "Say when a year is ready", bundle: .module),
-                        detail: String(localized: "One popup in January.", bundle: .module))
+                        title: String(localized: "Say when a year is ready", bundle: .texts),
+                        detail: String(localized: "One popup in January.", bundle: .texts))
                 },
                 // Where the numbers come from.
                 SettingsRow(
-                    id: "sources", title: String(localized: "Where the numbers come from", bundle: .module),
-                    section: String(localized: "Numbers", bundle: .module),
+                    id: "sources", title: String(localized: "Where the numbers come from", bundle: .texts),
+                    section: String(localized: "Numbers", bundle: .texts),
                     keywords: ["activity", "screen time", "network", "song", "source"]
                 ) {
                     // Each feature with its state.
@@ -42,8 +42,8 @@ extension YearInReviewFeature {
                 },
                 // Starting over.
                 SettingsRow(
-                    id: "clear", title: String(localized: "Clear history", bundle: .module),
-                    section: String(localized: "Numbers", bundle: .module),
+                    id: "clear", title: String(localized: "Clear history", bundle: .texts),
+                    section: String(localized: "Numbers", bundle: .texts),
                     keywords: ["delete", "clear", "reset", "history"]
                 ) {
                     // Asks first.
@@ -51,29 +51,29 @@ extension YearInReviewFeature {
                         detail: String(
                             localized:
                                 "Deletes the monthly totals and counts from today. Everything stays on this Mac. The features above keep their own history, which you can delete on their pages.",
-                            bundle: .module),
+                            bundle: .texts),
                         isAvailable: { context.isEnabled },
                         clear: { NotificationCenter.default.post(name: cleared, object: nil) })
                 },
                 // Apps in the picture.
                 SettingsRow(
-                    id: "showsApps", title: String(localized: "Show my most used apps", bundle: .module),
+                    id: "showsApps", title: String(localized: "Show my most used apps", bundle: .texts),
                     section: pictures, keywords: ["privacy", "apps", "image"]
                 ) {
                     // Some would rather not.
                     SettingToggleRow(
                         settings: settings, key: YearSettings.showsApps,
-                        title: String(localized: "Show my most used apps", bundle: .module),
-                        detail: String(localized: "In the picture of your month or year.", bundle: .module))
+                        title: String(localized: "Show my most used apps", bundle: .texts),
+                        detail: String(localized: "In the picture of your month or year.", bundle: .texts))
                 },
                 // The numbers as a picture.
                 SettingsRow(
-                    id: "year", title: String(localized: "Share my month or year", bundle: .module),
+                    id: "year", title: String(localized: "Share my month or year", bundle: .texts),
                     section: pictures, keywords: ["picture", "image", "photo", "stats"]
                 ) { YearPictureRow(settings: settings) },
                 // The island as a picture.
                 SettingsRow(
-                    id: "notch", title: String(localized: "Share my notch", bundle: .module), section: pictures,
+                    id: "notch", title: String(localized: "Share my notch", bundle: .texts), section: pictures,
                     keywords: ["picture", "image", "photo", "screenshot", "island", "theme"]
                 ) { NotchPictureRow(island: island) },
             ])
@@ -93,13 +93,13 @@ private struct YearSourcesRow: View {
         // One each.
         switch source {
         // The rings.
-        case .activity: String(localized: "Activity", bundle: .module)
+        case .activity: String(localized: "Activity", bundle: .texts)
         // The apps.
-        case .screenTime: String(localized: "Screen Time", bundle: .module)
+        case .screenTime: String(localized: "Screen Time", bundle: .texts)
         // The network.
-        case .networkHistory: String(localized: "Network History", bundle: .module)
+        case .networkHistory: String(localized: "Network History", bundle: .texts)
         // The songs.
-        case .songID: String(localized: "Song ID", bundle: .module)
+        case .songID: String(localized: "Song ID", bundle: .texts)
         }
     }
 
@@ -118,7 +118,7 @@ private struct YearSourcesRow: View {
                         // Green is good.
                         .foregroundStyle(isOn ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
                         // And for VoiceOver.
-                        .accessibilityLabel(isOn ? Text("On", bundle: .module) : Text("Off", bundle: .module))
+                        .accessibilityLabel(isOn ? Text("On", bundle: .texts) : Text("Off", bundle: .texts))
                     // Its name.
                     Text(verbatim: Self.name(source))
                     // To the other side.
@@ -128,7 +128,7 @@ private struct YearSourcesRow: View {
                         open(FeatureSettingsContext.pageID(for: FeatureID(source.rawValue)))
                     } label: {
                         // Where to turn it on.
-                        Text("Settings", bundle: .module)
+                        Text("Settings", bundle: .texts)
                     }
                     // Which one, for VoiceOver.
                     .accessibilityHint(Text(verbatim: Self.name(source)))
@@ -137,7 +137,7 @@ private struct YearSourcesRow: View {
             // What to expect.
             Text(
                 "Only what these features counted is in the review, so turn them on early in the year. Screen Time's days are kept for five weeks; their monthly totals stay.",
-                bundle: .module
+                bundle: .texts
             )
             // Quiet.
             .font(.callout).foregroundStyle(.secondary)
@@ -175,7 +175,7 @@ private struct YearPictureRow: View {
                     }
                 } label: {
                     // What the row is.
-                    Text("Share my month or year", bundle: .module)
+                    Text("Share my month or year", bundle: .texts)
                 }
                 // The picture itself.
                 SharePictureRow(
@@ -183,9 +183,9 @@ private struct YearPictureRow: View {
                     preview: YearPictures.card(of: summary, settings: settings))
             } else {
                 // What the row is.
-                Text("Share my month or year", bundle: .module)
+                Text("Share my month or year", bundle: .texts)
                 // Nothing yet.
-                Text("There's nothing to show yet.", bundle: .module).font(.callout).foregroundStyle(.secondary)
+                Text("There's nothing to show yet.", bundle: .texts).font(.callout).foregroundStyle(.secondary)
             }
         }
         // Whenever the page opens.
@@ -221,17 +221,17 @@ private struct NotchPictureRow: View {
         // One below the other.
         VStack(alignment: .leading, spacing: 10) {
             // What the row is.
-            Text("Share my notch", bundle: .module)
+            Text("Share my notch", bundle: .texts)
             // What people will see.
             Text(
                 "Your colors, your font and your tabs. The cards are made up, so nothing private is in it.",
-                bundle: .module
+                bundle: .texts
             )
             // Quiet.
             .font(.callout).foregroundStyle(.secondary)
             // The picture itself.
             SharePictureRow(
-                picture: SharePicture(name: String(localized: "My notch", bundle: .module)) {
+                picture: SharePicture(name: String(localized: "My notch", bundle: .texts)) {
                     // Drawn when it's needed.
                     SharePicture.png(of: card, size: NotchCard.size)
                 }, size: NotchCard.size, preview: card)

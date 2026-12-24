@@ -39,13 +39,13 @@ enum TeleprompterPreset: String, CaseIterable, Sendable {
         // Each preset.
         switch self {
         // Comfortable.
-        case .comfortable: String(localized: "Comfortable", bundle: .module)
+        case .comfortable: String(localized: "Comfortable", bundle: .texts)
         // Fast.
-        case .fastTalker: String(localized: "Fast Talker", bundle: .module)
+        case .fastTalker: String(localized: "Fast Talker", bundle: .texts)
         // Large.
-        case .largePrint: String(localized: "Large Print", bundle: .module)
+        case .largePrint: String(localized: "Large Print", bundle: .texts)
         // Compact.
-        case .compact: String(localized: "Compact", bundle: .module)
+        case .compact: String(localized: "Compact", bundle: .texts)
         }
     }
 
@@ -118,14 +118,14 @@ final class TeleprompterFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Teleprompter", bundle: .module)
+        String(localized: "Teleprompter", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
             localized: "Your script under the camera, scrolling with you and hidden from screen shares.",
-            bundle: .module)
+            bundle: .texts)
     }
     /// Shows or hides the strip.
     static let toggleShortcut = FeatureShortcut(id, "toggleTeleprompter")
@@ -198,7 +198,7 @@ final class TeleprompterFeature: Feature {
         // The tab.
         context.addTab(
             IslandTab(
-                id: Self.tabID, title: String(localized: "Prompter", bundle: .module), systemImage: "text.alignleft",
+                id: Self.tabID, title: String(localized: "Prompter", bundle: .texts), systemImage: "text.alignleft",
                 preferredHeight: 260
             ) {
                 [model, engine, settings = context.settings, weak self] in
@@ -572,22 +572,22 @@ final class TeleprompterFeature: Feature {
         // Each case.
         switch error {
         // Not declared (a build problem).
-        case .notDeclared: return String(localized: "This build can't use the microphone.", bundle: .module)
+        case .notDeclared: return String(localized: "This build can't use the microphone.", bundle: .texts)
         // Not allowed.
         case .notAllowed:
             return String(
                 localized:
                     "Allow the microphone and speech recognition for BetterNotchOut in System Settings to follow your voice.",
-                bundle: .module)
+                bundle: .texts)
         // No on-device model.
         case .noOnDeviceRecognition:
             return String(
                 localized:
                     "Your Mac can't recognize this language on-device, so the teleprompter won't follow your voice.",
-                bundle: .module)
+                bundle: .texts)
         // Microphone trouble.
         case .microphone(let reason):
-            return String(localized: "The microphone couldn't start: \(reason)", bundle: .module)
+            return String(localized: "The microphone couldn't start: \(reason)", bundle: .texts)
         }
     }
 
@@ -603,6 +603,6 @@ final class TeleprompterFeature: Feature {
 
                 - The strip is hidden from screen shares and recordings.
                 - Scroll it with your trackpad or mouse at any time.
-                """, bundle: .module)
+                """, bundle: .texts)
     }
 }

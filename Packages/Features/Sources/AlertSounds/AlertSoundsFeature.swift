@@ -15,12 +15,12 @@ final class AlertSoundsFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
-        String(localized: "Alert Sounds", bundle: .module)
+        String(localized: "Alert Sounds", bundle: .texts)
     }
     /// One line for Settings.
     static var summary: String {
         // Localized from this feature's own catalog.
-        String(localized: "A different sound for each kind of news on the island.", bundle: .module)
+        String(localized: "A different sound for each kind of news on the island.", bundle: .texts)
     }
     /// How soon the same kind may sound again.
     static let pause: TimeInterval = 1
@@ -115,9 +115,9 @@ final class AlertSoundsFeature: Feature {
         // Shorthand.
         let settings = context.settings
         // The headings.
-        let sounds = String(localized: "Sounds", bundle: .module)
+        let sounds = String(localized: "Sounds", bundle: .texts)
         // When and how loud.
-        let playing = String(localized: "Playing", bundle: .module)
+        let playing = String(localized: "Playing", bundle: .texts)
         // One player for every preview on the page.
         let preview = SystemAlertSoundPlayer()
         // A row per kind.
@@ -131,9 +131,9 @@ final class AlertSoundsFeature: Feature {
             }
         }
         // The names of the last two.
-        let volume = String(localized: "Volume", bundle: .module)
+        let volume = String(localized: "Volume", bundle: .texts)
         // Quiet.
-        let quiet = String(localized: "Quiet while a Focus is on", bundle: .module)
+        let quiet = String(localized: "Quiet while a Focus is on", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName,
@@ -150,11 +150,11 @@ final class AlertSoundsFeature: Feature {
                     // With what it needs.
                     SettingToggleRow(
                         settings: settings, key: AlertSoundsSettings.quietInFocus, title: quiet,
-                        detail: String(localized: "Needs Full Disk Access to know when one is on.", bundle: .module))
+                        detail: String(localized: "Needs Full Disk Access to know when one is on.", bundle: .texts))
                 },
             ]
                 + context.permissionRows(
-                    [.fullDiskAccess], section: String(localized: "Permission", bundle: .module)))
+                    [.fullDiskAccess], section: String(localized: "Permission", bundle: .texts)))
     }
 }
 
@@ -185,7 +185,7 @@ struct AlertSoundRow: View {
         // The menu.
         Picker(selection: choice) {
             // Silent.
-            Text("None", bundle: .module).tag(AlertSound.none.text)
+            Text("None", bundle: .texts).tag(AlertSound.none.text)
             // macOS's.
             ForEach(AlertSound.systemNames, id: \.self) { name in
                 // By name.
@@ -197,7 +197,7 @@ struct AlertSoundRow: View {
                 Text(verbatim: URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent).tag(chosen.text)
             }
             // Another one.
-            Text("Choose a file…", bundle: .module).tag(Self.pickFile)
+            Text("Choose a file…", bundle: .texts).tag(Self.pickFile)
         } label: {
             // The kind.
             Text(verbatim: title)

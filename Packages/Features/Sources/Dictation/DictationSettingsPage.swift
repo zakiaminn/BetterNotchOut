@@ -12,19 +12,19 @@ extension DictationFeature {
         // Known, even while the feature is off.
         register(in: context.permissions)
         // The sections.
-        let access = String(localized: "Permissions", bundle: .module)
+        let access = String(localized: "Permissions", bundle: .texts)
         // How to start.
-        let starting = String(localized: "Start dictating", bundle: .module)
+        let starting = String(localized: "Start dictating", bundle: .texts)
         // What's typed.
-        let text = String(localized: "Text", bundle: .module)
+        let text = String(localized: "Text", bundle: .texts)
         // Row titles.
-        let function = String(localized: "Hold fn (🌐)", bundle: .module)
+        let function = String(localized: "Hold fn (🌐)", bundle: .texts)
         // The shortcut.
-        let keys = String(localized: "Shortcut", bundle: .module)
+        let keys = String(localized: "Shortcut", bundle: .texts)
         // The language.
-        let language = String(localized: "Language", bundle: .module)
+        let language = String(localized: "Language", bundle: .texts)
         // The space.
-        let space = String(localized: "Add a space at the end", bundle: .module)
+        let space = String(localized: "Add a space at the end", bundle: .texts)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "mic",
@@ -67,11 +67,11 @@ enum FunctionKeyUse {
         let use = UserDefaults(suiteName: "com.apple.HIToolbox")?.object(forKey: "AppleFnUsageType") as? Int
         // Zero is "Do Nothing".
         return use == 0
-            ? String(localized: "Speak while you hold it. Any other key cancels.", bundle: .module)
+            ? String(localized: "Speak while you hold it. Any other key cancels.", bundle: .texts)
             : String(
                 localized:
                     "Speak while you hold it. Any other key cancels. macOS also uses this key: choose Do Nothing for “Press 🌐 key to” in Keyboard settings.",
-                bundle: .module)
+                bundle: .texts)
     }
 }
 
@@ -99,7 +99,7 @@ struct DictationLanguageRow: View {
                 // Only if macOS can.
                 if state == .downloadable {
                     // From Apple.
-                    Button(String(localized: "Download", bundle: .module)) { download() }
+                    Button(String(localized: "Download", bundle: .texts)) { download() }
                         // Once.
                         .disabled(isDownloading)
                 }
@@ -110,7 +110,7 @@ struct DictationLanguageRow: View {
                         set: { settings.set($0, for: DictationSettings.language) })
                 ) {
                     // The Mac's.
-                    Text("Same as macOS", bundle: .module).tag("")
+                    Text("Same as macOS", bundle: .texts).tag("")
                     // Each one.
                     ForEach(locales, id: \.identifier) { locale in
                         // In the user's language.
@@ -145,22 +145,22 @@ struct DictationLanguageRow: View {
     /// Whether the language works, in words.
     private var note: String {
         // Busy.
-        if isDownloading { return String(localized: "Downloading…", bundle: .module) }
+        if isDownloading { return String(localized: "Downloading…", bundle: .texts) }
         // By state.
         return switch state {
         // A moment.
-        case nil: String(localized: "Checking…", bundle: .module)
+        case nil: String(localized: "Checking…", bundle: .texts)
         // Here.
-        case .ready: String(localized: "Ready. Speech is recognized on this Mac.", bundle: .module)
+        case .ready: String(localized: "Ready. Speech is recognized on this Mac.", bundle: .texts)
         // Not here yet.
         case .downloadable:
-            String(localized: "macOS needs to download this language once.", bundle: .module)
+            String(localized: "macOS needs to download this language once.", bundle: .texts)
         // Never.
         case .unsupported:
             String(
                 localized:
                     "This language can't be recognized on this Mac. You may be able to add it in Keyboard settings, under Dictation.",
-                bundle: .module)
+                bundle: .texts)
         }
     }
 

@@ -91,13 +91,13 @@ final class WindowGrabFeature: Feature {
     /// The name in Settings.
     static var displayName: String {
         // Localized.
-        String(localized: "Move Windows Anywhere", bundle: .module)
+        String(localized: "Move Windows Anywhere", bundle: .texts)
     }
     /// The one-line description.
     static var summary: String {
         // Localized.
         String(
-            localized: "Hold ⌃⌥ and drag anywhere in a window to move it, or right-drag to resize it.", bundle: .module)
+            localized: "Hold ⌃⌥ and drag anywhere in a window to move it, or right-drag to resize it.", bundle: .texts)
     }
 
     /// The feature's context.
