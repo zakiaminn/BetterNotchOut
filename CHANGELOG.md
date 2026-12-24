@@ -2,6 +2,27 @@
 
 What changed in each release. `Scripts/release.sh` copies a version's part onto its release page.
 
+## Unreleased
+
+This is in the source, but not in a download yet. Everything new is off until you turn it on, in the welcome window or in Settings → Features.
+
+- **Updates**: BetterNotchOut can look for new versions once a day and install them, if you want that. You can skip a version or get betas. Every update is signed. 0.1.2 can't do this yet, so download this version by hand once more; your settings and permissions stay.
+- **Notifications**: other apps' banners show on the island, with a tab and a badge for what you missed. Banners can also move to any corner, wait while a Focus is on, and have a sound for each kind.
+- **Calls and messages**: answer or decline a call beside the notch, see how long a meeting in Zoom, Teams, Slack or the browser has been going, and reply to a new iMessage. Camera Guard says when an app turns the camera on.
+- **Messages from your scripts**: a link, a shortcut or a program on your Mac can show words on the island. It can't run anything.
+- **For developers**: what Claude Code, Codex, Cursor and others used today and what it would cost, a warning before a limit, a real terminal in the island, a clock for commands that take longer than ten seconds, and the results of Xcode's builds.
+- **Agent Approvals**: Claude Code and Codex ask on the island whether they may run something.
+- **Two features change files of other programs**: Agent Approvals adds a hook to `~/.claude/settings.json` and `~/.codex/hooks.json`, and Long Commands adds four lines to `~/.zshrc`. Turning them off, or uninstalling the app from Settings, takes everything out again.
+- **Ask AI**: chat with Claude in the island, with your own API key.
+- **Lock screen**: a padlock that shuts and opens beside the notch with a sound, cards such as the battery or your next event, and the lyrics of the song that's playing.
+- **Face Unlock**: your Mac's camera can unlock it when it sees you. This is a convenience, not security: a good photo or a video of you might pass, and the app has to keep your Mac's password in the Keychain for it. Only turn it on where that's fine.
+- **Desktop**: nine kinds of widgets behind your windows, and a small pet that walks along the bottom of the screen.
+- **A welcome window** shows how the island works and lets you choose your tools. Settings have a guide from "I want to…" to the right place, search that jumps to a single setting, and Restore Defaults on every page.
+- **Backup & Reset**: save your settings to a file, keep them the same on several Macs through iCloud Drive, clear the caches, start over, or uninstall the app with everything it ever wrote.
+- **Languages**: German and Arabic, translated by a machine and not checked by anybody yet. Corrections are welcome: each language is one text file. Times can be shown with 12 or 24 hours.
+- **Year in Review**: your time, keys, clicks and focus of a month or a year, as a picture to share if you like. The app counts on your Mac and sends nothing.
+- **Send feedback** opens a GitHub issue that's filled in with your versions. You read and change it before you post it. Crash reports stay on your Mac.
+
 ## 0.1.2
 
 Fixes from the first round of trying everything by hand, and one new feature.

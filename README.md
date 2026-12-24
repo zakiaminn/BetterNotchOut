@@ -33,7 +33,7 @@ Download `BetterNotchOut.dmg` from the [latest release](https://github.com/zakia
 
 On macOS 14, you can right-click the app and choose **Open** instead.
 
-There's no automatic updating yet. To update, replace the app with the new version. Every release is signed with the same certificate, so macOS keeps the permissions you gave it. Each release page has a SHA-256 checksum to compare your download with.
+0.1.2 can't update itself. To update, replace the app with the new version. Every release is signed with the same certificate, so macOS keeps the permissions you gave it. Each release page has a SHA-256 checksum to compare your download with.
 
 Releases are built from this repository by `Scripts/release.sh`, so they don't include [the helper](#the-helper).
 
@@ -58,7 +58,7 @@ SwiftTerm also brings a Metal shader, so Xcode asks for its Metal Toolchain if y
 
 Builds are signed **ad hoc** by default, so they run on your own Mac without a certificate or an Apple account. The catch: macOS ties permission grants (Accessibility and others) to the app's signature, and an ad hoc signature changes with every build, so you'd have to grant them again after each rebuild.
 
-Builds from source also have a bundle identifier of their own, `io.github.zakiaminn.betternotchout.dev`, so their permissions and settings stay apart from a release's. Only one of the two runs at a time: quit one before you open the other.
+Builds from source also have a bundle identifier of their own, `io.github.zakiaminn.betternotchout.dev`, so their permissions, settings and files stay apart from a release's. Only one of the two runs at a time: quit one before you open the other.
 
 To keep grants across builds, sign with your free Personal Team instead:
 
@@ -92,7 +92,17 @@ sudo rm -rf /Library/PrivilegedHelperTools/io.github.zakiaminn.betternotchout.he
 
 Tests never touch the hardware: the controller, the power settings and the battery all have in-memory versions.
 
+### Updates
+
+The source has an updater that isn't in a download yet. It's a small program of its own around [Sparkle](https://sparkle-project.org), so the app itself never loads a library from somebody else; [ADR 0012](docs/adr/0012-updates-in-a-program-of-their-own.md) says why. An app you build yourself says "Updates aren't set up", because it isn't signed with the key that updates are checked against. Pull the changes and build again instead.
+
+## Translations
+
+The app is written in English. German and Arabic are in the source, translated by a machine and not checked by anybody yet. Each language is one text file, so correcting one needs nothing but a browser: [App/Languages](App/Languages/README.md) says how, also for a new language.
+
 ## Messages from scripts
+
+*In the source, but not in a download yet.*
 
 Links, Shortcuts and programs can put a message on the island. This is off until you turn it on in Settings → Features (Links and Shortcuts, Local API), and a message can only show words: it can't run anything or open files. [ADR 0006](docs/adr/0006-messages-from-outside.md) has the details and the security rules.
 
@@ -110,13 +120,15 @@ printf '{"token":"%s","command":"show","title":"Build finished"}\n' "$TOKEN" | n
 
 ## Changes to other programs' settings
 
+*In the source, but not in a download yet.*
+
 Two features add something of theirs to files that belong to you. Both are off until you turn them on in Settings → Features:
 
 - **Agent Approvals** adds a hook to `~/.claude/settings.json` and `~/.codex/hooks.json`, so Claude Code and Codex can ask on the island whether they may run something. Without an answer in two minutes, they ask in the terminal as always.
 - **Long Commands** adds four lines to the end of `~/.zshrc`, so the island knows when a command begins and ends.
 
-Everything else in these files stays as it was, a copy is kept from before the first change, and turning the feature off takes the additions out again. So turn both off before you delete the app. If it's gone already, what's left does nothing: it looks for a script that isn't there any more. You can delete the entries that mention BetterNotchOut by hand. [ADR 0007](docs/adr/0007-agent-hooks-and-approvals.md) has the details and the security rules.
+Everything else in these files stays as it was, a copy is kept from before the first change, and turning the feature off takes the additions out again. Uninstalling the app in Settings → Backup & Reset does the same. If the app is gone already, what's left does nothing: it looks for a script that isn't there any more. You can delete the entries that mention BetterNotchOut by hand. [ADR 0007](docs/adr/0007-agent-hooks-and-approvals.md) has the details and the security rules.
 
 ## License
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](LICENSE). The libraries it uses are listed in [CREDITS.md](CREDITS.md).

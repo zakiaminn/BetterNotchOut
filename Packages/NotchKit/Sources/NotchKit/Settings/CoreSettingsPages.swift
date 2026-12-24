@@ -1,3 +1,5 @@
+// AppKit opens the licenses.
+import AppKit
 // Foundation provides Bundle and URL.
 import Foundation
 // KeyboardShortcuts provides the shortcut recorder.
@@ -494,6 +496,29 @@ public enum CoreSettingsPages {
                     LabeledContent(String(localized: "License", bundle: .texts)) {
                         // The license name.
                         Text("Free and open source under GPL-3.0", bundle: .texts)
+                    }
+                },
+                // The libraries' licenses, which ask to come along with the app.
+                SettingsRow(
+                    id: "licenses", title: String(localized: "Licenses of the libraries", bundle: .texts),
+                    keywords: ["credits", "acknowledgements", "legal", "mit", "sparkle"]
+                ) {
+                    // Label plus button.
+                    LabeledContent {
+                        // In the user's text editor.
+                        Button {
+                            // Only the app has the file; tests don't.
+                            if let file = Bundle.main.url(forResource: "Licenses", withExtension: "txt") {
+                                // Opened as any other text.
+                                NSWorkspace.shared.open(file)
+                            }
+                        } label: {
+                            // Label.
+                            Text("Show", bundle: .texts)
+                        }
+                    } label: {
+                        // Label.
+                        Text("Licenses of the libraries", bundle: .texts)
                     }
                 },
                 // Privacy.
