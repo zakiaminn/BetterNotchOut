@@ -33,7 +33,7 @@ public struct SettingsMigration: Sendable {
 @Observable
 public final class SettingsStore {
     /// The defaults key that records the settings schema version.
-    public static let schemaVersionKey = "settings.schemaVersion"
+    public nonisolated static let schemaVersionKey = "settings.schemaVersion"
 
     /// The underlying defaults database; `.standard` in the app, a private suite in tests.
     @ObservationIgnored public let defaults: UserDefaults
