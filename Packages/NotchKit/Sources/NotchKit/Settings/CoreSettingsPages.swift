@@ -27,6 +27,8 @@ public enum CorePageID {
     public static let updates = "updates"
     /// Backup & Reset: the settings file, iCloud Drive, resetting and uninstalling (APP-05, APP-06).
     public static let backup = "backup"
+    /// Feedback: an issue for GitHub and the crash reports on this Mac (APP-09).
+    public static let feedback = "feedback"
     /// About: version, license, privacy.
     public static let about = "about"
 }
@@ -52,6 +54,8 @@ public struct CoreSettingsServices {
     public let updates: UpdateController?
     /// Shows the tour; nil leaves the guide out.
     public let welcome: WelcomeController?
+    /// The crash reports; nil leaves the feedback page out.
+    public let crashLogs: CrashLogs?
 
     /// Bundles the services.
     /// - Parameters:
@@ -64,6 +68,7 @@ public struct CoreSettingsServices {
     ///   - housekeeping: Backups, resetting and uninstalling.
     ///   - updates: Looks for updates.
     ///   - welcome: Shows the tour.
+    ///   - crashLogs: The crash reports.
     public init(
         settings: SettingsStore,
         features: FeatureRegistry,
@@ -73,7 +78,8 @@ public struct CoreSettingsServices {
         displays: DisplayDirectory,
         housekeeping: HousekeepingServices? = nil,
         updates: UpdateController? = nil,
-        welcome: WelcomeController? = nil
+        welcome: WelcomeController? = nil,
+        crashLogs: CrashLogs? = nil
     ) {
         // Store the settings.
         self.settings = settings
@@ -93,6 +99,8 @@ public struct CoreSettingsServices {
         self.updates = updates
         // Store the tour.
         self.welcome = welcome
+        // Store the crash reports.
+        self.crashLogs = crashLogs
     }
 }
 
@@ -130,6 +138,8 @@ public enum CoreSettingsPages {
             // Only where there's something real behind it.
             catalog.register(backup(housekeeping, settings: services.settings))
         }
+        // Feedback, with the crash reports.
+        if let crashLogs = services.crashLogs { catalog.register(feedback(crashLogs, services: services)) }
         // About.
         catalog.register(about())
         // Each feature's own page.

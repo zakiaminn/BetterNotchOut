@@ -46,6 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settingsSync: SettingsSync
     /// Looks for updates, if the user wants that.
     private let updates: UpdateController
+    /// Keeps macOS's reports about crashes of the app, on this Mac.
+    private let crashLogs: CrashLogs
     /// The tour for new users and what's new after an update.
     private let welcome: WelcomeController
     /// The Settings window, created on demand.
@@ -107,6 +109,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settingsSync = SettingsSync(settings: settings, places: places) { await features.reconcile() }
         // A program of its own does the work.
         updates = UpdateController(settings: settings)
+        // In the app's own folder.
+        crashLogs = CrashLogs(settings: settings)
         // Refresh live states whenever Settings opens.
         let settingsWindow = SettingsWindowController(catalog: catalog, settings: settings) {
             // Login items can change in System Settings behind our back.
@@ -205,7 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 settings: settings, features: features, permissions: permissions, loginItem: loginItem,
                 island: services, displays: directory,
                 housekeeping: HousekeepingServices(housekeeper: housekeeper, sync: settingsSync), updates: updates,
-                welcome: welcome))
+                welcome: welcome, crashLogs: crashLogs))
         // The app's own commands for the palette: tabs, settings and a few actions.
         CoreCommands.register(in: commands, services: services, catalog: catalog) { [displays] tabID in
             // Opens the island; never closes it.
@@ -221,6 +225,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsSync.start()
             // The daily look for updates, if it's on.
             updates.start()
+            // macOS hands over a report at the start after a crash.
+            crashLogs.start()
             // The tour on the first start, or what's new after an update.
             welcome.start()
         }

@@ -41,7 +41,10 @@ struct SettingsPagesTests {
         // Together.
         return CoreSettingsServices(
             settings: settings, features: registry, permissions: permissions, loginItem: loginItem, island: island,
-            displays: DisplayDirectory(), updates: updates, welcome: welcome)
+            displays: DisplayDirectory(), updates: updates, welcome: welcome,
+            crashLogs: CrashLogs(
+                folder: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
+                settings: settings))
     }
 
     /// The real pages of every feature and of the app itself.
@@ -50,10 +53,8 @@ struct SettingsPagesTests {
     static func makeCatalog(_ services: CoreSettingsServices = makeServices()) -> SettingsCatalog {
         // An empty catalog.
         let catalog = SettingsCatalog()
-        // The app's pages.
+        // The app's pages and the features'.
         CoreSettingsPages.register(in: catalog, services: services)
-        // The features' pages.
-        FeatureSettingsPages.register(in: catalog, services: services)
         // Ready.
         return catalog
     }

@@ -56,6 +56,8 @@ public enum AppTraces {
         AppFileTrace("desktopPet/pets.json", .choice),
         // The desktop widgets and where they are.
         AppFileTrace("desktopWidgets/widgets.json", .choice),
+        // macOS's reports about crashes of this app.
+        AppFileTrace("feedback", .history),
         // Bytes per day.
         AppFileTrace("networkHistory/traffic.json", .history),
         // Exchange rates.
@@ -88,7 +90,7 @@ public enum AppTraces {
         "chargeLimit", "clipboard", "colorPicker", "cursorEffects", "debug", "desktopPet", "desktopWidgets",
         "deviceBatteries", "dictation", "display", "displays", "downloads", "drives", "edgeSliders", "emoji",
         "extraBrightness",
-        "faceUnlock", "fans", "feature", "focusModes", "focusSounds", "greeting", "header", "home", "homecontrols",
+        "faceUnlock", "fans", "feature", "feedback", "focusModes", "focusSounds", "greeting", "header", "home", "homecontrols",
         "huds", "hyperKey", "island", "keepAwake", "keyboardCleaner", "keystrokes", "knock", "language", "launcher",
         "lidAwake", "localAPI", "lockScreen", "lockWidgets", "look", "meetingCalls", "menuBarIcons", "messageReply",
         "micMute", "notchIcons", "notifications", "nowPlaying", "obsidian", "palette", "ports", "quickactions",

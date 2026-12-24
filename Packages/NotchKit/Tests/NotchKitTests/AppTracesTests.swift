@@ -44,6 +44,7 @@ struct AppTracesTests {
         "SongID/SongIDFeature.swift": .listed(["songID/library.json"]),
         "Teleprompter/TeleprompterFeature.swift": .listed(["teleprompter/script.json"]),
         "Housekeeping/SettingsSync.swift": .listed(["settingsSync/state.json"]),
+        "Feedback/CrashLogs.swift": .listed(["feedback"]),
         // Tools the others use.
         "Support/ConfigFileEditor.swift": .elsewhere("Other programs' settings; the caller's hook undoes it."),
         "Support/FeatureDataFile.swift": .elsewhere("Writes for its callers, which are listed."),

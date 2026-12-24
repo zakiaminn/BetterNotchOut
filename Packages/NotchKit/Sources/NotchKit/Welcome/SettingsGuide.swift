@@ -110,6 +110,8 @@ struct SettingsGuide {
                     Goal(
                         place: "permissions",
                         title: String(localized: "Find out why something doesn't work", bundle: .module)),
+                    Goal(
+                        place: CorePageID.feedback, title: String(localized: "Report a problem", bundle: .module)),
                     Goal(place: "backup", title: String(localized: "Take my settings to another Mac", bundle: .module)),
                     Goal(place: "general#loginItem", title: String(localized: "Start it with my Mac", bundle: .module)),
                     Goal(place: "backup#uninstall", title: String(localized: "Remove it completely", bundle: .module)),
