@@ -202,6 +202,9 @@ targets:
       - name: Trim Sparkle
         script: |
           "$SRCROOT/Scripts/trim-sparkle.sh" "$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/Sparkle.framework"
+        # Xcode copies the framework on its own, and only knows from this that the copy has to come first.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/Sparkle.framework
         # Every time: it finds out by itself whether there's something to do.
         basedOnDependencyAnalysis: false
     settings:
