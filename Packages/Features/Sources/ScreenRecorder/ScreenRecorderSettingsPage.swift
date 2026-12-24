@@ -115,6 +115,11 @@ extension ScreenRecorderFeature {
                         settings: settings, key: CaptureSettings.recordingPattern,
                         title: String(localized: "File name", bundle: .module))
                 },
+            ],
+            // The file name of recordings is on this page too.
+            settingPrefixes: [
+                "screenRecorder.", CaptureSettings.recordingPattern.name,
+                "\(AppTraces.shortcutPrefix)feature.screenRecorder.",
             ])
     }
 }

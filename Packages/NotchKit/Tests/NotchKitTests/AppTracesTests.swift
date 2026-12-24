@@ -184,7 +184,7 @@ struct AppTracesTests {
         // All of the source.
         let everything = Self.sources.filter { $0.key != "Housekeeping/AppTraces.swift" }.values.joined()
         // Each exception.
-        for name in AppTraces.neverCopied.union(AppTraces.perMac) {
+        for name in AppTraces.neverCopied.union(AppTraces.perMac).union(AppTraces.content) {
             // A feature's switch is made from its ID.
             let parts = name.split(separator: ".")
             // Its name, or the feature's.

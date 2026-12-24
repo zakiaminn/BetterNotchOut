@@ -171,6 +171,8 @@ extension ScreenshotsFeature {
                         isAvailable: { ScreenshotsFeature.running != nil },
                         clear: { ScreenshotsFeature.running?.clearRecent() })
                 },
-            ])
+            ],
+            // Where captures go and what they're called is on this page too.
+            settingPrefixes: ["screenshots.", "capture.", "\(AppTraces.shortcutPrefix)feature.screenshots."])
     }
 }

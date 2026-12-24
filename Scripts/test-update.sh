@@ -42,6 +42,8 @@ cleanup() {
     defaults delete "$ID" >/dev/null 2>&1 || true
     # The updater's own.
     defaults delete "$ID.updater" >/dev/null 2>&1 || true
+    # The empty files macOS leaves of both.
+    rm -f "$HOME/Library/Preferences/$ID.plist" "$HOME/Library/Preferences/$ID.updater.plist"
     # The folder.
     rm -rf "$WORK"
 }

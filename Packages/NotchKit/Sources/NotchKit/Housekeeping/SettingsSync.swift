@@ -261,7 +261,7 @@ public final class SettingsSync {
     ///   - name: The library's name for it.
     private func applyShortcut(_ value: StoredValue?, named name: String) {
         // Its name.
-        let name = KeyboardShortcuts.Name(name)
+        let name = KnownShortcuts.name(name)
         // Text is a shortcut, `false` stands for one that was removed.
         switch value {
         // Keys.

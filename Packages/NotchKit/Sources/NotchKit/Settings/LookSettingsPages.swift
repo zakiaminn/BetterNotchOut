@@ -16,7 +16,8 @@ extension CoreSettingsPages {
             systemImage: "paintbrush",
             order: 5,
             rows: shapeRows(services) + surfaceRows(services) + panelRows(services) + textRows(services)
-                + motionRows(services) + modeRows(services))
+                + motionRows(services) + modeRows(services),
+            settingPrefixes: ["look.", "display.*.shape"])
     }
 
     /// Shape and size of the resting island (LOOK-01, LOOK-02).
@@ -877,6 +878,6 @@ extension CoreSettingsPages {
                         settings: settings, key: TabSettings.headerHoverLabels,
                         title: String(localized: "Show names on hover", bundle: .module))
                 },
-            ])
+            ], settingPrefixes: ["tabs.", "header."])
     }
 }

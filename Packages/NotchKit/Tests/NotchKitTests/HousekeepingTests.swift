@@ -124,6 +124,12 @@ final class MadeUpMac {
         try? FileManager.default.removeItem(at: home)
         // Its settings.
         UserDefaults.standard.removePersistentDomain(forName: places.defaultsDomain)
+        // Written out now, so that the empty file macOS leaves can go too.
+        CFPreferencesAppSynchronize(places.defaultsDomain as CFString)
+        // In the real folder, but under a name that only this test had.
+        try? FileManager.default.removeItem(
+            at: URL(fileURLWithPath: NSHomeDirectory())
+                .appendingPathComponent("Library/Preferences/\(places.defaultsDomain).plist"))
     }
 }
 

@@ -68,6 +68,9 @@ public struct SettingsPage: Identifiable {
     public let order: Int
     /// The page's rows, in display order.
     public let rows: [SettingsRow]
+    /// How the names of the settings on this page begin, for "Restore Defaults"; empty where there's nothing to
+    /// restore. A feature's page gets its feature's own by itself.
+    public internal(set) var settingPrefixes: [String]
 
     /// Creates a page.
     /// - Parameters:
@@ -76,7 +79,10 @@ public struct SettingsPage: Identifiable {
     ///   - systemImage: SF Symbol.
     ///   - order: Sidebar position.
     ///   - rows: Rows in display order.
-    public init(id: String, title: String, systemImage: String, order: Int, rows: [SettingsRow]) {
+    ///   - settingPrefixes: How the names of its settings begin, for "Restore Defaults".
+    public init(
+        id: String, title: String, systemImage: String, order: Int, rows: [SettingsRow], settingPrefixes: [String] = []
+    ) {
         // Store the key.
         self.id = id
         // Store the label.
@@ -87,6 +93,8 @@ public struct SettingsPage: Identifiable {
         self.order = order
         // Store the rows.
         self.rows = rows
+        // Store the prefixes.
+        self.settingPrefixes = settingPrefixes
     }
 
     /// The rows grouped by section, in the order sections first appear.

@@ -125,6 +125,17 @@ public enum AppTraces {
     /// Whole areas that stay on their Mac.
     static let perMacAreas: Set<String> = ["display", "displays", "chargeLimit", "fans", "lidAwake"]
 
+    /// Settings that hold what the user made or added, and not how something works. "Restore Defaults" leaves
+    /// them alone; only a reset deletes them.
+    static let content: Set<String> = [
+        "todo.items", "quicknotes.draft", "savedlinks.links", "launcher.items", "quickactions.actions",
+        "homecontrols.controls", "stocks.symbols", "stocks.alerts", "stocks.logoDomains", "worldclock.cities",
+        "calendar.subscriptions", "calendar.caldavAccounts", "sales.stores", "feature.aiUsage.accounts",
+        "timer.pomodoro.stats", "calculator.history", "palette.history", "quicksearch.customEngines",
+        "windowSnapping.zones", "spaces.names", "colorPicker.recent", "emoji.recent", "obsidian.vaultPath",
+        "obsidian.notePath", "focusModes.shortcuts",
+    ]
+
     /// Everything before a setting's first dot.
     /// - Parameter name: The setting's name.
     static func area(of name: String) -> String {
@@ -137,6 +148,15 @@ public enum AppTraces {
     public static func isOurs(_ name: String) -> Bool {
         // Shortcuts have a name of their own kind; everything else has a dot after its area.
         name.hasPrefix(shortcutPrefix) || (name.contains(".") && settingAreas.contains(area(of: name)))
+    }
+
+    /// Whether "Restore Defaults" may put a setting back to its standard.
+    /// - Parameter name: The setting's name.
+    static func isRestorable(_ name: String) -> Bool {
+        // A feature stays on or off.
+        let isSwitch = name.hasPrefix("feature.") && name.hasSuffix(".enabled")
+        // Ours, and neither something the user added nor a note about this very moment.
+        return isOurs(name) && !isSwitch && !content.contains(name) && !neverCopied.contains(name)
     }
 
     /// Whether a setting goes into a backup file.

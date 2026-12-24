@@ -85,7 +85,16 @@ public enum FeatureSettingsPages {
             let context = FeatureSettingsContext(
                 settings: settings, permissions: permissions, island: island, registry: registry, type: type)
             // Its page, if any.
-            return type.settingsPage(context)
+            guard var page = type.settingsPage(context) else { return nil }
+            // Its own settings, unless the page says which ones.
+            if page.settingPrefixes.isEmpty {
+                // Under its ID, or among the switches.
+                let own = ["\(type.id.rawValue).", "feature.\(type.id.rawValue)."]
+                // And its shortcuts, which are named the same way.
+                page.settingPrefixes = own + own.map { AppTraces.shortcutPrefix + $0 }
+            }
+            // Ready.
+            return page
         }
     }
 }

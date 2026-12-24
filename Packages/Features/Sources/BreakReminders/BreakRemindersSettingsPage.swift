@@ -56,7 +56,7 @@ extension BreakRemindersFeature {
                             SettingChoice($0, String(localized: "\($0) min", bundle: .module))
                         })
                 },
-            ])
+            ], settingPrefixes: ["breaks."])
     }
 
     /// A kind's name in Settings.

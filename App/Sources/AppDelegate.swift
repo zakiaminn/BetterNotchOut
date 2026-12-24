@@ -104,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A program of its own does the work.
         updates = UpdateController(settings: settings)
         // Refresh live states whenever Settings opens.
-        let settingsWindow = SettingsWindowController(catalog: catalog) {
+        let settingsWindow = SettingsWindowController(catalog: catalog, settings: settings) {
             // Login items can change in System Settings behind our back.
             loginItem.refresh()
             // So can permissions.

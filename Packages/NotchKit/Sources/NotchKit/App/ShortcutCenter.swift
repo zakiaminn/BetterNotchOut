@@ -5,9 +5,11 @@ import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
     /// ⌃⌥N: open or close the island under the pointer (CORE-04, INP-01). Recordable in Settings.
-    public static let toggleIsland = Self("toggleIsland", initial: .init(.n, modifiers: [.control, .option]))
+    public static let toggleIsland = KnownShortcuts.remember(
+        Self("toggleIsland", initial: .init(.n, modifiers: [.control, .option])))
     /// ⌥Space: hide every island at once, or show them again (BEH-06). Recordable in Settings.
-    public static let hideIsland = Self("hideIsland", initial: .init(.space, modifiers: [.option]))
+    public static let hideIsland = KnownShortcuts.remember(
+        Self("hideIsland", initial: .init(.space, modifiers: [.option])))
 
     /// The recordable shortcut that opens the island on one tab (CORE-07); none by default.
     /// - Parameter tabID: The tab's ID.

@@ -1,5 +1,7 @@
 // Foundation provides UserDefaults.
 import Foundation
+// KeyboardShortcuts stores shortcuts among the settings.
+import KeyboardShortcuts
 // Observation provides the @Observable macro.
 import Observation
 // SwiftUI provides Binding.
@@ -94,6 +96,60 @@ public final class SettingsStore {
         defaults.set(value, forKey: name)
         // Notify views and subscribers.
         didChange(name)
+    }
+
+    /// The stored settings that "Restore Defaults" would put back on a page.
+    /// - Parameter prefixes: How the names of the page's settings begin.
+    public func restorable(_ prefixes: [String]) -> [String] {
+        // Views look again after every change.
+        _ = revision
+        // Everything that's set, by us or by macOS.
+        return defaults.dictionaryRepresentation().keys.filter { name in
+            // On this page, and nothing the user would miss.
+            guard prefixes.contains(where: { Self.matches(name, $0) }), AppTraces.isRestorable(name) else {
+                // Left alone.
+                return false
+            }
+            // Shortcuts are stored from the start, so what counts is whether they changed.
+            guard name.hasPrefix(AppTraces.shortcutPrefix) else { return true }
+            // By its name.
+            return KnownShortcuts.isChanged(String(name.dropFirst(AppTraces.shortcutPrefix.count)))
+        }
+        // In the same order every time.
+        .sorted()
+    }
+
+    /// Whether a setting's name begins as described.
+    /// - Parameters:
+    ///   - name: The name.
+    ///   - prefix: How it begins. One star stands for anything, and then the rest has to be the end:
+    ///     "display.*.enabled".
+    static func matches(_ name: String, _ prefix: String) -> Bool {
+        // Around the star.
+        let parts = prefix.split(separator: "*", maxSplits: 1, omittingEmptySubsequences: false)
+        // Without one it's simple.
+        guard parts.count == 2 else { return name.hasPrefix(prefix) }
+        // Both ends, and something between them.
+        return name.hasPrefix(parts[0]) && name.hasSuffix(parts[1]) && name.count > prefix.count - 1
+    }
+
+    /// Puts a page's settings back to their standard. What the user added themself stays, and so does the
+    /// feature's own switch.
+    /// - Parameter prefixes: How the names of the page's settings begin.
+    public func restoreDefaults(_ prefixes: [String]) {
+        // Each of them.
+        for name in restorable(prefixes) {
+            // A shortcut has to be registered again as well.
+            if name.hasPrefix(AppTraces.shortcutPrefix) {
+                // The library does both.
+                KeyboardShortcuts.reset(KnownShortcuts.name(String(name.dropFirst(AppTraces.shortcutPrefix.count))))
+            } else {
+                // Everybody who follows the setting is told.
+                setStoredValue(nil, forKeyNamed: name)
+            }
+        }
+        // Shortcuts don't tell the store.
+        revision &+= 1
     }
 
     /// Subscript sugar: `settings[CoreSettings.hoverOpenDelay]`.

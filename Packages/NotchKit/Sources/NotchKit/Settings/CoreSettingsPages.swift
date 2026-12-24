@@ -190,7 +190,7 @@ public enum CoreSettingsPages {
                         }
                     }
                 },
-            ])
+            ], settingPrefixes: ["app."])
     }
 
     /// Island: how it opens and closes (CORE-04, CORE-05).
@@ -278,7 +278,8 @@ public enum CoreSettingsPages {
                         title: String(localized: "Close when clicking elsewhere", bundle: .module),
                         detail: String(localized: "Esc always closes the open island.", bundle: .module))
                 },
-            ] + behaviorRows(services))
+            ] + behaviorRows(services),
+            settingPrefixes: ["island.", "beh.", "display.*.enabled", "displays.popupsFollowPointer", "activities."])
     }
 
     /// Shortcuts: the recordable ones (INP-01; more arrive with later features).
@@ -340,7 +341,7 @@ public enum CoreSettingsPages {
                         Text("Turn it on or off in General → Recovery.", bundle: .module)
                     }
                 },
-            ])
+            ], settingPrefixes: ["\(AppTraces.shortcutPrefix)toggleIsland", "\(AppTraces.shortcutPrefix)hideIsland"])
     }
 
     /// Features: one switch per feature found at launch.

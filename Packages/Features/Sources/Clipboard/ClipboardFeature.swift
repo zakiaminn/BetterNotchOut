@@ -42,8 +42,8 @@ final class ClipboardFeature: Feature, ClipboardModelDelegate {
     /// The tab's ID.
     static let tabID = "clipboard"
     /// ⌃⌥C opens the history (INP-01); recordable in Settings.
-    static let historyShortcut = KeyboardShortcuts.Name(
-        "clipboard.history", initial: .init(.c, modifiers: [.control, .option]))
+    static let historyShortcut = KnownShortcuts.remember(
+        KeyboardShortcuts.Name("clipboard.history", initial: .init(.c, modifiers: [.control, .option])))
     /// The keys for "paste the nth clip".
     static let digitKeys: [KeyboardShortcuts.Key] = [.one, .two, .three, .four, .five, .six, .seven, .eight, .nine]
     /// The running feature, for its Settings page's buttons (import, clear).
