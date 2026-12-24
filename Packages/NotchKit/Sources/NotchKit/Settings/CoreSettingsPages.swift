@@ -21,6 +21,8 @@ public enum CorePageID {
     public static let features = "features"
     /// Permissions: the permissions center.
     public static let permissions = "permissions"
+    /// Backup & Reset: the settings file, iCloud Drive, resetting and uninstalling (APP-05, APP-06).
+    public static let backup = "backup"
     /// About: version, license, privacy.
     public static let about = "about"
 }
@@ -40,6 +42,8 @@ public struct CoreSettingsServices {
     public let island: IslandServices
     /// Connected displays.
     public let displays: DisplayDirectory
+    /// Backups, resetting and uninstalling; nil leaves their page out.
+    public let housekeeping: HousekeepingServices?
 
     /// Bundles the services.
     /// - Parameters:
@@ -49,13 +53,15 @@ public struct CoreSettingsServices {
     ///   - loginItem: Open at login.
     ///   - island: The island's tabs, buttons and look.
     ///   - displays: Connected displays.
+    ///   - housekeeping: Backups, resetting and uninstalling.
     public init(
         settings: SettingsStore,
         features: FeatureRegistry,
         permissions: PermissionsCenter,
         loginItem: LoginItemController,
         island: IslandServices,
-        displays: DisplayDirectory
+        displays: DisplayDirectory,
+        housekeeping: HousekeepingServices? = nil
     ) {
         // Store the settings.
         self.settings = settings
@@ -69,6 +75,8 @@ public struct CoreSettingsServices {
         self.island = island
         // Store the displays.
         self.displays = displays
+        // Store the housekeeping.
+        self.housekeeping = housekeeping
     }
 }
 
@@ -94,6 +102,11 @@ public enum CoreSettingsPages {
         catalog.register(features(services))
         // Permissions.
         catalog.register(permissions(services))
+        // Backup, reset and uninstall.
+        if let housekeeping = services.housekeeping {
+            // Only where there's something real behind it.
+            catalog.register(backup(housekeeping, settings: services.settings))
+        }
         // About.
         catalog.register(about())
         // Each feature's own page.

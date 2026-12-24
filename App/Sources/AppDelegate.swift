@@ -40,6 +40,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let catalog = SettingsCatalog()
     /// Starts and stops features to match their switches.
     private let features: FeatureRegistry
+    /// Clears, resets and uninstalls.
+    private let housekeeper: Housekeeper
+    /// Shares settings with the user's other Macs.
+    private let settingsSync: SettingsSync
     /// The Settings window, created on demand.
     private let settingsWindow: SettingsWindowController
     /// The services every island shares.
@@ -88,6 +92,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             screenLock: screenLock, glances: glances)
         // Keep it.
         self.features = features
+        // Where this copy of the app keeps its things.
+        let places = AppPlaces.current
+        // With macOS's own tools.
+        housekeeper = Housekeeper(
+            places: places, settings: settings, features: features, tools: .real(loginItem: loginItem))
+        // Features start and stop when a switch changes on another Mac.
+        settingsSync = SettingsSync(settings: settings, places: places) { await features.reconcile() }
         // Refresh live states whenever Settings opens.
         let settingsWindow = SettingsWindowController(catalog: catalog) {
             // Login items can change in System Settings behind our back.
@@ -180,7 +191,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             in: catalog,
             services: CoreSettingsServices(
                 settings: settings, features: features, permissions: permissions, loginItem: loginItem,
-                island: services, displays: directory))
+                island: services, displays: directory,
+                housekeeping: HousekeepingServices(housekeeper: housekeeper, sync: settingsSync)))
         // The app's own commands for the palette: tabs, settings and a few actions.
         CoreCommands.register(in: commands, services: services, catalog: catalog) { [displays] tabID in
             // Opens the island; never closes it.
@@ -192,6 +204,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await permissions.refresh()
             // Start features whose switches are on.
             await features.start()
+            // Settings from other Macs, if the user shares them.
+            settingsSync.start()
         }
         // Note the launch.
         Log.app.info("launched with \(self.features.featureTypes.count) features")
@@ -201,6 +215,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Stop asynchronously, then tell AppKit to finish quitting.
         Task {
+            // Nothing changes from outside any more.
+            settingsSync.stop()
             // Every feature releases its resources.
             await features.stopAll()
             // Close the islands.
