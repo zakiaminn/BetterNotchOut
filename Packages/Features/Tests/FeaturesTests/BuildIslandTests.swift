@@ -154,7 +154,7 @@ struct LongCommandsTests {
         // On.
         try await stage.feature.start()
         // The option, then something long.
-        let shell = try stage.shell("setopt ksh_arrays\ncat go\nexit\n")
+        let shell = try stage.shell("setopt ksh_arrays\ncat go\n")
         // Shown.
         #expect(await stage.showsClock())
         // Done.
@@ -163,6 +163,8 @@ struct LongCommandsTests {
         #expect(await stage.harness.eventually { stage.harness.said.count == 1 })
         // From its first letter.
         #expect(stage.harness.said.first?.hasPrefix("cat go · ") == true)
+        // The shell ends only now. A busy app could notice that before it reads the last message.
+        try shell.input.fileHandleForWriting.write(contentsOf: Data("exit\n".utf8))
         // All it said, to the end.
         _ = try await Self.read(shell.output)
         // Off.

@@ -60,10 +60,16 @@ public final class FeatureRegistry {
     @ObservationIgnored private let homeCards: HomeCardRegistry
     /// The shared command registry.
     @ObservationIgnored private let commands: CommandRegistry
+    /// The shared lock state.
+    @ObservationIgnored private let screenLock: ScreenLock
+    /// What features let the widgets show.
+    @ObservationIgnored private let glances: GlanceCenter
     /// The reconcile pass in flight, so passes never interleave.
     @ObservationIgnored private var reconcileTask: Task<Void, Never>?
     /// Re-reconciles when permissions change.
     @ObservationIgnored private var permissionSubscription: ChangeSubscription?
+    /// Re-reconciles when one feature is to run alone, or no longer is.
+    @ObservationIgnored private var onlySubscription: ChangeSubscription?
 
     /// Creates a registry.
     /// - Parameters:
@@ -76,6 +82,8 @@ public final class FeatureRegistry {
     ///   - activities: The shared activity center handed to each feature's context.
     ///   - homeCards: The shared Home card registry handed to each feature's context.
     ///   - commands: The shared command registry handed to each feature's context.
+    ///   - screenLock: The shared lock state handed to each feature's context.
+    ///   - glances: What features let the widgets show, handed to each feature's context.
     public init(
         featureTypes: [any Feature.Type],
         settings: SettingsStore,
@@ -85,7 +93,9 @@ public final class FeatureRegistry {
         status: StatusRegistry = StatusRegistry(),
         activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry(),
-        commands: CommandRegistry = CommandRegistry()
+        commands: CommandRegistry = CommandRegistry(),
+        screenLock: ScreenLock = .inert(),
+        glances: GlanceCenter = GlanceCenter()
     ) {
         // Keep a stable order for Settings.
         self.featureTypes = featureTypes.sorted { $0.id < $1.id }
@@ -105,6 +115,10 @@ public final class FeatureRegistry {
         self.homeCards = homeCards
         // Store the commands.
         self.commands = commands
+        // Share the lock state.
+        self.screenLock = screenLock
+        // Share what the widgets show.
+        self.glances = glances
     }
 
     /// The on/off setting for a feature: `feature.<id>.enabled`.
@@ -156,6 +170,14 @@ public final class FeatureRegistry {
                 Task { await self?.reconcile() }
             }
         }
+        // And whenever one feature is to run alone (FACE-03).
+        if onlySubscription == nil {
+            // Subscribe once.
+            onlySubscription = settings.onChange(of: OnlyFeature.key) { [weak self] _ in
+                // Reconcile in a task; the handler itself is synchronous.
+                Task { await self?.reconcile() }
+            }
+        }
         // Bring running features in line with their switches.
         await reconcile()
     }
@@ -166,6 +188,10 @@ public final class FeatureRegistry {
         permissionSubscription?.cancel()
         // Forget the subscription.
         permissionSubscription = nil
+        // Nor for the only feature.
+        onlySubscription?.cancel()
+        // Forget the subscription.
+        onlySubscription = nil
         // Wait for any reconcile in flight.
         await reconcileTask?.value
         // Stop each running feature.
@@ -198,14 +224,16 @@ public final class FeatureRegistry {
 
     /// One reconcile pass over every feature.
     private func reconcilePass() async {
+        // The feature that runs alone, if any.
+        let only = OnlyFeature.id(in: settings)
         // Visit each feature in ID order.
         for type in featureTypes {
             // The feature's ID.
             let id = type.id
             // Permissions it lacks right now.
             let missing = permissions.missing(from: type.requiredPermissions)
-            // It should run when switched on and fully permitted.
-            let shouldRun = isEnabled(type) && missing.isEmpty
+            // It should run when switched on and fully permitted, and when no other runs alone.
+            let shouldRun = isEnabled(type) && missing.isEmpty && (only == nil || only == id)
             // Is it running now?
             let isRunning = active[id] != nil
             // Start, stop, or just update the status.
@@ -232,7 +260,8 @@ public final class FeatureRegistry {
         // A fresh context with an empty ledger.
         let context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions, tabs: tabs, buttons: buttons, status: status,
-            activities: activities, homeCards: homeCards, commands: commands)
+            activities: activities, homeCards: homeCards, commands: commands, screenLock: screenLock,
+            glances: glances)
         // Construct the instance (cheap by contract).
         let feature = type.init(context: context)
         // Show progress in Settings.

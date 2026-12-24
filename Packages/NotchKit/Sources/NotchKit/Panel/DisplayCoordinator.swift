@@ -75,6 +75,14 @@ public final class DisplayCoordinator {
     private var statusWatcher: ObservationWatcher?
     /// Follows the live activities' sizes.
     private var activityWatcher: ObservationWatcher?
+    /// Follows the lock screen and the screen saver (LOCK-01).
+    private var lockSubscription: ChangeSubscription?
+    /// Puts the islands back a moment after unlocking, so their last animation is seen.
+    private let lockAlarm = DeadlineAlarm()
+    /// How long the islands stay above the lock screen after unlocking.
+    static let unlockLinger: Duration = .milliseconds(1700)
+    /// Whether the islands are above the lock screen.
+    private(set) var areRaised = false
     /// Whether the user hid every island (BEH-06).
     public private(set) var isUserHidden = false
     /// The visibility settings last applied, so unrelated changes don't re-check the window server.
@@ -168,6 +176,16 @@ public final class DisplayCoordinator {
             // The island under the pointer.
             self?.islandUnderPointer()?.send(.close)
         }
+        // The lock screen and the screen saver cover the islands, unless a feature wants them there.
+        lockSubscription = services.screenLock.follow { [weak self] _ in
+            // Up or down.
+            self?.updateLock()
+        }
+        // So does a feature that changes its mind.
+        services.screenLock.onIslandRequest = { [weak self] in
+            // Up or down.
+            self?.updateLock()
+        }
         // The visibility monitor reports through one callback.
         visibility.onChange = { [weak self] in
             // Show or hide islands.
@@ -200,6 +218,12 @@ public final class DisplayCoordinator {
         statusWatcher?.cancel()
         // Stop following activities.
         activityWatcher?.cancel()
+        // Stop following the lock screen.
+        lockSubscription?.cancel()
+        // Nor feature requests.
+        services.screenLock.onIslandRequest = nil
+        // Nothing to put back later.
+        lockAlarm.cancel()
         // Features' popups have nowhere to go now.
         services.activities.popupHandler = nil
         // Nor their dismissals.
@@ -335,6 +359,8 @@ public final class DisplayCoordinator {
                 connect(island, geometry: geometry, displayKey: key)
                 // Track it.
                 panels[displayID] = panel
+                // A display that arrives while the Mac is locked shows its island there too.
+                if areRaised { panel.setRaised(true) }
                 // Log the geometry (no user data).
                 Log.displays.info(
                     "island on display \(displayID): notch \(String(describing: geometry.notchRect), privacy: .public), hardware \(geometry.hasHardwareNotch)"
@@ -544,8 +570,12 @@ public final class DisplayCoordinator {
             var reasons = visibility.reasons(
                 for: displayID, screenFrame: island.layout.geometry.screenFrame,
                 closedFrame: island.layout.windowFrame(for: .closed), screens: screens)
+            // Above the lock screen there are no other apps and no menus.
+            if areRaised { reasons.subtract([.fullScreen, .hiddenApp, .menusOverlap]) }
             // Plus the user's own hide.
             if isUserHidden { reasons.insert(.userHidden) }
+            // One feature runs alone, without the island (FACE-03).
+            if OnlyFeature.id(in: settings) != nil { reasons.insert(.onlyFeature) }
             // Apply.
             island.setHideReasons(reasons)
             // Capture privacy and Mission Control behavior.
@@ -553,6 +583,52 @@ public final class DisplayCoordinator {
                 capturePrivacy: settings[BehaviorSettings.capturePrivacy],
                 hideInMissionControl: settings[BehaviorSettings.hideInMissionControl])
         }
+    }
+
+    // MARK: Lock screen
+
+    /// Shows the islands above the lock screen or puts them back, as things stand now.
+    private func updateLock() {
+        // The state.
+        let lock = services.screenLock
+        // Covered, and a feature wants them there.
+        if lock.isCovered && lock.wantsIsland {
+            // No plans to put them back.
+            lockAlarm.cancel()
+            // Up.
+            return setRaised(true)
+        }
+        // They're where they belong.
+        guard areRaised else { return }
+        // Nobody wants them there any more.
+        guard lock.wantsIsland else {
+            // No plans.
+            lockAlarm.cancel()
+            // Down at once.
+            return setRaised(false)
+        }
+        // Unlocked: after the last animation.
+        lockAlarm.arm(at: .now + Self.unlockLinger) { [weak self] in
+            // Down.
+            self?.setRaised(false)
+        }
+    }
+
+    /// Moves every island up or down.
+    /// - Parameter raised: Whether they go above the lock screen.
+    private func setRaised(_ raised: Bool) {
+        // Kept.
+        areRaised = raised
+        // Only what's made for the lock screen is shown there.
+        if services.activities.isLocked != raised { services.activities.isLocked = raised }
+        // Nor the icons beside the notch.
+        if services.status.isLocked != raised { services.status.isLocked = raised }
+        // The new size at once: an animation would show the old one above the lock screen.
+        refreshLayouts(animated: false)
+        // Each window.
+        for panel in panels.values { panel.setRaised(raised) }
+        // Full-screen apps and menus matter again, or don't.
+        refreshVisibility()
     }
 
     // MARK: Settings

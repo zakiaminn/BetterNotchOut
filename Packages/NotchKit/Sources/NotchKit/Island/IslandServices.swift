@@ -44,6 +44,8 @@ public final class IslandServices {
     public let homeCards: HomeCardRegistry
     /// Commands the palette, knocks and the wheel can run.
     public let commands: CommandRegistry
+    /// Whether the screen is locked, and the way onto the lock screen (LOCK-01).
+    public let screenLock: ScreenLock
     /// App-level actions.
     public let actions: IslandActions
 
@@ -57,6 +59,7 @@ public final class IslandServices {
     ///   - activities: The activity center.
     ///   - homeCards: The Home card registry.
     ///   - commands: The command registry.
+    ///   - screenLock: Whether the screen is locked.
     ///   - actions: App-level actions.
     public init(
         settings: SettingsStore,
@@ -67,6 +70,7 @@ public final class IslandServices {
         activities: ActivityCenter = ActivityCenter(),
         homeCards: HomeCardRegistry = HomeCardRegistry(),
         commands: CommandRegistry = CommandRegistry(),
+        screenLock: ScreenLock = .inert(),
         actions: IslandActions
     ) {
         // Store the settings.
@@ -85,6 +89,8 @@ public final class IslandServices {
         self.homeCards = homeCards
         // Store the commands.
         self.commands = commands
+        // Store the lock state.
+        self.screenLock = screenLock
         // Store the actions.
         self.actions = actions
         // The core's own header buttons.

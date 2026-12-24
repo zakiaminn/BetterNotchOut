@@ -2,6 +2,8 @@
 import Foundation
 // NotchKit provides the context and registries.
 import NotchKit
+// SystemBridge provides the lock screen's test doubles.
+import SystemBridge
 
 /// Everything a feature test looks at, behind one fresh context.
 @MainActor
@@ -14,6 +16,14 @@ struct FeatureHarness {
     let cards = HomeCardRegistry()
     /// The commands.
     let commands = CommandRegistry()
+    /// The login session the lock state reads.
+    let session = MemoryLoginSession()
+    /// The windows above the lock screen.
+    let lockSpace = MemoryLockSpace()
+    /// The lock state; tests send it events.
+    let screenLock: ScreenLock
+    /// What features let the widgets show.
+    let glances = GlanceCenter()
     /// The buttons in the island's header.
     let buttons = HeaderButtonRegistry()
     /// The little icons beside the notch.
@@ -34,10 +44,14 @@ struct FeatureHarness {
         settings = SettingsStore(defaults: UserDefaults(suiteName: UUID().uuidString) ?? .standard)
         // Its popups are recorded.
         activities = popups.center()
+        // Nothing real is heard or shown.
+        screenLock = ScreenLock(
+            session: session, space: lockSpace, listensToSystem: false, checkInterval: .milliseconds(5))
         // Everything wired together.
         context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions ?? PermissionsCenter(), tabs: tabs,
-            buttons: buttons, status: status, activities: activities, homeCards: cards, commands: commands)
+            buttons: buttons, status: status, activities: activities, homeCards: cards, commands: commands,
+            screenLock: screenLock, glances: glances)
     }
 
     /// The titles of the popups shown, oldest first.

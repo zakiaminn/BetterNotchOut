@@ -81,6 +81,10 @@ final class SystemMonitorFeature: Feature {
             })
         // Note the start.
         context.logger.info("system monitor started")
+        // The desktop widgets can show it. Whoever shows it asks for readings, so nothing is measured
+        // while nobody looks.
+        context.offerGlance(
+            \.system, GlanceSource(read: { [model] in model.glance() }, refresh: { [model] in await model.update() }))
     }
 
     /// Removes the tab and the card.

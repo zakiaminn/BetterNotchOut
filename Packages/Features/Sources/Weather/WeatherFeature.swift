@@ -91,6 +91,19 @@ final class WeatherFeature: Feature {
         }
         // Note the start.
         context.logger.info("weather started")
+        // The lock screen and the desktop widgets can show the weather. A widget counts as a card: the
+        // report is fetched while somebody looks, and again when it gets old.
+        context.offerGlance(
+            \.weather,
+            GlanceSource(
+                read: { [settings] in
+                    // The place and the unit from the settings.
+                    model.glance(
+                        place: WeatherPlace.decode(settings[WeatherSettings.place]),
+                        unit: settings[WeatherSettings.unit].resolved())
+                },
+                onVisibility: { [weak self] in self?.cardVisibilityChanged($0) },
+                refresh: { [weak self] in self?.refreshIfNeeded() }))
     }
 
     /// Removes the card and cancels any request.

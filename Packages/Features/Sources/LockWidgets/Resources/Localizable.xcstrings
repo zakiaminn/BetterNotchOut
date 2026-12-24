@@ -1,0 +1,195 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A card is on the lock screen while its feature is on and has something to show." : {
+
+    },
+    "Anybody in front of your locked Mac can read them. Off, only times are shown." : {
+
+    },
+    "Arrangement" : {
+
+    },
+    "Artist" : {
+
+    },
+    "Card background" : {
+
+    },
+    "Card size" : {
+
+    },
+    "Cards" : {
+
+    },
+    "Center" : {
+
+    },
+    "Copy Lock Screen Report" : {
+
+    },
+    "Copy report" : {
+
+    },
+    "Cover behind the widgets" : {
+
+    },
+    "Dark" : {
+
+    },
+    "Distance from the clock" : {
+
+    },
+    "Do Not Disturb" : {
+
+    },
+    "Event" : {
+
+    },
+    "Full-screen lyrics" : {
+
+    },
+    "Glass" : {
+
+    },
+    "Headphones" : {
+
+    },
+    "Its colors" : {
+
+    },
+    "Large" : {
+
+    },
+    "Layout" : {
+
+    },
+    "Left" : {
+
+    },
+    "Line %lld of the lyrics" : {
+
+    },
+    "Lock Screen Widgets" : {
+
+    },
+    "Look without locking" : {
+
+    },
+    "Lyrics" : {
+
+    },
+    "Medium" : {
+
+    },
+    "Mouse" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move up" : {
+
+    },
+    "Music, timers, events, weather and lyrics on the lock screen, under the clock." : {
+
+    },
+    "Next sunrise or sunset" : {
+
+    },
+    "None" : {
+
+    },
+    "Off" : {
+
+    },
+    "On" : {
+
+    },
+    "One line" : {
+
+    },
+    "Pause" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Play" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Preview and report" : {
+
+    },
+    "Preview Lock Screen Widgets" : {
+
+    },
+    "Preview. Click anywhere to close." : {
+
+    },
+    "Regular" : {
+
+    },
+    "Reminder" : {
+
+    },
+    "Report copied" : {
+
+    },
+    "Reset" : {
+
+    },
+    "Right" : {
+
+    },
+    "Show translations" : {
+
+    },
+    "Show what events and reminders are about" : {
+
+    },
+    "Side" : {
+
+    },
+    "Single strip" : {
+
+    },
+    "Small" : {
+
+    },
+    "Some clouds" : {
+
+    },
+    "Song Title" : {
+
+    },
+    "Text size" : {
+
+    },
+    "The report says which cards are on and what macOS allows. It has no titles, places or names." : {
+
+    },
+    "The whole cover" : {
+
+    },
+    "Time of the next event" : {
+
+    },
+    "Under the clock" : {
+
+    },
+    "Weather" : {
+
+    },
+    "While a song with timed lyrics plays. The cards move into one strip under them." : {
+
+    },
+    "Your city" : {
+
+    }
+  },
+  "version" : "1.0"
+}

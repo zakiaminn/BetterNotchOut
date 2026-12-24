@@ -1,0 +1,315 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A camera that isn't connected" : {
+
+    },
+    "A convenience, not security" : {
+
+    },
+    "A convenience, not security. Your Mac's camera can't see depth, so a good photo or video of you might pass, and a close relative might too. macOS still asks for your password after a restart." : {
+
+    },
+    "A little more" : {
+
+    },
+    "A Mac's camera can't see depth. Face Unlock looks for a blink or a turning head, but a good photo or a video of you might still pass, and so might somebody who looks a lot like you. If your Mac holds things that must stay secret, use Touch ID or your password instead." : {
+
+    },
+    "Accessibility" : {
+
+    },
+    "Allow…" : {
+
+    },
+    "Allowed" : {
+
+    },
+    "And after each start of BetterNotchOut. Without it, Face Unlock doesn't unlock anything." : {
+
+    },
+    "Ask for Touch ID" : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Camera" : {
+
+    },
+    "Camera: %@" : {
+
+    },
+    "Check" : {
+
+    },
+    "Click again to remove" : {
+
+    },
+    "Close" : {
+
+    },
+    "Come a little closer" : {
+
+    },
+    "Confirm" : {
+
+    },
+    "Confirm Face Unlock" : {
+
+    },
+    "Confirm that it's you" : {
+
+    },
+    "Confirm that it's you, and Face Unlock works at the next lock." : {
+
+    },
+    "Confirm…" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Done" : {
+
+    },
+    "Every %lld days" : {
+
+    },
+    "Every day" : {
+
+    },
+    "Face Unlock" : {
+
+    },
+    "Face Unlock couldn't tell whether the stored one still works, so it isn't typed any more. Your face is scanned again as well." : {
+
+    },
+    "Face Unlock has to be set up again" : {
+
+    },
+    "Face Unlock has to scan your face again" : {
+
+    },
+    "Face Unlock is ready" : {
+
+    },
+    "Face Unlock is waiting for Touch ID" : {
+
+    },
+    "Face Unlock needs a Mac with a Secure Enclave and a macOS that can tell faces apart." : {
+
+    },
+    "Face Unlock needs the camera and Accessibility." : {
+
+    },
+    "Face Unlock needs your password again" : {
+
+    },
+    "Face Unlock only" : {
+
+    },
+    "For scanning your face. The lock screen uses the same one, or the Mac's own. To use another USB camera there, scan your face again with it." : {
+
+    },
+    "Hello" : {
+
+    },
+    "Hides the island and stops every other feature until you turn this off. Their settings stay." : {
+
+    },
+    "Hold still for a moment" : {
+
+    },
+    "I understand that Face Unlock can be fooled" : {
+
+    },
+    "It has to be set up again" : {
+
+    },
+    "It's checked by macOS and then kept in the Keychain, encrypted with a key that never leaves this Mac's Secure Enclave. A backup has it only in that form." : {
+
+    },
+    "It's too dark here" : {
+
+    },
+    "keep using Face Unlock on this Mac" : {
+
+    },
+    "Lift or lower your chin" : {
+
+    },
+    "Light up my face in the dark" : {
+
+    },
+    "Lock your Mac and wake it with a key. Look at the camera and blink. Your password still works, and macOS asks for it after a restart." : {
+
+    },
+    "Look after a single key press" : {
+
+    },
+    "Look at the camera" : {
+
+    },
+    "Look at the camera and blink" : {
+
+    },
+    "Look when the display wakes up" : {
+
+    },
+    "Looking…" : {
+
+    },
+    "macOS couldn't check the password." : {
+
+    },
+    "New Password…" : {
+
+    },
+    "No face to be seen" : {
+
+    },
+    "Not possible on this Mac" : {
+
+    },
+    "Not set up" : {
+
+    },
+    "Not sure" : {
+
+    },
+    "Nothing was kept. Close this window and start again." : {
+
+    },
+    "Now the other way" : {
+
+    },
+    "Now to the other side" : {
+
+    },
+    "Only one person, please" : {
+
+    },
+    "Password" : {
+
+    },
+    "Press Space or Shift once on the lock screen. If you go on typing, Face Unlock stays out of the way." : {
+
+    },
+    "Ready" : {
+
+    },
+    "Recognizing you" : {
+
+    },
+    "Remove…" : {
+
+    },
+    "Saving power" : {
+
+    },
+    "Scan Again…" : {
+
+    },
+    "set up Face Unlock on this Mac" : {
+
+    },
+    "Set Up…" : {
+
+    },
+    "Slowly turn your head to one side" : {
+
+    },
+    "Strictness" : {
+
+    },
+    "That isn't your Mac's password." : {
+
+    },
+    "That looks like a picture" : {
+
+    },
+    "That took too long, so it starts over here." : {
+
+    },
+    "That wasn't confirmed." : {
+
+    },
+    "That's a different face" : {
+
+    },
+    "That's enough tries for now. Close this window and start again later." : {
+
+    },
+    "The camera can't be used right now." : {
+
+    },
+    "The camera is needed to see you, and Accessibility to type your password into the lock screen." : {
+
+    },
+    "The camera is on for a few seconds when the locked Mac wakes up, and after a single key press there." : {
+
+    },
+    "The edges of the screen turn bright while the camera looks." : {
+
+    },
+    "The Keychain didn't store it" : {
+
+    },
+    "This version of macOS describes faces in another way." : {
+
+    },
+    "Touch ID, or your password on a Mac without it. Face Unlock asks for this again every few days and after each start of the app." : {
+
+    },
+    "Try again" : {
+
+    },
+    "Turn on Face Unlock and allow both permissions to use it." : {
+
+    },
+    "Two permissions" : {
+
+    },
+    "Unlocks your Mac when the camera recognizes you. A convenience, not security: a good photo or video might pass." : {
+
+    },
+    "Waiting for a permission" : {
+
+    },
+    "Waiting for Touch ID" : {
+
+    },
+    "What's stored in the Keychain can't be read, or something changed it." : {
+
+    },
+    "You'll need your Mac's password, a camera and a minute." : {
+
+    },
+    "Your face" : {
+
+    },
+    "Your face has to be scanned again" : {
+
+    },
+    "Your face stays on this Mac, as numbers and not as pictures." : {
+
+    },
+    "Your Mac's password" : {
+
+    },
+    "Your Mac's password is kept in the Keychain, encrypted so that only this Mac can read it, and typed into the lock screen for you." : {
+
+    },
+    "Your password and your face are in the Keychain, and only this Mac can read them." : {
+
+    },
+    "Your password and your face are still stored in the Keychain." : {
+
+    },
+    "Your password has to be checked again" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -23,6 +23,8 @@ public enum IslandHideReason: String, Sendable, CaseIterable {
     case mirroring
     /// A screen capture is running and capture privacy says hide everywhere (BEH-05).
     case capture
+    /// One feature runs alone, without the island (FACE-03).
+    case onlyFeature
 }
 
 /// A two-finger swipe over the island (BEH-07).
@@ -68,6 +70,9 @@ public final class IslandController {
     public private(set) var isPinned = false
     /// Why the island is hidden right now; empty when it may show.
     public private(set) var hideReasons: Set<IslandHideReason> = []
+    /// Whether the island is on the lock screen, where anybody may be in front of it (LOCK-01). It then
+    /// stays closed and takes no input, and only popups made for a locked screen appear.
+    public private(set) var isLocked = false
     /// A size being dragged out with the panel corner, before it's saved (CORE-07).
     public private(set) var resizeOverride: CGSize?
     /// The island's outline, content fades and visibility, moved frame by frame toward the
@@ -216,6 +221,8 @@ public final class IslandController {
     /// Feeds an event to the island.
     /// - Parameter event: What happened.
     public func send(_ event: IslandEvent) {
+        // On the lock screen nothing opens it: tabs can hold anything, a terminal included.
+        guard !isLocked || [.show, .hide, .close].contains(event) else { return }
         // Some events need bookkeeping before the transition table runs.
         switch event {
         case .pointerEntered:
@@ -287,6 +294,8 @@ public final class IslandController {
     /// - Parameter clickCount: 1 for a single click, 2 for a double-click.
     /// - Returns: True when the click was used (so it shouldn't reach SwiftUI).
     public func handleClick(count clickCount: Int) -> Bool {
+        // The lock screen's visitors can't click anything.
+        guard !isLocked else { return true }
         // Inside the open panel, clicks belong to its buttons.
         guard state != .open else { return false }
         // So they do on a popup card.
@@ -326,6 +335,8 @@ public final class IslandController {
     /// - Returns: True when the swipe did something.
     @discardableResult
     public func handleSwipe(_ swipe: IslandSwipe, inHeader: Bool) -> Bool {
+        // Nor swipe.
+        guard !isLocked else { return false }
         // The switch in Settings.
         guard settings[BehaviorSettings.swipeGestures] else { return false }
         // Pushing a popup card up puts it away.
@@ -400,6 +411,8 @@ public final class IslandController {
     /// Opens the island on a tab, or closes it if it's already open there (per-tab shortcuts).
     /// - Parameter id: The tab's ID.
     public func openTab(_ id: String) {
+        // Not on the lock screen, and not later because of it.
+        guard !isLocked else { return }
         // Already showing it: the shortcut toggles it closed.
         if state == .open && selectedTabID == id {
             // Close.
@@ -424,6 +437,8 @@ public final class IslandController {
     /// file dragged onto the island).
     /// - Parameter id: The tab's ID.
     public func showTab(_ id: String) {
+        // Not on the lock screen.
+        guard !isLocked else { return }
         // Already open: switch tabs if needed, never close.
         if state == .open {
             // Switch only when it's another tab.
@@ -561,6 +576,48 @@ public final class IslandController {
         }
     }
 
+    /// Puts the island into or out of its lock screen state.
+    ///
+    /// Going in, whatever is open or up is put away at once, without an animation: the caller shows the
+    /// island above the lock screen right after this, and none of it may be seen there. Popup cards
+    /// wait and come back when the Mac is unlocked.
+    /// - Parameter locked: Whether the island is on the lock screen.
+    public func setLocked(_ locked: Bool) {
+        // Only on change.
+        guard locked != isLocked else { return }
+        // Kept.
+        isLocked = locked
+        // Back to normal.
+        guard locked else {
+            // The cards that waited, one after another.
+            if state != .hidden, popup == nil, !waitingCards.isEmpty { present(waitingCards.removeFirst()) }
+            // Done.
+            return
+        }
+        // Nobody types here.
+        isTypingInCard = false
+        // The pointer doesn't matter any more.
+        isPointerInside = false
+        // The card that's up and the one it covers wait.
+        let cards = [coveredCard, popup].compactMap { $0 }.filter { $0.card != nil }
+        // In front of the ones that waited already.
+        waitingCards = Array((cards + waitingCards).suffix(Self.waitingCardLimit))
+        // It's among them.
+        coveredCard = nil
+        // No popup runs out later.
+        popupWork?.cancel()
+        // Forget it.
+        popupWork = nil
+        // Open or half open: closed, with everything that goes with it.
+        if state == .open || state == .peek { transition(to: .closed, because: .close) }
+        // Nothing is up.
+        if popup != nil { commit(state: state, popup: nil, layout: layout, motion: .popup) }
+        // At once, not in a moment.
+        pose.finish()
+        // The last frame of a popup is gone too.
+        shownPopup = nil
+    }
+
     /// Stops monitors and timers; call before dropping the controller.
     public func tearDown() {
         // Remove the input monitors.
@@ -591,6 +648,13 @@ public final class IslandController {
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing.
         guard state != .hidden else { return }
+        // On the lock screen only what's made for it.
+        if isLocked, popup.card != nil || !popup.showsWhenLocked {
+            // Cards wait for the user to come back; a line of text is old news by then.
+            if popup.card != nil { waitingCards = Array((waitingCards + [popup]).suffix(Self.waitingCardLimit)) }
+            // Not shown.
+            return
+        }
         // A card is up, and this isn't a newer version of it.
         if let current = self.popup, current.card != nil, popup.group == nil || popup.group != current.group {
             // Another card.
@@ -676,7 +740,7 @@ public final class IslandController {
         // Nobody types in it any more.
         isTypingInCard = false
         // The card it covered, or the next one in line.
-        if let next = coveredCard ?? waitingCards.first {
+        if !isLocked, let next = coveredCard ?? waitingCards.first {
             // Taken from under the popup.
             if coveredCard != nil { coveredCard = nil } else { waitingCards.removeFirst() }
             // Straight on to it.

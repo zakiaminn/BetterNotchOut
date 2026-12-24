@@ -99,6 +99,55 @@ public actor WindowListBridge {
         return owners
     }
 
+    /// The topmost ordinary window whose title bar is on a display.
+    /// - Parameters:
+    ///   - bounds: The display's frame, measured from the top left corner of the main display.
+    ///   - ignoringPID: A process whose windows don't count; pass the app's own.
+    /// - Returns: The window's number and frame, measured the same way.
+    public func topWindow(in bounds: CGRect, ignoringPID: pid_t) -> (id: CGWindowID, frame: CGRect)? {
+        // From front to back.
+        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        // The first one that fits.
+        for window in list as? [[String: Any]] ?? [] {
+            // Ordinary windows of other apps, on this display.
+            guard let found = Self.ordinary(window), found.pid != ignoringPID,
+                bounds.contains(CGPoint(x: found.frame.midX, y: found.frame.minY))
+            else { continue }
+            // Here it is.
+            return (found.id, found.frame)
+        }
+        // None.
+        return nil
+    }
+
+    /// Where a window is now.
+    /// - Parameter id: The window's number.
+    /// - Returns: Its frame, or nil if it's gone or can't be seen.
+    public func frame(of id: CGWindowID) -> CGRect? {
+        // Only this one, so it's cheap.
+        let list = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
+        // It's still there, and on the screen.
+        guard let window = list?.first, window[kCGWindowIsOnscreen as String] as? Bool == true else { return nil }
+        // Its frame.
+        return Self.ordinary(window)?.frame
+    }
+
+    /// Reads an entry of the window list, if it's an ordinary window of some size.
+    /// - Parameter window: The entry.
+    static func ordinary(_ window: [String: Any]) -> (id: CGWindowID, pid: pid_t, frame: CGRect)? {
+        // The normal level, visible, with a number and an owner.
+        guard window[kCGWindowLayer as String] as? Int == 0,
+            (window[kCGWindowAlpha as String] as? Double ?? 1) > 0.5,
+            let id = window[kCGWindowNumber as String] as? CGWindowID,
+            let pid = window[kCGWindowOwnerPID as String] as? pid_t,
+            let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+            let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary), frame.width >= 200,
+            frame.height >= 100
+        else { return nil }
+        // All of it.
+        return (id, pid, frame)
+    }
+
     /// Whether a process shows a window on any screen, whatever its level.
     /// - Parameter processID: The process.
     public func isShowingWindow(processID: pid_t) -> Bool {

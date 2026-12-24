@@ -92,6 +92,8 @@ public struct LiveActivity: Identifiable {
     /// The closed views have buttons of their own (answer, decline): while this activity is on top,
     /// clicks on the closed island go to them and resting the pointer there doesn't open the panel.
     public let takesClicks: Bool
+    /// Whether it may be shown on the lock screen, where anybody can read it (LOCK-01).
+    public let showsWhenLocked: Bool
 
     /// Creates an activity.
     /// - Parameters:
@@ -109,6 +111,7 @@ public struct LiveActivity: Identifiable {
     ///   - belowHeight: The strip's height under the notch row, if it has one.
     ///   - below: The strip's view, if any.
     ///   - takesClicks: Whether the closed views have buttons.
+    ///   - showsWhenLocked: Whether it may be shown on the lock screen.
     public init(
         id: String,
         priority: ActivityPriority,
@@ -123,7 +126,8 @@ public struct LiveActivity: Identifiable {
         onSwipe: (@MainActor (IslandSwipe) -> Void)? = nil,
         belowHeight: CGFloat = 0,
         below: (@MainActor () -> AnyView)? = nil,
-        takesClicks: Bool = false
+        takesClicks: Bool = false,
+        showsWhenLocked: Bool = false
     ) {
         // Store the key.
         self.id = id
@@ -153,6 +157,8 @@ public struct LiveActivity: Identifiable {
         self.below = below
         // Store whether it has buttons.
         self.takesClicks = takesClicks
+        // Kept to the unlocked Mac unless said otherwise.
+        self.showsWhenLocked = showsWhenLocked
     }
 }
 
@@ -199,6 +205,8 @@ public final class ActivityCenter {
     public private(set) var activities: [LiveActivity] = []
     /// Two activities may share the island, one on each wing (CORE-09).
     public var allowsSplit = true
+    /// Whether the island is on the lock screen: only activities made for it are shown then.
+    public internal(set) var isLocked = false
 
     /// Delivers popups to the displays; set by the app, nil in tests.
     @ObservationIgnored public var popupHandler: (@MainActor (IslandPopup) -> Void)?
@@ -255,8 +263,8 @@ public final class ActivityCenter {
 
     /// What the closed island shows now.
     public var arrangement: ActivityArrangement {
-        // Rank the posted activities.
-        Self.arrange(activities, allowsSplit: allowsSplit)
+        // Rank the posted activities; on the lock screen only the ones made for it.
+        Self.arrange(isLocked ? activities.filter(\.showsWhenLocked) : activities, allowsSplit: allowsSplit)
     }
 
     /// The size-relevant summary of the arrangement.
