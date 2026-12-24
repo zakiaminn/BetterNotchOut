@@ -74,6 +74,8 @@ public enum AppTraces {
         AppFileTrace("songID/library.json", .history),
         // The teleprompter's script.
         AppFileTrace("teleprompter/script.json", .choice),
+        // Totals per month.
+        AppFileTrace("yearInReview/months.json", .history),
     ]
 
     /// Names of Keychain entries, or how they begin. All of them are filed under the app's own service.
@@ -89,9 +91,9 @@ public enum AppTraces {
         "breaks", "SystemBridge", "calculator", "calendar", "calls", "cameraGuard", "cameraMirror", "capture",
         "chargeLimit", "clipboard", "colorPicker", "cursorEffects", "debug", "desktopPet", "desktopWidgets",
         "deviceBatteries", "dictation", "display", "displays", "downloads", "drives", "edgeSliders", "emoji",
-        "extraBrightness",
-        "faceUnlock", "fans", "feature", "feedback", "focusModes", "focusSounds", "greeting", "header", "home", "homecontrols",
-        "huds", "hyperKey", "island", "keepAwake", "keyboardCleaner", "keystrokes", "knock", "language", "launcher",
+        "extraBrightness", "faceUnlock", "fans", "feature", "feedback", "focusModes", "focusSounds", "greeting",
+        "header", "home", "homecontrols", "huds", "hyperKey", "island", "keepAwake", "keyboardCleaner", "keystrokes",
+        "knock", "language", "launcher",
         "lidAwake", "localAPI", "lockScreen", "lockWidgets", "look", "meetingCalls", "menuBarIcons", "messageReply",
         "micMute", "notchIcons", "notifications", "nowPlaying", "obsidian", "palette", "ports", "quickactions",
         "quickmessage", "quicknotes", "quicksearch", "quietPopups", "reminders", "sales", "savedlinks",

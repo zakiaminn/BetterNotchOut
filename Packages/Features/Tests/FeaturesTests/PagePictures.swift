@@ -15,6 +15,8 @@ import Testing
 @testable import NotchKit
 // The tips' card.
 @testable import Tips
+// The review's pictures.
+@testable import YearInReview
 
 /// Draws the tour and the settings pages into picture files, without showing a window: to look at them while
 /// somebody uses the Mac, and in languages that are read from the right.
@@ -118,6 +120,66 @@ struct PagePictures {
             GreetingView(words: GreetingWords.all).background(.black), as: "greeting", size: GreetingView.size)
     }
 
+    /// The pictures of a year and of the notch, and the Review tab, with made-up numbers.
+    @Test func review() async throws {
+        // A year.
+        var year = YearSummary(period: YearPeriod(key: "2026"), activeDays: 312)
+        // Its sums.
+        year.totals = YearTotals(
+            keystrokes: 2_345_678, clicks: 412_345, meters: 48_200, focusMinutes: 14_520, bytes: 1_840_000_000_000,
+            apps: ["com.apple.dt.Xcode": 2_600_000, "com.apple.Safari": 1_400_000, "com.apple.mail": 420_000],
+            songs: 87)
+        // Its months.
+        for month in 1...11 { year.months[month] = YearTotals(apps: ["a": Double(20 + (month * 37) % 60)]) }
+        // A month.
+        var month = YearSummary(period: YearPeriod(key: "2026-12"), activeDays: 20)
+        // Its sums.
+        month.totals = YearTotals(keystrokes: 145_678, clicks: 22_345, apps: year.totals.apps.mapValues { $0 / 12 })
+        // Preferences of its own.
+        let settings = SettingsPagesTests.makeServices().settings
+        // The pictures as they're shared.
+        for (name, summary) in [("year", year), ("month", month)] {
+            // Drawn.
+            let data = SharePicture.png(
+                of: YearPictures.card(of: summary, settings: settings)
+                    .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight), size: YearCard.size)
+            // Written.
+            try data?.write(to: folder.appendingPathComponent("share-\(name).png"))
+        }
+        // Three looks.
+        var themes: [(String, IslandTheme)] = [("black", .standard), ("glass", .standard), ("color", .standard)]
+        // Glass.
+        themes[1].1.material = .glass
+        // A color, and round letters.
+        themes[2].1.fill = IslandFill(style: .linearGradient, primary: .init(red: 0.1, green: 0.2, blue: 0.5))
+        // Round.
+        themes[2].1.fontDesign = .rounded
+        // Each.
+        for (name, theme) in themes {
+            // Drawn.
+            let data = SharePicture.png(
+                of: NotchCard(theme: theme, tabs: ["house", "music.note", "tray", "calendar", "timer"]),
+                size: NotchCard.size)
+            // Written.
+            try data?.write(to: folder.appendingPathComponent("share-notch-\(name).png"))
+        }
+        // The tab.
+        let model = YearModel()
+        // With both.
+        model.summaries = [month, year]
+        // Each period.
+        for period in [month.period, year.period, YearPeriod(key: "none")] {
+            // Open.
+            model.selected = period
+            // Nothing at all, the last time.
+            if period.key == "none" { model.summaries = [] }
+            // Drawn.
+            try await draw(
+                YearInReviewTab(model: model, settings: settings, onUpdate: {}, openSettings: {}).background(.black),
+                as: "tab-review-\(period.key)", size: CGSize(width: 556, height: 210))
+        }
+    }
+
     /// Every settings page, or the ones asked for.
     @Test func settings() async throws {
         // The services.
@@ -132,7 +194,8 @@ struct PagePictures {
             try await draw(
                 SettingsPageView(
                     page: page, navigation: SettingsNavigation(selectedPageID: page.id), settings: services.settings),
-                as: "settings-\(page.id)", size: CGSize(width: 560, height: 900))
+                as: "settings-\(page.id)",
+                size: CGSize(width: 560, height: page.id == "feature.yearInReview" ? 1300 : 900))
         }
     }
 }

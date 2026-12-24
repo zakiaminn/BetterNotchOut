@@ -36,6 +36,8 @@ struct AppTracesTests {
         "NetworkHistory/NetworkHistoryFeature.swift": .listed(["networkHistory/traffic.json"]),
         "Palette/PaletteFeature.swift": .listed(["palette/rates.json"]),
         "ScreenTime/ScreenTimeFeature.swift": .listed(["screenTime/usage.json"]),
+        "YearInReview/SharePicture.swift": .elsewhere("A picture, where the user wants it."),
+        "YearInReview/YearKeeper.swift": .listed(["yearInReview/months.json"]),
         "Screenshots/ScreenshotsFeature.swift": .listed(["screenshots/recent.json"]),
         "Shelf/DriveMonitor.swift": .listed(["Shelf"]),
         "Shelf/LocalSendServer.swift": .listed(["Shelf"]),
