@@ -15,7 +15,7 @@ This is in the source, but not in a download yet. Everything new is off until yo
 - **Two features change files of other programs**: Agent Approvals adds a hook to `~/.claude/settings.json` and `~/.codex/hooks.json`, and Long Commands adds four lines to `~/.zshrc`. Turning them off, or uninstalling the app from Settings, takes everything out again.
 - **Ask AI**: chat with Claude in the island, with your own API key.
 - **Lock screen**: a padlock that shuts and opens beside the notch with a sound, cards such as the battery or your next event, and the lyrics of the song that's playing.
-- **Face Unlock**: your Mac's camera can unlock it when it sees you. This is a convenience, not security: a good photo or a video of you might pass, and the app has to keep your Mac's password in the Keychain for it. Only turn it on where that's fine.
+- **Face Unlock** (still being tried out, and not certain for the next release): your Mac's camera can unlock it when it sees you. This is a convenience, not security: a good photo or a video of you might pass, and the app has to keep your Mac's password in the Keychain for it. Only turn it on where that's fine.
 - **Desktop**: nine kinds of widgets behind your windows, and a small pet that walks along the bottom of the screen.
 - **A welcome window** shows how the island works and lets you choose your tools. Settings have a guide from "I want to…" to the right place, search that jumps to a single setting, and Restore Defaults on every page.
 - **Backup & Reset**: save your settings to a file, keep them the same on several Macs through iCloud Drive, clear the caches, start over, or uninstall the app with everything it ever wrote.
