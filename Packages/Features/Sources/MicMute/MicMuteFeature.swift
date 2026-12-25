@@ -37,6 +37,8 @@ final class MicMuteFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Mute every microphone with a shortcut or a button on the notch.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("micMute.toggle")
     /// The recordable shortcut.
     static let toggleShortcut = FeatureShortcut(id, "toggleMute")
     /// The status item's ID.

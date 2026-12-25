@@ -47,6 +47,8 @@ public enum TabSettings {
     /// The header buttons shown, in order (CORE-08).
     public static let headerButtons = SettingKey<[String]>(
         "header.buttons", default: [HeaderButtonID.pin, HeaderButtonID.settings])
+    /// The buttons the user took off the island by hand, so turning their feature on doesn't bring them back.
+    static let hiddenHeaderButtons = SettingKey<[String]>("header.hiddenButtons", default: [])
     /// Show a button's name while the pointer is on it (CORE-08).
     public static let headerHoverLabels = SettingKey<Bool>("header.hoverLabels", default: true)
 }

@@ -203,7 +203,9 @@ struct RestoreDefaultsRow: View {
                 Text("Restore Defaults…", bundle: .texts)
             }
             // Nothing was changed.
-            .disabled(settings.restorable(page.settingPrefixes).isEmpty)
+            .disabled(
+                settings.restorable(page.settingPrefixes).isEmpty
+                    && !HeaderButtonChoices.canBringBack(on: page, in: settings))
         }
         // What it does.
         .confirmationDialog(
@@ -211,8 +213,8 @@ struct RestoreDefaultsRow: View {
         ) {
             // Yes.
             Button(role: .destructive) {
-                // This page only.
-                settings.restoreDefaults(page.settingPrefixes)
+                // This page only, and without taking the buttons of what stays on off the island.
+                HeaderButtonChoices.restoreDefaults(of: page, in: settings)
             } label: {
                 // What happens.
                 Text("Restore Defaults", bundle: .texts)

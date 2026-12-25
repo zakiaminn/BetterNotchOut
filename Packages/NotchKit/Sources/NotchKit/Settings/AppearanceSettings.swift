@@ -159,6 +159,8 @@ public enum AppearanceSettings {
     public static let minimalTabs = SettingKey<[String]>("look.minimal.tabs", default: [])
     /// Header buttons shown in the minimal layout; Settings alone by default.
     public static let minimalButtons = SettingKey<[String]>("look.minimal.buttons", default: [HeaderButtonID.settings])
+    /// The buttons the user took off the minimal layout by hand.
+    static let minimalHiddenButtons = SettingKey<[String]>("look.minimal.hiddenButtons", default: [])
 
     // MARK: Notifications only (LOOK-11)
 

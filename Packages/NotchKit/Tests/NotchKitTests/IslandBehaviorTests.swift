@@ -456,6 +456,40 @@ struct LayoutM1Tests {
         #expect(TabBarGeometry(layout: layout, placement: .header, showLabels: true, scale: 1).capacity == 6)
     }
 
+    /// Header buttons that don't fit beside the notch go into a menu, so none is behind the camera or on the tabs,
+    /// whatever the notch, the panel's width and the layout's scale (CORE-08, LOOK-10).
+    @Test func headerButtonsStayInTheirWing() {
+        // A notch as wide as they come, a virtual one, the smallest panel and larger ones.
+        for geometry in [notched, external] {
+            // From the narrowest that the settings allow.
+            for width in stride(from: AppearanceSettings.panelWidthRange.lowerBound, through: 900, by: 20) {
+                // The usual layout and the minimal one.
+                for scale in [1, 0.85] {
+                    // The panel.
+                    let layout = IslandLayout(geometry: geometry, openWidth: width * scale)
+                    // Its header.
+                    let header = TabBarGeometry(
+                        layout: layout, placement: .besideNotch, showLabels: false, scale: scale)
+                    // Any number of buttons.
+                    for count in 0...16 {
+                        // Those with a place of their own.
+                        let shown = header.headerButtonsShown(of: count)
+                        // And the menu's place, if there are others.
+                        let places = CGFloat(shown < count ? shown + 1 : shown)
+                        // As drawn.
+                        let used =
+                            places * TabBarGeometry.headerButtonWidth * scale
+                            + max(0, places - 1) * TabBarGeometry.headerButtonSpacing
+                        // Inside the wing.
+                        #expect(used <= header.wingWidth, "\(count) buttons in \(width) pt at \(scale)")
+                        // All of them while they fit, and always the first two.
+                        #expect(shown == count || shown >= 2)
+                    }
+                }
+            }
+        }
+    }
+
     /// Menu titles only count when they reach the island, shifted onto its display (BEH-02).
     @Test func menusOverlap() {
         // The resting island on the notched display.

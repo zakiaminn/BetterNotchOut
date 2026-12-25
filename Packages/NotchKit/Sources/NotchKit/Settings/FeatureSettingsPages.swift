@@ -25,19 +25,32 @@ public struct FeatureSettingsContext {
         "feature.\(id.rawValue)"
     }
 
-    /// The feature's on/off switch with its summary and status, for the top of its page.
+    /// The feature's on/off switch with its summary and status, for the top of its page. A feature that's started
+    /// with a button also has that here: a way to start it now, and whether the button is on the island.
     /// - Parameter section: The group heading, or nil for the page's first group.
     public func enabledRow(section: String? = nil) -> SettingsRow {
         // The registry and type, captured for the row.
         let registry = registry
         // The feature.
         let type = type
+        // The island, for its buttons.
+        let island = island
+        // What the lines below the switch are found by.
+        let words =
+            type.startButton == nil
+            ? [] : [String(localized: "Button at the top of the open island", bundle: .texts), "start"]
         // The same switch as on the Features page.
         return SettingsRow(
-            id: "enabled", title: type.displayName, section: section, keywords: [type.id.rawValue, type.summary]
+            id: "enabled", title: type.displayName, section: section,
+            keywords: [type.id.rawValue, type.summary] + words
         ) {
             // Toggle plus status.
-            FeatureToggleRow(type: type, registry: registry)
+            FeatureToggleRow(type: type, registry: registry, saysHowToStart: false)
+            // How to start it, for features that wait for that.
+            if let start = type.startButton {
+                // Below the switch, once it's on.
+                StartButtonRows(start: start, type: type, registry: registry, island: island)
+            }
         }
     }
 
@@ -100,6 +113,8 @@ public enum FeatureSettingsPages {
                 // And its shortcuts, which are named the same way.
                 page.settingPrefixes = own + own.map { AppTraces.shortcutPrefix + $0 }
             }
+            // Its button.
+            page.startButtons = type.startButton.map { [$0.id] } ?? []
             // Ready.
             return page
         }

@@ -129,6 +129,8 @@ final class KeystrokesFeature: Feature {
         // Localized.
         String(localized: "Shows the keys you press as keycaps, for demos and recordings.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("keystrokes.toggle")
     /// Turns the display on or off.
     static let toggleShortcut = FeatureShortcut(id, "toggleKeystrokes")
 

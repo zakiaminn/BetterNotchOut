@@ -212,6 +212,9 @@
     "Bouncy" : {
 
     },
+    "Button at the top of the open island" : {
+
+    },
     "Buttons" : {
 
     },
@@ -830,6 +833,9 @@
     "Month and day" : {
 
     },
+    "More buttons" : {
+
+    },
     "Motion" : {
 
     },
@@ -917,10 +923,16 @@
     "Now Playing" : {
 
     },
+    "Off right now" : {
+
+    },
     "Offer beta versions" : {
 
     },
     "On displays without a notch." : {
+
+    },
+    "On right now" : {
 
     },
     "Only what you turn on runs. You'll find these and all the others in Settings → Features." : {
@@ -1335,6 +1347,9 @@
     "Standard" : {
 
     },
+    "Start it with its button at the top of the open island." : {
+
+    },
     "Start it with my Mac" : {
 
     },
@@ -1348,6 +1363,9 @@
 
     },
     "Steps aside when the front app's menus are long enough to reach the island. Needs Accessibility." : {
+
+    },
+    "Stop" : {
 
     },
     "Sunrise %@" : {
@@ -1521,10 +1539,19 @@
     "Try Again" : {
 
     },
+    "Try it" : {
+
+    },
     "Try it while this window is open." : {
 
     },
     "Turn it on or off in General → Recovery." : {
+
+    },
+    "Turn Off" : {
+
+    },
+    "Turn On" : {
 
     },
     "Turn on features in Settings and their tabs show up here." : {

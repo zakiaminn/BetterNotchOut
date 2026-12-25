@@ -91,6 +91,8 @@ final class CursorEffectsFeature: Feature {
         String(
             localized: "Click ripples, a halo, a trail and a spotlight to show where you're pointing.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("cursorEffects.toggle")
     /// Turns the effects on or off.
     static let toggleShortcut = FeatureShortcut(id, "toggleCursorEffects")
     /// How long after the last movement frames stop.

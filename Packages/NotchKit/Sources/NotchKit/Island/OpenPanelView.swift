@@ -55,7 +55,7 @@ struct OpenPanelView: View {
                 // The notch gap.
                 Spacer(minLength: layout.headerGap)
                 // The right wing: header buttons.
-                HeaderButtonsView(island: island, services: services)
+                HeaderButtonsView(island: island, services: services, geometry: bar)
                     // The wing's width, content to the right.
                     .frame(width: bar.wingWidth, alignment: .trailing)
             }
@@ -306,21 +306,86 @@ struct HeaderButtonsView: View {
     let island: IslandController
     /// The shared services.
     let services: IslandServices
+    /// How much room there is.
+    let geometry: TabBarGeometry
 
-    /// The chosen buttons in order.
+    /// The chosen buttons in order, and a menu with those that don't fit.
     var body: some View {
         // What a button acts on.
         let context = IslandButtonContext(island: island, actions: services.actions)
         // Whether to show names on hover.
         let hoverLabels = services.settings[TabSettings.headerHoverLabels]
+        // The chosen ones.
+        let buttons = services.visibleHeaderButtons
+        // Those with a place of their own.
+        let shown = geometry.headerButtonsShown(of: buttons.count)
         // Side by side.
-        HStack(spacing: 2) {
+        HStack(spacing: TabBarGeometry.headerButtonSpacing) {
             // One per chosen button.
-            ForEach(services.visibleHeaderButtons) { button in
+            ForEach(buttons.prefix(shown)) { button in
                 // The button.
                 HeaderButtonView(button: button, context: context, showsHoverLabel: hoverLabels)
             }
+            // The others.
+            if shown < buttons.count {
+                // In a menu.
+                MoreButtonsMenu(buttons: Array(buttons.dropFirst(shown)), context: context)
+            }
         }
+    }
+}
+
+/// The header buttons that don't fit beside the notch, in a menu at the end of the row.
+struct MoreButtonsMenu: View {
+    /// The buttons.
+    let buttons: [IslandHeaderButton]
+    /// What they act on.
+    let context: IslandButtonContext
+    /// Whether the pointer is over it.
+    @State private var isHovering = false
+    /// The theme.
+    @Environment(\.islandTheme) private var theme
+
+    /// Three dots that open the menu.
+    var body: some View {
+        // Whether something in it is on.
+        let active = buttons.contains { $0.isActive(context) }
+        // The system's menu.
+        Menu {
+            // One item per button.
+            ForEach(buttons) { button in
+                // Checked while it's on, and the same as a click on the button.
+                Toggle(isOn: Binding(get: { button.isActive(context) }, set: { _ in button.action(context) })) {
+                    // Icon and name.
+                    Label(button.title, systemImage: button.systemImage)
+                }
+            }
+        } label: {
+            // Three dots.
+            Image(systemName: "ellipsis")
+                // Header type.
+                .font(theme.font(.header))
+                // Like the buttons beside it.
+                .foregroundStyle(active ? theme.accent : (isHovering ? theme.primary : theme.secondary))
+                // As large as they are.
+                .frame(
+                    width: TabBarGeometry.headerButtonWidth * theme.layoutScale, height: 24 * theme.layoutScale
+                )
+                // The whole frame is clickable.
+                .contentShape(Rectangle())
+        }
+        // Drawn as it is, without a bezel.
+        .menuStyle(.button).buttonStyle(.plain)
+        // Without an arrow.
+        .menuIndicator(.hidden)
+        // No wider than its label.
+        .fixedSize()
+        // Track the pointer.
+        .onHover { isHovering = $0 }
+        // The name on hover.
+        .help(Text("More buttons", bundle: .texts))
+        // VoiceOver label.
+        .accessibilityLabel(Text("More buttons", bundle: .texts))
     }
 }
 
@@ -364,7 +429,7 @@ struct HeaderButtonView: View {
                 // Accent when active, dimmed otherwise, brighter on hover.
                 .foregroundStyle(active ? theme.accent : (isHovering ? theme.primary : theme.secondary))
                 // A comfortable hit target.
-                .frame(width: 28 * theme.layoutScale, height: 24 * theme.layoutScale)
+                .frame(width: TabBarGeometry.headerButtonWidth * theme.layoutScale, height: 24 * theme.layoutScale)
                 // The whole frame is clickable.
                 .contentShape(Rectangle())
         }

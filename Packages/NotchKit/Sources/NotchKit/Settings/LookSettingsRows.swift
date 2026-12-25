@@ -559,49 +559,34 @@ struct TabSettingsBlock: View {
 }
 
 /// The header buttons: which show and in what order (CORE-08, LOOK-10).
-public struct HeaderButtonListRow: View {
+struct HeaderButtonListRow: View {
     /// The shared island services.
     let services: IslandServices
     /// The list it edits (the normal or the minimal layout's).
-    let key: SettingKey<[String]>
-
-    /// Creates the row.
-    /// - Parameters:
-    ///   - services: The shared island services.
-    ///   - key: The list of chosen button IDs.
-    public init(services: IslandServices, key: SettingKey<[String]>) {
-        // Store the services.
-        self.services = services
-        // Store the key.
-        self.key = key
-    }
+    let choices: HeaderButtonChoices
 
     /// One line per button: shown switch and order buttons.
-    public var body: some View {
-        // Shorthand.
-        let settings = services.settings
-        // The chosen ones, in order.
-        let chosen = settings[key]
+    var body: some View {
+        // The chosen ones, in order, without those whose feature is off.
+        let chosen = services.buttons.visible(choices.shown)
+        // Their keys.
+        let ids = chosen.map(\.id)
         // Every button: chosen first in their order, then the rest.
-        let all =
-            chosen.compactMap { id in services.buttons.buttons.first { $0.id == id } }
-            + services.buttons.buttons.filter { !chosen.contains($0.id) }
+        let all = chosen + services.buttons.buttons.filter { !ids.contains($0.id) }
         // Stacked.
         VStack(alignment: .leading, spacing: 6) {
             // One line per button.
             ForEach(all) { button in
                 // Where it sits in the chosen list.
-                let index = chosen.firstIndex(of: button.id)
+                let index = ids.firstIndex(of: button.id)
                 // Switch and order buttons.
                 HStack {
                     // Shown or not.
                     Toggle(
                         isOn: Binding(
                             get: { index != nil },
-                            set: { on in
-                                // Add at the end or remove.
-                                settings[key] = on ? chosen + [button.id] : chosen.filter { $0 != button.id }
-                            })
+                            // Add at the end, or take it off for good.
+                            set: { choices.setShown(button.id, $0) })
                     ) {
                         // Icon and name.
                         Label(button.title, systemImage: button.systemImage)
@@ -617,11 +602,7 @@ public struct HeaderButtonListRow: View {
                             // Up.
                             Button {
                                 // Swap with the one before.
-                                var list = chosen
-                                // Swap.
-                                list.swapAt(index, index - 1)
-                                // Save.
-                                settings[key] = list
+                                choices.swap(button.id, ids[index - 1])
                             } label: {
                                 // An arrow.
                                 Image(systemName: "chevron.up")
@@ -633,11 +614,7 @@ public struct HeaderButtonListRow: View {
                             // Down.
                             Button {
                                 // Swap with the one after.
-                                var list = chosen
-                                // Swap.
-                                list.swapAt(index, index + 1)
-                                // Save.
-                                settings[key] = list
+                                choices.swap(button.id, ids[index + 1])
                             } label: {
                                 // An arrow.
                                 Image(systemName: "chevron.down")

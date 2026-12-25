@@ -1,5 +1,7 @@
 // AppKit provides windows that are never shown.
 import AppKit
+// Settings that leave no files behind.
+import NotchTestSupport
 // NotchUI provides the motion the island's services carry.
 import NotchUI
 // SwiftUI provides the views.
@@ -23,7 +25,8 @@ import Testing
 ///
 /// `BNO_PICTURES=<folder> swift test --package-path Packages/Features --filter PagePictures`. Without the
 /// variable nothing happens. `BNO_PICTURES_RTL=1` draws from right to left, and `BNO_LANGUAGE` with
-/// `BNO_LANGUAGE_RESOURCES` in another language.
+/// `BNO_LANGUAGE_RESOURCES` in another language. `BNO_PICTURES_PAGES=feature.huds,tabs` draws only those settings pages,
+/// and `BNO_PICTURES_ON=1` turns their features on first.
 @MainActor
 @Suite("Page pictures", .enabled(if: ProcessInfo.processInfo.environment["BNO_PICTURES"] != nil))
 struct PagePictures {
@@ -185,6 +188,73 @@ struct PagePictures {
         }
     }
 
+    /// The open island's top row with every button there is, at three widths: a small notch and the narrowest
+    /// panel, the standard panel, and the minimal layout.
+    @Test func header() async throws {
+        // Everything is allowed, so every feature starts.
+        let permissions = await TestPermissions(granted: [.accessibility, .inputMonitoring]).center(
+            knowing: [.accessibility, .inputMonitoring])
+        // Throwaway settings.
+        let settings = SettingsStore(defaults: MemoryDefaults())
+        // Shared by the features and the island.
+        let (tabs, buttons) = (TabRegistry(), HeaderButtonRegistry())
+        // The features with a button, and a few tabs.
+        let wanted: Set<FeatureID> = [
+            "cursorEffects", "extraBrightness", "keepAwake", "keyboardCleaner", "keystrokes", "lidAwake", "lockButton",
+            "lowPower", "micMute", "timer", "screenshots", "songID", "screenRecorder", "home", "clipboard",
+        ]
+        // They start and stop here.
+        let registry = FeatureRegistry(
+            featureTypes: BuiltInFeatures.all().filter { wanted.contains($0.id) }, settings: settings,
+            permissions: permissions, tabs: tabs, buttons: buttons)
+        // The island's services.
+        let services = IslandServices(
+            settings: settings, motion: MotionSystem(), tabs: tabs, buttons: buttons, status: StatusRegistry(),
+            actions: IslandActions(openSettings: { _ in }))
+        // As the user would turn them on.
+        for type in registry.featureTypes { await registry.setEnabled(true, for: type) }
+        // Every button, also those that nobody asked for.
+        settings[TabSettings.headerButtons] = buttons.buttons.map(\.id)
+        // The minimal layout has a list of its own.
+        settings[AppearanceSettings.minimalButtons] = buttons.buttons.map(\.id)
+        // A 14-inch MacBook Pro.
+        let geometry = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+            notchRect: CGRect(x: 663, y: 950, width: 186, height: 32), hasHardwareNotch: true)
+        // The narrowest panel, the usual one, and the minimal layout.
+        let widths = [("narrow", 440.0, false), ("standard", 580.0, false), ("minimal", 580.0, true)]
+        // Each width.
+        for (name, width, isMinimal) in widths {
+            // On or off.
+            settings[AppearanceSettings.minimalEnabled] = isMinimal
+            // The panel.
+            let layout = IslandLayout(
+                geometry: geometry, openWidth: width * services.minimalScale, openContentHeight: 60)
+            // An island that's only looked at.
+            let island = IslandController(
+                displayID: 1, layout: layout, settings: settings, motion: MotionSystem(),
+                scheduler: TaskIslandScheduler(), input: SystemIslandInputMonitor())
+            // Its outline.
+            let size = layout.shapeSize(for: .open)
+            // The panel with the camera's housing drawn over it, which is what hides on a real screen.
+            try await draw(
+                OpenPanelView(island: island, services: services, layout: layout)
+                    // As the island sets it.
+                    .environment(\.islandTheme, services.theme)
+                    // The island.
+                    .background(.black, in: layout.shape(for: .open))
+                    // The housing.
+                    .overlay(alignment: .top) {
+                        // As wide and high as the notch.
+                        Rectangle().fill(Color(white: 0.35))
+                            .frame(width: geometry.notchRect.width, height: geometry.notchRect.height)
+                    },
+                as: "header-\(name)", size: CGSize(width: size.width + 40, height: size.height))
+        }
+        // Nothing keeps running.
+        await registry.stopAll()
+    }
+
     /// Every settings page, or the ones asked for.
     @Test func settings() async throws {
         // The services.
@@ -193,6 +263,15 @@ struct PagePictures {
         services.permissions.registerCoreDescriptors()
         // The real pages.
         let catalog = SettingsPagesTests.makeCatalog(services)
+        // Turned on, if that's what should be seen.
+        if ProcessInfo.processInfo.environment["BNO_PICTURES_ON"] != nil {
+            // Only the features of those pages, and as the user would.
+            for type in services.features.featureTypes
+            where wanted?.contains(FeatureSettingsContext.pageID(for: type.id)) == true {
+                // Runs, unless it has to wait for a permission.
+                await services.features.setEnabled(true, for: type)
+            }
+        }
         // Each of them.
         for page in catalog.pages where wanted?.contains(page.id) ?? true {
             // As in the settings window, without the sidebar.
@@ -202,5 +281,7 @@ struct PagePictures {
                 as: "settings-\(page.id)",
                 size: CGSize(width: 560, height: page.id == "feature.yearInReview" ? 1300 : 900))
         }
+        // Nothing keeps running.
+        await services.features.stopAll()
     }
 }

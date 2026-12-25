@@ -517,7 +517,7 @@ extension CoreSettingsPages {
                 section: minimal, keywords: ["choose", "header"]
             ) {
                 // Which buttons and their order.
-                HeaderButtonListRow(services: services.island, key: AppearanceSettings.minimalButtons)
+                HeaderButtonListRow(services: services.island, choices: .minimal(in: settings))
             },
             // Notifications only.
             SettingsRow(
@@ -788,7 +788,7 @@ extension CoreSettingsPages {
         // The buttons heading.
         let buttons = String(localized: "Header buttons", bundle: .texts)
         // Build the page.
-        return SettingsPage(
+        var page = SettingsPage(
             id: CorePageID.tabs,
             title: String(localized: "Tabs", bundle: .texts),
             systemImage: "rectangle.3.group",
@@ -866,7 +866,7 @@ extension CoreSettingsPages {
                     keywords: ["pin", "settings", "hide", "header"]
                 ) {
                     // Which and in what order.
-                    HeaderButtonListRow(services: services.island, key: TabSettings.headerButtons)
+                    HeaderButtonListRow(services: services.island, choices: .standard(in: settings))
                 },
                 // Hover labels.
                 SettingsRow(
@@ -879,5 +879,9 @@ extension CoreSettingsPages {
                         title: String(localized: "Show names on hover", bundle: .texts))
                 },
             ], settingPrefixes: ["tabs.", "header."])
+        // Whatever is turned on keeps the button it's started with.
+        page.startButtons = services.features.featureTypes.compactMap { $0.startButton?.id }
+        // Ready.
+        return page
     }
 }

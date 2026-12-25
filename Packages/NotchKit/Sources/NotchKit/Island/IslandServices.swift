@@ -104,8 +104,8 @@ public final class IslandServices {
         registry.add(
             IslandHeaderButton(
                 id: HeaderButtonID.pin, title: String(localized: "Pin", bundle: .texts), systemImage: "pin",
-                activeSystemImage: "pin.fill", isActive: { $0.island.isPinned },
-                action: { $0.island.setPinned(!$0.island.isPinned) }))
+                activeSystemImage: "pin.fill", isActive: { $0.island?.isPinned == true },
+                action: { context in context.island.map { $0.setPinned(!$0.isPinned) } }))
         // Settings opens the Settings window.
         registry.add(
             IslandHeaderButton(
@@ -249,11 +249,7 @@ public final class IslandServices {
 
     /// The header buttons to show, in order (CORE-08, LOOK-10).
     public var visibleHeaderButtons: [IslandHeaderButton] {
-        // The minimal layout uses its own list.
-        let chosen =
-            settings[AppearanceSettings.minimalEnabled]
-            ? settings[AppearanceSettings.minimalButtons] : settings[TabSettings.headerButtons]
-        // Keep only buttons that exist.
-        return buttons.visible(chosen)
+        // From the list of the layout in use, only buttons that exist.
+        buttons.visible(HeaderButtonChoices.current(in: settings).shown)
     }
 }
