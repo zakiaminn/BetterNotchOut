@@ -46,6 +46,9 @@
     "Click again to remove" : {
 
     },
+    "Click the lock screen to unlock" : {
+
+    },
     "Close" : {
 
     },
@@ -71,6 +74,9 @@
 
     },
     "Done" : {
+
+    },
+    "Enter your password to unlock" : {
 
     },
     "Every %lld days" : {
@@ -206,6 +212,9 @@
     "Now to the other side" : {
 
     },
+    "One click" : {
+
+    },
     "Only one person, please" : {
 
     },
@@ -237,6 +246,9 @@
 
     },
     "Slowly turn your head to one side" : {
+
+    },
+    "Still locked" : {
 
     },
     "Strictness" : {
@@ -288,6 +300,9 @@
 
     },
     "Two permissions" : {
+
+    },
+    "Unlocking…" : {
 
     },
     "Unlocks your Mac when the camera recognizes you. A convenience, not security: a good photo or video might pass." : {

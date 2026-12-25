@@ -211,6 +211,8 @@ struct FaceUnlockTests {
         let owner = MadeUpOwner()
         /// The keyboard.
         let keys: MemoryLockScreenKeys
+        /// Counts the clicks on the lock screen.
+        let pointer = MemoryLockScreenPointer()
         /// The light, which never comes on screen.
         let light = MadeUpLight()
         /// The feature.
@@ -219,10 +221,11 @@ struct FaceUnlockTests {
         /// Sets the bench up.
         /// - Parameters:
         ///   - isSetUp: Whether a face and a password are stored.
+        ///   - passLength: How long a scan that passed counts.
         ///   - onKey: Runs after each typed key.
         ///   - onRead: Runs before the password is handed out.
         init(
-            isSetUp: Bool = true,
+            isSetUp: Bool = true, passLength: Duration = .milliseconds(40),
             onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in },
             onRead: @escaping @Sendable (MemoryLoginSession) -> Void = { _ in }
         ) async throws {
@@ -244,10 +247,19 @@ struct FaceUnlockTests {
             (timing.unlockLength, timing.messageLength) = (.milliseconds(150), .milliseconds(20))
             // The typed keys count at once.
             timing.keyDelay = .milliseconds(5)
+            // Soon gone.
+            timing.hintLength = .milliseconds(20)
+            // The password field is there soon, or not at all.
+            (timing.clickLength, timing.settleLength, timing.lookInterval) = (
+                .milliseconds(10), .milliseconds(5), .milliseconds(1)
+            )
+            // As the test wants.
+            timing.passLength = passLength
             // The parts.
             let parts = FaceUnlockParts(
                 vault: vault, passwords: MadeUpPasswords(), owner: owner, camera: camera, keys: keys,
-                session: session, printing: { .available }, lighting: { [light] _, place in light.places.append(place) }
+                pointer: pointer, session: session, printing: { .available },
+                lighting: { [light] _, place in light.places.append(place) }
             )
             // The feature.
             feature = FaceUnlockFeature(context: harness.context, parts: parts, timing: timing)
@@ -265,11 +277,10 @@ struct FaceUnlockTests {
         /// Locks or unlocks the made-up Mac.
         /// - Parameters:
         ///   - locked: Which of the two.
-        ///   - hasKeyboard: Whether the password field has the keyboard.
-        func set(locked: Bool, hasKeyboard: Bool = true) {
+        ///   - keyboard: Who has the keyboard while it's locked.
+        func set(locked: Bool, keyboard: LoginSessionState.Keyboard = .lockScreen) {
             // The window server first.
-            harness.session.set(
-                LoginSessionState(isLocked: locked, keyboard: locked && hasKeyboard ? .lockScreen : .nobody))
+            harness.session.set(LoginSessionState(isLocked: locked, keyboard: locked ? keyboard : .nobody))
             // Then the announcement.
             harness.screenLock.receive(locked ? .locked : .unlocked)
         }
@@ -281,6 +292,16 @@ struct FaceUnlockTests {
             // Then bright.
             harness.screenLock.receive(.displaysWoke)
         }
+
+        /// Gives the keyboard to somebody while the made-up Mac is locked, as a click on the lock screen does.
+        /// - Parameter keyboard: To whom.
+        func give(_ keyboard: LoginSessionState.Keyboard) {
+            // Nothing is announced.
+            harness.session.set(LoginSessionState(isLocked: true, keyboard: keyboard))
+        }
+
+        /// Whether the island shows anything about Face Unlock.
+        var isShown: Bool { harness.activities.activity(id: FaceUnlockFeature.activityID) != nil }
 
         /// Everything that was typed as text.
         var text: String {
@@ -325,10 +346,16 @@ struct FaceUnlockTests {
         #expect(bench.keys.typed.count { $0 == .enter } == 1 && bench.vault.passwordReads == 1)
         // The camera is off, and it was the one from the setup.
         #expect(!bench.camera.isOn && bench.camera.wishes == [.scan(MadeUpFaces.camera)])
+        // The password field was there, so nothing was clicked.
+        #expect(bench.pointer.clicks == 0)
         // Until the Mac is unlocked, the password counts as wrong. The app could end at any moment.
         #expect(bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // The island doesn't call it a success before that.
+        #expect(bench.isShown && bench.feature.model.phase == .unlocking)
         // Announced.
         bench.set(locked: false)
+        // Now it does.
+        #expect(bench.isShown && bench.feature.model.phase == .unlocked)
         // After a while.
         await bench.settle()
         // It worked, so nothing is wrong with the password.
@@ -380,6 +407,209 @@ struct FaceUnlockTests {
         await bench.feature.stop()
     }
 
+    /// The password field is gone after the scan, as in about half of the locks on macOS 26: one
+    /// click brings it back, and the password is typed.
+    @Test func clicksWhenTheFieldIsGone() async throws {
+        // Return unlocks the made-up Mac.
+        let bench = try await Bench { session, key in
+            // Like the real one.
+            if key == .enter { session.set(LoginSessionState(isLocked: false)) }
+        }
+        // Touch ID.
+        await bench.feature.confirm()
+        // The click helps.
+        bench.pointer.onClick = { bench.give(.lockScreen) }
+        // Locked, and nobody has the keyboard.
+        bench.set(locked: true, keyboard: .nobody)
+        // Nothing is clicked without a scan.
+        #expect(bench.pointer.clicks == 0)
+        // Awake.
+        bench.wake()
+        // Typed.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // All of it, once, after one click.
+        #expect(bench.text == MadeUpPasswords.right && bench.pointer.clicks == 1)
+        // Announced.
+        bench.set(locked: false)
+        // It worked.
+        #expect(bench.feature.model.phase == .unlocked && bench.isShown)
+        // Locked again at once: nothing on the lock screen may look like success.
+        bench.set(locked: true)
+        // Gone.
+        #expect(!bench.isShown)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The app's click doesn't help: the island asks for one, and a click by hand is enough, without another
+    /// scan.
+    @Test func handClickIsEnough() async throws {
+        // As long as it takes.
+        let bench = try await Bench(passLength: .seconds(600))
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked, and nobody has the keyboard.
+        bench.set(locked: true, keyboard: .nobody)
+        // Awake.
+        bench.wake()
+        // The island asks, with a sentence that has room below the notch.
+        #expect(await bench.harness.eventually { bench.feature.model.phase == .needsClick })
+        // The sentence.
+        #expect(bench.feature.model.phase.hint != nil)
+        // The room.
+        #expect(
+            bench.harness.activities.activity(id: FaceUnlockFeature.activityID)?.belowHeight == FaceUnlockHint.height)
+        // Nothing was read or typed yet, and no other scan starts.
+        bench.feature.scan()
+        // One of each.
+        #expect(bench.camera.starts == 1 && bench.vault.passwordReads == 0 && bench.keys.typed.isEmpty)
+        // The user clicks.
+        bench.give(.lockScreen)
+        // Typed.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // Without a second click of ours.
+        #expect(bench.text == MadeUpPasswords.right && bench.pointer.clicks == 1)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The field never comes back: nothing is read or typed, the island says what to do, and a click that
+    /// comes too late types nothing. A new scan does.
+    @Test func gaveUpWithoutTheField() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked, and nobody has the keyboard.
+        bench.set(locked: true, keyboard: .nobody)
+        // Awake.
+        bench.wake()
+        // It gives up.
+        #expect(await bench.harness.eventually { bench.feature.model.phase == .stillLocked })
+        // After a while.
+        await bench.settle()
+        // Nothing but one click.
+        #expect(bench.vault.passwordReads == 0 && bench.keys.typed.isEmpty && bench.pointer.clicks == 1)
+        // The password isn't blamed for it.
+        #expect(!bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // The user clicks, but the scan is too long ago.
+        bench.give(.lockScreen)
+        // Looks are counted, not seconds.
+        for _ in 0..<20 { try await Task.sleep(for: .milliseconds(1)) }
+        // Nothing.
+        #expect(bench.keys.typed.isEmpty && bench.vault.passwordReads == 0)
+        // The message is gone by itself.
+        #expect(await bench.harness.eventually { !bench.isShown })
+        // Awake again.
+        bench.wake()
+        // The next scan types.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // Two scans.
+        #expect(bench.camera.starts == 2)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The field disappears while the password is typed: it stops at once, without Return, and doesn't click
+    /// or try again in this lock.
+    @Test func fieldGoesWhileTyping() async throws {
+        // The first piece takes the keyboard away.
+        let bench = try await Bench { session, key in
+            // At the first text.
+            if case .text = key { session.set(LoginSessionState(isLocked: true)) }
+        }
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked.
+        bench.set(locked: true)
+        // Awake.
+        bench.wake()
+        // The island asks for the password and doesn't say that it worked.
+        #expect(await bench.harness.eventually { bench.feature.model.phase == .stillLocked })
+        // One piece, no Return, no click.
+        #expect(bench.text.count == LockScreenKeys.pieceLimit && !bench.keys.typed.contains(.enter))
+        // Not one.
+        #expect(bench.pointer.clicks == 0)
+        // Nothing was tried, so the password isn't blamed.
+        #expect(!bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // The field is back.
+        bench.give(.lockScreen)
+        // Awake again.
+        bench.wake()
+        // After a while.
+        await bench.settle()
+        // Once per lock.
+        #expect(bench.camera.starts == 1 && bench.text.count == LockScreenKeys.pieceLimit)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// While it waits for a click, the Mac is unlocked with a finger, the user types, or the display goes
+    /// dark. All three end it: nothing is typed, and nothing says that Face Unlock did it.
+    @Test func waitingEndsEarly() async throws {
+        // As long as it takes.
+        let bench = try await Bench(passLength: .seconds(600))
+        // Touch ID.
+        await bench.feature.confirm()
+        // Three times.
+        for ending in ["finger", "typing", "display"] {
+            // Not from the time before.
+            bench.feature.model.phase = .looking
+            // Locked, and nobody has the keyboard.
+            bench.set(locked: true, keyboard: .nobody)
+            // Awake.
+            bench.wake()
+            // It waits.
+            #expect(await bench.harness.eventually { bench.feature.model.phase == .needsClick }, "\(ending)")
+            // Something happens.
+            switch ending {
+            // Unlocked another way.
+            case "finger": bench.set(locked: false)
+            // Three keys.
+            case "typing": bench.keys.press(keys: 3)
+            // Dark.
+            default: bench.harness.screenLock.receive(.displaysSlept)
+            }
+            // After a while.
+            await bench.settle()
+            // The keyboard is there, now that it's too late.
+            if ending != "finger" { bench.give(.lockScreen) }
+            // Nothing in the island, and nothing that looked like success.
+            #expect(!bench.isShown && bench.feature.model.phase != .unlocked, "\(ending)")
+            // Unlocked by hand.
+            bench.set(locked: false)
+        }
+        // Never read, never typed.
+        #expect(bench.vault.passwordReads == 0 && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+        // Clean.
+        #expect(bench.harness.context.resources.isEmpty)
+    }
+
+    /// "Not sure" goes away by itself after the last scan of a lock, too.
+    @Test func messagesGoAway() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Somebody else.
+        bench.camera.frames = MadeUpFaces.frames(Array(repeating: MadeUpFaces.face(similarity: 0.6), count: 200))
+        // Locked.
+        bench.set(locked: true)
+        // As many scans as there are.
+        for _ in 0..<FaceUnlockFeature.mostRefusals {
+            // Awake.
+            bench.wake()
+            // Until the scan is over.
+            await bench.settle()
+        }
+        // The message is gone, though no key press is waited for any more.
+        #expect(await bench.harness.eventually { !bench.isShown })
+        // Stopped.
+        await bench.feature.stop()
+    }
+
     /// The password is only typed while the login window itself has the keyboard.
     @Test func typesOnlyIntoTheLockScreen() async throws {
         // Everything stored.
@@ -387,15 +617,17 @@ struct FaceUnlockTests {
         // Touch ID.
         await bench.feature.confirm()
         // Locked, but something else has the keyboard.
-        bench.set(locked: true, hasKeyboard: false)
+        bench.set(locked: true, keyboard: .otherApp)
         // Awake.
         bench.wake()
         // The scan ran.
         #expect(await bench.harness.eventually { bench.camera.starts == 1 })
         // After a while.
         await bench.settle()
-        // The password wasn't even read.
-        #expect(bench.keys.typed.isEmpty && bench.vault.passwordReads == 0)
+        // The password wasn't even read, and nothing was clicked.
+        #expect(bench.keys.typed.isEmpty && bench.vault.passwordReads == 0 && bench.pointer.clicks == 0)
+        // The island says so.
+        #expect(bench.feature.model.phase == .stillLocked)
         // Stopped.
         await bench.feature.stop()
     }
@@ -438,6 +670,8 @@ struct FaceUnlockTests {
         #expect(await bench.harness.eventually { bench.feature.model.state == .needsPassword })
         // Remembered.
         #expect(bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // The island asks for the password and never said that it worked.
+        #expect(bench.feature.model.phase == .stillLocked)
         // Awake again, twice.
         for _ in 0..<2 { bench.wake() }
         // After a while.
@@ -930,7 +1164,7 @@ struct FaceUnlockTests {
         // Typed.
         let result = await PasswordTyper(keys: keys, session: session).type(password, clearing: 1, permit: permit)
         // Delete and one piece, no Return, and the password is gone.
-        #expect(result == .interrupted && keys.typed.count == 2 && password.isEmpty)
+        #expect(result == .stopped(.calledOff) && keys.typed.count == 2 && password.isEmpty)
     }
 
     /// Whoever unlocks the Mac by hand right after a wrong password doesn't hide that it was wrong.
