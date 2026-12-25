@@ -118,7 +118,7 @@ final class CalendarFeature: Feature {
         // Open the next event.
         context.onShortcut(Self.openShortcut) { [weak self] in
             // The next event, in Calendar.
-            if let event = self?.model.upNext(limit: 1).first { CalendarActions.open(event) }
+            if let event = self?.model.nextEvents().first { CalendarActions.open(event) }
         }
         // The remote timer, when there are sources.
         updateRemoteTimer()
@@ -497,14 +497,10 @@ final class CalendarFeature: Feature {
         }
     }
 
-    /// Joins the next meeting with a link: the one counting down, else the next one coming up.
+    /// Joins the next meeting with a link: the one on the island, else the next one coming up.
     private func joinNext() {
-        // The counting-down event, else the next with a link.
-        let event =
-            model.islandEvent().flatMap { $0.meetingLink == nil ? nil : $0 }
-            ?? model.upNext(limit: 10).first { $0.meetingLink != nil }
         // Nothing to join.
-        guard let event else { return }
+        guard let event = model.eventToJoin() else { return }
         // Join.
         CalendarActions.join(event)
         // Let go of it on the island.

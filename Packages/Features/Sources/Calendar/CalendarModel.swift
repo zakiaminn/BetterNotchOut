@@ -26,6 +26,11 @@ struct AgendaDay: Identifiable, Equatable {
 @MainActor
 @Observable
 final class CalendarModel {
+    /// An event that lasts longer than this only counts down to its start, as an all-day event does (CAL-04).
+    nonisolated static let longestOnIsland: TimeInterval = 12 * 3_600
+    /// How long an event that ended can wait on the island to be dismissed.
+    nonisolated static let longestAfterEnd: TimeInterval = 86_400
+
     /// The user's macOS calendars.
     @ObservationIgnored let store: any CalendarStoring
     /// The .ics and CalDAV sources.
@@ -242,8 +247,25 @@ final class CalendarModel {
         return Array(events.filter { !$0.isAllDay && !$0.isDeclined && $0.end > current }.prefix(limit))
     }
 
-    /// The event the closed island shows now, if any (CAL-04): the first timed event whose
-    /// countdown has started and that the island hasn't let go of yet.
+    /// What comes next, for whoever shows or opens a single event: the menu bar's title and the shortcuts. In the
+    /// island's order, and without long events that are running, which would hide every meeting for days.
+    func nextEvents() -> [CalendarEvent] {
+        // The moment.
+        let current = now()
+        // Everything that isn't over.
+        return inTurn(upNext(limit: .max).filter { $0.start > current || !isLong($0) }, at: current)
+    }
+
+    /// The meeting the Join shortcut opens: the one on the island, else the next one with a link.
+    func eventToJoin() -> CalendarEvent? {
+        // What the user sees, if it can be joined.
+        if let shown = islandEvent(), shown.meetingLink != nil { return shown }
+        // One of the next few; a meeting far ahead isn't meant.
+        return nextEvents().prefix(10).first { $0.meetingLink != nil }
+    }
+
+    /// The event the closed island shows now, if any (CAL-04): of the timed events whose countdown has started
+    /// and that the island hasn't let go of yet, the one whose turn it is.
     func islandEvent() -> CalendarEvent? {
         // Off, nothing.
         guard settings[CalendarSettings.islandEnabled] else { return nil }
@@ -253,22 +275,65 @@ final class CalendarModel {
         let lead = TimeInterval(settings[CalendarSettings.islandLeadMinutes] * 60)
         // When the island lets go.
         let ending = settings[CalendarSettings.islandEnd]
-        // The first that qualifies.
-        return events.first { event in
-            // Timed, not declined, not dismissed.
-            guard !event.isAllDay, !event.isDeclined, !dismissedIDs.contains(event.id) else { return false }
+        // All that qualify.
+        let candidates = events.filter { event in
+            // Timed, not declined.
+            guard !event.isAllDay, !event.isDeclined else { return false }
             // The countdown has started.
             guard current >= event.start.addingTimeInterval(-lead) else { return false }
-            // And hasn't been let go of.
-            switch ending {
+            // And hasn't been let go of. A long event goes at its start, whatever the user chose.
+            switch isLong(event) ? .atStart : ending {
             // Gone at the start.
-            case .atStart: return current < event.start
+            case .atStart: guard current < event.start else { return false }
             // Gone at the end.
-            case .atEnd: return current < event.end
+            case .atEnd: guard current < event.end else { return false }
             // Stays until dismissed, but not for events that ended over a day ago.
-            case .untilDismissed: return current < event.end.addingTimeInterval(86_400)
+            case .untilDismissed:
+                guard current < event.end.addingTimeInterval(Self.longestAfterEnd) else { return false }
             }
+            // Not dismissed.
+            return !dismissedIDs.contains(event.id)
         }
+        // Whose turn it is.
+        return inTurn(candidates, at: current).first
+    }
+
+    /// Whether an event is too long to stay on the island while it runs.
+    /// - Parameter event: The event.
+    func isLong(_ event: CalendarEvent) -> Bool {
+        // The Mac's time zone.
+        let zone = calendar.timeZone
+        // How far the clock was moved while the event runs. Counted by the clock on the wall, as calendars show
+        // it, a night from 20:00 to 8:00 has 12 hours, also when summer time ends in it.
+        let moved = zone.secondsFromGMT(for: event.end) - zone.secondsFromGMT(for: event.start)
+        // Exactly the limit isn't long yet.
+        return event.end.timeIntervalSince(event.start) + TimeInterval(moved) > Self.longestOnIsland
+    }
+
+    /// Puts events in the order in which they get a place that only one can have.
+    ///
+    /// A meeting whose countdown has started goes first, the soonest one before the others. Then those that are
+    /// running, the last one to start first, so nothing changes at the moment a meeting begins. Then those further
+    /// ahead. Those that are over come last, and the last one to end is the first of them, for the same reason.
+    /// - Parameters:
+    ///   - events: The events, by start. Those with an equal claim stay in this order.
+    ///   - current: The moment.
+    private func inTurn(_ events: [CalendarEvent], at current: Date) -> [CalendarEvent] {
+        // The lead time.
+        let lead = TimeInterval(settings[CalendarSettings.islandLeadMinutes] * 60)
+        // Which group an event is in, then its place there; the lowest goes first.
+        func turn(of event: CalendarEvent) -> (Int, TimeInterval, TimeInterval) {
+            // Its start, in seconds.
+            let start = event.start.timeIntervalSince1970
+            // Still ahead: counting down already, or later than anything that's running.
+            if current < event.start { return (current >= event.start.addingTimeInterval(-lead) ? 0 : 2, start, 0) }
+            // Running.
+            if current < event.end { return (1, -start, 0) }
+            // Over.
+            return (3, -event.end.timeIntervalSince1970, -start)
+        }
+        // Sorting keeps the order of equals.
+        return events.sorted { turn(of: $0) < turn(of: $1) }
     }
 
     /// Events whose full-screen alert is due now and hasn't shown yet (CAL-05).
@@ -303,6 +368,8 @@ final class CalendarModel {
         let islandLead = TimeInterval(settings[CalendarSettings.islandLeadMinutes] * 60)
         // Alert lead.
         let alertLead = TimeInterval(settings[CalendarSettings.alertMinutesBefore] * 60)
+        // Whether events stay on the island after their end.
+        let staysAfterEnd = settings[CalendarSettings.islandEnd] == .untilDismissed
         // Every interesting moment of timed events in the next two days.
         let horizon = current.addingTimeInterval(2 * 86_400)
         // Collect them.
@@ -312,6 +379,8 @@ final class CalendarModel {
                 event.start.addingTimeInterval(-islandLead), event.start.addingTimeInterval(-alertLead), event.start,
                 event.end, event.start.addingTimeInterval(300),
             ]
+                // And when the island lets go of one that nobody dismissed.
+                + (staysAfterEnd ? [event.end.addingTimeInterval(Self.longestAfterEnd)] : [])
         }
         // The earliest still ahead.
         let next = moments.filter { $0 > current && $0 < horizon }.min()
