@@ -28,10 +28,8 @@ struct PasswordTyper: Sendable {
     enum Result: Equatable, Sendable {
         /// Everything was typed, with Return.
         case typed
-        /// The lock screen wasn't there, or not any more. Return wasn't pressed.
-        case interrupted
-        /// macOS doesn't let the app type.
-        case forbidden
+        /// Something was in the way, or came in between. Return wasn't pressed.
+        case stopped(UnlockObstacle)
     }
 
     /// The most Delete presses before the password.
@@ -47,8 +45,8 @@ struct PasswordTyper: Sendable {
 
     /// Types a password and presses Return.
     ///
-    /// Before every single event it asks the window server whether the Mac is locked and the login window
-    /// itself has the keyboard. If not, it stops.
+    /// Before every single event it asks the window server whether the Mac is locked, the login window is in
+    /// front and has the keyboard to itself. If not, it stops.
     /// - Parameters:
     ///   - password: The password. It's wiped at the end, whatever happens.
     ///   - deletes: How many characters may be in the field already.
@@ -57,34 +55,42 @@ struct PasswordTyper: Sendable {
         // Gone from memory afterwards.
         defer { password.wipe() }
         // Not allowed.
-        guard keys.isAllowed() else { return .forbidden }
+        guard keys.isAllowed() else { return .stopped(.forbidden) }
         // What's in the field already goes first.
         for _ in 0..<min(max(deletes, 0), Self.mostDeletes) {
             // Only there.
-            guard mayType(permit), keys.pressDelete() else { return .interrupted }
+            if let reason = obstacle(permit) { return .stopped(reason) }
+            // Not sent.
+            guard keys.pressDelete() else { return .stopped(.forbidden) }
         }
+        // What came in between, if anything did.
+        var reason: UnlockObstacle?
         // The password, piece by piece.
         let isTyped = password.forEachPiece(limit: LockScreenKeys.pieceLimit) { piece in
             // Only there.
-            mayType(permit) && keys.type(piece)
+            reason = obstacle(permit)
+            // Sent, if nothing is in the way.
+            return reason == nil && keys.type(piece)
         }
         // Not needed any more, whatever comes next.
         password.wipe()
         // Stopped halfway.
-        guard isTyped else { return .interrupted }
+        guard isTyped else { return .stopped(reason ?? .forbidden) }
         // The keys arrive.
         try? await Task.sleep(for: Self.breath)
         // Return, only there.
-        guard mayType(permit), keys.pressReturn() else { return .interrupted }
+        if let reason = obstacle(permit) { return .stopped(reason) }
+        // Not sent.
+        guard keys.pressReturn() else { return .stopped(.forbidden) }
         // Done.
         return .typed
     }
 
-    /// Whether the next key goes to the lock screen, and is still wanted.
+    /// What keeps the next key from going to the lock screen, or from being wanted; nil when nothing does.
     /// - Parameter permit: Ends it from outside.
-    private func mayType(_ permit: TypingPermit) -> Bool {
+    private func obstacle(_ permit: TypingPermit) -> UnlockObstacle? {
         // Both, asked right now.
-        permit.isValid && session.state().takesPassword
+        session.state().obstacle ?? (permit.isValid ? nil : .calledOff)
     }
 }
 

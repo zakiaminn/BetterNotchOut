@@ -17,12 +17,31 @@ struct FaceUnlockSymbol: View {
     private var tint: Color {
         // One each.
         switch model.phase {
-        // Neutral.
-        case .looking: .white
-        // Yes.
-        case .recognized: .green
-        // No.
-        case .unsure: .orange
+        // Neutral, as long as it isn't decided.
+        case .looking, .unlocking: .white
+        // Yes, and only once the Mac is unlocked.
+        case .unlocked: .green
+        // No, or not without the user.
+        case .unsure, .needsClick, .stillLocked: .orange
+        }
+    }
+
+    /// Whether the ring is open and turns: something is going on, and the user can wait.
+    private var isBusy: Bool {
+        // Looking or typing.
+        model.phase == .looking || model.phase == .unlocking
+    }
+
+    /// The face's mood, from -1 to 1.
+    private var mood: Double {
+        // One each.
+        switch model.phase {
+        // It worked.
+        case .unlocked: 1
+        // It didn't.
+        case .unsure, .stillLocked: -0.4
+        // Not decided.
+        case .looking, .unlocking, .needsClick: 0.35
         }
     }
 
@@ -31,17 +50,17 @@ struct FaceUnlockSymbol: View {
         // Two layers.
         ZStack {
             // The ring, open while it looks.
-            Circle().trim(from: 0, to: model.phase == .looking ? 0.7 : 1)
+            Circle().trim(from: 0, to: isBusy ? 0.7 : 1)
                 // Thin.
                 .stroke(tint, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
                 // Around and around. A scan takes seconds, so this never runs for long.
-                .rotationEffect(.degrees(isTurning && model.phase == .looking ? 360 : 0))
+                .rotationEffect(.degrees(isTurning && isBusy ? 360 : 0))
                 // Evenly.
                 .animation(
-                    isTurning && model.phase == .looking
+                    isTurning && isBusy
                         ? .linear(duration: 1.2).repeatForever(autoreverses: false) : .default, value: isTurning)
             // The face: smiling, thinking or a check.
-            FaceShape(mood: model.phase == .unsure ? -0.4 : model.phase == .recognized ? 1 : 0.35)
+            FaceShape(mood: mood)
                 // As thin as the ring.
                 .stroke(tint, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
                 // Inside.
@@ -107,8 +126,14 @@ struct FaceUnlockWord: View {
             switch model.phase {
             // The camera is on.
             case .looking: Text("Looking…", bundle: .texts)
-            // It's the user.
-            case .recognized: Text("Hello", bundle: .texts)
+            // It's the user, but the Mac is still locked.
+            case .unlocking: Text("Unlocking…", bundle: .texts)
+            // The sentence below says where.
+            case .needsClick: Text("One click", bundle: .texts)
+            // It's unlocked.
+            case .unlocked: Text("Hello", bundle: .texts)
+            // It isn't.
+            case .stillLocked: Text("Still locked", bundle: .texts)
             // It isn't, or not surely.
             case .unsure: Text("Not sure", bundle: .texts)
             }
@@ -117,6 +142,44 @@ struct FaceUnlockWord: View {
         .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white)
         // Changes gently.
         .contentTransition(.opacity).animation(.smooth(duration: 0.25), value: model.phase)
+    }
+}
+
+extension FaceUnlockModel.Phase {
+    /// What the user can do now, in a sentence; nil when there's nothing to do.
+    var hint: String? {
+        // Only for the two that need somebody.
+        switch self {
+        // The password field is gone, and a click brings it back.
+        case .needsClick: String(localized: "Click the lock screen to unlock", bundle: .texts)
+        // It didn't work.
+        case .stillLocked: String(localized: "Enter your password to unlock", bundle: .texts)
+        // Nothing.
+        case .looking, .unlocking, .unlocked, .unsure: nil
+        }
+    }
+}
+
+/// What the user can do, in a strip under the notch. The word beside the notch isn't there when the padlock
+/// shares the island, so the sentence has a place of its own.
+struct FaceUnlockHint: View {
+    /// The strip's height.
+    static let height: CGFloat = 24
+    /// What the scan is doing.
+    let model: FaceUnlockModel
+
+    /// One line.
+    var body: some View {
+        // Empty when there's nothing to say.
+        Text(verbatim: model.phase.hint ?? "")
+            // As the word beside the notch.
+            .font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white)
+            // Longer in some languages.
+            .lineLimit(1).minimumScaleFactor(0.7)
+            // Clear of the round corners.
+            .padding(.horizontal, 16).padding(.bottom, 6)
+            // In the middle.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
