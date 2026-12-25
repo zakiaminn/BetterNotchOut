@@ -60,6 +60,9 @@ public struct SettingsPage: Identifiable {
     /// How the names of the settings on this page begin, for "Restore Defaults"; empty where there's nothing to
     /// restore. A feature's page gets its feature's own by itself.
     public internal(set) var settingPrefixes: [String]
+    /// The header buttons that features are started with, if this page decides whether they're on the island. They
+    /// belong to what's turned on, so "Restore Defaults" doesn't take them away.
+    var startButtons: [String] = []
 
     /// Creates a page.
     /// - Parameters:

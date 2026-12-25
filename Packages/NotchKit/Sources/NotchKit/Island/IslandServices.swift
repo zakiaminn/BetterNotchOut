@@ -249,11 +249,7 @@ public final class IslandServices {
 
     /// The header buttons to show, in order (CORE-08, LOOK-10).
     public var visibleHeaderButtons: [IslandHeaderButton] {
-        // The minimal layout uses its own list.
-        let chosen =
-            settings[AppearanceSettings.minimalEnabled]
-            ? settings[AppearanceSettings.minimalButtons] : settings[TabSettings.headerButtons]
-        // Keep only buttons that exist.
-        return buttons.visible(chosen)
+        // From the list of the layout in use, only buttons that exist.
+        buttons.visible(HeaderButtonChoices.current(in: settings).shown)
     }
 }
