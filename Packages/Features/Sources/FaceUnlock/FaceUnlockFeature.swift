@@ -148,9 +148,12 @@ final class FaceUnlockFeature: Feature {
         // Both.
         [.camera, .accessibility]
     }
+    /// How to check and ask for the camera. The core knows only Accessibility.
+    static var permissionDescriptors: [PermissionDescriptor] {
+        // The same one as the mirror's.
+        [.camera]
+    }
 
-    /// The one that runs, for the settings page.
-    private(set) static weak var running: FaceUnlockFeature?
     /// The island's activity.
     static let activityID = "faceUnlock.scan"
     /// How often the key counters are looked at while the Mac is locked and its display is on.
@@ -252,10 +255,6 @@ final class FaceUnlockFeature: Feature {
 
     /// Follows the lock. Neither the camera nor the Keychain is touched here.
     func start() async throws {
-        // For the settings page.
-        Self.running = self
-        // The permissions show up in Settings.
-        context.permissions.register(.camera)
         // Locked, unlocked, asleep, awake.
         context.resources.own(context.screenLock.follow { [weak self] event in self?.lockChanged(event) })
         // A permission came or went.
@@ -297,8 +296,6 @@ final class FaceUnlockFeature: Feature {
         context.hideActivity(id: Self.activityID)
         // Forgotten.
         (scanToken, keyToken, islandToken, lightToken, setupToken) = (nil, nil, nil, nil, nil)
-        // Not running.
-        if Self.running === self { Self.running = nil }
         // Note the stop.
         context.logger.info("face unlock stopped")
     }

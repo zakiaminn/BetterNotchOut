@@ -59,7 +59,7 @@ extension FaceUnlockFeature {
                 SettingsRow(
                     id: "setup", title: setup, section: setup,
                     keywords: ["set up", "scan", "password", "remove", "touch id"]
-                ) { FaceUnlockSetupRow(settings: settings) },
+                ) { FaceUnlockSetupRow(context: context) },
                 // How often Touch ID.
                 SettingsRow(id: "days", title: days, section: setup, keywords: ["touch id", "days"]) {
                     // A few choices.
@@ -129,13 +129,13 @@ extension FaceUnlockFeature {
 
 /// What Face Unlock can do right now, with the buttons that go with it.
 private struct FaceUnlockSetupRow: View {
-    /// The settings.
-    let settings: SettingsStore
+    /// Knows whether the feature runs, and the settings.
+    let context: FeatureSettingsContext
 
     /// The state and the buttons.
     var body: some View {
-        // Only while it runs.
-        if let feature = FaceUnlockFeature.running {
+        // Only while it runs. It starts by itself once both permissions are there, even with this page open.
+        if let feature = context.running as? FaceUnlockFeature {
             // What it can do.
             let state = feature.model.state
             // The buttons next to the words.
@@ -189,7 +189,7 @@ private struct FaceUnlockSetupRow: View {
             }
         } else {
             // It has to run to be set up, but not to be removed.
-            FaceUnlockStoredRow(settings: settings)
+            FaceUnlockStoredRow(settings: context.settings)
         }
     }
 
