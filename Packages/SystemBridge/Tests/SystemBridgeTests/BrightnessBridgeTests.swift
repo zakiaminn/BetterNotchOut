@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // Swift Testing.
 import Testing
+// os provides the lock around counts.
+import os
 
 // SystemBridge is under test.
 @testable import SystemBridge
@@ -36,6 +38,8 @@ struct BrightnessBridgeTests {
         #expect(await display.brightness(of: CGMainDisplayID()) == nil)
         // Nothing set.
         #expect(await !display.setBrightness(0.5, of: CGMainDisplayID()))
+        // Nothing listened to.
+        #expect(await display.observe([CGMainDisplayID()]) {} == nil)
         // Keyboard backlight, switched off.
         let keyboard = KeyboardBacklightBridge(defaultsSuiteName: suite)
         // Reports it.
@@ -62,6 +66,38 @@ struct BrightnessBridgeTests {
             // Its level.
             if let level = await keyboard.brightness(of: id) { #expect((0...1).contains(level)) }
         }
+    }
+
+    /// macOS's message finds its listener by the number it was given, on any thread; one that comes too late finds
+    /// nobody. Called here as macOS would, without a display.
+    @Test func messagesFindTheirListener() async {
+        // How often each was told.
+        let told = OSAllocatedUnfairLock(initialState: [0, 0])
+        // Two listeners.
+        let first = BrightnessListeners.add { told.withLock { $0[0] += 1 } }
+        // With numbers of their own.
+        let second = BrightnessListeners.add { told.withLock { $0[1] += 1 } }
+        // Never 0, which macOS would hand back as nothing at all.
+        #expect(first != 0 && second != 0 && first != second)
+        // From another thread.
+        await Task.detached {
+            // The second one's, twice.
+            for _ in 0..<2 { BrightnessListeners.callback(nil, .init(bitPattern: second), nil, nil, nil) }
+        }.value
+        // Only that one.
+        #expect(told.withLock { $0 } == [0, 2])
+        // It stops.
+        BrightnessListeners.remove(second)
+        // Too late.
+        BrightnessListeners.callback(nil, .init(bitPattern: second), nil, nil, nil)
+        // The other one's.
+        BrightnessListeners.callback(nil, .init(bitPattern: first), nil, nil, nil)
+        // Without a number.
+        BrightnessListeners.callback(nil, nil, nil, nil, nil)
+        // Only the first was told.
+        #expect(told.withLock { $0 } == [1, 2])
+        // Clean up.
+        BrightnessListeners.remove(first)
     }
 
     /// The memory doubles change only known devices.

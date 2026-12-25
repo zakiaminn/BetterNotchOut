@@ -469,6 +469,8 @@ public actor MemoryMonitors: MonitorControlling {
     public private(set) var settings: [CGDirectDisplayID: [MonitorSetting: MonitorLevel]]
     /// How often the layout was forgotten.
     public private(set) var layoutChanges = 0
+    /// How often a monitor was asked for a setting.
+    public private(set) var questions = 0
 
     /// Creates monitors.
     /// - Parameter settings: Each one's settings.
@@ -488,8 +490,10 @@ public actor MemoryMonitors: MonitorControlling {
     ///   - setting: The setting.
     ///   - display: The monitor.
     public func level(of setting: MonitorSetting, on display: CGDirectDisplayID) -> MonitorLevel? {
+        // Counted.
+        questions += 1
         // As stored.
-        settings[display]?[setting]
+        return settings[display]?[setting]
     }
 
     /// Changes a setting the monitor has.
