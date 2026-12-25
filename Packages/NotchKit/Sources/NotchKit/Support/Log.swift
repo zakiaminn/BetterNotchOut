@@ -21,6 +21,8 @@ public enum Log {
     public static let settings = Logger(subsystem: subsystem, category: "settings")
     /// Permission checks and requests.
     public static let permissions = Logger(subsystem: subsystem, category: "permissions")
+    /// Whether the app's windows come to the front when somebody opens them.
+    public static let windows = Logger(subsystem: subsystem, category: "windows")
 
     /// Signposts for key paths (island transitions, feature start/stop), visible in Instruments.
     public static let signposter = OSSignposter(subsystem: subsystem, category: .pointsOfInterest)
