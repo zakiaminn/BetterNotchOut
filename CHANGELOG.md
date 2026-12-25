@@ -19,6 +19,7 @@ This is in the source, but not in a download yet. Everything new is off until yo
 - **Face Unlock** (still being tried out, and not certain for the next release): your Mac's camera can unlock it when it sees you. This is a convenience, not security: a good photo or a video of you might pass, and the app has to keep your Mac's password in the Keychain for it. Only turn it on where that's fine.
 - **Desktop**: nine kinds of widgets behind your windows, and a small pet that walks along the bottom of the screen.
 - **A welcome window** shows how the island works and lets you choose your tools. Settings have a guide from "I want to…" to the right place, search that jumps to a single setting, and Restore Defaults on every page.
+- **Searching the settings is fast**: in 0.1.2 typing there could make the app hang. Results are now plain lines that say what a setting is called and where it is, with the best match first. A click, or the arrow keys and Return, takes you to it.
 - **Backup & Reset**: save your settings to a file, keep them the same on several Macs through iCloud Drive, clear the caches, start over, or uninstall the app with everything it ever wrote.
 - **Languages**: German and Arabic, translated by a machine and not checked by anybody yet. Corrections are welcome: each language is one text file. Times can be shown with 12 or 24 hours.
 - **Year in Review**: your time, keys, clicks and focus of a month or a year, as a picture to share if you like. The app counts on your Mac and sends nothing.
