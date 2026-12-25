@@ -39,7 +39,19 @@ What the user could lose: the password of their Mac, which often opens everythin
 
 If a clear rectangle is seen around the face, like the edge of a phone, the scan ends. That catches carelessness and nothing more: a picture that fills the camera's view has no edge.
 
-**Typing.** Before every single event the app asks the window server whether the session is locked, on the console, and whether secure input belongs to `/System/Library/CoreServices/loginwindow.app`. If not, it stops there, without Return. Before Return it waits 40 milliseconds and asks again. The password is typed once per lock. Before the first key it's marked as unproven, and the mark only goes away if the Mac unlocks within a few seconds without another key press. While it's there nothing is typed, also after a restart, until the user has checked the password again.
+**Typing.** Before every single event the app asks whether the session is locked, on the console, whether `/System/Library/CoreServices/loginwindow.app` is in front, and whether secure input belongs to it. If not, it stops there, without Return. Which app is in front comes from the system each time (`GetFrontProcess`), because `NSWorkspace` only hears about a change when the main thread gets to it. Before Return it waits 40 milliseconds and asks again. The password is typed once per lock. Before the first key it's marked as unproven, and the mark only goes away if the Mac unlocks within a few seconds without another key press. While it's there nothing is typed, also after a restart, until the user has checked the password again.
+
+**When the password field is gone.** On macOS 26.3 loginwindow gives secure input up again 50 to 120 milliseconds after about half of the locks, with or without this app running, and then nobody has it. Pressing Space doesn't change that; a click on the lock screen does. The rule above stays as it is, so the app brings the field back instead:
+
+1. **One click by the app**, only after a scan has passed, and only if at that moment the Mac is locked, loginwindow is in front, nobody has secure input and nobody types. The place is an empty part of the lock screen on the main display, which is where loginwindow puts the password field: left of the middle, away from the clock, the password field, the menus and the notifications (right of it for languages read from the right). The window server is asked first which window a click there would reach, by the rules that count for a real one. If it isn't loginwindow's own, two more places are tried, and then there's no click. So banners, players, other apps' windows and this app's own cards never get it. While a mouse button is held down there's none either. The pointer goes back to where it was.
+2. **A wait of up to a second.** The field has to be there for half a second without a break before the first key: loginwindow's log shows that it empties the field 15 milliseconds after it comes back and refreshes it after 440, and a password with a piece missing would count as wrong.
+3. **Then the user.** The island asks for a click on the lock screen, and one within the time that's left is enough. A scan that passed counts for six seconds, plus the half second if the field is just back. After that nothing is typed without a new scan.
+
+If the field was there all along, none of this happens and nothing takes longer. If another app has secure input or is in front, the app doesn't click and asks the user right away. A password that was cut short isn't tried a second time in the same lock, and the island asks for it by hand.
+
+Other ways were looked at. Waiting alone doesn't help, since the field stays gone for as long as the lock lasts. Typing without secure input would let other apps read the password. Asking loginwindow to come to the front has no effect that's known, because it's there already; its own log shows that a click does more than that.
+
+**What the island says.** "Unlocking…" while the Mac is still locked. The green face appears only once it's unlocked and the password was what did it. Otherwise it says "Still locked" and asks for the password.
 
 **No way in from outside.** Links, Shortcuts, the local API and the palette can't start a scan, open the window or type. The palette has one command, which shows macOS's Touch ID dialog. Another program can wake the display or send a false screen saver message, and a scan follows as it would for a person, with the same limits; but only if the window server says that the Mac is locked.
 
@@ -56,7 +68,10 @@ Checked against the code, by a second reader who hadn't written it, and by tests
 | The password is only in the Keychain | Settings hold switches and the camera's name. The item doesn't sync with iCloud, and it's encrypted for this Mac's Secure Enclave. | `settingsHoldNoSecrets`, `sealedTogether`; trying it |
 | Nobody can put their own face next to it | One item, and the password opens only with its own face. A new password is stored only with a face scanned in the same setup. A face with fewer prints than a setup makes is refused. | `sealedTogether`, `swappedFaceTypesNothing`, `newPasswordNeedsANewScan`; trying it |
 | It's read only inside the window | The state is worked out again right before the read, and once more between reading and typing. | `needsTouchID`, `typesOnlyIntoTheLockScreen`, `looksAgainAfterReading` |
-| It's typed only into the lock screen | Three conditions from the window server before every event, the owner of secure input among them. Turning the feature off, or the display, ends typing too. | `typesOnlyIntoTheLockScreen`, `stopsWhenUnlockedMeanwhile`, `permitEndsTyping`, `LockScreenBridgeTests` |
+| It's typed only into the lock screen | Four conditions before every event, the app in front and the owner of secure input among them. Turning the feature off, or the display, ends typing too. | `typesOnlyIntoTheLockScreen`, `stopsWhenUnlockedMeanwhile`, `fieldGoesWhileTyping`, `permitEndsTyping`, `reasons`, `LockScreenBridgeTests` |
+| It clicks only the empty lock screen | Once for a scan that passed, and only if nobody has secure input. The window server says whose window would be hit, right before the click. | `clicksWhenTheFieldIsGone`, `neverClicksIntoOtherApps`, `asksWhenItCantClick`, `choosesPlacesForTheClick`, `sendsNoUnwantedClick`; the click itself only by reading the code |
+| A scan that passed doesn't count for long | Six seconds while the field is missing. Unlocking, typing, a dark display or turning the feature off ends it at once. | `gaveUpWithoutTheField`, `handClickIsEnough`, `waitingEndsEarly`, `endsInTheMiddle` |
+| The island doesn't claim what isn't true | Success is shown after the unlock, and gone when the Mac is locked again. | `unlocksForTheUser`, `neverTriesAgain`, `clicksWhenTheFieldIsGone`, `messagesGoAway` |
 | Once | One try per lock, and none while the password is unproven. | `neverTriesAgain`, `quickHandsProveNothing` |
 | It doesn't stay in memory | Locked, overwritten memory. The setup forgets it after five minutes. | `secretBytes`, `setupRunsOutOfTime` |
 | Strangers don't get many tries | Three scans per lock in which a face was compared, twelve in all. | `strangersGetThreeScans`, `brokenOffScansCount`, `strangersFail`, `wholeScanCounts` |
@@ -66,7 +81,7 @@ Checked against the code, by a second reader who hadn't written it, and by tests
 | No link or message unlocks | No link, Shortcut or API call leads to it, and a false lock message starts nothing. | `noCommandUnlocks`, `forgedLockStartsNothing`; reading the code |
 | The camera goes off | At the end of a scan, on unlock, sleep, screen saver, stop and quit. The island shows a scan, where it can be shown on the lock screen; the camera's own light is on in any case. | `cameraGoesOff` |
 | Removing removes | The item goes, also while Face Unlock is off or a permission is missing. If the app's settings were deleted, Settings still finds the item. | `setup`, `removesWhileOff`, `unusableFaceAndLeftovers` |
-| Nothing secret in the log | It names the result of a scan and of typing, not how similar a face was or how long the password is. | Reading the code |
+| Nothing secret in the log | It names the result of a scan, the click, the result of typing and why it stopped, and how much time passed; not how similar a face was, how long the password is, or which other app was in the way. | Reading the code |
 
 What it doesn't protect against:
 
@@ -78,7 +93,7 @@ What it doesn't protect against:
 - **A finger on the sensor right after a wrong password.** It looks as if the password had worked, so the same password is typed at the next lock too, and again whenever that happens. An Apple Watch that unlocks the Mac in those few seconds probably looks the same.
 - **Copies that macOS makes.** The password field, OpenDirectory and keyboard events hold the password for a moment in memory that only macOS can clear.
 - **The login keychain's own limits.** Whether an app may read the item is decided by the app's signature, and the newer keychain that only opens with a finger on the sensor needs an entitlement that comes with a developer certificate. So the window is kept by the app and not by the Secure Enclave.
-- **The moment between the check and the key.** Events arrive a little after they're sent, and one carries up to twenty letters. If the Mac is unlocked in that moment by other means, up to one such piece could land in whatever is in front. Return isn't sent then.
+- **The moment between the check and the key.** Events arrive a little after they're sent, and one carries up to twenty letters. If the Mac is unlocked in that moment by other means, up to one such piece could land in whatever is in front. Return isn't sent then. The same goes for the click: a window that opens in the few milliseconds after the window server was asked could get it.
 
 After a restart macOS wants the password itself: no app is running yet, and with FileVault the disk is still encrypted. That isn't changed.
 
