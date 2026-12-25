@@ -1,5 +1,3 @@
-// AppKit decodes system-defined events (the volume, brightness and backlight keys).
-import AppKit
 // ApplicationServices provides AXIsProcessTrusted.
 import ApplicationServices
 // CoreGraphics provides event taps.
@@ -29,7 +27,7 @@ public struct TapEvent: Sendable, Equatable {
     public let targetProcessID: pid_t
     /// A system-defined event's subtype (8 for the volume, brightness and media keys); 0 otherwise.
     public let subtype: Int
-    /// A system-defined event's first data word (which key, and whether it went down); 0 otherwise.
+    /// A special key's first data word (which key, and whether it went down); 0 otherwise.
     public let data1: Int
     /// Where the pointer was, in global points with the origin at the top left of the main display.
     public let location: CGPoint
@@ -104,7 +102,8 @@ public struct TapEvent: Sendable, Equatable {
         self.userData = userData
     }
 
-    /// Copies what features need out of a `CGEvent`.
+    /// Copies what features need out of a `CGEvent`. Runs on the tap's thread, so nothing in here may
+    /// need the main one (no `NSEvent`, no input sources).
     /// - Parameters:
     ///   - event: The event.
     ///   - type: Its kind, as the tap reported it.
@@ -113,8 +112,8 @@ public struct TapEvent: Sendable, Equatable {
         let isKey = type == .keyDown || type == .keyUp || type == .flagsChanged
         // System-defined events carry the special keys in a subtype and a data word.
         let isSystem = type.rawValue == TapEventMask.systemDefinedType
-        // AppKit reads those two fields (only for system-defined events).
-        let system = isSystem ? NSEvent(cgEvent: event) : nil
+        // Read without AppKit, which insists on the main thread for some of them (only for system-defined events).
+        let system = isSystem ? SystemEventWords(event) : nil
         // Mouse events carry movement.
         let isMouse = !isKey && !isSystem && type != .null
         // Scroll events carry their own deltas.
@@ -128,7 +127,7 @@ public struct TapEvent: Sendable, Equatable {
             deltaX: isMouse ? event.getDoubleValueField(.mouseEventDeltaX) : 0,
             deltaY: isMouse ? event.getDoubleValueField(.mouseEventDeltaY) : 0,
             targetProcessID: pid_t(truncatingIfNeeded: event.getIntegerValueField(.eventTargetUnixProcessID)),
-            subtype: system.map { Int($0.subtype.rawValue) } ?? 0,
+            subtype: system?.subtype ?? 0,
             data1: system?.data1 ?? 0,
             location: isMouse ? event.location : .zero,
             scrollLines: isScroll ? event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1) : 0,
@@ -324,7 +323,8 @@ private final class TapContext {
     }
 }
 
-/// The tap's callback: copies the event out and asks the dispatcher.
+/// The tap's callback: copies the event out and asks the dispatcher. It runs on the tap's own thread and
+/// has to stay quick, because macOS turns a slow tap off.
 private func eventTapCallback(
     proxy: CGEventTapProxy, type: CGEventType, event: CGEvent, refcon: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
