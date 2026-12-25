@@ -266,6 +266,10 @@ struct SettingsCatalogTests {
         for _ in 0..<2 { navigation.moveChoice(by: 1, in: hits) }
         // The last one.
         #expect(navigation.chosen(in: hits)?.id == "island#closeDelay")
+        // The same text once more.
+        navigation.query = "delay"
+        // That's not a new search.
+        #expect(navigation.chosen(in: hits)?.id == "island#closeDelay")
         // Another letter.
         navigation.query = "dela"
         // The results on screen follow at once.

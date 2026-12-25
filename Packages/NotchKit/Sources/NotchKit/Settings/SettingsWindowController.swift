@@ -14,6 +14,8 @@ public final class SettingsNavigation {
     /// The search field's text.
     public var query = "" {
         didSet {
+            // The field sometimes hands over what's there already.
+            guard query != oldValue else { return }
             // Other results, so the best one is chosen again.
             chosenHitID = nil
             // Whatever was going to happen, there's another text now.
