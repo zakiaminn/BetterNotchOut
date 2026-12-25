@@ -268,7 +268,8 @@ struct FaceUnlockTests {
         ///   - hasKeyboard: Whether the password field has the keyboard.
         func set(locked: Bool, hasKeyboard: Bool = true) {
             // The window server first.
-            harness.session.set(LoginSessionState(isLocked: locked, lockScreenHasKeyboard: locked && hasKeyboard))
+            harness.session.set(
+                LoginSessionState(isLocked: locked, keyboard: locked && hasKeyboard ? .lockScreen : .nobody))
             // Then the announcement.
             harness.screenLock.receive(locked ? .locked : .unlocked)
         }
@@ -923,7 +924,7 @@ struct FaceUnlockTests {
         // The first piece takes it back.
         let keys = MemoryLockScreenKeys { if case .text = $0 { permit.revoke() } }
         // The lock screen is there the whole time.
-        let session = MemoryLoginSession(LoginSessionState(isLocked: true, lockScreenHasKeyboard: true))
+        let session = MemoryLoginSession(LoginSessionState(isLocked: true, keyboard: .lockScreen))
         // The password.
         let password = SecretBytes(typed: MadeUpPasswords.right)
         // Typed.

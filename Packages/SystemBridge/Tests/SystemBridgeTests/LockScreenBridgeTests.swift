@@ -62,7 +62,7 @@ struct LockScreenBridgeTests {
         #expect(await missing.raise([1]) == false)
     }
 
-    /// Only a locked session on the display whose keyboard belongs to the lock screen takes a password.
+    /// Only a locked session on the display, with the lock screen in front and its keyboard, takes a password.
     @Test func readsTheSession() {
         // The lock screen's process is 10; anything else is another app.
         func path(_ process: pid_t) -> String? {
@@ -70,7 +70,7 @@ struct LockScreenBridgeTests {
             process == 10 ? LoginSessionBridge.loginWindowPath : "/Applications/Other"
         }
         // One session.
-        func state(_ locked: Int?, _ console: Int?, _ holder: Int?) -> LoginSessionState {
+        func state(_ locked: Int?, _ console: Int?, _ holder: Int?, front: pid_t? = 10) -> LoginSessionState {
             // Only the entries that are given.
             var entries: [String: Any] = [:]
             // Locked.
@@ -80,20 +80,39 @@ struct LockScreenBridgeTests {
             // Who has the keyboard.
             entries["kCGSSessionSecureInputPID"] = holder.map { NSNumber(value: $0) }
             // Read.
-            return LoginSessionBridge.parse(entries, pathOfProcess: path)
+            return LoginSessionBridge.parse(entries, front: front, pathOfProcess: path)
         }
         // The real lock screen.
-        #expect(state(1, 1, 10).takesPassword)
+        #expect(state(1, 1, 10).takesPassword && state(1, 1, 10).keyboard == .lockScreen)
         // Unlocked, with the login window asking for something else.
         #expect(!state(nil, 1, 10).takesPassword)
         // Locked, but another app holds the keyboard.
-        #expect(!state(1, 1, 11).takesPassword)
-        // Locked, and nobody holds it.
-        #expect(!state(1, 1, nil).takesPassword)
+        #expect(!state(1, 1, 11).takesPassword && state(1, 1, 11).keyboard == .otherApp)
+        // Locked, and nobody holds it. The window server says so in two ways.
+        for holder in [nil, 0] {
+            #expect(!state(1, 1, holder).takesPassword && state(1, 1, holder).keyboard == .nobody)
+        }
         // Another user is at the display.
         #expect(!state(1, 0, 10).takesPassword)
+        // Some other app is in front, or nobody knows which.
+        for front in [11, nil] as [pid_t?] { #expect(!state(1, 1, 10, front: front).takesPassword) }
         // Nothing known.
         #expect(!state(nil, nil, nil).takesPassword && !state(nil, nil, nil).isOnConsole)
+        // Described by hand, the lock screen is in front while the Mac is locked, and only then.
+        #expect(LoginSessionState(isLocked: true).isLockScreenInFront)
+        // Not on an unlocked one.
+        #expect(!LoginSessionState(isLocked: false).isLockScreenInFront)
+    }
+
+    /// macOS still says itself which app is in front. AppKit's answer can be an old one between two keys, so
+    /// this has to fail when a macOS version takes the functions away.
+    @Test func asksTheSystemWhatIsInFront() {
+        // Which one it is.
+        #expect(FrontProcess.front != nil)
+        // And its number.
+        #expect(FrontProcess.number != nil)
+        // Either nothing is in front, or a real process.
+        #expect(FrontProcess.current().map { $0 > 0 } ?? true)
     }
 
     /// The kernel knows this process's program, and has no answer for a process that isn't there.
