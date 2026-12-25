@@ -381,10 +381,22 @@ final class FaceUnlockFeature: Feature {
             reason: String(localized: "keep using Face Unlock on this Mac", bundle: .texts))
         // Only a yes counts, and only if the Mac wasn't locked meanwhile.
         guard isConfirmed, !context.screenLock.isLocked else { return false }
+        // The user is here for a question from macOS as well. A no there is a no.
+        guard await takeOver(), !context.screenLock.isLocked else { return false }
         // Open.
         openWindow()
         // It is.
         return true
+    }
+
+    /// Takes over what a version of the app from before the keeper stored. Only right after Touch ID, since macOS
+    /// asks the user for the keychain's password then. That happens once, and never while the Mac is locked.
+    /// - Returns: False when the user said no to macOS. Nothing is lost then, and the next Touch ID asks again.
+    func takeOver() async -> Bool {
+        // The Keychain may take a moment.
+        let vault = parts.vault
+        // Away from the main thread, which would stand still as long as macOS asks.
+        return await Task.detached { vault.takeOver() }.value
     }
 
     /// Opens the re-authorization window. The user has just confirmed with Touch ID.
