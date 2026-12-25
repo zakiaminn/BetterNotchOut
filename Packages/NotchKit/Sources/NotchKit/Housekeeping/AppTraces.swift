@@ -114,6 +114,7 @@ public enum AppTraces {
         "feature.faceUnlock.enabled", "feature.agents.enabled", "feature.longCommands.enabled",
         "feature.localAPI.enabled", "localAPI.tokenDate", "chargeLimit.keeper", "calls.isMutedForCall",
         "micMute.savedVolumes", "app.onlyFeature", "appUpdates.lastCheck", "tabs.lastUsed", "settings.schemaVersion",
+        "calendar.island.dismissed",
     ]
     /// Whole areas a backup leaves out.
     static let neverCopiedAreas: Set<String> = [

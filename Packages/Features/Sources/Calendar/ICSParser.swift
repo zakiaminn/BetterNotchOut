@@ -320,7 +320,7 @@ enum ICSParser {
         let zone = start.timeZone ?? defaultTimeZone
         // Build the event.
         var event = ICSEvent(
-            uid: first("UID")?.value ?? UUID().uuidString,
+            uid: first("UID")?.value ?? standInUID(first),
             summary: first("SUMMARY").map { unescape($0.value) } ?? "",
             start: start.date, end: max(end, start.date), isAllDay: start.isDateOnly, timeZone: start.timeZone)
         // Optional text fields.
@@ -351,6 +351,16 @@ enum ICSParser {
         event.isCancelled = first("STATUS")?.value.uppercased() == "CANCELLED"
         // Done.
         return event
+    }
+
+    /// A UID for an event that comes without one. It's made from what the event says, so it's the same after every
+    /// download and every start of the app, and a dismissed event stays dismissed.
+    /// - Parameter first: Finds the event's first property with a name.
+    private static func standInUID(_ first: (String) -> ICSProperty?) -> String {
+        // What makes it this event. Servers write DTSTAMP and the like anew for every download.
+        let names = ["DTSTART", "DTEND", "DURATION", "RRULE", "RECURRENCE-ID", "SUMMARY", "LOCATION"]
+        // One line each, also for what's missing.
+        return Fingerprint.of(names.map { "\($0):\(first($0)?.value ?? "")" }.joined(separator: "\n"))
     }
 
     /// Reads a DATE or DATE-TIME value.

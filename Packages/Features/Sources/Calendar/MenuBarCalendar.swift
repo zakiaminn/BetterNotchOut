@@ -100,7 +100,7 @@ final class MenuBarCalendar: NSObject, NSMenuDelegate {
         }
         // The meeting text for that style and "both".
         let text =
-            style == .dateIcon ? "" : Self.title(for: model.upNext(limit: 1).first, now: now, calendar: model.calendar)
+            style == .dateIcon ? "" : Self.title(for: model.nextEvents().first, now: now, calendar: model.calendar)
         // The title.
         button.title = text
         // Icon only when there's text in "next meeting" style, so the bar stays compact.
