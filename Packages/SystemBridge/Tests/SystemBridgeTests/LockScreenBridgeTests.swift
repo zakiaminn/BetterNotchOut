@@ -11,7 +11,7 @@ import Vision
 @testable import SystemBridge
 
 /// The bridges behind the lock screen and Face Unlock. Nothing here locks a screen, raises a window,
-/// types a key or uses the camera.
+/// types a key, clicks or uses the camera.
 @Suite("Lock screen bridges")
 struct LockScreenBridgeTests {
     /// Everything the lock Space needs is there on this macOS, and the kill switch turns it off.
@@ -113,6 +113,47 @@ struct LockScreenBridgeTests {
         #expect(FrontProcess.number != nil)
         // Either nothing is in front, or a real process.
         #expect(FrontProcess.current().map { $0 > 0 } ?? true)
+    }
+
+    /// The places for the click are on the main display, away from what macOS shows on the lock screen, and
+    /// on the other side for languages that are read from the right.
+    @Test func choosesPlacesForTheClick() {
+        // Displays of different shapes.
+        for size in [
+            CGSize(width: 1512, height: 982), CGSize(width: 1920, height: 1080), CGSize(width: 1080, height: 1920),
+        ] {
+            // From the top left corner.
+            let display = CGRect(origin: .zero, size: size)
+            // Left.
+            let places = LockScreenPointer.places(on: display, isMirrored: false)
+            // Some, and all on the display.
+            #expect(!places.isEmpty && places.allSatisfy { display.contains($0) })
+            // Left of the clock and the password field, but not at the edge, where hot corners are.
+            #expect(places.allSatisfy { $0.x > size.width * 0.05 && $0.x < size.width * 0.25 })
+            // Below the menus at the top and above the lower edge.
+            #expect(places.allSatisfy { $0.y > size.height * 0.3 && $0.y < size.height * 0.9 })
+            // The same, seen in a mirror.
+            let mirrored = LockScreenPointer.places(on: display, isMirrored: true)
+            // Within a point, because of the rounding.
+            #expect(zip(places, mirrored).allSatisfy { abs($0.x + $1.x - size.width) <= 1 && $0.y == $1.y })
+        }
+    }
+
+    /// A click that isn't wanted any more is never sent, wherever this test runs.
+    @MainActor
+    @Test func sendsNoUnwantedClick() async {
+        // The real one, with a "no" at the last moment.
+        #expect(await LockScreenPointer().click { false } != .clicked)
+        // The double asks too.
+        let pointer = MemoryLockScreenPointer()
+        // No.
+        #expect(await pointer.click { false } == .notWanted)
+        // It can't.
+        pointer.answer = .noFreePlace
+        // Said.
+        #expect(await pointer.click { true } == .noFreePlace)
+        // None was sent.
+        #expect(pointer.clicks == 0)
     }
 
     /// The kernel knows this process's program, and has no answer for a process that isn't there.
