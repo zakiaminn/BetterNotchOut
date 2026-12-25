@@ -202,6 +202,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar.install()
         // Accessibility and friends.
         permissions.registerCoreDescriptors()
+        // And what else the enabled features can't run without, before the first check.
+        features.registerPermissions()
         // Follow permission changes.
         permissions.start()
         // Settings pages.
