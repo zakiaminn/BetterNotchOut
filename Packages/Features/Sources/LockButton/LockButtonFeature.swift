@@ -18,6 +18,8 @@ final class LockButtonFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Click to lock your Mac. Hold to turn the display off.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .once("lock")
 
     /// The services the registry gave us.
     private let context: FeatureContext

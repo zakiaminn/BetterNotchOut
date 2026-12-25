@@ -135,6 +135,15 @@ public final class FeatureRegistry {
         settings[Self.enabledKey(for: type)]
     }
 
+    /// Whether a feature is ready and does nothing until somebody clicks its button, which is on the island.
+    /// - Parameter type: The feature.
+    func waitsForItsButton(_ type: any Feature.Type) -> Bool {
+        // It has one, and it runs.
+        guard let start = type.startButton, status(of: type.id) == .running else { return false }
+        // On the list of the layout in use.
+        return HeaderButtonChoices.current(in: settings).shown.contains(start.id)
+    }
+
     /// A permission's name as System Settings has it.
     /// - Parameter permission: The permission.
     func name(of permission: Permission) -> String {
@@ -161,6 +170,11 @@ public final class FeatureRegistry {
     ///   - enabled: The new switch position.
     ///   - type: The feature.
     public func setEnabled(_ enabled: Bool, for type: any Feature.Type) async {
+        // Just turned on: its button has to be on the island, or nothing would show how to start it.
+        if enabled, !isEnabled(type), let start = type.startButton {
+            // Unless the user took it off before.
+            HeaderButtonChoices.offer(start.id, in: settings)
+        }
         // Persist the switch.
         settings[Self.enabledKey(for: type)] = enabled
         // Start or stop to match.

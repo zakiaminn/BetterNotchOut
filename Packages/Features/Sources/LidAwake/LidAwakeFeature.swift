@@ -43,6 +43,8 @@ final class LidAwakeFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Keep your Mac running with the lid closed, until you turn it off.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("lidAwake")
     /// Switches it from anywhere.
     static let shortcut = FeatureShortcut(LidAwakeFeature.id, "toggle")
 

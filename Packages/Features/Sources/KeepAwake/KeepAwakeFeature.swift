@@ -19,6 +19,8 @@ final class KeepAwakeFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Stops your Mac from sleeping for a while, or until you turn it off.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("keepAwake")
     /// On for new installs: nothing is held until the user asks.
     static var isEnabledByDefault: Bool {
         // On.

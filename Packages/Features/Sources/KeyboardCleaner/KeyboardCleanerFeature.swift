@@ -38,7 +38,9 @@ final class KeyboardCleanerFeature: Feature {
             localized: "Locks the keyboard for a minute so you can wipe it; hold to black out the screen too.",
             bundle: .texts)
     }
-    /// On by default: it only adds a header button the user can pick.
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .once(buttonID)
+    /// On by default: it does nothing until the user asks for it.
     static var isEnabledByDefault: Bool {
         // On.
         true

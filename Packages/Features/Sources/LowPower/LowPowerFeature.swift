@@ -38,6 +38,8 @@ final class LowPowerFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Switch Low Power Mode from the notch, without System Settings.", bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("lowPower")
     /// Switches it from anywhere.
     static let shortcut = FeatureShortcut(LowPowerFeature.id, "toggle")
 

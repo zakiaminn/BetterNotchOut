@@ -43,6 +43,8 @@ final class ExtraBrightnessFeature: Feature {
             localized: "Make XDR and HDR displays brighter than macOS lets you, for example in the sun.",
             bundle: .texts)
     }
+    /// The button that starts it. Nothing else on the island shows that it's there.
+    static let startButton: StartButton? = .onOff("extraBrightness")
     /// Turns it on or off; no keys until the user records some.
     static let shortcut = FeatureShortcut(id, "toggle")
     /// The most the picture is brightened: what these displays keep up for long.
