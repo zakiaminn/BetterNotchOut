@@ -223,12 +223,23 @@ struct HUDsTests {
         await BreakRemindersTests.waitUntil { rig.popups.popups.count == 1 }
         // Named.
         #expect(rig.popups.popups.last?.title == "Caps Lock on")
+        // The same key also arrives as a special key (number 4), which isn't one of ours: it goes on to macOS.
+        let special = TapEvent(
+            type: try #require(CGEventType(rawValue: TapEventMask.systemDefinedType)), subtype: 8, data1: 0x4_0A00)
+        // Pressed.
+        #expect(rig.tap.deliver(special) == .pass)
+        // Caps Lock turns off.
+        #expect(rig.tap.deliver(TapEvent(type: .flagsChanged, keyCode: HUDsFeature.capsLockKeyCode)) == .pass)
+        // Shown.
+        await BreakRemindersTests.waitUntil { rig.popups.popups.count == 2 }
+        // Named, and nothing came from the special key.
+        #expect(rig.popups.popups.map(\.title) == ["Caps Lock on", "Caps Lock off"])
         // A Focus is on.
         rig.focus.isOn = true
         // Volume up.
         rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent)
         // Handled.
-        await BreakRemindersTests.waitUntil { rig.popups.popups.count == 2 }
+        await BreakRemindersTests.waitUntil { rig.popups.popups.count == 3 }
         // No sound.
         #expect(rig.sound.plays == 0)
         // Stop.
