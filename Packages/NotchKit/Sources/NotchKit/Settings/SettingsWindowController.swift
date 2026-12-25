@@ -154,10 +154,8 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         let window = self.window ?? makeWindow()
         // Remember it.
         self.window = window
-        // An agent app must activate before its window can come to the front.
-        NSApp.activate()
-        // Show and focus it.
-        window.makeKeyAndOrderFront(nil)
+        // In front of the other apps' windows and ready for typing, wherever it was before.
+        WindowFront.shared.bring(window, as: "Settings")
     }
 
     /// Releases the window and its views once it closes.

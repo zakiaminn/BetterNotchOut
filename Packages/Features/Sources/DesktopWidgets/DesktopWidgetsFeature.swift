@@ -234,17 +234,12 @@ final class DesktopWidgetsFeature: Feature, DesktopWidgetActions {
         panel.allowsMultipleSelection = false
         // What it's for.
         panel.message = String(localized: "Choose a photo, or a folder of photos", bundle: .texts)
-        // To the front; this app has no Dock icon.
-        NSApp.activate()
-        // When the user is done.
-        panel.begin { [weak self] response in
-            // On the main thread, like every panel.
-            MainActor.assumeIsolated {
-                // Chosen.
-                guard response == .OK, let path = panel.url?.path else { return }
-                // Shown.
-                self?.setPhoto(path, for: id)
-            }
+        // In front, until the user is done.
+        WindowFront.shared.begin(panel, as: "Widget photo") { [weak self] response in
+            // Chosen.
+            guard response == .OK, let path = panel.url?.path else { return }
+            // Shown.
+            self?.setPhoto(path, for: id)
         }
     }
 

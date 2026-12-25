@@ -1077,15 +1077,10 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         panel.nameFieldStringValue = String(localized: "Pets", bundle: .texts) + ".json"
         // Its format.
         panel.allowedContentTypes = [.json]
-        // To the front; this app has no Dock icon.
-        NSApp.activate()
-        // When the user is done.
-        panel.begin { [weak self] response in
-            // On the main thread, like every panel.
-            MainActor.assumeIsolated {
-                // Chosen.
-                if response == .OK, let url = panel.url { self?.write(to: url) }
-            }
+        // In front, until the user is done.
+        WindowFront.shared.begin(panel, as: "Pets backup") { [weak self] response in
+            // Chosen.
+            if response == .OK, let url = panel.url { self?.write(to: url) }
         }
     }
 
@@ -1109,15 +1104,10 @@ final class DesktopPetFeature: Feature, PetStageDelegate {
         panel.allowedContentTypes = [.json]
         // What happens.
         panel.message = String(localized: "The pets in this file replace the ones you have now.", bundle: .texts)
-        // To the front.
-        NSApp.activate()
-        // When the user is done.
-        panel.begin { [weak self] response in
-            // On the main thread, like every panel.
-            MainActor.assumeIsolated {
-                // Chosen.
-                if response == .OK, let url = panel.url { self?.read(from: url) }
-            }
+        // In front, until the user is done.
+        WindowFront.shared.begin(panel, as: "Pets restore") { [weak self] response in
+            // Chosen.
+            if response == .OK, let url = panel.url { self?.read(from: url) }
         }
     }
 

@@ -235,19 +235,12 @@ final class ShelfFeature: Feature, ShelfModelDelegate {
         panel.allowsMultipleSelection = true
         // The button.
         panel.prompt = String(localized: "Add to Shelf", bundle: .texts)
-        // Bring the app forward for the panel.
-        NSApp.activate()
-        // Show it.
-        panel.begin { [weak self] response in
+        // In front, until the user is done.
+        WindowFront.shared.begin(panel, as: "Shelf files") { [weak self] response in
             // Chosen.
             guard response == .OK else { return }
-            // The files.
-            let urls = panel.urls
-            // On the main actor.
-            MainActor.assumeIsolated {
-                // Copy them in.
-                self?.add(urls, source: .browsed)
-            }
+            // Copy them in.
+            self?.add(panel.urls, source: .browsed)
         }
     }
 

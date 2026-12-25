@@ -43,10 +43,8 @@ final class FaceSetupWindow: NSObject, NSWindowDelegate {
     func show() {
         // In the middle.
         window.center()
-        // This app has no Dock icon, so it has to ask for the front.
-        NSApp.activate()
-        // Ready for typing.
-        window.makeKeyAndOrderFront(nil)
+        // In front and ready for typing.
+        WindowFront.shared.bring(window, as: "Face Unlock setup")
     }
 
     /// Closes it without telling anybody.

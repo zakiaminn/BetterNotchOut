@@ -461,17 +461,19 @@ final class TeleprompterFeature: Feature {
         panel.allowedContentTypes = [.plainText, UTType(filenameExtension: "md") ?? .plainText]
         // One.
         panel.allowsMultipleSelection = false
-        // In front.
-        NSApp.activate(ignoringOtherApps: true)
-        // Chosen and readable.
-        guard panel.runModal() == .OK, let url = panel.url, let text = try? String(contentsOf: url, encoding: .utf8)
-        else { return }
-        // The script.
-        model.scriptText = text
-        // Applied and saved.
-        scriptEdited()
-        // From the top.
-        restart()
+        // In front; when the user is done, their app has the keyboard again.
+        WindowFront.shared.begin(panel, as: "Teleprompter script") { [weak self] response in
+            // Chosen and readable.
+            guard let self, response == .OK, let url = panel.url,
+                let text = try? String(contentsOf: url, encoding: .utf8)
+            else { return }
+            // The script.
+            model.scriptText = text
+            // Applied and saved.
+            scriptEdited()
+            // From the top.
+            restart()
+        }
     }
 
     /// Re-reads the script's blocks and words.

@@ -180,16 +180,16 @@ public final class CapturePicker {
             // Keep it.
             overlays.append(window)
         }
-        // Take focus (the app has no Dock icon, so it isn't in front otherwise).
-        NSApp.activate(ignoringOtherApps: true)
         // Show each.
         for window in overlays { window.orderFrontRegardless() }
         // The one under the pointer takes the keys.
         let mouse = NSEvent.mouseLocation
         // That display's overlay, or the first.
         let keyWindow = overlays.first { $0.frame.contains(mouse) } ?? overlays.first
-        // Keys go there.
+        // Keys go there, once the app is active.
         keyWindow?.makeKey()
+        // It has no Dock icon and another app is in front, so it has to ask for the keyboard.
+        if let keyWindow { WindowFront.shared.takeKeyboard(for: keyWindow, as: "Capture") }
         // Its view handles them.
         keyWindow?.makeFirstResponder(keyWindow?.contentView)
         // Start with the pointer's place.
@@ -204,13 +204,18 @@ public final class CapturePicker {
     /// - Parameter selection: What was picked, or nil when cancelled.
     fileprivate func finish(_ selection: CaptureSelection?) {
         // Close every overlay.
-        for window in overlays { window.orderOut(nil) }
+        for window in overlays {
+            // Nobody asks for the keyboard for it any more.
+            WindowFront.shared.stopAsking(for: window)
+            // Gone.
+            window.orderOut(nil)
+        }
         // Let them go.
         overlays.removeAll()
         // The normal pointer.
         NSCursor.arrow.set()
         // Give focus back to the app that had it.
-        previousApp?.activate()
+        if let previousApp { WindowFront.shared.giveKeyboard(to: previousApp.processIdentifier) }
         // No longer on screen.
         if Self.current === self { Self.current = nil }
         // Answer once.

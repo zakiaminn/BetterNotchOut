@@ -71,17 +71,12 @@ struct SharePicture: Transferable {
         panel.nameFieldStringValue = name + ".png"
         // Its format.
         panel.allowedContentTypes = [.png]
-        // To the front; this app has no Dock icon.
-        NSApp.activate()
-        // When the user is done.
-        panel.begin { response in
-            // On the main thread, like every panel.
-            MainActor.assumeIsolated {
-                // Not chosen.
-                guard response == .OK, let url = panel.url else { return }
-                // Written, or said why not.
-                do { try data.write(to: url, options: .atomic) } catch { NSAlert(error: error).runModal() }
-            }
+        // In front, until the user is done.
+        WindowFront.shared.begin(panel, as: "Picture") { response in
+            // Not chosen.
+            guard response == .OK, let url = panel.url else { return }
+            // Written, or said why not.
+            do { try data.write(to: url, options: .atomic) } catch { NSAlert(error: error).runModal() }
         }
     }
 }
