@@ -201,7 +201,7 @@ extension SettingsSearchHit {
         path.isEmpty || path == [title]
     }
 
-    /// Where it is, in words: "Island › Opening". A page says that it's one.
+    /// Where it is, in words: "Behavior › Opening". A page says that it's one.
     var place: String {
         // The page, and the heading on it.
         isPage ? String(localized: "Page", bundle: .texts) : path.joined(separator: " › ")
