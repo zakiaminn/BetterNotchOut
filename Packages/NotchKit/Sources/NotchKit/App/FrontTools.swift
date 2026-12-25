@@ -15,12 +15,10 @@ protocol FrontWindow: AnyObject {
     var isOnActiveSpace: Bool { get }
     /// Whether the app would type into it.
     var isKeyWindow: Bool { get }
-    /// Whether it fills a desktop of its own.
-    var fillsScreen: Bool { get }
     /// Its number in the window server.
     var windowNumber: Int { get }
-    /// Lets it show beside another app's full screen window, or not.
-    var showsOverFullScreen: Bool { get set }
+    /// Lets it show over another app that fills the screen.
+    func allowOverFullScreen()
     /// Puts it somewhere else.
     func move(to frame: CGRect)
     /// Takes it out of the Dock.
@@ -34,29 +32,16 @@ protocol FrontWindow: AnyObject {
 }
 
 extension NSWindow: FrontWindow {
-    /// Whether it fills a desktop of its own.
-    var fillsScreen: Bool {
-        // The green button.
-        styleMask.contains(.fullScreen)
-    }
-
-    /// Lets it show beside another app's full screen window.
-    var showsOverFullScreen: Bool {
-        // As it is.
-        get { collectionBehavior.contains(.fullScreenAuxiliary) }
-        // Allowed, or as other windows.
-        set {
-            // Only the one flag.
-            if newValue {
-                // Windows can't be both: a main one and a guest.
-                collectionBehavior.remove(.fullScreenPrimary)
-                // A guest.
-                collectionBehavior.insert(.fullScreenAuxiliary)
-            } else {
-                // On ordinary desktops only.
-                collectionBehavior.remove(.fullScreenAuxiliary)
-            }
-        }
+    /// Lets it show over another app that fills the screen. Without this it opens on a desktop behind that app, and
+    /// only shows if macOS makes this app active and goes there. Nothing is lost by it: in an app without a Dock
+    /// icon, the green button never fills the screen anyway.
+    func allowOverFullScreen() {
+        // Said already.
+        guard !collectionBehavior.contains(.fullScreenAuxiliary) else { return }
+        // A window is one of the three at most.
+        collectionBehavior.subtract([.fullScreenPrimary, .fullScreenNone])
+        // A guest on somebody else's screen.
+        collectionBehavior.insert(.fullScreenAuxiliary)
     }
 
     /// Puts it somewhere else.

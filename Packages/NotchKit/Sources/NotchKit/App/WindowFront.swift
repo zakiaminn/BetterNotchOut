@@ -50,7 +50,7 @@ public final class WindowFront {
     }
 
     /// Opens a window in front of everything, or brings it there: out of the Dock, from behind other windows, from
-    /// another desktop, and to the display with the pointer.
+    /// another desktop, and to the display with the pointer, over an app that fills the screen too.
     /// - Parameters:
     ///   - window: The window.
     ///   - name: What it's called in the log, the same in every language and without anything private.
@@ -130,13 +130,15 @@ public final class WindowFront {
     func show(_ window: any FrontWindow, as name: String) {
         // Who gets the keyboard back.
         noteAppInFront()
-        // Where the user is looking; a window that fills a desktop stays there, and macOS goes to it.
-        if !window.fillsScreen { place(window) }
+        // Where the user is looking.
+        place(window)
+        // Also when that's an app that fills the screen.
+        window.allowOverFullScreen()
         // In the Dock, or somewhere else.
         if window.isMiniaturized {
             // Out of it, onto this desktop.
             window.deminiaturize(nil)
-        } else if window.isVisible, !window.isOnActiveSpace, !window.fillsScreen {
+        } else if window.isVisible, !window.isOnActiveSpace {
             // Off its desktop; it comes back on the one that shows now.
             window.orderOut(nil)
         }

@@ -1,7 +1,5 @@
-// CoreGraphics names the entries of the window list.
-import CoreGraphics
-// Foundation provides NotificationCenter.
-import Foundation
+// AppKit provides NSWindow, and the names of the entries in the window list.
+import AppKit
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -21,14 +19,18 @@ private final class StandInWindow: FrontWindow {
     var isOnActiveSpace = true
     /// Whether it's the one typed into.
     var isKeyWindow = false
-    /// Whether it fills a desktop.
-    var fillsScreen = false
     /// Its number.
     var windowNumber = 7
-    /// Beside a full screen window.
-    var showsOverFullScreen = false
+    /// Whether it may show over an app that fills the screen, noted when it opened.
+    var opensOverFullScreen = false
     /// What was done, in order.
     var done: [String] = []
+
+    /// Over an app that fills the screen.
+    func allowOverFullScreen() {
+        // Only counts before it's open.
+        opensOverFullScreen = !done.contains("key")
+    }
 
     /// Moved.
     func move(to frame: CGRect) {
@@ -281,20 +283,31 @@ struct WindowFrontTests {
         await mac.waitForLine()
     }
 
-    /// A window that fills a desktop stays there and isn't moved; macOS goes to it.
-    @Test func inFullScreen() async {
-        // Its own desktop, on the other display.
-        (window.isVisible, window.isOnActiveSpace, window.fillsScreen) = (true, false, true)
-        // All of the display.
-        window.frame = mac.displays[1].frame
+    /// An app fills the screen: the window may show over it, and that's said before it opens.
+    @Test func overFullScreen() async {
         // The helper.
         let front = makeFront()
-        // A click.
-        front.show(window, as: "Markup")
-        // Neither moved nor taken off.
-        #expect(window.done == ["key", "front"])
+        // A click on the island over that app.
+        front.show(window, as: "Settings")
+        // In time.
+        #expect(window.opensOverFullScreen)
         // Until it's noted, so nothing runs on.
         await mac.waitForLine()
+    }
+
+    /// The same on a real window that never shows: a guest, and nothing it can't be at the same time.
+    @Test(arguments: [NSWindow.CollectionBehavior.fullScreenPrimary, .fullScreenNone, .moveToActiveSpace, []])
+    func guestOnFullScreen(before: NSWindow.CollectionBehavior) {
+        // Never ordered in.
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .resizable], backing: .buffered, defer: true)
+        // As its maker left it.
+        window.collectionBehavior = before
+        // Twice, as with two clicks.
+        for _ in 0..<2 { window.allowOverFullScreen() }
+        // A guest, with everything else as it was.
+        #expect(
+            window.collectionBehavior
+                == before.subtracting([.fullScreenPrimary, .fullScreenNone]).union(.fullScreenAuxiliary))
     }
 
     /// Already behind other windows on this desktop: only brought to the front.
@@ -491,6 +504,7 @@ struct WindowFrontTests {
         // Nothing.
         #expect(!FrontTools.covers(CGRect(x: 0, y: 0, width: 1, height: 1), windows: [], ownProcess: 9))
     }
+
     /// Every window that a click opens goes through the helper. A plain `NSApp.activate()` is only a request: the
     /// window stays behind when macOS turns it down.
     @Test func nothingElseAsksForTheFront() {
