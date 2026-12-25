@@ -585,13 +585,15 @@ final class AIUsageFeature: Feature {
         if let asking { context.resources.release(asking) }
         // Now.
         lastAsked = now()
-        // Their keys.
-        let keys = model.accounts.compactMap { provider in
-            // From the Keychain.
-            secrets.secret(for: provider.keychainAccount).map { (provider, $0) }
-        }
+        // Whose keys.
+        let accounts = model.accounts
         // In the background.
-        asking = context.resources.task { [weak self, client] in
+        asking = context.resources.task { [weak self, client, secrets] in
+            // The keys come from the Keychain. Not on the main thread, since the keeper's first answer takes a moment.
+            let keys = await Task.detached {
+                // Those that have one.
+                accounts.compactMap { provider in secrets.secret(for: provider.keychainAccount).map { (provider, $0) } }
+            }.value
             // All at once.
             await withTaskGroup(of: (UsageProvider, Result<ProviderReport, ProviderError>).self) { group in
                 // Each company.

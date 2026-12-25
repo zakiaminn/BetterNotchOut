@@ -41,9 +41,9 @@ struct AskTab: View {
         .onAppear {
             // Ready to type.
             isTyping = true
-            // For the note.
-            model.checkKey()
         }
+        // For the note.
+        .task { await model.checkKey() }
         // Links go to the web, or nowhere.
         .environment(\.openURL, OpenURLAction { AnswerText.isAllowed($0) ? .systemAction : .discarded })
     }
