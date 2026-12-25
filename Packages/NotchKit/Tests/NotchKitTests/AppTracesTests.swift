@@ -224,7 +224,7 @@ struct AppTracesTests {
         // Who talks to the Keychain.
         let writers = Self.sources.filter { $0.value.contains("SecItemAdd(") }.keys
         // The app's own service, and Face Unlock's; both are swept.
-        #expect(Set(writers) == ["Settings/KeychainStore.swift", "FaceUnlock/FaceVault.swift"])
+        #expect(Set(writers) == ["Keeper/DirectKeychain.swift", "FaceUnlock/FaceVault.swift"])
         // Both use this copy's services.
         let services = AppPlaces.current.keychainServices
         // The same.

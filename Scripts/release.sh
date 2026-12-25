@@ -132,6 +132,13 @@ build() {
     [[ -z "${BNO_SPARKLE_PUBLIC_KEY:-}" ]] || extra+=("BNO_SPARKLE_PUBLIC_KEY=$BNO_SPARKLE_PUBLIC_KEY")
     # Show what's being built.
     echo "BetterNotchOut $version ($number) from ${commit:0:7}"
+    # The keeper has to be the same in every release, or macOS asks everybody who updates for their Mac's password
+    # (docs/adr/0014). If it has to be another one, BNO_NEW_KEEPER=yes says that somebody has thought about it.
+    step "keeper"
+    # Finished, and made from its source.
+    Scripts/check-keeper.sh
+    # The one that was in the last release.
+    Scripts/check-keeper.sh --released
 
     # Xcode remembers the features package by its text and can miss new feature folders; a line only
     # this build has makes it look again.
@@ -174,7 +181,8 @@ build() {
     # The app inside it.
     local app="$image/BetterNotchOut.app"
 
-    # Sign from the inside out.
+    # Sign from the inside out. The keeper isn't signed here: it has the signature it was finished with, which never
+    # changes.
     step "sign with \"$IDENTITY\""
     # The library perl loads for Now Playing.
     codesign --force --sign "$IDENTITY" --options runtime --timestamp=none \
@@ -232,6 +240,8 @@ build() {
     [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || fail "expected arm64 and x86_64"
     # Sparkle stays out of the app itself (docs/adr/0012).
     Scripts/check-updater.sh "$app"
+    # The keeper came through unchanged, and it answers this app.
+    Scripts/check-keeper.sh "$app"
     # The helper's source isn't public, so it must not be in a public release.
     [[ ! -e "$app/Contents/Library/LaunchServices" ]] || fail "the helper is in the app"
     # Every feature has to be in it.

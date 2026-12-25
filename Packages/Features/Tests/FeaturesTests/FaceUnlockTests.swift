@@ -22,6 +22,12 @@ private final class MemoryFaceVault: FaceVault {
         var stored: (password: [UInt8], face: FaceTemplate)?
         /// How often the password was asked for.
         var reads = 0
+        /// Whether a version from before the keeper stored it, so nothing can be read yet.
+        var isOld = false
+        /// Whether the user says yes when macOS asks about that.
+        var saysYes = true
+        /// How often macOS asked.
+        var questions = 0
         /// Whether this Mac has the chip.
         var isSupported = true
     }
@@ -47,6 +53,16 @@ private final class MemoryFaceVault: FaceVault {
     /// How often the password was asked for.
     var passwordReads: Int { contents.withLock { $0.reads } }
 
+    /// How often macOS asked the user for the keychain's password.
+    var questions: Int { contents.withLock { $0.questions } }
+
+    /// Makes it look like a version from before the keeper stored everything.
+    /// - Parameter saysYes: What the user will say when macOS asks.
+    func makeOld(saysYes: Bool) {
+        // Not readable until then.
+        contents.withLock { ($0.isOld, $0.saysYes) = (true, saysYes) }
+    }
+
     /// Takes the chip away.
     func breakChip() {
         // Gone.
@@ -67,8 +83,8 @@ private final class MemoryFaceVault: FaceVault {
 
     /// Reads the face.
     func face() -> FaceTemplate? {
-        // A copy.
-        contents.withLock { $0.stored?.face }
+        // A copy, unless macOS would have to ask.
+        contents.withLock { $0.isOld ? nil : $0.stored?.face }
     }
 
     /// Reads the password.
@@ -80,11 +96,26 @@ private final class MemoryFaceVault: FaceVault {
             // Counted.
             contents.reads += 1
             // Only with its own face.
-            guard let stored = contents.stored, stored.face == face else { return nil }
+            guard !contents.isOld, let stored = contents.stored, stored.face == face else { return nil }
             // A copy.
             return stored.password
         }
         .map { SecretBytes($0) }
+    }
+
+    /// Asks the user, once.
+    func takeOver() -> Bool {
+        // Safely.
+        contents.withLock { contents in
+            // Nothing to ask about.
+            guard contents.isOld else { return true }
+            // Asked.
+            contents.questions += 1
+            // The next version's as well from now on, or as it was.
+            contents.isOld = !contents.saysYes
+            // What the user said.
+            return contents.saysYes
+        }
     }
 
     /// Whether anything is there.
@@ -1096,6 +1127,48 @@ struct FaceUnlockTests {
         #expect(bench.feature.model.state == .ready)
         // Closed.
         model.end()
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// After the update that brings the keeper macOS asks about the old item once, right after Touch ID. Until then
+    /// nothing is lost and nothing is typed, and a no changes nothing.
+    @Test func takesOverOnce() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // By an old version, and the user presses the wrong button first.
+        bench.vault.makeOld(saysYes: false)
+        // Touch ID.
+        #expect(await !bench.feature.confirm())
+        // Still closed, and still set up.
+        #expect(
+            bench.feature.model.state == .needsConfirmation && bench.vault.hasPassword && bench.vault.questions == 1)
+        // A new scan of the face needs the old password, too.
+        let model = FaceSetupModel(purpose: .face, feature: bench.feature)
+        // Touch ID.
+        await model.confirm()
+        // The camera stays off, and nothing was removed.
+        #expect(model.step == .confirm && model.problem == .notConfirmed && bench.camera.starts == 0)
+        // Closed.
+        model.end()
+        // This time the right one.
+        bench.vault.makeOld(saysYes: true)
+        // Touch ID.
+        #expect(await bench.feature.confirm() && bench.feature.model.state == .ready && bench.vault.questions == 3)
+        // Once more, as after the next update.
+        #expect(await bench.feature.confirm())
+        // Nobody asks again, and the face is there.
+        #expect(bench.vault.questions == 3 && bench.vault.face() == MadeUpFaces.template)
+        // Old once more, to see what happens on the lock screen.
+        bench.vault.makeOld(saysYes: true)
+        // Locked.
+        bench.set(locked: true)
+        // Awake, which starts a scan.
+        bench.wake()
+        // Nothing to compare with.
+        #expect(await bench.harness.eventually { bench.feature.model.state == .needsSetup })
+        // Nobody was asked, the camera stayed off and nothing was typed.
+        #expect(bench.vault.questions == 3 && bench.camera.starts == 0 && bench.keys.typed.isEmpty)
         // Stopped.
         await bench.feature.stop()
     }

@@ -286,12 +286,14 @@ final class FaceSetupModel {
         // The system's dialog.
         let isConfirmed = await parts.owner.confirm(
             reason: String(localized: "set up Face Unlock on this Mac", bundle: .texts))
+        // The old password is needed for the new face. If macOS has to ask about it, then now.
+        let isReadable = if isConfirmed, purpose == .face { await feature.takeOver() } else { true }
         // Done.
         isBusy = false
         // Closed or given up meanwhile.
         guard !hasEnded, step == .confirm else { return }
         // Not the owner, or not now.
-        guard isConfirmed, !feature.context.screenLock.isLocked else {
+        guard isConfirmed, isReadable, !feature.context.screenLock.isLocked else {
             // Said.
             problem = .notConfirmed
             // Again.

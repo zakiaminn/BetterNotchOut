@@ -71,10 +71,13 @@ final class AskModel {
         !question.isEmpty && !isAnswering
     }
 
-    /// Looks whether a key is saved.
-    func checkKey() {
+    /// Looks whether a key is saved. Not on the main thread: the tab is just opening, and the first answer from the
+    /// keeper takes a few frames.
+    func checkKey() async {
+        // For the background.
+        let secrets = secrets
         // Only whether.
-        hasKey = secrets.secret(for: ClaudeAPI.keyAccount)?.isEmpty == false
+        hasKey = await Task.detached { secrets.secret(for: ClaudeAPI.keyAccount)?.isEmpty == false }.value
     }
 
     /// Takes the question out of the field and puts it in the conversation.

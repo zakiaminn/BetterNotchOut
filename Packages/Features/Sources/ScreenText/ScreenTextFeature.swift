@@ -176,7 +176,7 @@ final class ScreenTextFeature: Feature {
         // Whether it's allowed now (never prompts).
         model.allowed = environment.capturer.isAllowed()
         // Whether Ask can work.
-        refreshKey()
+        await refreshKey()
         // The tab.
         context.addTab(
             IslandTab(
@@ -188,7 +188,7 @@ final class ScreenTextFeature: Feature {
                 ScreenTextView(
                     model: model, onRead: { self?.read($0) }, onAsk: { self?.ask() },
                     onCopy: { self?.environment.copy($0) }, onOpen: { self?.environment.open($0) },
-                    onAllow: { self?.requestAccess() }, onAppear: { self?.refreshKey() })
+                    onAllow: { self?.requestAccess() }, onAppear: { Task { await self?.refreshKey() } })
             })
         // The text shortcut.
         context.onShortcut(Self.textShortcut) { [weak self] in self?.read(.text) }
@@ -373,7 +373,7 @@ final class ScreenTextFeature: Feature {
         // A new reading has no answer.
         clearAnswer()
         // Whether Ask can work.
-        refreshKey()
+        await refreshKey()
         // Shown.
         context.openTab(Self.tabID)
     }
@@ -440,10 +440,13 @@ final class ScreenTextFeature: Feature {
         context.logger.info("asked claude about an area")
     }
 
-    /// Reads whether an API key is saved.
-    func refreshKey() {
+    /// Reads whether an API key is saved. Not on the main thread: the tab may just be opening, and the first answer
+    /// from the keeper takes a few frames.
+    func refreshKey() async {
+        // For the background.
+        let (secrets, account) = (environment.secrets, Self.keyAccount)
         // From the Keychain.
-        model.hasKey = !(environment.secrets.secret(for: Self.keyAccount) ?? "").isEmpty
+        model.hasKey = await Task.detached { !(secrets.secret(for: account) ?? "").isEmpty }.value
     }
 
     /// Asks for Screen Recording.

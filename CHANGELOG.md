@@ -7,6 +7,7 @@ What changed in each release. `Scripts/release.sh` copies a version's part onto 
 This is in the source, but not in a download yet. Everything new is off until you turn it on, in the welcome window or in Settings → Features.
 
 - **Updates**: BetterNotchOut can look for new versions once a day and install them, if you want that. You can skip a version or get betas. Every update is signed. 0.1.2 can't do this yet, so download this version by hand once more; your settings and permissions stay.
+- **Your keys survive updates**: until now macOS asked for your Mac's password after every update before the app could use a key you had saved, such as Spotify's, and that includes 0.1.2. After this update it asks one last time for each saved key; click "Allow". From then on it doesn't ask again.
 - **Notifications**: other apps' banners show on the island, with a tab and a badge for what you missed. Banners can also move to any corner, wait while a Focus is on, and have a sound for each kind.
 - **Calls and messages**: answer or decline a call beside the notch, see how long a meeting in Zoom, Teams, Slack or the browser has been going, and reply to a new iMessage. Camera Guard says when an app turns the camera on.
 - **Messages from your scripts**: a link, a shortcut or a program on your Mac can show words on the island. It can't run anything.

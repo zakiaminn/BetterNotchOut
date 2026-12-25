@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The keeper's description (docs/adr/0014). The signature covers this file, so not even a comment may change. -->
+<plist version="1.0">
+<dict>
+	<!-- How the app finds it, the same as KeeperInterface.service. -->
+	<key>CFBundleIdentifier</key>
+	<string>io.github.zakiaminn.betternotchout.keeper</string>
+	<!-- Its program. -->
+	<key>CFBundleExecutable</key>
+	<string>BetterNotchOut Keeper</string>
+	<!-- Its name. -->
+	<key>CFBundleName</key>
+	<string>BetterNotchOut Keeper</string>
+	<!-- A service that macOS starts for one app. -->
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<!-- Its version, which isn't the app's. -->
+	<key>CFBundleShortVersionString</key>
+	<string>1</string>
+	<!-- The same. -->
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<!-- The oldest system the app supports. -->
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<!-- How macOS runs it. -->
+	<key>XPCService</key>
+	<dict>
+		<!-- One for each running app. -->
+		<key>ServiceType</key>
+		<string>Application</string>
+		<!-- In the user's login session, where the login keychain is unlocked. -->
+		<key>JoinExistingSession</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

@@ -92,7 +92,7 @@ enum MadeUpFaces {
 }
 
 /// Keys that aren't in any chip, for tests. Test machines may have none.
-private struct MadeUpKeys: FaceKeyMaking {
+struct MadeUpKeys: FaceKeyMaking {
     /// One key.
     private struct Key: FaceKey {
         /// All of it.

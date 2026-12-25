@@ -126,6 +126,13 @@ targets:
           /usr/bin/python3 "$SRCROOT/Scripts/languages.py" pack "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
         # Every time: it takes less than a second.
         basedOnDependencyAnalysis: false
+      # The program that holds the app's secrets, as it was finished once (docs/adr/0014). It's copied by a script
+      # and not embedded, because Xcode would sign it again, and then it would be another one.
+      - name: Add the keeper
+        script: |
+          ditto "$SRCROOT/Packages/Keeper/Signed/BetterNotchOut Keeper.xpc" "$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/XPCServices/BetterNotchOut Keeper.xpc"
+        # Every time: it's a small copy.
+        basedOnDependencyAnalysis: false
     settings:
       base:
         # The bundle identifier, from Config/App.xcconfig: builds from source and releases differ.
