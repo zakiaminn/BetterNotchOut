@@ -50,4 +50,4 @@ A paid developer account would solve this with a team identifier. If there is on
 - 0.1.2 has no updater. Its users install the next version by hand once more.
 - Losing the private key means that no installed copy can be updated any more: without a paid account Sparkle can't change to another key. It has to be backed up like the signing certificate.
 - The app's bundle has a second program with its own small copy of Sparkle, about 2.5 MB.
-- The tables in 0007 and 0009 stay as they are: the app gets no new right and no new way in. The updater has no code that touches the agents' socket or the vault, and for the Keychain it's another program, which macOS doesn't give the vault's entry to without asking.
+- The tables in 0007 and 0009 stay as they are: the app gets no new right and no new way in. The updater has no code that touches the agents' socket or the vault, and for the Keychain it's another program, which macOS doesn't give the vault's entry to without asking. It's signed with the same certificate as the app, but the keeper (0014) wants the app's identifier as well, so it doesn't answer the updater.

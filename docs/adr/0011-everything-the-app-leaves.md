@@ -29,8 +29,8 @@ There is a trap in testing it. Builds from source used the released app's folder
 | `~/Library/Application Support/BetterNotchOut` | One folder per feature: histories, clipboard, shelf, pets, widgets, the hooks' scripts, their backups and sockets | Deleted |
 | `~/Library/Preferences/<bundle identifier>.plist` | All settings, shortcuts, window and menu bar positions | Deleted, once more after the app has ended |
 | `~/Library/Caches`, `HTTPStorages`, `WebKit`, `Saved Application State` | What macOS keeps for the app and its updater | Deleted |
-| Keychain, `<bundle identifier>` | Tokens, API keys, calendar passwords and links | Deleted |
-| Keychain, `<bundle identifier>.faceunlock` | The sealed face and login password | Deleted |
+| Keychain, `<bundle identifier>` | Tokens, API keys, calendar passwords and links | Deleted, whoever stored them: the keeper (0014) or an earlier version |
+| Keychain, `<bundle identifier>.faceunlock` | The sealed face and login password | The same |
 | `~/.zshrc`, `~/.claude/settings.json`, `~/.codex/hooks.json` | Our lines, only if the user turned the features on | Taken out; the original bytes come back if nobody changed the file since |
 | `/Library/PrivilegedHelperTools`, `/Library/LaunchDaemons` | The helper, only if the user installed it | It puts charging, fans and sleep back and removes itself; macOS asks for the password |
 | Login items | "Open at login" | Taken out |
