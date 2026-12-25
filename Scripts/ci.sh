@@ -12,7 +12,7 @@ cd "$ROOT"
 # Build output stays inside the (gitignored) build folder.
 DERIVED_DATA="$ROOT/build/DerivedData"
 # The packages to test, lowest layer first.
-PACKAGES=(Packages/SystemBridge Packages/NotchUI Packages/NotchKit Packages/Features)
+PACKAGES=(Packages/Keeper Packages/SystemBridge Packages/NotchUI Packages/NotchKit Packages/Features)
 # The folders whose formatting is checked.
 FORMATTED=(App Packages)
 # The privileged helper, where its source is here.
@@ -60,6 +60,13 @@ Scripts/test-appcast.py
 step "translations"
 # Placeholders, plurals, and texts that are gone from the code.
 /usr/bin/python3 Scripts/languages.py check
+
+# The program that holds the app's secrets. Another file would cost everybody who updates a question from macOS.
+step "keeper"
+# Finished, signed, made from its source, and the one the app expects.
+Scripts/check-keeper.sh
+# The one people have already.
+Scripts/check-keeper.sh --released
 
 # Each package's unit tests.
 for package in "${PACKAGES[@]}"; do
@@ -151,6 +158,8 @@ if [[ -d Helper && "$(codesign -dv "$HELPER" 2>&1 | sed -n 's/^Identifier=//p')"
 fi
 # Sparkle is in the updater and nowhere else.
 Scripts/check-updater.sh "$APP"
+# The keeper came through the build unchanged.
+Scripts/check-keeper.sh "$APP"
 # Nothing inside was changed after signing.
 codesign --verify --deep --strict "$APP"
 
