@@ -1,4 +1,6 @@
 import AppKit
+// NotchKit brings the window to the front.
+import NotchKit
 // NotchUI keeps the picture from being mirrored.
 import NotchUI
 import Observation
@@ -291,12 +293,10 @@ enum MarkupEditor {
     ///   - url: The picture file.
     ///   - onSave: Called after each save.
     static func open(_ url: URL, onSave: @escaping @MainActor () -> Void) {
-        // The app has no Dock icon, so bring it forward for the window.
-        NSApp.activate(ignoringOtherApps: true)
         // Already open.
         if let window = windows[url.path] {
             // In front.
-            window.makeKeyAndOrderFront(nil)
+            WindowFront.shared.bring(window, as: "Markup")
             // Done.
             return
         }
@@ -335,8 +335,8 @@ enum MarkupEditor {
         }
         // Kept.
         windows[url.path] = window
-        // Shown.
-        window.makeKeyAndOrderFront(nil)
+        // Shown, in front of the app that was captured.
+        WindowFront.shared.bring(window, as: "Markup")
     }
 }
 

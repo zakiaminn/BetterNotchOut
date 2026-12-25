@@ -139,10 +139,8 @@ public final class WelcomeController: NSObject, NSWindowDelegate {
         window.setContentSize(WelcomeLayout.size)
         // In the middle.
         window.center()
-        // An agent app has to come forward first.
-        NSApp.activate()
         // In front, with the keyboard.
-        window.makeKeyAndOrderFront(nil)
+        WindowFront.shared.bring(window, as: "Welcome")
     }
 
     /// Makes an empty window.
