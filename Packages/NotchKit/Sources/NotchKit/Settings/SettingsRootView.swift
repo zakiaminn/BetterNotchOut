@@ -109,7 +109,7 @@ struct SettingsPageView: View {
                                 // Found by the scroller.
                                 .id(row.id)
                                 // Lit up for a moment after a jump.
-                                .listRowBackground(litRowID == row.id ? Color.accentColor.opacity(0.18) : nil)
+                                .modifier(SettingsRowLight(isLit: litRowID == row.id))
                         }
                     } header: {
                         // The heading, if the section has one.
@@ -154,6 +154,30 @@ struct SettingsPageView: View {
         withAnimation(.easeOut(duration: 0.4)) { litRowID = nil }
         // The next jump to the same row counts again.
         if navigation.targetRowID == target { navigation.targetRowID = nil }
+    }
+}
+
+/// Lights a setting up, in the color of the chosen search result.
+///
+/// Its own shape, because macOS ignores `listRowBackground` in a grouped form.
+struct SettingsRowLight: ViewModifier {
+    /// Whether it's lit right now.
+    let isLit: Bool
+
+    /// The row, with the light behind it.
+    func body(content: Content) -> some View {
+        // The row's size stays the same.
+        content.background {
+            // Only for a moment.
+            if isLit {
+                // Rounded a little less than the box around it.
+                RoundedRectangle(cornerRadius: 8)
+                    // See-through.
+                    .fill(Color.accentColor.opacity(0.18))
+                    // Nearly to the edges of the row.
+                    .padding(-8)
+            }
+        }
     }
 }
 

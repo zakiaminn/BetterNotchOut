@@ -176,6 +176,43 @@ struct SettingsSearchViewTests {
         #expect(try await draw(window) { lineCount(in: window) == nil })
     }
 
+    /// The setting a result leads to lights up on its page. macOS ignores some backgrounds in a form without a word.
+    @Test func openedSettingLightsUp() throws {
+        /// Draws a form with one setting.
+        /// - Parameter isLit: Whether the light is on.
+        /// - Returns: The picture's bytes.
+        func picture(isLit: Bool) throws -> Data {
+            // As on a page.
+            let form = Form { Toggle("Setting", isOn: .constant(true)).modifier(SettingsRowLight(isLit: isLit)) }
+                // The same style.
+                .formStyle(.grouped)
+            // Never put on screen.
+            let window = NSWindow(contentViewController: NSHostingController(rootView: form))
+            // Ours to release.
+            window.isReleasedWhenClosed = false
+            // Closed at the end.
+            defer { window.close() }
+            // Room for one row.
+            window.setContentSize(NSSize(width: 300, height: 120))
+            // What's in it.
+            let view = try #require(window.contentView)
+            // In its place.
+            view.layoutSubtreeIfNeeded()
+            // An empty picture.
+            let picture = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            // Drawn.
+            view.cacheDisplay(in: view.bounds, to: picture)
+            // Every pixel.
+            return try #require(picture.tiffRepresentation)
+        }
+        // Without the light.
+        let dark = try picture(isLit: false)
+        // Two pictures of the same thing are the same, so a difference means something.
+        #expect(try picture(isLit: false) == dark)
+        // The light can be seen.
+        #expect(try picture(isLit: true) != dark)
+    }
+
     /// The arrow keys and Return reach the results while the keyboard is in the search field, and only there.
     @Test func keysReachTheResults() throws {
         // A window with two fields.
