@@ -36,12 +36,15 @@ struct SettingsPagesTests {
         let permissions = PermissionsCenter()
         // An empty tab bar.
         let tabs = TabRegistry()
+        // No buttons yet.
+        let buttons = HeaderButtonRegistry()
         // Every feature, none of them running.
         let registry = FeatureRegistry(
-            featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs)
+            featureTypes: BuiltInFeatures.all(), settings: settings, permissions: permissions, tabs: tabs,
+            buttons: buttons)
         // The island's services.
         let island = IslandServices(
-            settings: settings, motion: MotionSystem(), tabs: tabs, buttons: HeaderButtonRegistry(),
+            settings: settings, motion: MotionSystem(), tabs: tabs, buttons: buttons,
             status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
         // The login item, only read.
         let loginItem = LoginItemController()
