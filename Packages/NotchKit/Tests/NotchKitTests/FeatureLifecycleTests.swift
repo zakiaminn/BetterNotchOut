@@ -1,11 +1,17 @@
+// AppKit provides a window that's never shown.
+import AppKit
 // Foundation provides NotificationCenter and URL.
 import Foundation
 // NotchUI provides the motion system.
 import NotchUI
+// Observation provides withObservationTracking.
+import Observation
 // SwiftUI provides Text for the test tab.
 import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
+// os provides the lock.
+import os
 
 // The module under test.
 @testable import NotchKit
@@ -109,6 +115,44 @@ final class GatedTestFeature: Feature {
     static let displayName = "Gated"
     /// Needs the test-only permission.
     static let requiredPermissions: Set<Permission> = [.testOnly]
+
+    /// Nothing to store.
+    init(context: FeatureContext) {}
+
+    /// Nothing to start.
+    func start() async throws {}
+
+    /// Nothing to stop.
+    func stop() async {}
+}
+
+/// A feature that needs something the core doesn't know and says itself how to check it.
+@MainActor
+final class SelfReliantTestFeature: Feature {
+    /// Stable key.
+    static let id: FeatureID = "test.selfReliant"
+    /// Display name.
+    static let displayName = "Self-reliant"
+    /// Its permission.
+    static let own = Permission("test-own")
+    /// How often somebody asked macOS for it.
+    nonisolated static let asked = OSAllocatedUnfairLock(initialState: 0)
+    /// Can't run without it.
+    static let requiredPermissions: Set<Permission> = [own]
+    /// It's always granted, once somebody checks.
+    static let permissionDescriptors = [
+        PermissionDescriptor(
+            permission: own, title: "Own", reason: "Testing.", settingsURL: URL(fileURLWithPath: "/"),
+            suggestsRestartAfterGrant: false, check: { .granted }, request: { asked.withLock { $0 += 1 } })
+    ]
+    /// The switch and the permission.
+    static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
+        // Two rows.
+        SettingsPage(
+            id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "checkmark",
+            order: FeatureSettingsPages.order,
+            rows: [context.enabledRow()] + context.permissionRows([own], section: "Permission"))
+    }
 
     /// Nothing to store.
     init(context: FeatureContext) {}
@@ -342,6 +386,112 @@ struct FeatureLifecycleTests {
         await registry.reconcile()
         // Now it runs.
         #expect(registry.status(of: GatedTestFeature.id) == .running)
+        // Clean up.
+        await registry.stopAll()
+    }
+
+    /// What a feature's page reads and changes.
+    /// - Parameters:
+    ///   - type: The feature.
+    ///   - registry: Starts and stops it.
+    ///   - settings: The settings.
+    ///   - permissions: The permissions.
+    private static func pageContext(
+        _ type: any Feature.Type, _ registry: FeatureRegistry, _ settings: SettingsStore,
+        _ permissions: PermissionsCenter
+    ) -> FeatureSettingsContext {
+        // Island services, which these pages don't use.
+        let island = IslandServices(
+            settings: settings, motion: MotionSystem(readSystemReduceMotion: { false }), tabs: TabRegistry(),
+            buttons: HeaderButtonRegistry(), status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+        // Together.
+        return FeatureSettingsContext(
+            settings: settings, permissions: permissions, island: island, registry: registry, type: type)
+    }
+
+    /// While a feature is off, its permission is checked once somebody looks at the row for it. Otherwise the row
+    /// couldn't say how things stand, and its button would do nothing.
+    @Test func permissionRowWorksWhileOff() async throws {
+        // Shared services over a private defaults suite.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // A center that knows nothing.
+        let permissions = PermissionsCenter()
+        // The feature stays off.
+        let registry = FeatureRegistry(
+            featureTypes: [SelfReliantTestFeature.self], settings: settings, permissions: permissions,
+            tabs: TabRegistry())
+        // Its page.
+        let page = SelfReliantTestFeature.settingsPage(
+            Self.pageContext(SelfReliantTestFeature.self, registry, settings, permissions))
+        // The permission's row.
+        let row = try #require(page?.rows.last)
+        // Nobody has looked yet.
+        #expect(permissions.descriptors.isEmpty)
+        // A window that's never shown.
+        let window = NSWindow(
+            contentRect: CGRect(x: -20_000, y: -20_000, width: 400, height: 300), styleMask: [.borderless],
+            backing: .buffered, defer: false)
+        // Ours to release.
+        window.isReleasedWhenClosed = false
+        // The row in it.
+        let host = NSHostingView(rootView: row.content())
+        // Now somebody looks.
+        window.contentView = host
+        // The first look takes a moment, longer on a busy Mac.
+        for _ in 0..<500 where permissions.state(of: SelfReliantTestFeature.own) != .granted {
+            // Drawn.
+            host.layoutSubtreeIfNeeded()
+            // And whatever follows.
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        // Known and checked.
+        #expect(permissions.state(of: SelfReliantTestFeature.own) == .granted)
+        // Done with it.
+        window.close()
+    }
+
+    /// A permission that only the feature knows is checked before the registry decides, without anybody opening
+    /// Settings and without asking macOS. While the feature is off, nobody hears of it.
+    @Test func registryLearnsPermissionsFromFeatures() async throws {
+        // Shared services over a private defaults suite.
+        let settings = SettingsStore(defaults: try makeTestDefaults())
+        // A center that knows nothing.
+        let permissions = PermissionsCenter()
+        // The registry.
+        let registry = FeatureRegistry(
+            featureTypes: [SelfReliantTestFeature.self], settings: settings, permissions: permissions,
+            tabs: TabRegistry())
+        // The feature is off.
+        await registry.start()
+        // So nothing was added, and the center has nothing more to check.
+        #expect(!registry.registerPermissions() && permissions.descriptors.isEmpty)
+        // Its page still says what it will need.
+        let context = Self.pageContext(SelfReliantTestFeature.self, registry, settings, permissions)
+        // Both rows.
+        #expect(
+            SelfReliantTestFeature.settingsPage(context)?.rows.map(\.id) == ["enabled", "permission.test-own"])
+        // Building the page adds nothing either.
+        #expect(permissions.descriptors.isEmpty)
+        // Whether the page would be drawn again.
+        let isRedrawn = OSAllocatedUnfairLock(initialState: false)
+        // It reads whether the feature runs.
+        withObservationTracking {
+            // Not yet.
+            #expect(context.running == nil)
+        } onChange: {
+            // Something happened.
+            isRedrawn.withLock { $0 = true }
+        }
+        // Switched on.
+        await registry.setEnabled(true, for: SelfReliantTestFeature.self)
+        // Known, checked and running.
+        #expect(permissions.state(of: SelfReliantTestFeature.own) == .granted)
+        // The page has it, and noticed by itself.
+        #expect(context.running is SelfReliantTestFeature && isRedrawn.withLock { $0 })
+        // Nothing is added twice.
+        #expect(!registry.registerPermissions() && permissions.descriptors.count == 1)
+        // macOS wasn't asked.
+        #expect(SelfReliantTestFeature.asked.withLock { $0 } == 0)
         // Clean up.
         await registry.stopAll()
     }
