@@ -998,6 +998,9 @@
     "Overdue" : {
 
     },
+    "Page" : {
+
+    },
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -1257,20 +1260,7 @@
     "Show" : {
 
     },
-    "Show “%@” in “%@”" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Show “%1$@” in “%2$@”"
-          }
-        }
-      }
-    },
     "Show details on hover" : {
-
-    },
-    "Show in “%@”" : {
 
     },
     "Show in Finder" : {

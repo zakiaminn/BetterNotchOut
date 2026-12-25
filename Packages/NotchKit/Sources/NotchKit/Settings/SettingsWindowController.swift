@@ -12,7 +12,20 @@ public final class SettingsNavigation {
     /// The selected sidebar page.
     public var selectedPageID: String?
     /// The search field's text.
-    public var query = ""
+    public var query = "" {
+        didSet {
+            // Other results, so the best one is chosen again.
+            if query != oldValue { chosenHitID = nil }
+            // Whether there's anything to look for; changed only when that changes, so letters don't redraw more.
+            let isTyped = query.contains { !$0.isWhitespace }
+            // The page makes room for the results, or comes back.
+            if isSearching != isTyped { isSearching = isTyped }
+        }
+    }
+    /// Whether results show in place of the page.
+    public private(set) var isSearching = false
+    /// The result the arrow keys went to; nil while it's still the best one.
+    var chosenHitID: String?
     /// The row to scroll to and light up for a moment, on the selected page.
     public var targetRowID: String?
 
@@ -34,6 +47,31 @@ public final class SettingsNavigation {
         selectedPageID = parts.first
         // The row, if any.
         targetRowID = parts.count > 1 ? parts[1] : nil
+    }
+
+    /// The result that Return opens.
+    /// - Parameter hits: What was found.
+    func chosen(in hits: [SettingsSearchHit]) -> SettingsSearchHit? {
+        // Where the arrow keys went, or the best one.
+        hits.first { $0.id == chosenHitID } ?? hits.first
+    }
+
+    /// Goes to another result, as far as there are any.
+    /// - Parameters:
+    ///   - step: One down, or minus one up.
+    ///   - hits: What was found.
+    func moveChoice(by step: Int, in hits: [SettingsSearchHit]) {
+        // From here.
+        guard let current = hits.firstIndex(where: { $0.id == chosen(in: hits)?.id }) else { return }
+        // Not past the ends.
+        chosenHitID = hits[min(max(current + step, 0), hits.count - 1)].id
+    }
+
+    /// Opens the chosen result, if anything was found.
+    /// - Parameter hits: What was found.
+    func open(_ hits: [SettingsSearchHit]) {
+        // On its page.
+        if let hit = chosen(in: hits) { go(to: hit.id) }
     }
 }
 

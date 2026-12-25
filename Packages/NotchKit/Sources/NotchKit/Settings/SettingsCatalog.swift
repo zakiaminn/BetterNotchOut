@@ -43,17 +43,6 @@ public struct SettingsRow: Identifiable {
         // Erase the view type so rows from different pages fit together.
         self.content = { AnyView(content()) }
     }
-
-    /// Whether every term in `terms` appears in this row's title, keywords, section or page title.
-    /// - Parameters:
-    ///   - terms: Folded (lowercased, accent-stripped) search terms.
-    ///   - pageTitle: The page's title, so "island delay" finds rows on the Island page.
-    func matches(_ terms: [String], pageTitle: String) -> Bool {
-        // Everything this row can be found by, folded the same way as the terms.
-        let haystack = SettingsCatalog.fold(([title, section ?? "", pageTitle] + keywords).joined(separator: " "))
-        // Every term must appear somewhere.
-        return terms.allSatisfy { haystack.contains($0) }
-    }
 }
 
 /// One page in the Settings sidebar.
@@ -117,20 +106,6 @@ public struct SettingsPage: Identifiable {
     }
 }
 
-/// The rows on one page that matched a search.
-public struct SettingsSearchResult: Identifiable {
-    /// The page.
-    public let page: SettingsPage
-    /// Its matching rows, in page order.
-    public let rows: [SettingsRow]
-
-    /// Results are identified by their page.
-    public var id: String {
-        // One result per page.
-        page.id
-    }
-}
-
 /// Every Settings page, and search across all of their rows (APP-01).
 ///
 /// The core registers its pages at launch; later milestones register their own pages from their
@@ -140,6 +115,11 @@ public struct SettingsSearchResult: Identifiable {
 public final class SettingsCatalog {
     /// Pages in sidebar order.
     public private(set) var pages: [SettingsPage] = []
+    /// What the search looks through: made when the window opens, and again only after
+    /// another page came in.
+    @ObservationIgnored private var index: SettingsSearchIndex?
+    /// How often it was made, for the tests.
+    @ObservationIgnored private(set) var indexCount = 0
 
     /// Creates an empty catalog.
     public init() {}
@@ -153,6 +133,8 @@ public final class SettingsCatalog {
         pages.append(page)
         // Keep sidebar order.
         pages.sort { ($0.order, $0.title) < ($1.order, $1.title) }
+        // The next search has to know it.
+        index = nil
     }
 
     /// The page with an ID, if registered.
@@ -162,20 +144,36 @@ public final class SettingsCatalog {
         pages.first { $0.id == id }
     }
 
-    /// Rows matching every word of `query`, grouped by page. An empty query matches nothing.
+    /// The rows and pages that have every word of `query`, the best first. An empty query finds nothing.
+    ///
+    /// It never builds a row's control.
     /// - Parameter query: What the user typed.
-    public func search(_ query: String) -> [SettingsSearchResult] {
-        // Split into folded words.
-        let terms = Self.fold(query).split(whereSeparator: \.isWhitespace).map(String.init)
-        // Nothing typed, nothing found.
-        guard !terms.isEmpty else { return [] }
-        // Keep pages with at least one matching row.
-        return pages.compactMap { page in
-            // Rows on this page that match.
-            let rows = page.rows.filter { $0.matches(terms, pageTitle: page.title) }
-            // Skip pages without matches.
-            return rows.isEmpty ? nil : SettingsSearchResult(page: page, rows: rows)
-        }
+    public func search(_ query: String) -> [SettingsSearchHit] {
+        // Read every time, so results on screen follow a page that comes in.
+        let pages = pages
+        // From an earlier search, or made now.
+        let index = index ?? makeIndex(of: pages)
+        // Look.
+        return index.search(query)
+    }
+
+    /// Gets ready for the first search.
+    func prepareSearch() {
+        // Only if nobody has searched yet.
+        if index == nil { _ = makeIndex(of: pages) }
+    }
+
+    /// Folds everything the pages can be found by, for this search and all later ones.
+    /// - Parameter pages: The pages.
+    private func makeIndex(of pages: [SettingsPage]) -> SettingsSearchIndex {
+        // Once.
+        let made = SettingsSearchIndex(pages: pages)
+        // Kept.
+        index = made
+        // Counted.
+        indexCount += 1
+        // Ready.
+        return made
     }
 
     /// Lowercases and strips accents and width differences, so "Délai" finds "delai".
