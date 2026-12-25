@@ -16,8 +16,21 @@ public struct KeychainSweeper: SecretSweeping {
     /// More entries than the app could ever have; the loop below ends even if deleting fails quietly.
     static let mostEntries = 500
 
+    /// The keychain's file; nil for those that macOS uses by itself. Only `Scripts/test-keeper.sh` names one.
+    private let path: String?
+
     /// Creates one.
-    public init() {}
+    public init() {
+        // The user's keychains.
+        self.init(path: nil)
+    }
+
+    /// Creates one for a single keychain.
+    /// - Parameter path: The keychain's file.
+    init(path: String?) {
+        // Kept.
+        self.path = path
+    }
 
     /// Deletes everything filed under some services.
     /// - Parameter services: The app's own services.
@@ -30,15 +43,15 @@ public struct KeychainSweeper: SecretSweeping {
     /// - Parameter service: The service.
     private func removeAll(service: String) -> Bool {
         // Without a name this would match other programs' entries.
-        guard !service.isEmpty else { return false }
-        // Every password of ours under that name.
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-        ]
-        // The login keychain deletes one entry at a time.
+        guard !service.isEmpty, var query = LoginKeychain.search(in: path) else { return false }
+        // Every password of ours.
+        query[kSecClass as String] = kSecClassGenericPassword
+        // Under that name.
+        query[kSecAttrService as String] = service
+        // The login keychain deletes one entry at a time. Most of them were stored by the keeper and not by the app.
         for _ in 0..<Self.mostEntries {
             // The next one.
-            switch SecItemDelete(query as CFDictionary) {
+            switch LoginKeychain.deleteFirst(query) {
             // Gone; perhaps there's another.
             case errSecSuccess: continue
             // Nothing left.

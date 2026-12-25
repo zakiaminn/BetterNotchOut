@@ -27,6 +27,8 @@ let package = Package(
         .package(path: "../NotchUI"),
         // Low-level and private API wrappers.
         .package(path: "../SystemBridge"),
+        // What the app and the keeper agree on. The keeper itself isn't linked (docs/adr/0014).
+        .package(path: "../Keeper"),
         // Global hotkeys and the shortcut recorder (MIT). Pinned exactly for reproducible builds.
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
     ],
@@ -42,6 +44,8 @@ let package = Package(
                 .product(name: "NotchUI", package: "NotchUI"),
                 // Accessibility and private framework wrappers.
                 .product(name: "SystemBridge", package: "SystemBridge"),
+                // The keeper's messages.
+                .product(name: "KeeperInterface", package: "Keeper"),
                 // Hotkeys.
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts"),
             ],
@@ -49,7 +53,9 @@ let package = Package(
             resources: [.process("Resources")]
         ),
         // Unit tests: geometry, state machine, settings, registry lifecycle, catalog search.
-        .testTarget(name: "NotchKitTests", dependencies: ["NotchKit", "NotchTestSupport"]),
+        .testTarget(
+            name: "NotchKitTests",
+            dependencies: ["NotchKit", "NotchTestSupport", .product(name: "KeeperInterface", package: "Keeper")]),
         // What tests share.
         .target(name: "NotchTestSupport", path: "Tests/TestSupport"),
     ]
