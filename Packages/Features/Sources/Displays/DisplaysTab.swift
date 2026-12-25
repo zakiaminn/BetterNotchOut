@@ -189,8 +189,9 @@ struct DisplaysTab: View {
                 .accessibilityLabel(Text(title))
                 // Long enough to use; a long name gets shorter first.
                 .frame(minWidth: Self.shortestSlider)
-            // The value, with digits that don't jiggle.
-            Text(ReadingText.percent(value)).monospacedDigit().frame(width: 36, alignment: .trailing)
+            // The value, with digits that don't jiggle and room for "100%" in large text.
+            Text(ReadingText.percent(value)).monospacedDigit()
+                .frame(width: 36 * max(1, theme.textSize.scale), alignment: .trailing)
                 // Dim.
                 .foregroundStyle(theme.secondary)
         }
