@@ -364,7 +364,7 @@ struct CalendarModelTests {
         // Back to 10.
         settings[CalendarSettings.islandLeadMinutes] = 10
         // Dismiss the standup.
-        model.dismissedIDs.insert("system:Standup")
+        model.dismiss(event("Standup", in: 8))
         // Planning is 40 minutes away: still nothing.
         #expect(model.islandEvent() == nil)
         // Turned off, nothing either way.

@@ -47,6 +47,9 @@ enum CalendarSettings {
     static let islandLeadChoices = [1, 2, 5, 10, 15, 30, 60]
     /// When the island lets go of the event.
     static let islandEnd = SettingKey<UpcomingIslandEnd>("calendar.island.end", default: .atEnd)
+    /// The events that were dismissed or joined on the island, as JSON (`DismissedEvents`): fingerprints and
+    /// dates, no titles. True for this Mac only, so no backup has it.
+    static let islandDismissed = SettingKey<String>("calendar.island.dismissed", default: "")
     /// Whether the full-screen alert is on (CAL-05). Off by default: it takes over every display.
     static let alertEnabled = SettingKey<Bool>("calendar.alert.enabled", default: false)
     /// Whether only events with a meeting link get the full-screen alert.

@@ -61,7 +61,7 @@ final class CalendarModel {
     /// Whether a refresh is running, for the refresh button.
     private(set) var isRefreshing = false
     /// Events the user joined or dismissed from the island; they don't come back (CAL-04).
-    var dismissedIDs: Set<String> = []
+    private(set) var dismissed: DismissedEvents
     /// Events whose full-screen alert already showed (CAL-05).
     var alertedIDs: Set<String> = []
     /// The last failed change, shown under the editor until the next one.
@@ -82,6 +82,8 @@ final class CalendarModel {
         self.remote = remote
         // Keep the settings.
         self.settings = settings
+        // What was dismissed before the app restarted.
+        dismissed = DismissedEvents(stored: settings[CalendarSettings.islandDismissed])
     }
 
     /// Every calendar, macOS's first.
@@ -292,7 +294,7 @@ final class CalendarModel {
                 guard current < event.end.addingTimeInterval(Self.longestAfterEnd) else { return false }
             }
             // Not dismissed.
-            return !dismissedIDs.contains(event.id)
+            return !dismissed.contains(event)
         }
         // Whose turn it is.
         return inTurn(candidates, at: current).first
@@ -334,6 +336,35 @@ final class CalendarModel {
         }
         // Sorting keeps the order of equals.
         return events.sorted { turn(of: $0) < turn(of: $1) }
+    }
+
+    /// Lets go of an event for good: it was dismissed or joined.
+    /// - Parameter event: The event.
+    func dismiss(_ event: CalendarEvent) {
+        // Remember it.
+        dismissed.insert(event)
+        // Also after a restart.
+        storeDismissed()
+    }
+
+    /// Forgets the dismissed events that can't come back.
+    func tidyDismissed() {
+        // By their dates.
+        dismissed.tidy(events: events, now: now())
+        // And in the settings.
+        storeDismissed()
+    }
+
+    /// Writes down what was dismissed; nothing is written when nothing changed.
+    private func storeDismissed() {
+        // The list, or no setting at all.
+        if let stored = dismissed.stored {
+            // Written.
+            settings[CalendarSettings.islandDismissed] = stored
+        } else {
+            // Taken away.
+            settings.reset(CalendarSettings.islandDismissed)
+        }
     }
 
     /// Events whose full-screen alert is due now and hasn't shown yet (CAL-05).

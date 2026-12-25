@@ -66,7 +66,7 @@ final class CalendarFeature: Feature {
     /// The menu bar calendar.
     private let menuBar: MenuBarCalendar
     /// The event the island shows, to skip re-posting the same one.
-    private var postedEvent: CalendarEvent?
+    private(set) var postedEvent: CalendarEvent?
     /// The timer for the next change.
     private var changeToken: ResourceLedger.Token?
     /// The remote refresh timer, while there are remote sources.
@@ -76,15 +76,24 @@ final class CalendarFeature: Feature {
 
     /// Builds the model and controllers; nothing runs until start().
     /// - Parameter context: The feature's services and resource ledger.
-    init(context: FeatureContext) {
-        // Keep it.
-        self.context = context
+    convenience init(context: FeatureContext) {
         // macOS's calendars, the network sources and the Keychain.
-        let model = CalendarModel(
-            store: SystemCalendarStore(),
-            remote: RemoteCalendars(http: URLSessionFetcher(), secrets: KeychainStore()),
-            settings: context.settings)
-        // Keep it.
+        self.init(
+            context: context,
+            model: CalendarModel(
+                store: SystemCalendarStore(),
+                remote: RemoteCalendars(http: URLSessionFetcher(), secrets: KeychainStore()),
+                settings: context.settings))
+    }
+
+    /// Builds the controllers around a model; tests hand in one with made-up calendars.
+    /// - Parameters:
+    ///   - context: The feature's services and resource ledger.
+    ///   - model: What the views show.
+    init(context: FeatureContext, model: CalendarModel) {
+        // Keep the services.
+        self.context = context
+        // Keep the model.
         self.model = model
         // The alert.
         alert = MeetingAlertController(resources: context.resources, settings: context.settings)
@@ -100,8 +109,6 @@ final class CalendarFeature: Feature {
         context.permissions.register(.reminders)
         // Settings can reach the model.
         Self.liveModel = model
-        // Forget what was dismissed before a restart.
-        model.dismissedIDs = []
         // The tab.
         addTab()
         // The cards.
@@ -346,6 +353,8 @@ final class CalendarFeature: Feature {
     /// Updates the island, the alert and the menu bar for the current moment, then sets the timer
     /// for the next change.
     private func evaluate() {
+        // Forget what was dismissed and is over now.
+        model.tidyDismissed()
         // The countdown.
         updateIsland()
         // The alert.
@@ -396,9 +405,9 @@ final class CalendarFeature: Feature {
 
     /// Lets go of an event on the island (joined or dismissed).
     /// - Parameter event: The event.
-    private func dismiss(_ event: CalendarEvent) {
-        // Remember it.
-        model.dismissedIDs.insert(event.id)
+    func dismiss(_ event: CalendarEvent) {
+        // Remember it, also for the next start of the app.
+        model.dismiss(event)
         // Update.
         evaluate()
     }
