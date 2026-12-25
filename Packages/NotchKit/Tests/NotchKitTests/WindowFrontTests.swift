@@ -491,4 +491,12 @@ struct WindowFrontTests {
         // Nothing.
         #expect(!FrontTools.covers(CGRect(x: 0, y: 0, width: 1, height: 1), windows: [], ownProcess: 9))
     }
+    /// Every window that a click opens goes through the helper. A plain `NSApp.activate()` is only a request: the
+    /// window stays behind when macOS turns it down.
+    @Test func nothingElseAsksForTheFront() {
+        // Every file that does it on its own.
+        let files = AppTracesTests.sources.filter { $0.value.contains("NSApp.activate") }.keys
+        // The helper, and the updater, which is a program of its own with Sparkle's windows.
+        #expect(Set(files) == ["App/FrontTools.swift", "Updater/UpdaterDelegate.swift"])
+    }
 }
