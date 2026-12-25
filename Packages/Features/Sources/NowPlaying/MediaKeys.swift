@@ -1,7 +1,9 @@
-// AppKit provides NSEvent, for reading the media key out of a system-defined event.
-import AppKit
 // CoreGraphics provides event taps.
 import CoreGraphics
+// Foundation provides the run loop the tap is on.
+import Foundation
+// NotchKit provides SystemEventWords, which reads the key out of the event.
+import NotchKit
 
 /// A media key on the keyboard or Touch Bar (MUS-12).
 enum MediaKey: Equatable, Sendable {
@@ -142,11 +144,11 @@ enum MediaKey: Equatable, Sendable {
 
     /// Reads a media key press from a tapped event.
     /// - Parameter event: The event.
-    nonisolated fileprivate static func press(from event: CGEvent) -> MediaKey.Press? {
-        // Read it as a system-defined event.
-        guard let nsEvent = NSEvent(cgEvent: event), nsEvent.type == .systemDefined else { return nil }
+    nonisolated static func press(from event: CGEvent) -> MediaKey.Press? {
+        // Only system-defined events. Read like in the shared tap, so it doesn't matter which thread this is on.
+        guard let words = SystemEventWords(event) else { return nil }
         // Decode the key.
-        return MediaKey.decode(subtype: Int(nsEvent.subtype.rawValue), data1: nsEvent.data1)
+        return MediaKey.decode(subtype: words.subtype, data1: words.data1)
     }
 }
 

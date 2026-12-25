@@ -66,7 +66,8 @@ public struct SystemKeyPress: Equatable, Sendable {
         self.init(subtype: event.subtype, data1: event.data1, flags: event.flags)
     }
 
-    /// Reads a special key from a system-defined event's subtype and first data word.
+    /// Reads a special key from a system-defined event's subtype and first data word, or nil when they
+    /// don't clearly say so; the key then goes on to macOS.
     /// - Parameters:
     ///   - subtype: The event's subtype.
     ///   - data1: The event's first data word.
@@ -78,9 +79,12 @@ public struct SystemKeyPress: Equatable, Sendable {
         guard let key = Key(rawValue: (data1 & 0xFFFF_0000) >> 16) else { return nil }
         // The state sits in the low half.
         let state = data1 & 0xFFFF
+        // Its high byte is 0xA for a press and 0xB for a release. Anything else is no key: volume up is
+        // number 0, so an empty word would pass for it.
+        guard [0xA, 0xB].contains((state & 0xFF00) >> 8) else { return nil }
         // Store the key.
         self.key = key
-        // 0xA in the state's high byte is a press.
+        // A press or a release.
         self.isDown = (state & 0xFF00) >> 8 == 0xA
         // Bit 0 marks an auto-repeat.
         self.isRepeat = state & 0x1 != 0
