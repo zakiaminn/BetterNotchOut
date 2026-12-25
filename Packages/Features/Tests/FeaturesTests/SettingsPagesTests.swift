@@ -102,6 +102,54 @@ struct SettingsPagesTests {
         }
     }
 
+    /// The search finds exactly the rows whose title, heading, keywords and page have every typed word, on all real
+    /// pages, and says where each one is.
+    @Test func searchFindsWhatFits() {
+        // The real pages.
+        let catalog = Self.makeCatalog()
+        // Every row with all of its words, looked at one by one and folded anew.
+        let rows = catalog.pages.flatMap { page in
+            // Each row.
+            page.rows.map { row in
+                // Its place and its words.
+                (
+                    place: "\(page.id)#\(row.id)",
+                    words: SettingsCatalog.fold(
+                        ([row.title, row.section ?? "", page.title] + row.keywords).joined(separator: " "))
+                )
+            }
+        }
+        // A letter, parts of words, keywords, pages, several words, capitals, an accent, and nothing.
+        for query in [
+            "e", "i", "is", "island", "camera", "wi-fi", "break remind", "hover delay", "weather unit", "SOUND",
+            "délay", "key", "a b c", "zzz",
+        ] {
+            // What was found.
+            let hits = catalog.search(query)
+            // The typed words.
+            let terms = SettingsCatalog.fold(query).split(separator: " ").map(String.init)
+            // Every row with all of them.
+            let expected = rows.filter { row in terms.allSatisfy { row.words.contains($0) } }.map(\.place)
+            // The same rows; pages come on top.
+            #expect(Set(hits.filter { !$0.path.isEmpty }.map(\.id)) == Set(expected), "\(query)")
+            // Each one once.
+            #expect(Set(hits.map(\.id)).count == hits.count, "\(query)")
+            // Pages have every word in their name.
+            for hit in hits where hit.path.isEmpty {
+                // As typed.
+                let title = SettingsCatalog.fold(hit.title)
+                // All of them.
+                #expect(terms.allSatisfy { title.contains($0) }, "\(hit.title)")
+            }
+        }
+        // All of that with one index.
+        #expect(catalog.indexCount == 1)
+        // A feature's own page comes before its line on the Features page.
+        #expect(catalog.search("weather").first?.id == "feature.weather#enabled")
+        // The setting that's called so.
+        #expect(catalog.search("hover delay").first?.id == "island#hoverOpenDelay")
+    }
+
     /// Every goal in the guide leads to a page and a row that exist, and the tour offers features that exist.
     @Test func guideLeadsSomewhere() {
         // The real pages.
