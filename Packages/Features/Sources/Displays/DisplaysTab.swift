@@ -45,8 +45,8 @@ struct DisplaysTab: View {
         .font(theme.font(.caption))
         // The island's text color.
         .foregroundStyle(theme.primary)
-        // Somebody may have turned a knob meanwhile.
-        .task { await model.load() }
+        // As it is now, and whatever changes it as long as this is open.
+        .task { await model.follow() }
     }
 
     /// One display's controls.
@@ -69,7 +69,8 @@ struct DisplaysTab: View {
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 5) {
                 // The brightness.
                 slider(
-                    String(localized: "Brightness", bundle: .texts), symbol: "sun.max", value: display.brightness
+                    String(localized: "Brightness", bundle: .texts), symbol: "sun.max", value: display.brightness,
+                    onHold: { model.setHeld($0, of: display.id) }
                 ) { model.setBrightness($0, of: display.id) }
                 // Darker than that.
                 slider(String(localized: "Extra dim", bundle: .texts), symbol: "moon", value: display.dim) {
@@ -164,9 +165,11 @@ struct DisplaysTab: View {
     ///   - title: What it changes.
     ///   - symbol: The symbol.
     ///   - value: The value, 0…1.
+    ///   - onHold: Told when the knob is grabbed and when it's let go.
     ///   - set: Changes it.
     private func slider(
-        _ title: String, symbol: String, value: Double, set: @escaping @MainActor (Double) -> Void
+        _ title: String, symbol: String, value: Double, onHold: @escaping @MainActor (Bool) -> Void = { _ in },
+        set: @escaping @MainActor (Double) -> Void
     ) -> some View {
         // Side by side.
         GridRow {
@@ -182,7 +185,7 @@ struct DisplaysTab: View {
             // The slider has the name for VoiceOver, which would read it twice otherwise.
             .accessibilityHidden(true)
             // The slider.
-            Slider(value: Binding(get: { value }, set: { set($0) }), in: 0...1)
+            Slider(value: Binding(get: { value }, set: { set($0) }), in: 0...1, onEditingChanged: { onHold($0) })
                 // Small.
                 .controlSize(.small)
                 // For VoiceOver.
