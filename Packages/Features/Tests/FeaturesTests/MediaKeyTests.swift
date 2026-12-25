@@ -1,3 +1,5 @@
+// AppKit provides NSEvent, which the keys are compared with.
+import AppKit
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -36,5 +38,42 @@ import Testing
         #expect(MediaKey.decode(subtype: 7, data1: Self.data1(16, state: 0xA)) == nil)
         // Unknown states are ignored.
         #expect(MediaKey.decode(subtype: 8, data1: Self.data1(16, state: 0x3)) == nil)
+    }
+
+    /// A press is read out of the event itself just as `NSEvent` has it: play, next, previous, fast and rewind,
+    /// pressed, held and released, on the main thread and on another one. Nothing is posted.
+    @MainActor @Test(arguments: [16, 17, 18, 19, 20], [0xA00, 0xA01, 0xB00])
+    func readsEvents(_ keyType: Int, _ state: Int) async throws {
+        // The event macOS sends for the key.
+        let made = NSEvent.otherEvent(
+            with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+            subtype: 8, data1: (keyType << 16) | state, data2: -1)
+        // As the tap gets it.
+        nonisolated(unsafe) let event = try #require(made?.cgEvent)
+        // What AppKit says about it.
+        let known = try #require(NSEvent(cgEvent: event))
+        // Read the way it was before.
+        let expected = MediaKey.decode(subtype: Int(known.subtype.rawValue), data1: known.data1)
+        // A press at all, and the same one.
+        #expect(expected != nil && MediaKeyTap.press(from: event) == expected)
+        // Anywhere else too.
+        #expect(await Task.detached { MediaKeyTap.press(from: event) }.value == expected)
+    }
+
+    /// Caps Lock, the volume keys and events of other kinds aren't media keys.
+    @MainActor @Test func leavesOthersAlone() throws {
+        // Caps Lock, volume up, brightness up and mute.
+        for keyType in [4, 0, 2, 7] {
+            // Pressed.
+            let made = NSEvent.otherEvent(
+                with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                subtype: 8, data1: (keyType << 16) | 0xA00, data2: -1)
+            // Goes on to macOS.
+            #expect(MediaKeyTap.press(from: try #require(made?.cgEvent)) == nil)
+        }
+        // A letter.
+        let letter = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
+        // Not one either.
+        #expect(MediaKeyTap.press(from: letter) == nil)
     }
 }
