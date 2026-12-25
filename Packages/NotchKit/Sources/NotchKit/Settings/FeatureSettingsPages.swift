@@ -46,6 +46,13 @@ public struct FeatureSettingsContext {
         // Ask the registry.
         registry.isEnabled(type)
     }
+
+    /// The feature while it runs, nil while it's off or waits for a permission. A row that reads this is drawn
+    /// again when the feature starts or stops, also while its page is open.
+    public var running: (any Feature)? {
+        // The views follow the status; the instance alone would tell them nothing.
+        registry.status(of: type.id) == .running ? registry.instance(of: type.id) : nil
+    }
 }
 
 /// Registers the Settings pages features declare (`Feature.settingsPage(_:)`).
