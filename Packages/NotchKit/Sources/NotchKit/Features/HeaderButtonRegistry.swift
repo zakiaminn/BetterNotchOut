@@ -11,19 +11,44 @@ public enum HeaderButtonID {
     public static let hide = "hide"
 }
 
+/// The header button a feature is started with, for features that show nothing until somebody clicks it.
+///
+/// Turning such a feature on puts the button on the island, and the feature's page in Settings can click it too.
+/// A feature with a tab doesn't need this: its tab shows that it's there.
+public struct StartButton: Equatable, Sendable {
+    /// The button's ID.
+    public let id: String
+    /// Whether a click turns something on until the next one turns it off. Otherwise each click does one thing.
+    public let staysOn: Bool
+
+    /// A button that turns the feature on and off.
+    /// - Parameter id: The button's ID.
+    public static func onOff(_ id: String) -> StartButton {
+        // Until the next click.
+        StartButton(id: id, staysOn: true)
+    }
+
+    /// A button that does one thing per click.
+    /// - Parameter id: The button's ID.
+    public static func once(_ id: String) -> StartButton {
+        // Done.
+        StartButton(id: id, staysOn: false)
+    }
+}
+
 /// What a header button's action can reach.
 @MainActor
 public struct IslandButtonContext {
-    /// The island the button was clicked in.
-    public let island: IslandController
+    /// The island the button was clicked in, or nil when it was clicked on the feature's page in Settings.
+    public let island: IslandController?
     /// App-level actions.
     public let actions: IslandActions
 
     /// Bundles the context.
     /// - Parameters:
-    ///   - island: The island the button belongs to.
+    ///   - island: The island the button belongs to, or nil in Settings.
     ///   - actions: App-level actions.
-    public init(island: IslandController, actions: IslandActions) {
+    public init(island: IslandController?, actions: IslandActions) {
         // Store the island.
         self.island = island
         // Store the actions.
@@ -35,7 +60,8 @@ public struct IslandButtonContext {
 ///
 /// The core provides Pin, Settings and Hide; each feature adds its own button through
 /// `FeatureContext.addHeaderButton` when it lands (ports, battery, Pomodoro…). The user picks which
-/// ones show, and in what order, in Settings → Tabs.
+/// ones show, and in what order, in Settings → Tabs. Those that a feature is started with (`Feature.startButton`)
+/// show as soon as the feature is turned on.
 public struct IslandHeaderButton: Identifiable {
     /// Stable key, unique across features.
     public let id: String
@@ -117,10 +143,17 @@ public final class HeaderButtonRegistry {
         buttons.removeAll { $0.id == id }
     }
 
+    /// A button by its ID, or nil while its feature is off.
+    /// - Parameter id: The button's key.
+    func button(id: String) -> IslandHeaderButton? {
+        // There are a few at most.
+        buttons.first { $0.id == id }
+    }
+
     /// The buttons to show, in the user's order, keeping only ones that exist.
     /// - Parameter chosenIDs: The IDs picked in Settings, in order.
     public func visible(_ chosenIDs: [String]) -> [IslandHeaderButton] {
         // Look each chosen ID up, skipping ones whose feature is off.
-        chosenIDs.compactMap { id in buttons.first { $0.id == id } }
+        chosenIDs.compactMap { button(id: $0) }
     }
 }

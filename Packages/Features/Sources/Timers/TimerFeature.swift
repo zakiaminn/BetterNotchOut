@@ -194,7 +194,7 @@ final class TimerFeature: Feature {
         // Pick the tool.
         setMode(mode)
         // Open the tab there.
-        button.island.openTab(Self.tabID)
+        button.island?.openTab(Self.tabID)
     }
 
     /// Picks a tool and remembers it.

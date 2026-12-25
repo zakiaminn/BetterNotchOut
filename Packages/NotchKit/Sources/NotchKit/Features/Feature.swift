@@ -61,6 +61,8 @@ public protocol Feature: AnyObject {
     static var summary: String { get }
     /// Whether a fresh install has it on.
     static var isEnabledByDefault: Bool { get }
+    /// The header button that starts the feature, if nothing else on the island shows that it's there.
+    static var startButton: StartButton? { get }
 
     /// The feature's own Settings page, listed whether or not the feature is on; nil for none.
     /// Use `FeatureSettingsContext.pageID(for:)` as its ID and `FeatureSettingsPages.order` as its
@@ -117,6 +119,12 @@ extension Feature {
     public static func undoOutsideChanges(places: AppPlaces, settings: SettingsStore) async -> [String] {
         // Nothing to take back.
         []
+    }
+
+    /// Most features work by themselves, or have a tab.
+    public static var startButton: StartButton? {
+        // None.
+        nil
     }
 
     /// Features are off until the user turns them on, unless they say otherwise.
@@ -233,7 +241,8 @@ public final class FeatureContext {
     }
 
     /// Adds a header button to the open island (CORE-08); removed automatically when the feature stops.
-    /// The user still chooses whether it shows, in Settings → Tabs.
+    /// The user still chooses whether it shows, in Settings → Tabs. A feature that shows nothing until this button
+    /// is clicked names it in `startButton`, or people turn the feature on and see nothing at all.
     /// - Parameter button: The button.
     /// - Returns: A ledger token, to remove the button early.
     @discardableResult

@@ -104,8 +104,8 @@ public final class IslandServices {
         registry.add(
             IslandHeaderButton(
                 id: HeaderButtonID.pin, title: String(localized: "Pin", bundle: .texts), systemImage: "pin",
-                activeSystemImage: "pin.fill", isActive: { $0.island.isPinned },
-                action: { $0.island.setPinned(!$0.island.isPinned) }))
+                activeSystemImage: "pin.fill", isActive: { $0.island?.isPinned == true },
+                action: { context in context.island.map { $0.setPinned(!$0.isPinned) } }))
         // Settings opens the Settings window.
         registry.add(
             IslandHeaderButton(
