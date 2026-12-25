@@ -13,8 +13,13 @@ extension FeatureSettingsContext {
     public func permissionRows(_ needed: [Permission], section: String) -> [SettingsRow] {
         // The center, captured by each row.
         let permissions = permissions
-        // A row for each permission the app knows about.
-        return needed.compactMap { permissions.descriptor(for: $0) }.map { descriptor in
+        // What the feature brings along, since the center may not know it while the feature is off.
+        let own = type.permissionDescriptors
+        // A row for each permission the app or the feature knows about.
+        return needed.compactMap { permission in
+            // The center's word comes first.
+            permissions.descriptor(for: permission) ?? own.first { $0.permission == permission }
+        }.map { descriptor in
             // The row, findable by "permission" and its name.
             SettingsRow(
                 id: "permission.\(descriptor.permission.id)", title: descriptor.title, section: section,
@@ -22,6 +27,15 @@ extension FeatureSettingsContext {
             ) {
                 // The same row the Permissions page shows.
                 PermissionRow(descriptor: descriptor, center: permissions)
+                    // Somebody looks at it, so its state has to be known, and its button has to work.
+                    .task {
+                        // Already known.
+                        guard permissions.descriptor(for: descriptor.permission) == nil else { return }
+                        // Checked with the others from now on.
+                        permissions.register(descriptor)
+                        // And right away. This doesn't ask.
+                        await permissions.refresh()
+                    }
             }
         }
     }

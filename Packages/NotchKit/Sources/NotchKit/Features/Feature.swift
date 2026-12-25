@@ -51,6 +51,10 @@ public protocol Feature: AnyObject {
     static var id: FeatureID { get }
     /// Permissions the feature can't run without; the registry won't start it until they're granted.
     static var requiredPermissions: Set<Permission> { get }
+    /// How to check and ask for the required permissions that `PermissionsCenter.registerCoreDescriptors()`
+    /// doesn't know. Without it the feature would wait for them forever. They belong here and not in
+    /// `start()`, which only runs once everything is granted.
+    static var permissionDescriptors: [PermissionDescriptor] { get }
     /// The name shown in Settings.
     static var displayName: String { get }
     /// One sentence shown under the name in Settings.
@@ -88,6 +92,12 @@ extension Feature {
     /// No permissions by default.
     public static var requiredPermissions: Set<Permission> {
         // Empty set.
+        []
+    }
+
+    /// Nothing by default: the core knows the permissions that most features need.
+    public static var permissionDescriptors: [PermissionDescriptor] {
+        // None.
         []
     }
 

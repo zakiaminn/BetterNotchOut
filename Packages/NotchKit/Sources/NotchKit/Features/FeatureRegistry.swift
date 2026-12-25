@@ -167,6 +167,25 @@ public final class FeatureRegistry {
         await reconcile()
     }
 
+    /// Tells the permissions center how to check what the features that are on can't run without, as far as it
+    /// doesn't know that yet. Nobody is asked for anything. The app calls this before the first check, and every
+    /// reconcile pass does, for features that are switched on later.
+    /// - Returns: Whether something was added, which is still unchecked.
+    @discardableResult
+    public func registerPermissions() -> Bool {
+        // What the features that are on bring along. The others change nothing.
+        let added = featureTypes.filter { isEnabled($0) }.flatMap { $0.permissionDescriptors }
+            // Known ones stay as they are.
+            .filter { permissions.descriptor(for: $0.permission) == nil }
+        // Each new one.
+        for descriptor in added {
+            // Checked with the others from now on.
+            permissions.register(descriptor)
+        }
+        // Something to check, or not.
+        return !added.isEmpty
+    }
+
     /// Starts listening for permission changes and starts every enabled feature.
     public func start() async {
         // Re-check features whenever a permission changes (e.g. the user just granted one).
@@ -251,6 +270,11 @@ public final class FeatureRegistry {
 
     /// One reconcile pass over every feature.
     private func reconcilePass() async {
+        // A permission nobody has checked counts as missing, so check the new ones before deciding.
+        if registerPermissions() {
+            // All of them, off the main thread.
+            await permissions.refresh()
+        }
         // The feature that runs alone, if any.
         let only = OnlyFeature.id(in: settings)
         // Visit each feature in ID order.
