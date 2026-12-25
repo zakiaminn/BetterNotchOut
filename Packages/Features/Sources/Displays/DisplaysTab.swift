@@ -17,6 +17,8 @@ struct DisplaysTab: View {
     let onRate: @MainActor (Double, CGDirectDisplayID) -> Void
     /// The island's look.
     @Environment(\.islandTheme) private var theme
+    /// The least a slider gets beside its name, in points.
+    static let shortestSlider: CGFloat = 140
 
     /// Every display.
     var body: some View {
@@ -63,24 +65,27 @@ struct DisplaysTab: View {
                 // What's left to choose.
                 menus(for: display)
             }
-            // The brightness.
-            slider(
-                String(localized: "Brightness", bundle: .texts), symbol: "sun.max", value: display.brightness
-            ) { model.setBrightness($0, of: display.id) }
-            // Darker than that.
-            slider(String(localized: "Extra dim", bundle: .texts), symbol: "moon", value: display.dim) {
-                // The picture.
-                model.setDim($0, of: display.id)
-            }
-            // Only monitors that answer.
-            if let contrast = display.contrast {
-                // The contrast.
+            // The sliders. In a grid they all start where the longest name ends.
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 5) {
+                // The brightness.
                 slider(
-                    String(localized: "Contrast", bundle: .texts), symbol: "circle.lefthalf.filled",
-                    value: contrast.share
-                ) {
-                    // Over the cable.
-                    model.setContrast($0, of: display.id)
+                    String(localized: "Brightness", bundle: .texts), symbol: "sun.max", value: display.brightness
+                ) { model.setBrightness($0, of: display.id) }
+                // Darker than that.
+                slider(String(localized: "Extra dim", bundle: .texts), symbol: "moon", value: display.dim) {
+                    // The picture.
+                    model.setDim($0, of: display.id)
+                }
+                // Only monitors that answer.
+                if let contrast = display.contrast {
+                    // The contrast.
+                    slider(
+                        String(localized: "Contrast", bundle: .texts), symbol: "circle.lefthalf.filled",
+                        value: contrast.share
+                    ) {
+                        // Over the cable.
+                        model.setContrast($0, of: display.id)
+                    }
                 }
             }
             // Why the slider only darkens the picture.
@@ -154,9 +159,9 @@ struct DisplaysTab: View {
         .accessibilityLabel(Text(verbatim: "\(label), \(title)"))
     }
 
-    /// A slider with a symbol and its percentage.
+    /// A row of the grid: a slider with its symbol, name and percentage.
     /// - Parameters:
-    ///   - title: What it changes, for VoiceOver.
+    ///   - title: What it changes.
     ///   - symbol: The symbol.
     ///   - value: The value, 0…1.
     ///   - set: Changes it.
@@ -164,17 +169,29 @@ struct DisplaysTab: View {
         _ title: String, symbol: String, value: Double, set: @escaping @MainActor (Double) -> Void
     ) -> some View {
         // Side by side.
-        HStack(spacing: 8) {
+        GridRow {
             // What it is.
-            Image(systemName: symbol).frame(width: 16).foregroundStyle(theme.secondary).help(Text(title))
+            HStack(spacing: 6) {
+                // The symbol.
+                Image(systemName: symbol).frame(width: 16)
+                // The name, on a second line when it's too long for one.
+                Text(title).lineLimit(2)
+            }
+            // Dim, and in full under the pointer if it had to be shortened.
+            .foregroundStyle(theme.secondary).help(Text(title))
+            // The slider has the name for VoiceOver, which would read it twice otherwise.
+            .accessibilityHidden(true)
             // The slider.
             Slider(value: Binding(get: { value }, set: { set($0) }), in: 0...1)
                 // Small.
                 .controlSize(.small)
                 // For VoiceOver.
                 .accessibilityLabel(Text(title))
-            // The value, with digits that don't jiggle.
-            Text(ReadingText.percent(value)).monospacedDigit().frame(width: 36, alignment: .trailing)
+                // Long enough to use; a long name gets shorter first.
+                .frame(minWidth: Self.shortestSlider)
+            // The value, with digits that don't jiggle and room for "100%" in large text.
+            Text(ReadingText.percent(value)).monospacedDigit()
+                .frame(width: 36 * max(1, theme.textSize.scale), alignment: .trailing)
                 // Dim.
                 .foregroundStyle(theme.secondary)
         }
