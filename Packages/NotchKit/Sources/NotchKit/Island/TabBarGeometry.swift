@@ -18,6 +18,11 @@ public struct TabBarGeometry: Equatable, Sendable {
     /// A tab button's width with an icon and a label, at 100 %.
     public static let labelButtonWidth: CGFloat = 86
 
+    /// Space between header buttons.
+    static let headerButtonSpacing: CGFloat = 2
+    /// A header button's width, at 100 %.
+    static let headerButtonWidth: CGFloat = 28
+
     /// Where the bar sits.
     public let placement: TabBarPlacement
     /// One tab button's width.
@@ -26,6 +31,8 @@ public struct TabBarGeometry: Equatable, Sendable {
     public let wingWidth: CGFloat
     /// The width the tab bar may use.
     public let barWidth: CGFloat
+    /// How many header buttons fit in the right wing. The narrowest panel has room for three.
+    let headerCapacity: Int
 
     /// Works out the widths for an island.
     /// - Parameters:
@@ -44,6 +51,18 @@ public struct TabBarGeometry: Equatable, Sendable {
         wingWidth = max(0, (body - 2 * Self.sidePadding - layout.headerGap) / 2)
         // Beside the notch the bar gets the left wing; in its own row it gets the full width.
         barWidth = placement == .besideNotch ? wingWidth : max(0, body - 2 * Self.sidePadding)
+        // n header buttons need n widths and n-1 gaps.
+        headerCapacity = Int(
+            ((wingWidth + Self.headerButtonSpacing) / (Self.headerButtonWidth * scale + Self.headerButtonSpacing))
+                .rounded(.down))
+    }
+
+    /// How many header buttons show by themselves. When there are more than fit, the last place goes to a menu with
+    /// the rest, so none ends up behind the camera or on top of the tabs.
+    /// - Parameter count: How many the user chose.
+    func headerButtonsShown(of count: Int) -> Int {
+        // All of them, or all but the menu's place.
+        count <= headerCapacity ? count : max(0, headerCapacity - 1)
     }
 
     /// How many tab buttons fit, never fewer than one.
