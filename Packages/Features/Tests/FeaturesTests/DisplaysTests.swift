@@ -1,7 +1,13 @@
+// AppKit provides windows that are never shown.
+import AppKit
 // CoreGraphics provides display IDs.
 import CoreGraphics
 // NotchKit provides keys and permissions.
 import NotchKit
+// NotchUI provides the island's look.
+import NotchUI
+// SwiftUI draws the tab.
+import SwiftUI
 // SystemBridge provides the doubles.
 import SystemBridge
 // Swift Testing.
@@ -251,5 +257,143 @@ struct DisplaysTests {
         #expect(await harness.eventually { feature.model.displays?.allSatisfy { $0.dim == 0 } == true })
         // Stopped.
         await feature.stop()
+    }
+
+    /// Every slider has its name beside it, and the sliders line up: in the narrowest panel, the usual one, and both
+    /// with the largest letters.
+    @Test(arguments: [440.0, 580], [IslandTextSize.standard, .extraLarge])
+    func slidersHaveNames(width: Double, textSize: IslandTextSize) async throws {
+        // The tab.
+        let window = await Self.makeWindow(panelWidth: width, textSize: textSize)
+        // Closed at the end.
+        defer { window.close() }
+        // What's in it.
+        let tab = try #require(window.contentView)
+        // Where each slider is, in the tab's own coordinates.
+        let sliders = Self.all(in: tab) { ($0 as? NSView)?.subviews ?? [] }.compactMap { $0 as? NSSlider }
+            // Without the views in between.
+            .map { $0.convert($0.bounds, to: tab) }
+        // As many as there are names.
+        try #require(sliders.count == Self.sliderNames.count)
+        // The letters the names are written in.
+        let font = NSFont.systemFont(ofSize: (11 * textSize.scale).rounded())
+        // The longest one's width.
+        let longest = Self.sliderNames.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        // Each slider.
+        for slider in sliders {
+            // Starts where the others do.
+            #expect(abs(slider.minX - sliders[0].minX) < 1)
+            // Behind the tab's edge, the symbol and the longest name.
+            #expect(slider.minX >= 12 + 16 + longest)
+            // Long enough to use.
+            #expect(slider.width >= DisplaysTab.shortestSlider)
+        }
+    }
+
+    /// VoiceOver reads each name once: from the slider, not from the words beside it too.
+    @Test func voiceOverReadsNamesOnce() async throws {
+        // SwiftUI only says what's in a view while somebody asks; VoiceOver sets this too, here it's for this test.
+        let setValue = NSSelectorFromString("accessibilitySetValue:forAttribute:")
+        // On.
+        _ = NSApplication.shared.perform(setValue, with: true as NSNumber, with: "AXEnhancedUserInterface")
+        // And off again.
+        defer { _ = NSApplication.shared.perform(setValue, with: false as NSNumber, with: "AXEnhancedUserInterface") }
+        // The tab.
+        let window = await Self.makeWindow(panelWidth: 440, textSize: .standard)
+        // Closed at the end.
+        defer { window.close() }
+        /// What an element says about itself. SwiftUI's own elements only answer by name.
+        /// - Parameters:
+        ///   - element: The element.
+        ///   - key: The question.
+        func answer(_ element: Any, _ key: String) -> Any? {
+            // Only elements that know the question.
+            guard let element = element as? NSObject, element.responds(to: NSSelectorFromString(key)) else {
+                return nil
+            }
+            // The answer.
+            return element.value(forKey: key)
+        }
+        // Everything VoiceOver could read.
+        let read = Self.all(in: try #require(window.contentView)) { element in
+            // What's in it.
+            answer(element, "accessibilityChildren") as? [Any] ?? []
+        }.flatMap { element in
+            // Its name, its text and its hint.
+            ["accessibilityLabel", "accessibilityValue", "accessibilityHelp"].compactMap {
+                answer(element, $0) as? String
+            }
+        }
+        // Each name as often as there are sliders with it.
+        #expect(read.filter(Self.sliderNames.contains) == Self.sliderNames)
+    }
+
+    /// The sliders' names are translated into every language the app has.
+    @Test func sliderNamesAreTranslated() throws {
+        // The languages, five folders up from here.
+        let folder = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+            // One file each.
+            .appendingPathComponent("App/Languages")
+        // All of them.
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            // Not the readme.
+            .filter { $0.pathExtension == "json" }
+        // There are some.
+        #expect(!files.isEmpty)
+        // Each language.
+        for file in files {
+            // As it's written.
+            let language = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any]
+            // Its texts.
+            let texts = try #require(language?["texts"] as? [String: Any])
+            // Each slider.
+            for name in ["Brightness", "Extra dim", "Contrast"] {
+                // With words in it.
+                #expect((texts[name] as? String)?.isEmpty == false, "\(file.lastPathComponent): \(name)")
+            }
+        }
+    }
+
+    /// The names of all sliders from top to bottom: the Mac's screen, the monitor that answers, the one that doesn't.
+    private static let sliderNames = [
+        "Brightness", "Extra dim", "Brightness", "Extra dim", "Contrast", "Brightness", "Extra dim",
+    ]
+
+    /// The tab with three displays, in a window that never comes on screen.
+    /// - Parameters:
+    ///   - panelWidth: The open island's width.
+    ///   - textSize: How large its letters are.
+    private static func makeWindow(panelWidth: Double, textSize: IslandTextSize) async -> NSWindow {
+        // Three displays.
+        let model = DisplaysModel(hardware: Rig().hardware) { [:] }
+        // Read.
+        await model.load()
+        // The panel's sides stay free.
+        let size = CGSize(width: panelWidth - 2 * TabBarGeometry.sidePadding, height: 400)
+        // Never shown.
+        let window = NSWindow(
+            contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+        // The test's to release.
+        window.isReleasedWhenClosed = false
+        // The tab.
+        window.contentView = NSHostingView(
+            rootView: DisplaysTab(model: model) { _, _ in }
+                // With those letters.
+                .environment(\.islandTheme, IslandTheme(textSize: textSize))
+                // As large as in the panel.
+                .frame(width: size.width, height: size.height))
+        // In its place.
+        window.contentView?.layoutSubtreeIfNeeded()
+        // Ready.
+        return window
+    }
+
+    /// Everything in a tree, from its root down.
+    /// - Parameters:
+    ///   - root: Where to start.
+    ///   - children: What's directly below something.
+    private static func all(in root: Any, children: (Any) -> [Any]) -> [Any] {
+        // Itself, then each branch.
+        [root] + children(root).flatMap { all(in: $0, children: children) }
     }
 }
