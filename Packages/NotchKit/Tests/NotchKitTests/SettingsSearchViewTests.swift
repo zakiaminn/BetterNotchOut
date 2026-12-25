@@ -176,8 +176,8 @@ struct SettingsSearchViewTests {
         #expect(try await draw(window) { lineCount(in: window) == nil })
     }
 
-    /// The arrow keys choose a result while the keyboard is in the search field, and only there.
-    @Test func arrowKeysReachTheResults() throws {
+    /// The arrow keys and Return reach the results while the keyboard is in the search field, and only there.
+    @Test func keysReachTheResults() throws {
         // A window with two fields.
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: [.titled], backing: .buffered,
@@ -196,6 +196,8 @@ struct SettingsSearchViewTests {
         var steps: [Int] = []
         // Noted.
         listener.move = { steps.append($0) }
+        // Return, as a step of its own.
+        listener.open = { steps.append(0) }
         // In the window.
         for view in [search, other, listener] { window.contentView?.addSubview(view) }
         /// Presses a key in the window.
@@ -221,6 +223,8 @@ struct SettingsSearchViewTests {
         #expect(try press(.downArrow))
         // Up.
         #expect(try press(.upArrow))
+        // Return.
+        #expect(try press(.carriageReturn))
         // The cursor's own keys stay with the field.
         #expect(try !press(.leftArrow))
         // Selecting text, too.
@@ -229,7 +233,9 @@ struct SettingsSearchViewTests {
         #expect(window.makeFirstResponder(other))
         // It isn't about the results.
         #expect(try !press(.downArrow))
-        // Two keys did something.
-        #expect(steps == [1, -1])
+        // Nor is Return.
+        #expect(try !press(.carriageReturn))
+        // Three keys did something.
+        #expect(steps == [1, -1, 0])
     }
 }

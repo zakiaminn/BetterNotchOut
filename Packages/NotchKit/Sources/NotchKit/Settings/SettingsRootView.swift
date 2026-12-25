@@ -23,8 +23,6 @@ struct SettingsRootView: View {
         }
         // The search field at the top of the sidebar.
         .searchable(text: $navigation.query, placement: .sidebar, prompt: Text("Search settings", bundle: .texts))
-        // Return opens the chosen result, or the best one.
-        .onSubmit(of: .search) { navigation.open(catalog.search(navigation.query)) }
         // Once the window is up, so the first letter doesn't have to wait for it.
         .task { catalog.prepareSearch() }
     }

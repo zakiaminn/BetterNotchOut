@@ -102,8 +102,8 @@ struct SettingsHitList: View {
                 // Not for anybody else.
                 return .handled
             }
-            // The same up and down while the keyboard is still in the field.
-            .background { SearchFieldArrows { move(by: $0, with: scroller) } }
+            // The same three keys while the keyboard is still in the field.
+            .background { SearchFieldKeys(move: { move(by: $0, with: scroller) }, open: { navigation.open(hits) }) }
             // Other results start at the best one again.
             .onChange(of: text) { scroller.scrollTo(Self.top, anchor: .top) }
         }
@@ -214,13 +214,14 @@ extension SettingsSearchHit {
     }
 }
 
-/// Hears the arrow keys while the keyboard is in the window's search field.
+/// Hears the arrow keys and Return while the keyboard is in the window's search field.
 ///
-/// The field belongs to SwiftUI, which offers nothing for them there: they would only move the cursor to the
-/// beginning or the end of the text.
-struct SearchFieldArrows: NSViewRepresentable {
+/// The field belongs to SwiftUI, which has nothing for the arrow keys there: ↓ would jump into the list of pages.
+struct SearchFieldKeys: NSViewRepresentable {
     /// One down, or minus one up.
     let move: @MainActor (Int) -> Void
+    /// Opens the chosen line.
+    let open: @MainActor () -> Void
 
     /// Makes the view that listens.
     func makeNSView(context: Context) -> SearchFieldListener {
@@ -231,7 +232,7 @@ struct SearchFieldArrows: NSViewRepresentable {
     /// Hands over what the keys do now.
     func updateNSView(_ view: SearchFieldListener, context: Context) {
         // With the results on screen.
-        view.move = move
+        (view.move, view.open) = (move, open)
     }
 }
 
@@ -239,6 +240,8 @@ struct SearchFieldArrows: NSViewRepresentable {
 final class SearchFieldListener: NSView {
     /// One down, or minus one up.
     var move: @MainActor (Int) -> Void = { _ in }
+    /// Opens the chosen line.
+    var open: @MainActor () -> Void = {}
     /// The listener, for this app's own key presses only.
     private var monitor: Any?
 
@@ -259,7 +262,7 @@ final class SearchFieldListener: NSView {
         }
     }
 
-    /// Moves the choice if the key press is an arrow key in this window's search field.
+    /// Moves the choice or opens it, if the key was pressed in this window's search field.
     /// - Parameter event: The key press.
     /// - Returns: Whether the field should never hear of it.
     func take(_ event: NSEvent) -> Bool {
@@ -269,7 +272,7 @@ final class SearchFieldListener: NSView {
             editor.delegate is NSSearchField,
             // Not while somebody picks a character from an input method's list.
             !editor.hasMarkedText(),
-            // An arrow key alone; with ⇧ or ⌘ it selects and moves in the text.
+            // The key alone; with ⇧ or ⌘ it selects and moves in the text.
             event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift])
         else { return false }
         // Which key.
@@ -278,6 +281,8 @@ final class SearchFieldListener: NSView {
         case .downArrow: move(1)
         // The one before.
         case .upArrow: move(-1)
+        // Return, also the one beside the digits.
+        case .carriageReturn, .enter: open()
         // For the field.
         default: return false
         }
