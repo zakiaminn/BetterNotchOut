@@ -9,6 +9,8 @@ import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
+// The Displays tab.
+@testable import Displays
 // The umbrella, which knows every feature.
 @testable import Features
 // The greeting's card.
@@ -253,6 +255,71 @@ struct PagePictures {
         }
         // Nothing keeps running.
         await registry.stopAll()
+    }
+
+    /// The Displays tab in the open island, with three displays held in memory: the narrowest panel, the usual one,
+    /// the largest text on the narrowest, and the smallest and largest minimal layout.
+    @Test func displays() async throws {
+        // The Mac's screen, a monitor that answers and one that doesn't; nothing on this Mac is asked or changed.
+        let model = DisplaysModel(hardware: DisplaysTests.Rig().hardware) {
+            // As macOS might call them.
+            [
+                DisplaysTests.builtIn: "Built-in Retina Display", DisplaysTests.monitor: "Wide Monitor",
+                DisplaysTests.silent: "Old Monitor",
+            ]
+        }
+        // Read.
+        await model.load()
+        // Only this tab.
+        let tabs = TabRegistry()
+        // As the feature adds it.
+        tabs.add(
+            IslandTab(id: DisplaysFeature.tabID, title: "Displays", systemImage: "display.2") {
+                // The real view.
+                DisplaysTab(model: model) { _, _ in }
+            })
+        // Throwaway settings.
+        let settings = SettingsStore(defaults: MemoryDefaults())
+        // The island's services.
+        let services = IslandServices(
+            settings: settings, motion: MotionSystem(), tabs: tabs, buttons: HeaderButtonRegistry(),
+            status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+        // A 14-inch MacBook Pro.
+        let geometry = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+            notchRect: CGRect(x: 663, y: 950, width: 186, height: 32), hasHardwareNotch: true)
+        // Each size: its name, the panel's width, the minimal layout's scale if it's on, and the text's size.
+        let sizes: [(String, Double, Double?, IslandTextSize)] = [
+            ("narrow", 440, nil, .standard), ("standard", 580, nil, .standard),
+            ("narrow-large-text", 440, nil, .extraLarge), ("narrow-minimal-60", 440, 0.6, .standard),
+            ("narrow-minimal-60-large-text", 440, 0.6, .extraLarge), ("narrow-minimal-100", 440, 1, .standard),
+        ]
+        // Drawn one after the other.
+        for (name, width, scale, text) in sizes {
+            // On or off.
+            settings[AppearanceSettings.minimalEnabled] = scale != nil
+            // How small.
+            settings[AppearanceSettings.minimalScale] = scale ?? 1
+            // The letters.
+            settings[AppearanceSettings.textSize] = text
+            // The panel, high enough to see everything at once.
+            let layout = IslandLayout(
+                geometry: geometry, openWidth: width * services.minimalScale, openContentHeight: 340)
+            // An island that's only looked at.
+            let island = IslandController(
+                displayID: 1, layout: layout, settings: settings, motion: MotionSystem(),
+                scheduler: TaskIslandScheduler(), input: SystemIslandInputMonitor())
+            // Its outline.
+            let size = layout.shapeSize(for: .open)
+            // As on the screen.
+            try await draw(
+                OpenPanelView(island: island, services: services, layout: layout)
+                    // As the island sets it.
+                    .environment(\.islandTheme, services.theme)
+                    // The island.
+                    .background(.black, in: layout.shape(for: .open)),
+                as: "displays-\(name)", size: CGSize(width: size.width + 40, height: size.height))
+        }
     }
 
     /// Every settings page, or the ones asked for.
