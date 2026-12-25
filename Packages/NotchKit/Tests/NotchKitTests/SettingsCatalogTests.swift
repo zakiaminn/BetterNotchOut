@@ -239,7 +239,7 @@ struct SettingsCatalogTests {
     }
 
     /// The arrow keys go through the results, and Return opens the chosen one.
-    @Test func resultsCanBeChosen() {
+    @Test func resultsCanBeChosen() async {
         // Somebody searches.
         let navigation = SettingsNavigation(selectedPageID: "general")
         // Two small pages.
@@ -248,6 +248,10 @@ struct SettingsCatalogTests {
         #expect(navigation.searchText == nil)
         // For this.
         navigation.query = "delay"
+        // The letters come first.
+        #expect(navigation.searchText == nil)
+        // A moment later.
+        await navigation.change?.value
         // The results show.
         #expect(navigation.searchText == "delay")
         // Both delays.
@@ -264,6 +268,8 @@ struct SettingsCatalogTests {
         #expect(navigation.chosen(in: hits)?.id == "island#closeDelay")
         // Another letter.
         navigation.query = "dela"
+        // The results on screen follow at once.
+        #expect(navigation.searchText == "dela")
         // From the top.
         #expect(navigation.chosen(in: hits)?.id == "island#hoverDelay")
         // Down again.
@@ -292,23 +298,35 @@ struct SettingsCatalogTests {
         let navigation = SettingsNavigation(selectedPageID: "general")
         // For this.
         navigation.query = "delay"
+        // The results come up.
+        await navigation.change?.value
         // Deleted.
         navigation.query = ""
-        // The results are still there.
+        // They're still there.
         #expect(navigation.searchText == "delay")
         // What would bring the page back.
-        let ending = navigation.ending
+        let change = navigation.change
         // Another word.
         navigation.query = "hover"
         // However long that takes.
-        await ending?.value
+        await change?.value
         // It didn't.
         #expect(navigation.searchText == "hover")
         // Deleted, and that's it.
         navigation.query = ""
         // A moment later.
-        await navigation.ending?.value
+        await navigation.change?.value
         // The page.
+        #expect(navigation.searchText == nil)
+        // A letter, and gone again before its results came.
+        navigation.query = "h"
+        // What would show them.
+        let results = navigation.change
+        // Deleted.
+        navigation.query = ""
+        // However long that takes.
+        await results?.value
+        // The page stayed.
         #expect(navigation.searchText == nil)
     }
 }

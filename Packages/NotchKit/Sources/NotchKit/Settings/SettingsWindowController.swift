@@ -17,26 +17,28 @@ public final class SettingsNavigation {
             // Other results, so the best one is chosen again.
             chosenHitID = nil
             // Whatever was going to happen, there's another text now.
-            ending?.cancel()
-            // Something to look for shows its results at once.
-            if query.contains(where: { !$0.isWhitespace }) {
-                // In place of the page.
-                searchText = query
-            } else if searchText != nil {
-                // Whoever deletes one word often types another, and a long page takes a while to build.
-                ending = Task { [weak self] in
-                    // Hardly noticeable.
-                    try? await Task.sleep(for: .milliseconds(200))
-                    // Still nothing typed, so the page comes back.
-                    if !Task.isCancelled { self?.searchText = nil }
-                }
+            change?.cancel()
+            // Something to look for, or nothing.
+            let text = query.contains { !$0.isWhitespace } ? query : nil
+            // Other results for the ones on screen, at once.
+            guard (text == nil) != (searchText == nil) else {
+                searchText = text
+                return
+            }
+            // Taking a long page away, or building it again, takes a while. The letter shows before that; and whoever
+            // deletes a word often types another, so the page waits a little longer.
+            change = Task { [weak self] in
+                // Hardly noticeable.
+                try? await Task.sleep(for: .milliseconds(text == nil ? 200 : 20))
+                // Still the same text.
+                if !Task.isCancelled { self?.searchText = text }
             }
         }
     }
     /// What the results on screen are for; nil while the page shows.
     public private(set) var searchText: String?
-    /// Brings the page back a moment after the text was deleted.
-    @ObservationIgnored private(set) var ending: Task<Void, Never>?
+    /// Puts the results in place of the page or the other way round, a moment after the letter.
+    @ObservationIgnored private(set) var change: Task<Void, Never>?
     /// The result the arrow keys went to; nil while it's still the best one.
     var chosenHitID: String?
     /// The row to scroll to and light up for a moment, on the selected page.
@@ -57,7 +59,7 @@ public final class SettingsNavigation {
         // Leave the search.
         query = ""
         // Without waiting for another word.
-        ending?.cancel()
+        change?.cancel()
         // The page itself shows.
         searchText = nil
         // The page.
