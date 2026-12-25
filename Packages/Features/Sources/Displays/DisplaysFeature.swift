@@ -12,7 +12,8 @@ enum DisplaysSettings {
 /// Brightness, extra dimming, contrast, input, color temperature and refresh rate for every display
 /// (DISP-01, DISP-02, DISP-03, DISP-05, DISP-06).
 ///
-/// Displays are asked only when the tab opens, a key is pressed or a command runs.
+/// Displays are asked only when the tab opens, a key is pressed or a command runs. While the tab is open, the brightness
+/// of those macOS controls itself is followed too.
 @MainActor
 final class DisplaysFeature: Feature {
     /// Stable key; also names its settings (`displays.*`).
@@ -76,7 +77,7 @@ final class DisplaysFeature: Feature {
         // Kept.
         self.tapCenter = tapCenter
         // Asks only when needed.
-        model = DisplaysModel(hardware: hardware, names: names)
+        model = DisplaysModel(hardware: hardware, logger: context.logger, names: names)
     }
 
     /// Adds the tab and the commands. No display is asked yet.
