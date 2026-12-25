@@ -152,12 +152,92 @@ public struct TimeoutPickerRow: View {
     }
 }
 
+/// How a feature that waits for a click is started: here, and with its button on the island. There's nothing to
+/// see while the feature is off.
+struct StartButtonRows: View {
+    /// The button.
+    let start: StartButton
+    /// The feature.
+    let type: any Feature.Type
+    /// Knows whether it's on.
+    let registry: FeatureRegistry
+    /// The island's buttons.
+    let island: IslandServices
+
+    /// The button on the island, which exists while the feature runs, whether or not it shows there.
+    private var button: IslandHeaderButton? { island.buttons.button(id: start.id) }
+    /// Clicked here, and not in an island.
+    private var context: IslandButtonContext { IslandButtonContext(island: nil, actions: island.actions) }
+    /// Whether the feature is doing something right now.
+    var isActive: Bool { button?.isActive(context) == true }
+
+    /// Does the same as a click on the island's button.
+    func click() {
+        // Nothing while the feature waits for a permission.
+        button?.action(context)
+    }
+
+    /// A button that does the same as the one on the island, and a switch for that one.
+    var body: some View {
+        // Only once the feature is on.
+        if registry.isEnabled(type) {
+            // Nothing to click while it waits for a permission; the line above says so.
+            if let button {
+                // What it's doing, and the button.
+                LabeledContent {
+                    // The other way round, or once more.
+                    Button(label(of: button)) { click() }
+                } label: {
+                    // On and off, or something to try.
+                    if start.staysOn {
+                        // How it is.
+                        isActive ? Text("On right now", bundle: .texts) : Text("Off right now", bundle: .texts)
+                    } else {
+                        // Once per click.
+                        Text("Try it", bundle: .texts)
+                    }
+                }
+            }
+            // The list of the layout in use.
+            let choices = HeaderButtonChoices.current(in: island.settings)
+            // On the island or not.
+            Toggle(
+                isOn: Binding(
+                    get: { choices.shown.contains(start.id) }, set: { choices.setShown(start.id, $0) })
+            ) {
+                // Its picture beside the words, so it's found there.
+                HStack(spacing: 6) {
+                    // Where it is.
+                    Text("Button at the top of the open island", bundle: .texts)
+                    // What it looks like.
+                    if let button { Image(systemName: button.systemImage).foregroundStyle(.secondary) }
+                }
+            }
+        }
+    }
+
+    /// What the button here says.
+    /// - Parameter button: The button on the island.
+    private func label(of button: IslandHeaderButton) -> String {
+        // The other way round.
+        if start.staysOn {
+            // On or off.
+            return isActive
+                ? String(localized: "Turn Off", bundle: .texts) : String(localized: "Turn On", bundle: .texts)
+        }
+        // What it does, or a way to end it.
+        return isActive ? String(localized: "Stop", bundle: .texts) : button.title
+    }
+}
+
 /// A feature's on/off switch with its summary and status.
 struct FeatureToggleRow: View {
     /// The feature.
     let type: any Feature.Type
     /// Starts and stops it.
     let registry: FeatureRegistry
+    /// Whether to say how it's started; its own page shows that.
+    var saysHowToStart = true
 
     /// Toggle plus status.
     var body: some View {
@@ -194,6 +274,9 @@ struct FeatureToggleRow: View {
         case .failed(let message):
             // Show the error.
             parts.append(String(localized: "Couldn't start: \(message)", bundle: .texts))
+        case .running where saysHowToStart && registry.waitsForItsButton(type):
+            // Nothing happens before that, so say where it is.
+            parts.append(String(localized: "Start it with its button at the top of the open island.", bundle: .texts))
         default:
             // Nothing to add.
             break
