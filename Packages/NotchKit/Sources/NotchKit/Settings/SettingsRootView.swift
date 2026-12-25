@@ -66,9 +66,9 @@ struct SettingsDetailView: View {
     /// One of the two.
     var body: some View {
         // Typing in the search field replaces the page with results.
-        if navigation.isSearching {
+        if let text = navigation.searchText {
             // What was found on all pages.
-            SettingsSearchResultsView(catalog: catalog, navigation: navigation)
+            SettingsSearchResultsView(text: text, catalog: catalog, navigation: navigation)
         } else if let page = navigation.selectedPageID.flatMap(catalog.page(id:)) {
             // The selected page's form.
             SettingsPageView(page: page, navigation: navigation, settings: settings)

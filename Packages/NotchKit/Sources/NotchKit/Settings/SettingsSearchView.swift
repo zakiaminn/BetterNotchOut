@@ -8,24 +8,26 @@ import SwiftUI
 /// The lines never hold a setting's control. Nearly everything fits the first letter, and building a few hundred
 /// working controls stopped the app for seconds and took hundreds of megabytes.
 struct SettingsSearchResultsView: View {
+    /// What to look for.
+    let text: String
     /// The pages to search.
     let catalog: SettingsCatalog
-    /// Holds what's typed and which line is chosen.
+    /// Knows which line is chosen.
     let navigation: SettingsNavigation
 
     /// The lines, or a note that there are none.
     var body: some View {
         // Run the search.
-        let hits = catalog.search(navigation.query)
+        let hits = catalog.search(text)
         // Either way.
         Group {
             // Nothing found: the standard search empty state.
             if hits.isEmpty {
                 // "No results for …".
-                ContentUnavailableView.search(text: navigation.query)
+                ContentUnavailableView.search(text: text)
             } else {
                 // One line each.
-                SettingsHitList(hits: hits, navigation: navigation)
+                SettingsHitList(text: text, hits: hits, navigation: navigation)
             }
         }
         // Toolbar title.
@@ -39,13 +41,15 @@ struct SettingsSearchResultsView: View {
 struct SettingsHitList: View {
     /// Around the box, as in the form of a page.
     static let margin: CGFloat = 20
+    /// The very top, with the margin above the first line.
+    private static let top = "top"
 
+    /// What was typed.
+    let text: String
     /// What was found.
     let hits: [SettingsSearchHit]
     /// Which line is chosen, and where one leads.
     let navigation: SettingsNavigation
-    /// Whether the keyboard is in the list instead of the search field.
-    @FocusState private var hasKeyboard: Bool
 
     /// Only the lines on screen are drawn.
     var body: some View {
@@ -70,12 +74,12 @@ struct SettingsHitList: View {
                 .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: SettingsHitRow.cornerRadius))
                 // As far from the edge as those.
                 .padding(Self.margin)
+                // Found by the scroller.
+                .id(Self.top)
             }
             // Tab gets here from the search field, also without "Keyboard navigation" in System Settings.
             .focusable(interactions: .edit)
-            // Known.
-            .focused($hasKeyboard)
-            // The chosen line shows it.
+            // The chosen line shows where it is.
             .focusEffectDisabled()
             // Up and down, also while a key is held.
             .onKeyPress(keys: [.upArrow, .downArrow], phases: [.down, .repeat]) { press in
@@ -101,7 +105,7 @@ struct SettingsHitList: View {
             // The same up and down while the keyboard is still in the field.
             .background { SearchFieldArrows { move(by: $0, with: scroller) } }
             // Other results start at the best one again.
-            .onChange(of: navigation.query) { scroller.scrollTo(0, anchor: .top) }
+            .onChange(of: text) { scroller.scrollTo(Self.top, anchor: .top) }
         }
     }
 
@@ -114,8 +118,8 @@ struct SettingsHitList: View {
         navigation.moveChoice(by: step, in: hits)
         // Where it is.
         guard let position = hits.firstIndex(where: { $0.id == navigation.chosenHitID }) else { return }
-        // On screen.
-        scroller.scrollTo(position)
+        // On screen; the first one with the margin above it.
+        if position == 0 { scroller.scrollTo(Self.top, anchor: .top) } else { scroller.scrollTo(position) }
         // VoiceOver stays in the field, so it's told.
         AccessibilityNotification.Announcement(hits[position].spoken).post()
     }
@@ -191,16 +195,22 @@ struct SettingsHitRow: View {
 }
 
 extension SettingsSearchHit {
-    /// Where it is, in words: "Island › Opening". A page itself says that it's one.
+    /// Whether it leads to a page as a whole: the page itself, or the switch at its top that has the same name.
+    var isPage: Bool {
+        // Nothing above it, or only its own name again.
+        path.isEmpty || path == [title]
+    }
+
+    /// Where it is, in words: "Island › Opening". A page says that it's one.
     var place: String {
         // The page, and the heading on it.
-        path.isEmpty ? String(localized: "Page", bundle: .texts) : path.joined(separator: " › ")
+        isPage ? String(localized: "Page", bundle: .texts) : path.joined(separator: " › ")
     }
 
     /// What VoiceOver says: the title and the place, without the "›".
     var spoken: String {
         // With short pauses.
-        ([title] + (path.isEmpty ? [place] : path)).joined(separator: ", ")
+        ([title] + (isPage ? [place] : path)).joined(separator: ", ")
     }
 }
 

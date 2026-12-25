@@ -132,8 +132,8 @@ struct SettingsCatalogTests {
         let catalog = makeCatalog()
         // The page, then its rows.
         #expect(catalog.search("island").map(\.id) == ["island", "island#hoverDelay", "island#closeDelay"])
-        // Nothing above a page.
-        #expect(catalog.search("island").first?.path == [])
+        // It says that it's a page.
+        #expect(catalog.search("island").map(\.isPage) == [true, false, false])
         // A feature's page begins with a switch of the same name.
         catalog.register(
             SettingsPage(
@@ -146,6 +146,10 @@ struct SettingsCatalogTests {
                 ]))
         // The switch stands for the page.
         #expect(catalog.search("pet").map(\.id) == ["feature.pet#enabled", "feature.pet#name"])
+        // Its name isn't said twice.
+        #expect(catalog.search("pet").map(\.isPage) == [true, false])
+        // The other one is somewhere.
+        #expect(catalog.search("pet").last?.spoken == "Name, Pet")
     }
 
     /// Other languages are found by what's on screen, typed with or without accents.
@@ -241,11 +245,11 @@ struct SettingsCatalogTests {
         // Two small pages.
         let catalog = makeCatalog()
         // Not yet.
-        #expect(!navigation.isSearching)
+        #expect(navigation.searchText == nil)
         // For this.
         navigation.query = "delay"
         // The results show.
-        #expect(navigation.isSearching)
+        #expect(navigation.searchText == "delay")
         // Both delays.
         let hits = catalog.search(navigation.query)
         // The best one is chosen.
@@ -270,15 +274,41 @@ struct SettingsCatalogTests {
         #expect(navigation.selectedPageID == "island")
         // Its row.
         #expect(navigation.targetRowID == "closeDelay")
-        // The search is over.
-        #expect(!navigation.isSearching)
+        // The search is over, at once.
+        #expect(navigation.searchText == nil)
         // Spaces aren't a search.
         navigation.query = "  "
         // The page stays.
-        #expect(!navigation.isSearching)
+        #expect(navigation.searchText == nil)
         // Return without results.
         navigation.open([])
         // Nothing happens.
         #expect(navigation.selectedPageID == "island")
+    }
+
+    /// Deleting the text brings the page back a moment later, but not if another word follows.
+    @Test func pageWaitsForAnotherWord() async {
+        // Somebody searches.
+        let navigation = SettingsNavigation(selectedPageID: "general")
+        // For this.
+        navigation.query = "delay"
+        // Deleted.
+        navigation.query = ""
+        // The results are still there.
+        #expect(navigation.searchText == "delay")
+        // What would bring the page back.
+        let ending = navigation.ending
+        // Another word.
+        navigation.query = "hover"
+        // However long that takes.
+        await ending?.value
+        // It didn't.
+        #expect(navigation.searchText == "hover")
+        // Deleted, and that's it.
+        navigation.query = ""
+        // A moment later.
+        await navigation.ending?.value
+        // The page.
+        #expect(navigation.searchText == nil)
     }
 }
