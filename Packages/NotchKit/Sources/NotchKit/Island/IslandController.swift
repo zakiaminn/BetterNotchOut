@@ -201,8 +201,9 @@ public final class IslandController {
     static func presentation(state: IslandState, popup: IslandPopup?) -> IslandPresentation {
         // The open panel always wins; a popup shows over closed or peek.
         switch state {
-        // Off screen.
-        case .hidden: .hidden
+        // Off screen, except for a level over a full-screen app. `showPopup` and `applyVisibility` see to it
+        // that no level is up while anything else hides the island.
+        case .hidden: popup?.showsOverFullScreen == true ? .popup : .hidden
         // The panel.
         case .open: .open
         // Resting, unless a popup is up.
@@ -210,6 +211,13 @@ public final class IslandController {
         // Peeking, unless a popup is up.
         case .peek: popup == nil ? .peek : .popup
         }
+    }
+
+    /// Whether the level after a volume or brightness key may show here: also over a full-screen app, but not
+    /// while anything else hides the island, and not on the lock screen. Where it may not, the key is macOS's.
+    public var showsLevels: Bool {
+        // Full screen is the only reason a level gets past.
+        !isLocked && hideReasons.isSubset(of: [.fullScreen])
     }
 
     /// The window frame for what's on screen now, or nil while hidden.
@@ -655,8 +663,8 @@ public final class IslandController {
     /// waits. A plain popup covers a card only for its own short time.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
-        // A hidden island shows nothing.
-        guard state != .hidden else { return }
+        // A hidden island shows nothing but a level, and that only over a full-screen app.
+        guard state != .hidden || (popup.showsOverFullScreen && showsLevels) else { return }
         // On the lock screen only what's made for it.
         if isLocked, popup.card != nil || !popup.showsWhenLocked {
             // Cards wait for the user to come back; a line of text is old news by then.
@@ -748,8 +756,8 @@ public final class IslandController {
         popupWork = nil
         // Nobody types in it any more.
         isTypingInCard = false
-        // The card it covered, or the next one in line.
-        if !isLocked, let next = coveredCard ?? waitingCards.first {
+        // The card it covered, or the next one in line; that one waits on while nobody would see it.
+        if !isLocked, let next = coveredCard ?? (state == .hidden ? nil : waitingCards.first) {
             // Taken from under the popup.
             if coveredCard != nil { coveredCard = nil } else { waitingCards.removeFirst() }
             // Straight on to it.
@@ -823,6 +831,8 @@ public final class IslandController {
     private func applyVisibility() {
         // Hidden when there's a reason and it isn't revealed on request.
         let shouldHide = !hideReasons.isEmpty && !isRevealed
+        // A level only gets past full screen; anything else that hides the island takes it along.
+        if shouldHide && !showsLevels && popup?.showsOverFullScreen == true { dismissPopup() }
         // Hide if showing.
         if shouldHide && state != .hidden {
             // Take it off screen.
