@@ -4,7 +4,9 @@ import AppKit
 import NotchKit
 // Observation provides the @Observable macro.
 import Observation
-// SystemBridge changes the picture and reads the battery.
+// SwiftUI provides the card's type.
+import SwiftUI
+// SystemBridge changes the picture and reads the battery and the displays' presets.
 import SystemBridge
 
 /// The Extra Brightness feature's settings.
@@ -21,12 +23,15 @@ enum ExtraBrightnessSettings {
 final class ExtraBrightnessModel {
     /// Whether it's on.
     var isOn = false
+    /// Whether macOS gave no extra brightness the last time, so it went off by itself. For the settings page.
+    var wasRefused = false
 }
 
 /// Pushes XDR and HDR displays past their usual brightness (DISP-04).
 ///
 /// It costs power and makes heat, so it never starts by itself, says so when it starts on battery,
-/// and stops when the Mac gets hot or the battery runs low.
+/// and stops when the Mac gets hot or the battery runs low. It also stops, with the reason, when the display
+/// has no extra brightness to give: a button that's on always means a brighter picture.
 @MainActor
 final class ExtraBrightnessFeature: Feature {
     /// Stable key; also names its settings (`extraBrightness.*`).
@@ -53,11 +58,16 @@ final class ExtraBrightnessFeature: Feature {
     static let interval: TimeInterval = 2
     /// The battery level it stops at.
     static let lowBattery = 20
+    /// How many looks in a row may find no room above white before it gives up. macOS lets the brightness up
+    /// within two seconds; the rest is for a slow start, and for a moment without it.
+    static let patience = 5
 
     /// The services the registry gave us.
     private let context: FeatureContext
     /// Asks the screens.
     private let range: any BrightRange
+    /// Finds the screens that can be brightened, or why there are none.
+    private let survey: ScreenSurvey
     /// Brightens the picture.
     private let gamma: any GammaControlling
     /// Reads the battery.
@@ -70,13 +80,16 @@ final class ExtraBrightnessFeature: Feature {
     private var factors: [CGDirectDisplayID: Double] = [:]
     /// The clock while it's on.
     private var timerToken: ResourceLedger.Token?
+    /// How many looks in a row found no room above white.
+    private var emptyLooks = 0
 
     /// Stores the context; nothing starts until start().
     /// - Parameter context: The feature's services and resource ledger.
     convenience init(context: FeatureContext) {
         // The real screens.
         self.init(
-            context: context, range: ScreenBrightRange(), gamma: GammaBridge.shared, power: PowerSourceBridge.shared,
+            context: context, range: ScreenBrightRange(), presets: DisplayPresetBridge.shared,
+            gamma: GammaBridge.shared, power: PowerSourceBridge.shared,
             heat: { ProcessInfo.processInfo.thermalState })
     }
 
@@ -84,17 +97,21 @@ final class ExtraBrightnessFeature: Feature {
     /// - Parameters:
     ///   - context: The feature's services and resource ledger.
     ///   - range: Asks the screens.
+    ///   - presets: Reads the displays' presets.
     ///   - gamma: Brightens the picture.
     ///   - power: Reads the battery.
     ///   - heat: How hot the Mac is.
     init(
-        context: FeatureContext, range: any BrightRange, gamma: any GammaControlling, power: any PowerSourceReading,
+        context: FeatureContext, range: any BrightRange, presets: any DisplayPresetReading,
+        gamma: any GammaControlling, power: any PowerSourceReading,
         heat: @escaping @MainActor () -> ProcessInfo.ThermalState
     ) {
         // Kept.
         self.context = context
         // Kept.
         self.range = range
+        // The same screens, with their presets.
+        survey = ScreenSurvey(range: range, reader: presets)
         // Kept.
         self.gamma = gamma
         // Kept.
@@ -137,6 +154,8 @@ final class ExtraBrightnessFeature: Feature {
             // Set again at the next look.
             self?.factors = [:]
         }
+        // While the screen is locked, asleep or covered, macOS takes the brightness away; that's no answer.
+        context.resources.own(context.screenLock.follow { [weak self] _ in self?.emptyLooks = 0 })
         // Dark again with the feature.
         context.resources.track(.window) { [range] in range.release() }
         // Note the start.
@@ -163,30 +182,35 @@ final class ExtraBrightnessFeature: Feature {
 
     /// Turns it on.
     private func turnOn() {
-        // Nothing here can go brighter.
-        guard !range.screens().isEmpty else {
-            // Say so.
-            say(String(localized: "No display here can go brighter", bundle: .texts), symbol: "sun.max")
-            // Still off.
-            return
-        }
-        // On.
-        model.isOn = true
-        // Asked for.
-        range.hold()
+        // On, and nothing is known about how it goes.
+        (model.isOn, model.wasRefused, emptyLooks) = (true, false, 0)
         // Keeps asking, and keeps an eye on heat and battery.
-        timerToken = context.resources.repeating(every: Self.interval, leeway: 0.1) { [weak self] in self?.tickSoon() }
+        timerToken = context.resources.repeating(every: Self.interval, leeway: 0.1) { [weak self] in
+            // One of the looks that count.
+            self?.tickSoon(isRegular: true)
+        }
         // In the background.
         context.resources.task { [weak self] in
-            // The first look; it may end it right away.
-            await self?.tick()
-            // On battery, what it costs.
-            guard let self, self.model.isOn, await self.power.battery()?.isPluggedIn == false else { return }
-            // Said once.
-            self.say(
-                String(localized: "Extra brightness drains the battery faster", bundle: .texts), symbol: "sun.max.fill"
-            )
+            // The screens and their presets; the user may have chosen another one a moment ago.
+            guard let limit = await self?.survey.look(fresh: true).limit else {
+                // Something can go brighter.
+                await self?.begin()
+                // On its way.
+                return
+            }
+            // Nothing can: off again, and why.
+            self?.stop(for: limit)
         }
+    }
+
+    /// Takes the first look, and warns about the battery.
+    private func begin() async {
+        // The first look; it may end it right away.
+        await tick()
+        // On battery, what it costs.
+        guard model.isOn, await power.battery()?.isPluggedIn == false else { return }
+        // Said once.
+        say(String(localized: "Extra brightness drains the battery faster", bundle: .texts), symbol: "sun.max.fill")
     }
 
     /// Turns it off.
@@ -196,7 +220,7 @@ final class ExtraBrightnessFeature: Feature {
         // No more looks.
         if let timerToken { context.resources.release(timerToken) }
         // Forgotten.
-        (timerToken, factors) = (nil, [:])
+        (timerToken, factors, emptyLooks) = (nil, [:], 0)
         // Not asked for any more.
         range.release()
         // Every picture as it was; finished even if the feature stops meanwhile.
@@ -204,13 +228,16 @@ final class ExtraBrightnessFeature: Feature {
     }
 
     /// Looks in the background.
-    private func tickSoon() {
+    /// - Parameter isRegular: Whether the clock asked for it.
+    private func tickSoon(isRegular: Bool = false) {
         // Gone when the feature stops.
-        context.resources.task { [weak self] in await self?.tick() }
+        context.resources.task { [weak self] in await self?.tick(isRegular: isRegular) }
     }
 
     /// Looks at the heat, the battery and the screens, and brightens the pictures to match.
-    func tick() async {
+    /// - Parameter isRegular: Whether the clock asked for it. Only those looks are counted, since moving the
+    ///   strength slider asks for many in a second.
+    func tick(isRegular: Bool = false) async {
         // Only while it's on.
         guard model.isOn else { return }
         // Hot.
@@ -235,14 +262,34 @@ final class ExtraBrightnessFeature: Feature {
         guard model.isOn else { return }
         // Kept asking.
         range.hold()
+        // What the screens allow now.
+        let finding = await survey.look()
+        // Turned off meanwhile.
+        guard model.isOn else { return }
+        // The user chose a preset that ends at white. No screens at all is something else: a shut lid opens again.
+        if case .preset = finding.limit, let limit = finding.limit { return stop(for: limit) }
+        // Nothing for a while.
+        if isRegular, givesUp(on: finding.screens) {
+            // Perhaps because of a preset; else macOS keeps the reason to itself.
+            let reason = await survey.look(fresh: true).limit ?? .macOS
+            // Off, and why.
+            return stop(for: reason)
+        }
         // How much of it the user wants.
         let strength = context.settings[ExtraBrightnessSettings.strength]
         // Each screen.
-        for screen in range.screens() {
+        for screen in finding.screens {
             // As far as it goes right now.
             let factor = Self.factor(headroom: screen.headroom, strength: strength)
             // Close enough.
             if let current = factors[screen.id], abs(current - factor) < 0.01 { continue }
+            // Kept in macOS's log when it begins or ends, for whoever wants to know what a screen allowed.
+            if ((factors[screen.id] ?? 1) > 1) != (factor > 1) {
+                // Only numbers.
+                context.logger.notice(
+                    "display \(screen.id, privacy: .public) allows \(screen.headroom, privacy: .public) of \(screen.ceiling, privacy: .public), brightened by \(factor, privacy: .public)"
+                )
+            }
             // Remembered.
             factors[screen.id] = factor
             // Brightened.
@@ -250,6 +297,17 @@ final class ExtraBrightnessFeature: Feature {
             // Turned off while that was under way: put it back.
             if !model.isOn { await gamma.restore(owner: Self.id.rawValue) }
         }
+    }
+
+    /// Whether the screens have had no room above white for so long that there won't be any.
+    /// - Parameter screens: The screens that should have some.
+    private func givesUp(on screens: [BrightScreen]) -> Bool {
+        // Behind the lock screen, asleep or with the lid shut there's nothing to see either way.
+        let isHidden = context.screenLock.isCovered || context.screenLock.isDisplayAsleep || screens.isEmpty
+        // One more, or from the start.
+        emptyLooks = isHidden || screens.contains(where: \.hasRoom) ? 0 : emptyLooks + 1
+        // Long enough.
+        return emptyLooks >= Self.patience
     }
 
     /// What a picture is multiplied by.
@@ -274,6 +332,59 @@ final class ExtraBrightnessFeature: Feature {
         say(reason, symbol: "sun.max.trianglebadge.exclamationmark")
     }
 
+    /// Turns it off because no display can go brighter, and says why.
+    /// - Parameter limit: What's in the way.
+    private func stop(for limit: BrightnessLimit) {
+        // Off already.
+        guard model.isOn else { return }
+        // For whoever reads the log.
+        context.logger.notice("extra brightness went off: \(String(describing: limit), privacy: .public)")
+        // Each reason.
+        switch limit {
+        // This Mac has no such display.
+        case .noDisplay:
+            // Said.
+            stopWith(String(localized: "No display here can go brighter", bundle: .texts))
+        // macOS said no.
+        case .macOS:
+            // For the page.
+            model.wasRefused = true
+            // Said.
+            stopWith(String(localized: "macOS allows no extra brightness right now", bundle: .texts))
+        // The user can do something about it.
+        case .preset(let current, let brighter):
+            // Off.
+            turnOff()
+            // What, and where.
+            showPresetCard(current: current, brighter: brighter)
+        }
+    }
+
+    /// Shows which preset is in the way and which one isn't, with a button to System Settings.
+    /// - Parameters:
+    ///   - current: The preset the display is in.
+    ///   - brighter: The one to choose.
+    private func showPresetCard(current: DisplayPreset, brighter: DisplayPreset) {
+        // To take it down after a click.
+        let id = UUID()
+        // The card with its button.
+        let card = IslandPopupCard(size: PresetCard.size) { [weak self] in
+            // Type-erased for the popup.
+            AnyView(
+                PresetCard(current: current, brighter: brighter) {
+                    // The popup is done.
+                    self?.context.dismissPopup(id: id)
+                    // Where the preset is chosen.
+                    DisplaySettings.open()
+                })
+        }
+        // Long enough to read; it waits while the pointer is on it.
+        context.showPopup(
+            IslandPopup(
+                systemImage: "sun.max.trianglebadge.exclamationmark", title: PresetCard.title, duration: 10,
+                card: card, id: id))
+    }
+
     /// Shows a popup.
     /// - Parameters:
     ///   - text: What to say.
@@ -290,6 +401,8 @@ final class ExtraBrightnessFeature: Feature {
         let settings = context.settings
         // The section.
         let options = String(localized: "Options", bundle: .texts)
+        // Looks at the displays while the page is open.
+        let survey = ScreenSurvey(range: ScreenBrightRange(), reader: DisplayPresetBridge.shared)
         // The page.
         return SettingsPage(
             id: FeatureSettingsContext.pageID(for: id), title: displayName, systemImage: "sun.max",
@@ -297,6 +410,14 @@ final class ExtraBrightnessFeature: Feature {
             rows: [
                 // The switch.
                 context.enabledRow(),
+                // Whether the display can do it at all.
+                SettingsRow(
+                    id: "limit", title: String(localized: "What your display allows", bundle: .texts),
+                    keywords: ["preset", "reference mode", "xdr", "hdr", "nits"]
+                ) {
+                    // One sentence, and the way to another preset.
+                    BrightnessLimitRow(survey: survey, model: (context.running as? ExtraBrightnessFeature)?.model)
+                },
                 // How bright.
                 SettingsRow(
                     id: "strength", title: String(localized: "Strength", bundle: .texts), section: options,
