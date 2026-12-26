@@ -6,11 +6,15 @@ import NotchTestSupport
 import NotchUI
 // SwiftUI provides the views.
 import SwiftUI
+// SystemBridge provides made-up presets.
+import SystemBridge
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
 // The Displays tab.
 @testable import Displays
+// What Extra Brightness says when a display holds it back.
+@testable import ExtraBrightness
 // The umbrella, which knows every feature.
 @testable import Features
 // The greeting's card.
@@ -126,6 +130,32 @@ struct PagePictures {
         // The greeting's first word.
         try await draw(
             GreetingView(words: GreetingWords.all).background(.black), as: "greeting", size: GreetingView.size)
+    }
+
+    /// What Extra Brightness says about a display: the card on the island, and each sentence on its page.
+    @Test func brightnessLimits() async throws {
+        // The names a 14-inch MacBook Pro has.
+        let current = DisplayPreset(name: "Apple Display (P3-500 nits)", whiteNits: 500, peakNits: 500)
+        // And the one to choose.
+        let brighter = DisplayPreset(name: "Apple XDR Display (P3-1600 nits)", whiteNits: 500, peakNits: 1600)
+        // The card.
+        try await draw(
+            PresetCard(current: current, brighter: brighter, open: {}).background(.black), as: "brightness-card",
+            size: PresetCard.size)
+        // The page's row, once for each answer.
+        try await draw(
+            Form {
+                // The preset is in the way.
+                BrightnessLimitNote(limit: .preset(current: current, brighter: brighter), wasRefused: false)
+                // No such display.
+                BrightnessLimitNote(limit: .noDisplay, wasRefused: false)
+                // macOS gave nothing.
+                BrightnessLimitNote(limit: nil, wasRefused: true)
+                // Nothing in the way.
+                BrightnessLimitNote(limit: nil, wasRefused: false)
+            }
+            // As in the settings window.
+            .formStyle(.grouped), as: "brightness-page", size: CGSize(width: 520, height: 420))
     }
 
     /// The pictures of a year and of the notch, and the Review tab, with made-up numbers.

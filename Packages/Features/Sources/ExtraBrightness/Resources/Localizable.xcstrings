@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” ends at %lld nits. Choose “%@” instead." : {
+
+    },
+    "Display Settings" : {
+
+    },
     "Extra Brightness" : {
 
     },
@@ -16,7 +22,16 @@
     "Extra brightness is off: your Mac is hot" : {
 
     },
+    "Extra Brightness needs another preset" : {
+
+    },
     "Extra brightness uses a lot of power and makes your Mac warm. It turns off by itself when your Mac gets hot or the battery is at 20%." : {
+
+    },
+    "macOS allows no extra brightness right now" : {
+
+    },
+    "macOS says your display has room for extra brightness. If none is left, Extra Brightness goes off and tells you." : {
 
     },
     "Make XDR and HDR displays brighter than macOS lets you, for example in the sun." : {
@@ -25,13 +40,22 @@
     "No display here can go brighter" : {
 
     },
+    "None of your displays can go brighter than macOS lets you. It takes an XDR or HDR display." : {
+
+    },
     "Only with the charger connected" : {
+
+    },
+    "Open Display Settings" : {
 
     },
     "Options" : {
 
     },
     "Strength" : {
+
+    },
+    "The last time, macOS allowed no extra brightness, so it went off again. That happens when a display is already at its limit, or while macOS holds it back because it's warm." : {
 
     },
     "Turn Extra Brightness Off" : {
@@ -41,6 +65,12 @@
 
     },
     "Turn on or off" : {
+
+    },
+    "What your display allows" : {
+
+    },
+    "Your display is set to “%@”. That preset ends at %lld nits, so nothing is left above full brightness. Choose “%@” in System Settings → Displays → Preset to use Extra Brightness." : {
 
     }
   },

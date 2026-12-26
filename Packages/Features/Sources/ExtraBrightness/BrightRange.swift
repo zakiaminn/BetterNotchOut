@@ -11,6 +11,17 @@ struct BrightScreen: Equatable, Sendable {
     let id: CGDirectDisplayID
     /// How many times brighter than plain white it can go right now; 1 until something asks for it.
     let headroom: Double
+    /// The most it could ever be; it changes with the display's preset.
+    let ceiling: Double
+
+    /// The least that counts as room above white; anything smaller can't be seen.
+    static let leastRoom = 1.05
+
+    /// Whether it can go brighter right now.
+    var hasRoom: Bool {
+        // Enough to be seen.
+        headroom > Self.leastRoom
+    }
 }
 
 /// Asks screens for their extra brightness.
@@ -51,7 +62,9 @@ final class ScreenBrightRange: BrightRange {
         // Only those with room above white.
         Self.capable().map { id, screen in
             // As of now.
-            BrightScreen(id: id, headroom: screen.maximumExtendedDynamicRangeColorComponentValue)
+            BrightScreen(
+                id: id, headroom: screen.maximumExtendedDynamicRangeColorComponentValue,
+                ceiling: screen.maximumPotentialExtendedDynamicRangeColorComponentValue)
         }
     }
 
@@ -87,7 +100,7 @@ final class ScreenBrightRange: BrightRange {
         NSScreen.screens.compactMap { screen in
             // macOS's number for it, and room above white.
             guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
-                screen.maximumPotentialExtendedDynamicRangeColorComponentValue > 1.05
+                screen.maximumPotentialExtendedDynamicRangeColorComponentValue > BrightScreen.leastRoom
             else { return nil }
             // It can.
             return (id, screen)
