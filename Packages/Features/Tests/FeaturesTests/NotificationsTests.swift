@@ -468,6 +468,26 @@ struct NotificationsTests {
         #expect(model.items.isEmpty && model.unread == 0)
     }
 
+    /// macOS gives the newest entry's number to the next one when it takes the newest out.
+    @Test func noticesAReusedNumber() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // One old entry.
+        rig.feature.take([entry(7, "Old", banner: "A")])
+        // Not counted.
+        #expect(rig.feature.model.unread == 0)
+        // Another in its place, with its number.
+        rig.feature.take([entry(7, "New", banner: "B")])
+        // New.
+        #expect(rig.feature.model.items.count == 2 && rig.feature.model.unread == 1)
+        // Looked at once more.
+        rig.feature.take([entry(7, "New", banner: "B")])
+        // Nothing new.
+        #expect(rig.feature.model.items.count == 2 && rig.feature.model.unread == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
     /// The list stays short, in order, and forgets what's removed.
     @Test func listKeepsOrder() {
         // Empty.

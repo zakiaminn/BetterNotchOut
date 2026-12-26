@@ -77,8 +77,8 @@ final class NotificationsFeature: Feature {
     private var shown: Set<String> = []
     /// Banners brought back on screen, because one of their buttons asks for more.
     private var revealed: Set<String> = []
-    /// The newest number in macOS's list; later ones are new. Nil until it was read.
-    private var newestStored: Int64?
+    /// The newest entry's number and identifier in macOS's list; later ones are new. Nil until it was read.
+    private var newestStored: (number: Int64, listID: String)?
     /// The number beside the notch, while shown.
     private var badge: ResourceLedger.Token?
 
@@ -346,8 +346,8 @@ final class NotificationsFeature: Feature {
     func take(_ entries: [StoredNotification]) {
         // Everything is old the first time.
         let newest = newestStored
-        // Remembered for next time; the list can only grow, unless macOS starts a new one.
-        newestStored = entries.first?.id ?? newest ?? 0
+        // Remembered for next time.
+        newestStored = entries.first.map { ($0.id, $0.bannerID) } ?? newest ?? (0, "")
         // Oldest first, so the newest pops up last.
         for entry in entries.reversed() where !isMuted(entry.bundleID) {
             // Its banner's identifier, or a name made of its number.
@@ -358,8 +358,10 @@ final class NotificationsFeature: Feature {
                 bundleID: entry.bundleID, title: entry.title, subtitle: entry.subtitle, body: entry.body,
                 date: entry.date, listID: listID, requestID: entry.requestID.isEmpty ? nil : entry.requestID,
                 isQuiet: !entry.wantsBanner)
-            // Whether it came since the last look.
-            let isOld = newest.map { entry.id <= $0 } ?? true
+            // Whether it was there at the last look. When macOS takes the newest entry out, as it does to
+            // renew it, the next one gets its number.
+            let isOld =
+                newest.map { entry.id < $0.number || entry.id == $0.number && entry.bannerID == $0.listID } ?? true
             // Known ones only learn what the list knows, and one that wanted no banner wasn't silenced.
             guard model.add(item, isOld: isOld), !isOld, !item.isQuiet else { continue }
             // Quiet because of a Focus, and wanted anyway.
