@@ -570,6 +570,8 @@ struct NotificationsTests {
         ])
         // Only the second.
         #expect(rig.feature.model.items.map(\.id) == ["F", "D"] && rig.feature.model.unread == 2)
+        // The first one's entry wasn't taken for the second one's, so it's remembered.
+        #expect(rig.harness.settings[NotificationsSettings.removed].contains("\"E\":2"))
         // Each popped up.
         #expect(rig.harness.said == ["Yes", "Yes"])
         // Stopped.
