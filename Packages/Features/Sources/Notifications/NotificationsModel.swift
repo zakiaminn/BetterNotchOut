@@ -48,15 +48,19 @@ final class NotificationsModel {
     /// - Returns: Whether it's new, or came once more.
     @discardableResult
     func add(_ item: MirroredNotification, isOld: Bool = false) -> Bool {
-        // Counted while nobody looks.
-        let counts = !isOld && visibleLists == 0
+        // Counted while nobody looks, unless the app wanted no banner for it: then nobody missed anything.
+        let counts = !isOld && !item.isQuiet && visibleLists == 0
         // Known, from the banner or from macOS's list; its own identifier goes before the same words.
         if let index = items.firstIndex(where: { $0.id == item.id }) ?? items.firstIndex(where: { $0.isSame(as: item) })
         {
             // What the other side knows.
             fillIn(index, from: item)
+            // Listed as quiet, and here's its own banner all the same.
+            let hasBannerAfterAll = items[index].isQuiet && item.listID == nil && items[index].id == item.id
+            // Not quiet, whatever the app asked for.
+            if hasBannerAfterAll { items[index].isQuiet = false }
             // The earlier one leaves, now that the list has told whose renewal this is.
-            replaceEarlier(with: items[index], counts: false)
+            replaceEarlier(with: items[index], counts: hasBannerAfterAll && counts)
             // Nothing new.
             return false
         }

@@ -51,6 +51,8 @@ struct MirroredNotification: Identifiable, Equatable, Sendable {
     var listID: String?
     /// The name the app gave its request, from macOS's list; nil when there's none.
     var requestID: String?
+    /// The app wanted no banner for it.
+    var isQuiet = false
 
     /// Whether another is the same notification: the same identifier, or the same words at almost the same time.
     /// - Parameter other: The other.

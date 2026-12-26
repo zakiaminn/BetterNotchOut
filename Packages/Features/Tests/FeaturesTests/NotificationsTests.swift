@@ -368,6 +368,41 @@ struct NotificationsTests {
         await rig.feature.stop()
     }
 
+    /// What no app wanted a banner for is only listed; what a Focus silences counts.
+    @Test func leavesQuietOnesOutOfTheNumber() async throws {
+        // Started, and shows what a Focus silences.
+        let rig = try await makeRig { $0[NotificationsSettings.duringFocus] = true }
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // FaceTime's notice about a call nearby, renewed every 12 seconds.
+        for number in 1...16 {
+            // A Focus is on for some of them.
+            rig.focus.isOn = number > 8
+            // Only for the lock screen and Notification Center.
+            rig.feature.take([
+                entry(
+                    Int64(number), "Call nearby", banner: "\(number)", at: Double(number - 16) * 12, request: "handoff",
+                    wantsBanner: false)
+            ])
+        }
+        // Listed once.
+        #expect(rig.feature.model.items.map(\.title) == ["Call nearby"])
+        // No number and no popup.
+        #expect(rig.feature.model.unread == 0 && rig.harness.status.items.isEmpty && rig.harness.said.isEmpty)
+        // A message the Focus silences.
+        rig.feature.take([entry(17, "Anna", banner: "17", request: "message")])
+        // Counted, and shown as asked for.
+        #expect(rig.feature.model.unread == 1 && rig.harness.said == ["Anna"])
+        // A real banner with the words of the quiet one.
+        rig.feature.show([mail("18", title: "Call nearby")])
+        // Its entry.
+        rig.feature.take([entry(18, "Call nearby", banner: "18", request: "call")])
+        // One more, not two.
+        #expect(rig.feature.model.unread == 2 && rig.harness.said == ["Anna", "Call nearby"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
     /// A real banner pops up each time, also when macOS renews its notice; the number stays at one.
     @Test func popsUpRenewedBanners() async throws {
         // Started.
@@ -394,12 +429,12 @@ struct NotificationsTests {
         // Empty.
         let model = NotificationsModel(apps: MemoryAppDirectory())
         // A reminder, from its banner or from macOS's list.
-        func pills(_ id: String, at seconds: Double, isListed: Bool) -> MirroredNotification {
+        func pills(_ id: String, at seconds: Double, isListed: Bool, isQuiet: Bool = false) -> MirroredNotification {
             // Only the list knows the request.
             MirroredNotification(
                 id: id, appName: "Mail", bundleID: "com.apple.mail", title: "Pills", subtitle: "", body: "",
                 date: Date(timeIntervalSince1970: seconds), listID: isListed ? id : nil,
-                requestID: isListed ? "pills" : nil)
+                requestID: isListed ? "pills" : nil, isQuiet: isQuiet)
         }
         // Yesterday's, listed.
         model.add(pills("A", at: 0, isListed: true))
@@ -411,8 +446,24 @@ struct NotificationsTests {
         #expect(!model.add(pills("B", at: 86_400, isListed: true)))
         // One, with today's banner.
         #expect(model.items.map(\.id) == ["B"] && model.unread == 1)
+        // Looked at.
+        model.listAppeared()
+        // Closed again.
+        model.listDisappeared()
+        // Once more, without a banner.
+        model.add(pills("C", at: 90_000, isListed: true, isQuiet: true))
+        // Seen already.
+        #expect(model.items.map(\.id) == ["C"] && model.unread == 0)
+        // macOS shows a banner for it after all.
+        model.add(pills("C", at: 90_000, isListed: false))
+        // That counts.
+        #expect(model.items.map(\.id) == ["C"] && model.unread == 1)
+        // The same banner a moment later.
+        model.add(pills("C", at: 90_001, isListed: false))
+        // Not again.
+        #expect(model.unread == 1)
         // Removed by hand.
-        model.remove(pills("B", at: 86_400, isListed: true))
+        model.remove(pills("C", at: 90_000, isListed: true))
         // Nothing left.
         #expect(model.items.isEmpty && model.unread == 0)
     }

@@ -356,11 +356,12 @@ final class NotificationsFeature: Feature {
             let item = MirroredNotification(
                 id: listID, appName: environment.apps.name(of: entry.bundleID) ?? entry.bundleID,
                 bundleID: entry.bundleID, title: entry.title, subtitle: entry.subtitle, body: entry.body,
-                date: entry.date, listID: listID, requestID: entry.requestID.isEmpty ? nil : entry.requestID)
+                date: entry.date, listID: listID, requestID: entry.requestID.isEmpty ? nil : entry.requestID,
+                isQuiet: !entry.wantsBanner)
             // Whether it came since the last look.
             let isOld = newest.map { entry.id <= $0 } ?? true
-            // Known ones only learn what the list knows.
-            guard model.add(item, isOld: isOld), !isOld else { continue }
+            // Known ones only learn what the list knows, and one that wanted no banner wasn't silenced.
+            guard model.add(item, isOld: isOld), !isOld, !item.isQuiet else { continue }
             // Quiet because of a Focus, and wanted anyway.
             if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet { pop(item) }
         }
