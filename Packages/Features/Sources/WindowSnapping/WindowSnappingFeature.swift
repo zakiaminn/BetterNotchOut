@@ -4,6 +4,8 @@ import AppKit
 import NotchKit
 // SystemBridge moves the windows.
 import SystemBridge
+// WindowsBelow knows the room windows are kept out of.
+import WindowsBelow
 
 /// What window snapping needs from the outside world.
 struct WindowSnappingEnvironment {
@@ -13,16 +15,20 @@ struct WindowSnappingEnvironment {
     var tapCenter: EventTapCenter
     /// The screens, in global top-left points.
     var areas: @MainActor () -> [ScreenArea]
+    /// The strip at the top of each screen that the closed island sits in.
+    var strips: @MainActor () -> [TopStrip]
     /// The app in front.
     var frontApp: @MainActor () -> OtherApp?
     /// Shows where a window will land.
     var preview: @MainActor () -> any SnapPreviewing
 
     /// The real world.
-    @MainActor static var live: WindowSnappingEnvironment {
+    /// - Parameter settings: The island's settings, which decide its size.
+    @MainActor static func live(settings: SettingsStore) -> WindowSnappingEnvironment {
         // Real windows, events and screens.
         WindowSnappingEnvironment(
             windows: WindowControlBridge.shared, tapCenter: .shared, areas: { ScreenMap.current() },
+            strips: { TopStrip.current(settings: settings) },
             frontApp: { OtherApp.frontmost() }, preview: { SnapPreviewPanel() })
     }
 }
@@ -82,7 +88,7 @@ final class WindowSnappingFeature: Feature {
     /// - Parameter context: The feature's context.
     convenience init(context: FeatureContext) {
         // Real windows.
-        self.init(context: context, environment: .live)
+        self.init(context: context, environment: .live(settings: context.settings))
     }
 
     /// Creates the feature.
@@ -204,6 +210,8 @@ final class WindowSnappingFeature: Feature {
         let areas = environment.areas()
         // The gap.
         let gap = context.settings.value(WindowSnappingSettings.gap)
+        // The room to keep free.
+        let strips = stripsKeptFree()
         // Off the main thread, after a snap still running.
         let previous = snapWork
         // The snap.
@@ -211,7 +219,8 @@ final class WindowSnappingFeature: Feature {
             // One at a time.
             await previous?.value
             // Moved.
-            let result = await snapper.snapFocused(of: app.processID, to: zone, areas: areas, gap: gap)
+            let result = await snapper.snapFocused(
+                of: app.processID, to: zone, areas: areas, gap: gap, strips: strips)
             // What happened.
             switch result {
             // Out of the way so the result shows.
@@ -220,6 +229,12 @@ final class WindowSnappingFeature: Feature {
             case .failure(let problem): self?.report(problem)
             }
         }
+    }
+
+    /// The strips at the top that windows are kept out of; none while Keep Windows Below is off.
+    private func stripsKeptFree() -> [TopStrip] {
+        // Another feature's switch, asked each time.
+        TopStrip.isKeptFree(in: context.settings) ? environment.strips() : []
     }
 
     /// Says why a window wasn't snapped.
@@ -357,10 +372,12 @@ final class WindowSnappingFeature: Feature {
         preview.show(
             zone.flatMap { zone in
                 // The screen.
-                ScreenMap.area(at: point, in: environment.areas()).map {
-                    // The frame.
-                    SnapGeometry.frame(
-                        of: zone, in: $0.visibleFrame, gap: context.settings.value(WindowSnappingSettings.gap))
+                ScreenMap.area(at: point, in: environment.areas()).map { area in
+                    // The zone.
+                    let place = SnapGeometry.frame(
+                        of: zone, in: area.visibleFrame, gap: context.settings.value(WindowSnappingSettings.gap))
+                    // Below the island, like the window.
+                    return stripsKeptFree().settled(place, on: area)
                 }
             })
     }
@@ -379,7 +396,8 @@ final class WindowSnappingFeature: Feature {
         }
         // Snapped.
         let result = await snapper.snap(
-            window, to: zone, on: area, gap: context.settings.value(WindowSnappingSettings.gap))
+            window, to: zone, on: area, gap: context.settings.value(WindowSnappingSettings.gap),
+            strips: stripsKeptFree())
         // Out of the way.
         context.closeIsland()
         // Say why not.

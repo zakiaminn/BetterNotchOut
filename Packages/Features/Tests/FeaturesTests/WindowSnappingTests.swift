@@ -13,6 +13,8 @@ import Testing
 
 // The feature under test.
 @testable import WindowSnapping
+// The feature that keeps windows below the island.
+@testable import WindowsBelow
 
 /// Records the outlines a feature shows.
 @MainActor
@@ -231,15 +233,22 @@ struct WindowSnappingTests {
         var requests: [String] = []
     }
 
-    /// A started feature with two windows on the laptop.
-    /// - Parameter granted: Whether Accessibility is granted.
-    private func makeRig(granted: Bool = true) async throws -> Rig {
+    /// A started feature with a window on the laptop and one on the external display.
+    /// - Parameters:
+    ///   - granted: Whether Accessibility is granted.
+    ///   - strips: The displays with their islands, instead of the laptop and the external one.
+    ///   - keptBelow: Whether Keep Windows Below is on.
+    private func makeRig(
+        granted: Bool = true, strips: [TopStrip]? = nil, keptBelow: Bool = false
+    ) async throws -> Rig {
         // The windows: an app in front and one with a minimum width.
         let windows = MemoryWindowController(
             windows: [
                 ControlledWindow(id: 1, processID: 70, frame: CGRect(x: 400, y: 300, width: 800, height: 500)),
                 ControlledWindow(id: 2, processID: 71, frame: CGRect(x: 1700, y: 0, width: 900, height: 700)),
             ], minimums: [2: CGSize(width: 1000, height: 300)])
+        // The displays.
+        let areas = strips?.map(\.area) ?? [Self.laptop, Self.external]
         // A tap that isn't real.
         let tap = EventTapCenter.detached()
         // Answers.
@@ -261,11 +270,13 @@ struct WindowSnappingTests {
             featureID: WindowSnappingFeature.id,
             settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: await answers.center(knowing: [.accessibility]), tabs: TabRegistry(), activities: activities)
+        // The other feature's switch.
+        if keptBelow { context.settings[FeatureRegistry.enabledKey(for: WindowsBelowFeature.self)] = true }
         // The feature.
         let feature = WindowSnappingFeature(
             context: context,
             environment: WindowSnappingEnvironment(
-                windows: windows, tapCenter: tap, areas: { [Self.laptop, Self.external] },
+                windows: windows, tapCenter: tap, areas: { areas }, strips: { strips ?? [] },
                 frontApp: { OtherApp(processID: 70, name: "Editor") }, preview: { preview }))
         // Started.
         try await feature.start()
@@ -309,15 +320,15 @@ struct WindowSnappingTests {
         let window = try #require(rig.windows.windows.last)
         // The right third of the external display is 853 wide; it needs 1000.
         let result = await WindowSnapper(windows: rig.windows).snap(
-            window, to: try zone("rightThird"), on: Self.external, gap: 0)
+            window, to: try zone("rightThird"), on: Self.external, gap: 0, strips: [])
         // Flush with the right edge instead of hanging off it.
         #expect(result == .success(CGRect(x: 3072, y: -176, width: 1000, height: 1416)))
         // Full-screen windows are left alone.
         let full = ControlledWindow(id: 1, processID: 70, frame: Self.laptop.frame, isFullScreen: true)
         // Refused.
         #expect(
-            await WindowSnapper(windows: rig.windows).snap(full, to: try zone("full"), on: Self.laptop, gap: 0)
-                == .failure(.fullScreen))
+            await WindowSnapper(windows: rig.windows).snap(
+                full, to: try zone("full"), on: Self.laptop, gap: 0, strips: []) == .failure(.fullScreen))
         // Stopped.
         await rig.feature.stop()
     }
