@@ -77,7 +77,7 @@ final class FaceUnlockStartNote {
     /// Whether nobody has said it yet.
     private(set) var isDue = true
 
-    /// It was said, or there's no need any more.
+    /// It was on screen, or there's no need any more.
     func settle() {
         // Not again before the next start.
         isDue = false
@@ -239,8 +239,9 @@ final class FaceUnlockFeature: Feature {
     private var hasSeenSomebody = false
     /// Whether the user was told after an unlock that something is missing. Once is enough.
     private var hasReminded = false
-    /// The message that asks for Touch ID, until it's answered or not needed any more.
-    private var askID: UUID?
+    /// The message that asks for Touch ID, until it's answered or not needed any more, and whether it's the one
+    /// after an unlock.
+    private var ask: (id: UUID, isReminder: Bool)?
     /// The running scan.
     private var scanToken: ResourceLedger.Token?
     /// Watches for a key press.
@@ -411,6 +412,10 @@ final class FaceUnlockFeature: Feature {
     func confirm() async -> Bool {
         // Something to open it for, and somebody who's there.
         guard context.settings[FaceUnlockSettings.isSetUp], !context.screenLock.isLocked else { return false }
+        // The message on the island is answered, wherever this was asked for.
+        stopAsking()
+        // Nor does it have to come any more, whatever the user says to macOS.
+        parts.startNote.settle()
         // Asked by the system.
         let isConfirmed = await parts.owner.confirm(
             reason: String(localized: "keep using Face Unlock on this Mac", bundle: .texts))
@@ -1036,24 +1041,23 @@ final class FaceUnlockFeature: Feature {
     private func askAtStart() {
         // The screen.
         let lock = context.screenLock
-        // Not said yet, only Touch ID is missing, and somebody can be there to read it.
-        guard parts.startNote.isDue, model.state == .needsConfirmation, !lock.isLocked, !lock.isSaverOn,
+        // Not said yet and not waiting to be shown, only Touch ID is missing, and somebody can be there to read it.
+        guard parts.startNote.isDue, ask == nil, model.state == .needsConfirmation, !lock.isLocked, !lock.isSaverOn,
             !lock.isDisplayAsleep
         else { return }
         // On the island.
-        askForTouchID()
+        askForTouchID(isReminder: false)
     }
 
-    /// Shows the message with the button that asks for Touch ID. Nothing else opens macOS's dialog.
-    private func askForTouchID() {
-        // Said, for this start of the app.
-        parts.startNote.settle()
+    /// Shows the message with the button that asks for Touch ID. The message itself never opens macOS's dialog.
+    /// - Parameter isReminder: Whether it's the one after an unlock.
+    private func askForTouchID(isReminder: Bool) {
         // One at a time.
         stopAsking()
         // To know its clicks, and to take it down.
         let id = UUID()
         // Until it's answered.
-        askID = id
+        ask = (id, isReminder)
         // The words and the buttons.
         let card = IslandPopupCard(size: FaceUnlockConfirmCard.size) { [weak self] in
             // Nothing without the feature.
@@ -1074,7 +1078,7 @@ final class FaceUnlockFeature: Feature {
         FaceUnlockConfirmCard(
             confirm: { [weak self] in
                 // The first click counts. Another one while the card fades would open a second dialog.
-                guard let self, askID == id else { return }
+                guard let self, ask?.id == id else { return }
                 // The card is done, whatever the user says to macOS.
                 stopAsking()
                 // The same as the button in Settings.
@@ -1082,33 +1086,36 @@ final class FaceUnlockFeature: Feature {
             },
             close: { [weak self] in
                 // Only this message.
-                guard let self, askID == id else { return }
+                guard let self, ask?.id == id else { return }
                 // Not now.
                 stopAsking()
+            },
+            shown: { [weak self] in
+                // Only this message.
+                guard let self, let ask, ask.id == id else { return }
+                // Said, for this start of the app.
+                parts.startNote.settle()
+                // Once after an unlock is enough. If the Mac is locked before anybody saw it, it comes again.
+                if ask.isReminder { hasReminded = true }
             })
     }
 
     /// Takes the message that asks for Touch ID down, wherever it is or waits.
     private func stopAsking() {
         // None.
-        guard let askID else { return }
+        guard let ask else { return }
         // Its buttons don't do anything from now on.
-        self.askID = nil
+        self.ask = nil
         // Away.
-        context.dismissPopup(id: askID)
+        context.dismissPopup(id: ask.id)
     }
 
     /// Says after an unlock that Touch ID or a new password is needed.
     private func remind() {
         // It was said before.
         guard !hasReminded else { return }
-        // Touch ID is a click away.
-        if model.state == .needsConfirmation {
-            // Once.
-            hasReminded = true
-            // With the button.
-            return askForTouchID()
-        }
+        // Touch ID is a click away. It counts as said once the card is on screen.
+        if model.state == .needsConfirmation { return askForTouchID(isReminder: true) }
         // What else the user has to do.
         let title: String? =
             switch model.state {

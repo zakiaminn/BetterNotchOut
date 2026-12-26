@@ -1519,6 +1519,8 @@ struct FaceUnlockTests {
         let bench = try await Bench()
         // Said.
         #expect(bench.harness.said.count == 1)
+        // Read.
+        bench.card?.shown()
         // Not now.
         bench.card?.close()
         // The display goes dark and comes back, without a lock.
@@ -1541,6 +1543,8 @@ struct FaceUnlockTests {
         bench.set(locked: false)
         // Now it is, with the same button.
         #expect(bench.harness.said.count == 2 && bench.harness.popups.popups.last?.card != nil)
+        // Read.
+        bench.card?.shown()
         // The user says no to macOS.
         bench.owner.answer = false
         // Clicked.
@@ -1571,6 +1575,8 @@ struct FaceUnlockTests {
         locked.set(locked: false)
         // Said.
         #expect(locked.harness.said == [FaceUnlockConfirmCard.title])
+        // Read.
+        locked.card?.shown()
         // A display that comes back isn't another start.
         locked.wake()
         // Still once.
@@ -1592,6 +1598,53 @@ struct FaceUnlockTests {
             // Stopped.
             await bench.feature.stop()
         }
+    }
+
+    /// A message nobody saw, because the Mac was locked too soon or a video hid the island, doesn't count as said.
+    @Test func unseenMessagesComeAgain() async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // A video fills the screen.
+        island.setHideReasons([.fullScreen])
+        // The app starts.
+        let bench = try await Bench(island: island)
+        // The message waits.
+        #expect(bench.harness.said.count == 1 && island.popup == nil)
+        // The display goes dark and comes back.
+        bench.wake()
+        // It still waits, and there's only one.
+        #expect(bench.harness.said.count == 1)
+        // Locked and unlocked twice, still with the video.
+        for count in 2...3 {
+            // Locked.
+            bench.set(locked: true)
+            // Unlocked.
+            bench.set(locked: false)
+            // A new one waits.
+            #expect(bench.harness.said.count == count && island.popup == nil)
+        }
+        // The video ends.
+        island.setHideReasons([])
+        // There it is, and only this one.
+        #expect(island.popup?.title == FaceUnlockConfirmCard.title)
+        // Read.
+        bench.card?.shown()
+        // Its time is up.
+        island.dismissPopup()
+        // Nothing after it.
+        #expect(island.popup == nil)
+        // Locked.
+        bench.set(locked: true)
+        // Unlocked.
+        bench.set(locked: false)
+        // The display once more.
+        bench.wake()
+        // It was said.
+        #expect(bench.harness.said.count == 3 && island.popup == nil)
+        // Stopped.
+        await bench.feature.stop()
     }
 
     /// Without a setup, or when something else is missing, a start says nothing about Touch ID.
@@ -1627,10 +1680,16 @@ struct FaceUnlockTests {
         // Up, with room for the card.
         #expect(
             island.popup?.title == FaceUnlockConfirmCard.title && island.layout.popupCard == FaceUnlockConfirmCard.size)
-        // Confirmed in Settings.
+        // The user says no to macOS.
+        bench.owner.answer = false
+        // Asked in Settings.
         await bench.feature.confirm()
-        // Gone.
-        #expect(island.popup == nil)
+        // Gone anyway, so the button can't open another dialog.
+        #expect(island.popup == nil && bench.feature.model.state == .needsConfirmation)
+        // The display goes dark and comes back.
+        bench.wake()
+        // Whoever has just said no isn't asked again for that.
+        #expect(bench.harness.said.count == 1)
         // Off, which closes the window, and on again.
         await bench.feature.stop()
         // On.
@@ -1647,6 +1706,8 @@ struct FaceUnlockTests {
         island.setLocked(false)
         // Now it's there.
         #expect(island.popup?.title == FaceUnlockConfirmCard.title)
+        // Read.
+        bench.card?.shown()
         // Locked again right away.
         bench.set(locked: true)
         // Not under the lock screen.
@@ -1662,6 +1723,16 @@ struct FaceUnlockTests {
         // Stopped.
         await bench.feature.stop()
         // Another start of the app.
+        let other = try await Bench(island: island)
+        // Up.
+        #expect(island.popup != nil)
+        // Confirmed in Settings.
+        await other.feature.confirm()
+        // Gone.
+        #expect(island.popup == nil && other.feature.model.state == .ready)
+        // Stopped.
+        await other.feature.stop()
+        // And another one.
         let last = try await Bench(island: island)
         // Up.
         #expect(island.popup != nil)
@@ -1701,10 +1772,13 @@ struct FaceUnlockTests {
         await bench.feature.stop()
     }
 
-    /// The card's buttons have names for VoiceOver and do what they say, pressed the way VoiceOver does it.
-    @Test func cardButtonsWork() throws {
+    /// The card's buttons have names for VoiceOver and do what they say, pressed the way VoiceOver does it. The card
+    /// also says when it's there.
+    @Test func cardButtonsWork() async throws {
         // What was pressed.
         var pressed: [String] = []
+        // Whether it was there.
+        var isShown = false
         // Its size on the island.
         let size = FaceUnlockConfirmCard.size
         // Never shown.
@@ -1727,7 +1801,7 @@ struct FaceUnlockTests {
         // The card.
         window.contentView = NSHostingView(
             rootView: FaceUnlockConfirmCard(
-                confirm: { pressed.append("confirm") }, close: { pressed.append("close") }
+                confirm: { pressed.append("confirm") }, close: { pressed.append("close") }, shown: { isShown = true }
             )
             // As large as on the island.
             .frame(width: size.width, height: size.height))
@@ -1761,6 +1835,10 @@ struct FaceUnlockTests {
         }
         // Each once.
         #expect(pressed == ["confirm", "close"])
+        // SwiftUI says so a moment later.
+        for _ in 0..<500 where !isShown { try await Task.sleep(for: .milliseconds(10)) }
+        // It did.
+        #expect(isShown)
     }
 
     /// The app has one note for its whole run, however often the feature is made.

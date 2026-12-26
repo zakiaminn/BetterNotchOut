@@ -197,6 +197,8 @@ struct FaceUnlockConfirmCard: View {
     let confirm: @MainActor () -> Void
     /// Puts the card away.
     let close: @MainActor () -> Void
+    /// Runs once the card is on screen. It may have waited until then.
+    let shown: @MainActor () -> Void
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
@@ -243,6 +245,8 @@ struct FaceUnlockConfirmCard: View {
         .padding(.leading, 18).padding(.trailing, 12).padding(.bottom, 6)
         // In the middle of the card.
         .frame(maxHeight: .infinity)
+        // Now somebody can read it.
+        .onAppear(perform: shown)
     }
 }
 

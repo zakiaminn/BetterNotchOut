@@ -134,7 +134,7 @@ struct PagePictures {
             GreetingView(words: GreetingWords.all).background(.black), as: "greeting", size: GreetingView.size)
         // Face Unlock's question for Touch ID, as large as on the island.
         try await draw(
-            FaceUnlockConfirmCard(confirm: {}, close: {}).background(.black), as: "face-unlock-confirm",
+            FaceUnlockConfirmCard(confirm: {}, close: {}, shown: {}).background(.black), as: "face-unlock-confirm",
             size: FaceUnlockConfirmCard.size)
     }
 
