@@ -488,6 +488,235 @@ struct NotificationsTests {
         await rig.feature.stop()
     }
 
+    /// What the user removed or cleared stays away, however often macOS's list changes. macOS keeps it.
+    @Test func removedOnesStayAway() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Three old ones; the first two were never seen as a banner.
+        let old = [
+            entry(3, "Old 3", banner: "C", at: -10), entry(2, "Old 2", banner: "B", at: -20),
+            entry(1, "Old 1", banner: "A", at: -30),
+        ]
+        // Read.
+        rig.feature.take(old)
+        // One is removed with its ×.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first { $0.title == "Old 2" }))
+        // Something else comes.
+        let fourth = entry(4, "New 4", banner: "D")
+        // macOS still has all of them.
+        rig.feature.take([fourth] + old)
+        // Not the removed one.
+        #expect(rig.feature.model.items.map(\.title) == ["New 4", "Old 3", "Old 1"])
+        // Only the new one counts.
+        #expect(rig.feature.model.unread == 1 && rig.harness.status.items.first?.badge == "1")
+        // "Clear list".
+        rig.feature.model.clear()
+        // No number.
+        #expect(rig.feature.model.unread == 0 && rig.harness.status.items.isEmpty)
+        // One that macOS had all the time, but too far down to be read. It moves up when others are taken out.
+        let hidden = entry(0, "Older", banner: "Z", at: -40)
+        // And a new one.
+        rig.feature.take([entry(5, "New 5", banner: "E"), fourth] + old + [hidden])
+        // Nothing from before.
+        #expect(rig.feature.model.items.map(\.title) == ["New 5"] && rig.feature.model.unread == 1)
+        // Looked at again and again.
+        for _ in 1...5 { rig.feature.take([entry(5, "New 5", banner: "E"), fourth] + old) }
+        // Still nothing.
+        #expect(rig.feature.model.items.map(\.title) == ["New 5"] && rig.feature.model.unread == 1)
+        // macOS was asked for nothing: Notification Center keeps them all.
+        #expect(await rig.banners.done.isEmpty && rig.harness.said.isEmpty)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// After a removal, the next one of the same app with the same words is new, whatever number macOS gives it.
+    @Test func newOnesShowAfterARemoval() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // A message.
+        rig.feature.take([entry(7, "Hi", banner: "A", request: "message 1")])
+        // Removed.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first))
+        // No number.
+        #expect(rig.feature.model.unread == 0)
+        // macOS has taken it out and gives its number to the next one, which says the same.
+        rig.feature.take([entry(7, "Hi", banner: "B", request: "message 2")])
+        // New.
+        #expect(rig.feature.model.items.map(\.id) == ["B"] && rig.feature.model.unread == 1)
+        // Cleared.
+        rig.feature.model.clear()
+        // The same once more.
+        rig.feature.take([entry(7, "Hi", banner: "C", request: "message 3")])
+        // New.
+        #expect(rig.feature.model.items.map(\.id) == ["C"] && rig.feature.model.unread == 1)
+        // Cleared.
+        rig.feature.model.clear()
+        // Notification Center was emptied, so macOS begins again with a low number.
+        rig.feature.take([entry(1, "Hi", banner: "D", request: "message 4")])
+        // New.
+        #expect(rig.feature.model.items.map(\.id) == ["D"] && rig.feature.model.unread == 1)
+        // Two within a second; the first one's banner is removed before macOS's list has them.
+        rig.feature.show([mail("E", title: "Yes")])
+        // Removed.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first { $0.id == "E" }))
+        // The second one's banner.
+        rig.feature.show([mail("E", title: "Yes"), mail("F", title: "Yes")])
+        // Both entries.
+        rig.feature.take([
+            entry(3, "Yes", banner: "F", request: "message 6"), entry(2, "Yes", banner: "E", request: "message 5"),
+            entry(1, "Hi", banner: "D", request: "message 4"),
+        ])
+        // Only the second.
+        #expect(rig.feature.model.items.map(\.id) == ["F", "D"] && rig.feature.model.unread == 2)
+        // Each popped up.
+        #expect(rig.harness.said == ["Yes", "Yes"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// A removed notice that macOS renews stays away without a banner. With one it's news again.
+    @Test(arguments: [false, true]) func removedRenewals(isCleared: Bool) async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // FaceTime's notice about a call nearby.
+        rig.feature.take([entry(1, "Call nearby", banner: "1", request: "handoff", wantsBanner: false)])
+        // Its entry.
+        let notice = try #require(rig.feature.model.items.first)
+        // Removed, with its × or with the whole list.
+        if isCleared { rig.feature.model.clear() } else { rig.feature.model.remove(notice) }
+        // Renewed every few seconds, at times with a new number and at times with the old one.
+        for number in 2...16 {
+            // Without a banner.
+            rig.feature.take([
+                entry(
+                    Int64(number / 2), "Call nearby", banner: "\(number)", request: "handoff", wantsBanner: false)
+            ])
+            // Not back.
+            #expect(rig.feature.model.items.isEmpty && rig.feature.model.unread == 0)
+        }
+        // One without a banner that says something else.
+        rig.feature.take([entry(9, "Call ended", banner: "17", request: "handoff", wantsBanner: false)])
+        // Listed.
+        #expect(rig.feature.model.items.map(\.title) == ["Call ended"] && rig.feature.model.unread == 0)
+        // Renewed with a banner, which comes first.
+        rig.feature.show([mail("18", title: "Call nearby")])
+        // Then its entry.
+        rig.feature.take([entry(10, "Call nearby", banner: "18", request: "handoff")])
+        // News, once.
+        #expect(rig.feature.model.items.map(\.id) == ["18", "17"] && rig.feature.model.unread == 1)
+        // Shown.
+        #expect(rig.harness.said == ["Call nearby"])
+        // Renewed without one: it's wanted now, so it stays listed.
+        rig.feature.take([entry(10, "Call nearby", banner: "19", request: "handoff", wantsBanner: false)])
+        // Still one, not looked at yet.
+        #expect(rig.feature.model.items.map(\.id) == ["19", "17"] && rig.feature.model.unread == 1)
+        // Removed again.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first))
+        // A Focus silences the next one, so only macOS's list tells of it.
+        rig.feature.take([entry(10, "Call nearby", banner: "20", request: "handoff")])
+        // News all the same.
+        #expect(rig.feature.model.items.map(\.id) == ["20", "17"] && rig.feature.model.unread == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// What's removed while its banner is still on screen stays away, whatever else comes.
+    @Test func removedBannersStayAway() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // An alert that waits for an answer.
+        let alert = mail("A", title: "Anna", alert: true)
+        // On screen.
+        rig.feature.show([alert])
+        // Removed from the list.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first))
+        // Another one comes.
+        rig.feature.show([alert, mail("B", title: "Ben")])
+        // Only that.
+        #expect(rig.feature.model.items.map(\.title) == ["Ben"] && rig.feature.model.unread == 1)
+        // The alert still waits for its answer.
+        #expect(rig.harness.context.isShowingActivity(id: NotificationsFeature.alertID))
+        // Notification Center is opened and closed: the banners go and come back.
+        rig.feature.show([])
+        // The same ones.
+        rig.feature.show([alert, mail("B", title: "Ben")])
+        // macOS's list has both by now.
+        rig.feature.take([
+            entry(2, "Ben", banner: "B", request: "message 2"), entry(1, "Anna", banner: "A", request: "message 1"),
+        ])
+        // Still one.
+        #expect(rig.feature.model.items.map(\.title) == ["Ben"] && rig.feature.model.unread == 1)
+        // One that came without a banner.
+        rig.feature.take([entry(3, "Cleo", banner: "C", request: "message 3", wantsBanner: false)])
+        // Removed.
+        rig.feature.model.remove(try #require(rig.feature.model.items.first { $0.title == "Cleo" }))
+        // macOS shows its banner after all.
+        rig.feature.show([mail("C", title: "Cleo")])
+        // Its entry again.
+        rig.feature.take([entry(3, "Cleo", banner: "C", request: "message 3", wantsBanner: false)])
+        // That's news.
+        #expect(rig.feature.model.items.map(\.title) == ["Cleo", "Ben"] && rig.feature.model.unread == 2)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Only what could come back is remembered.
+    @Test func forgetsWhatMacOSForgot() throws {
+        // An entry as the list shows it.
+        func item(_ entry: StoredNotification) -> MirroredNotification {
+            // With its number.
+            MirroredNotification(
+                id: entry.listID, appName: "Mail", title: entry.title, subtitle: "", body: "", date: entry.date,
+                listID: entry.listID, number: entry.id)
+        }
+        // Four entries, newest first.
+        let entries = (1...4).reversed().map { entry(Int64($0), "\($0)", banner: "\($0)", at: Double($0) - 60) }
+        // All removed one by one.
+        var removed = RemovedNotifications()
+        // Each.
+        for entry in entries { removed.insert(item(entry)) }
+        // macOS took the third and fourth out and has a new one. The first is too far down to be read.
+        removed.tidy([entry(5, "5", banner: "5"), entries[2]])
+        // Read after a restart.
+        let after = RemovedNotifications(stored: try #require(removed.stored))
+        // The second is there, and the first may be.
+        #expect(after.has(item(entries[2])) && after.has(item(entries[3])))
+        // The others are gone for good.
+        #expect(!after.has(item(entries[0])) && !after.has(item(entries[1])))
+        // Damaged text.
+        #expect(RemovedNotifications(stored: "{").stored == nil && RemovedNotifications(stored: "").stored == nil)
+        // Very many.
+        for number in 1...300 { removed.insert(item(entry(Int64(number), "\(number)", banner: "\(number)"))) }
+        // The latest ones.
+        let many = RemovedNotifications(stored: try #require(removed.stored))
+        // Not the first hundred.
+        #expect(!many.has(item(entry(100, "", banner: "100"))) && many.has(item(entry(101, "", banner: "101"))))
+    }
+
+    /// Without Full Disk Access only banners are known. What was cleared then stays away once it's allowed.
+    @Test func clearsBannersBeforeTheListIsRead() async throws {
+        // Two notifications macOS has.
+        let entries = [entry(2, "Ben", banner: "B", at: -5), entry(1, "Anna", banner: "A", at: -10)]
+        // Started without it.
+        let rig = try await makeRig()
+        // One was seen.
+        rig.feature.show([mail("B", title: "Ben")])
+        // Cleared.
+        rig.feature.model.clear()
+        // Allowed: macOS's list is read for the first time, with a new one.
+        rig.feature.take([entry(3, "Cleo", banner: "C")] + entries)
+        // Nothing from before.
+        #expect(rig.feature.model.items.map(\.title) == ["Cleo"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
     /// A message a Focus silences counts, also when Notification Center was emptied just before.
     @Test func countsAfterNotificationCenterWasEmptied() async throws {
         // Started.
