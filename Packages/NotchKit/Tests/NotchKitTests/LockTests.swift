@@ -93,6 +93,25 @@ struct LockTests {
         #expect(!fixture.lock.isDisplayAsleep)
     }
 
+    /// The app can start while the displays are asleep. It has to know, and to hear them wake up.
+    @Test func startsInTheDark() {
+        // Asleep before anybody follows.
+        let lock = ScreenLock(
+            session: MemoryLoginSession(), space: MemoryLockSpace(), listensToSystem: false, isAsleep: { true })
+        // What was heard.
+        var heard: [ScreenLockEvent] = []
+        // Somebody follows.
+        let follower = lock.follow { heard.append($0) }
+        // Known from the start.
+        #expect(lock.isDisplayAsleep)
+        // Somebody touches the keyboard.
+        lock.receive(.displaysWoke)
+        // Told, and awake.
+        #expect(heard == [.displaysWoke] && !lock.isDisplayAsleep)
+        // Done.
+        follower.cancel()
+    }
+
     /// Any program can announce an unlock; it counts only when the window server says the same.
     @Test func falseAnnouncementsDontCount() async {
         // Locked for real.
