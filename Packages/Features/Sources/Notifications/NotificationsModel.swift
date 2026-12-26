@@ -16,6 +16,8 @@ final class NotificationsModel {
     private(set) var items: [MirroredNotification] = []
     /// How many came since the list was last looked at.
     private(set) var unread = 0
+    /// Which ones those are.
+    @ObservationIgnored private var unreadIDs: Set<String> = []
     /// The ones macOS is showing now, whose buttons work.
     var onScreen: Set<String> = []
     /// How many lists are on screen.
@@ -38,30 +40,67 @@ final class NotificationsModel {
         self.apps = apps
     }
 
-    /// Adds a notification, or fills in what a known one lacks.
+    /// Adds a notification, or fills in what a known one lacks. One that macOS renewed takes the
+    /// earlier one's place, so it's listed once and never counts more than once.
     /// - Parameters:
     ///   - item: The notification.
     ///   - isOld: It came before the feature started, so it isn't unread.
-    /// - Returns: Whether it's new.
+    /// - Returns: Whether it's new, or came once more.
     @discardableResult
     func add(_ item: MirroredNotification, isOld: Bool = false) -> Bool {
-        // Known, from the banner or from macOS's list.
-        if let index = items.firstIndex(where: { $0.isSame(as: item) }) {
-            // The list knows the app for sure.
-            if let bundleID = item.bundleID { items[index].bundleID = bundleID }
-            // The banner knows the buttons.
-            if !item.actions.isEmpty { items[index].actions = item.actions }
+        // Counted while nobody looks.
+        let counts = !isOld && visibleLists == 0
+        // Known, from the banner or from macOS's list; its own identifier goes before the same words.
+        if let index = items.firstIndex(where: { $0.id == item.id }) ?? items.firstIndex(where: { $0.isSame(as: item) })
+        {
+            // What the other side knows.
+            fillIn(index, from: item)
+            // The earlier one leaves, now that the list has told whose renewal this is.
+            replaceEarlier(with: items[index], counts: false)
             // Nothing new.
             return false
         }
+        // What it renews leaves.
+        replaceEarlier(with: item, counts: counts)
         // By time, newest first.
         items.insert(item, at: items.firstIndex { $0.date <= item.date } ?? items.endIndex)
         // The oldest make room.
         if items.count > Self.limit { items.removeLast(items.count - Self.limit) }
-        // Not looked at yet.
-        if !isOld, visibleLists == 0 { setUnread(unread + 1) }
         // New.
         return true
+    }
+
+    /// Fills in what a known notification lacks.
+    /// - Parameters:
+    ///   - index: Where it is.
+    ///   - item: The same one, as its banner or macOS's list has it.
+    private func fillIn(_ index: Int, from item: MirroredNotification) {
+        // The list knows the app for sure.
+        if let bundleID = item.bundleID { items[index].bundleID = bundleID }
+        // The banner knows the buttons.
+        if !item.actions.isEmpty { items[index].actions = item.actions }
+        // From the list.
+        if let listID = item.listID {
+            // It knows its own identifier.
+            items[index].listID = listID
+            // And the request.
+            items[index].requestID = item.requestID
+        }
+    }
+
+    /// Takes out what a notification renews, and counts it.
+    /// - Parameters:
+    ///   - item: The notification.
+    ///   - counts: Whether it's unread in any case; else only if the earlier one was.
+    private func replaceEarlier(with item: MirroredNotification, counts: Bool) {
+        // Usually none.
+        let earlier = Set(items.filter(item.isRenewal).map(\.id))
+        // Gone from the list.
+        if !earlier.isEmpty { items.removeAll { earlier.contains($0.id) } }
+        // Whether one of them wasn't looked at yet.
+        let wasUnread = !unreadIDs.isDisjoint(with: earlier)
+        // One for all of them.
+        setUnread(unreadIDs.subtracting(earlier).union(counts || wasUnread ? [item.id] : []))
     }
 
     /// Takes one off the list.
@@ -69,8 +108,8 @@ final class NotificationsModel {
     func remove(_ item: MirroredNotification) {
         // Gone.
         items.removeAll { $0.id == item.id }
-        // There can't be more unread than there are.
-        setUnread(min(unread, items.count))
+        // Nor left to read.
+        setUnread(unreadIDs.subtracting([item.id]))
     }
 
     /// Empties the list.
@@ -78,7 +117,7 @@ final class NotificationsModel {
         // Gone.
         items = []
         // Nothing left to read.
-        setUnread(0)
+        setUnread([])
     }
 
     /// A list came on screen.
@@ -86,7 +125,7 @@ final class NotificationsModel {
         // Counted.
         visibleLists += 1
         // Looked at.
-        setUnread(0)
+        setUnread([])
     }
 
     /// A list left the screen.
@@ -102,13 +141,15 @@ final class NotificationsModel {
         item.bundleID.flatMap(apps.icon)
     }
 
-    /// Changes the unread number.
-    /// - Parameter count: The new one.
-    private func setUnread(_ count: Int) {
-        // Only on change.
-        guard count != unread else { return }
+    /// Changes what's unread, and with it the number.
+    /// - Parameter ids: The ones not looked at yet.
+    private func setUnread(_ ids: Set<String>) {
+        // Kept, also when one took another's place.
+        unreadIDs = ids
+        // Only a new number is news.
+        guard ids.count != unread else { return }
         // Changed.
-        unread = count
+        unread = ids.count
         // The badge follows.
         onUnreadChange()
     }

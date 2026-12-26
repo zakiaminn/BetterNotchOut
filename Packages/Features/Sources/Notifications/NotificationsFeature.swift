@@ -350,14 +350,16 @@ final class NotificationsFeature: Feature {
         newestStored = entries.first?.id ?? newest ?? 0
         // Oldest first, so the newest pops up last.
         for entry in entries.reversed() where !isMuted(entry.bundleID) {
+            // Its banner's identifier, or a name made of its number.
+            let listID = entry.bannerID.isEmpty ? "stored.\(entry.id)" : entry.bannerID
             // With the app's real name.
             let item = MirroredNotification(
-                id: entry.bannerID.isEmpty ? "stored.\(entry.id)" : entry.bannerID,
-                appName: environment.apps.name(of: entry.bundleID) ?? entry.bundleID, bundleID: entry.bundleID,
-                title: entry.title, subtitle: entry.subtitle, body: entry.body, date: entry.date)
+                id: listID, appName: environment.apps.name(of: entry.bundleID) ?? entry.bundleID,
+                bundleID: entry.bundleID, title: entry.title, subtitle: entry.subtitle, body: entry.body,
+                date: entry.date, listID: listID, requestID: entry.requestID.isEmpty ? nil : entry.requestID)
             // Whether it came since the last look.
             let isOld = newest.map { entry.id <= $0 } ?? true
-            // Known ones only learn their app.
+            // Known ones only learn what the list knows.
             guard model.add(item, isOld: isOld), !isOld else { continue }
             // Quiet because of a Focus, and wanted anyway.
             if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet { pop(item) }
