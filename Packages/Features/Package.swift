@@ -78,6 +78,8 @@ let featureExtras: [String: [Target.Dependency]] = [
     "LongCommands": ["AgentApprovals"],
     // Updates for apps that came from Homebrew are found and installed the way that feature does.
     "AppUpdates": ["Homebrew"],
+    // A snapped window goes straight to where that feature would move it.
+    "WindowSnapping": ["WindowsBelow"],
 ]
 
 /// The Features package: one target per feature, plus a `Features` umbrella the app links.

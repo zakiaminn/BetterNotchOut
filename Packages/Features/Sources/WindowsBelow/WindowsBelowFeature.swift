@@ -33,17 +33,7 @@ struct WindowsBelowEnvironment {
         WindowsBelowEnvironment(
             windows: WindowControlBridge.shared, changes: WindowChangeBridge.shared,
             ownWindows: { OwnWindow.open() },
-            strips: {
-                // The islands, by display.
-                let islands = ScreenMap.restingIslands(settings: settings)
-                // Each display, so a window on one without an island isn't taken for another's.
-                return ScreenMap.current().map { area in
-                    // Its island, if any.
-                    let island = islands[area.displayID]
-                    // Put together.
-                    return TopStrip(area: area, islandBottom: island?.bottom ?? 0, gap: island?.gap ?? 0)
-                }
-            },
+            strips: { TopStrip.current(settings: settings) },
             apps: { OtherApp.regular() }, frontApp: { OtherApp.frontmost() },
             isDragging: { NSEvent.pressedMouseButtons & 1 == 1 }, settleDelay: .milliseconds(200),
             retryDelay: .seconds(1))

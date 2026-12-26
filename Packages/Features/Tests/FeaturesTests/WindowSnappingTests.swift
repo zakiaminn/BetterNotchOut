@@ -13,6 +13,8 @@ import Testing
 
 // The feature under test.
 @testable import WindowSnapping
+// The feature that keeps windows below the island.
+@testable import WindowsBelow
 
 /// Records the outlines a feature shows.
 @MainActor
@@ -33,7 +35,7 @@ private final class PreviewRecorder: SnapPreviewing {
 @Suite("Window snapping")
 struct WindowSnappingTests {
     /// A notched laptop's screen in top-left points.
-    static let laptop = ScreenArea(
+    nonisolated static let laptop = ScreenArea(
         displayID: 1, frame: CGRect(x: 0, y: 0, width: 1512, height: 982),
         visibleFrame: CGRect(x: 0, y: 33, width: 1512, height: 870),
         notch: CGRect(x: 663, y: 0, width: 186, height: 32))
@@ -42,6 +44,14 @@ struct WindowSnappingTests {
         displayID: 2, frame: CGRect(x: 1512, y: -200, width: 2560, height: 1440),
         visibleFrame: CGRect(x: 1512, y: -176, width: 2560, height: 1416),
         notch: CGRect(x: 2700, y: -200, width: 186, height: 24))
+    /// A 1080p monitor whose menu bar hides itself, with a pill from 4 to 22 points: macOS keeps
+    /// nothing free, and windows are kept below 26.
+    nonisolated static let bareMonitor = TopStrip(
+        area: ScreenArea(
+            displayID: 3, frame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+            visibleFrame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+            notch: CGRect(x: 867, y: 4, width: 186, height: 18)),
+        islandBottom: 22, gap: 4)
 
     /// The built-in zone with an ID.
     /// - Parameter id: The ID.
@@ -231,15 +241,22 @@ struct WindowSnappingTests {
         var requests: [String] = []
     }
 
-    /// A started feature with two windows on the laptop.
-    /// - Parameter granted: Whether Accessibility is granted.
-    private func makeRig(granted: Bool = true) async throws -> Rig {
+    /// A started feature with a window on the laptop and one on the external display.
+    /// - Parameters:
+    ///   - granted: Whether Accessibility is granted.
+    ///   - strips: The displays with their islands, instead of the laptop and the external one.
+    ///   - keptBelow: Whether Keep Windows Below is on.
+    private func makeRig(
+        granted: Bool = true, strips: [TopStrip]? = nil, keptBelow: Bool = false
+    ) async throws -> Rig {
         // The windows: an app in front and one with a minimum width.
         let windows = MemoryWindowController(
             windows: [
                 ControlledWindow(id: 1, processID: 70, frame: CGRect(x: 400, y: 300, width: 800, height: 500)),
                 ControlledWindow(id: 2, processID: 71, frame: CGRect(x: 1700, y: 0, width: 900, height: 700)),
             ], minimums: [2: CGSize(width: 1000, height: 300)])
+        // The displays.
+        let areas = strips?.map(\.area) ?? [Self.laptop, Self.external]
         // A tap that isn't real.
         let tap = EventTapCenter.detached()
         // Answers.
@@ -261,11 +278,13 @@ struct WindowSnappingTests {
             featureID: WindowSnappingFeature.id,
             settings: SettingsStore(defaults: MemoryDefaults()),
             permissions: await answers.center(knowing: [.accessibility]), tabs: TabRegistry(), activities: activities)
+        // The other feature's switch.
+        if keptBelow { context.settings[FeatureRegistry.enabledKey(for: WindowsBelowFeature.self)] = true }
         // The feature.
         let feature = WindowSnappingFeature(
             context: context,
             environment: WindowSnappingEnvironment(
-                windows: windows, tapCenter: tap, areas: { [Self.laptop, Self.external] },
+                windows: windows, tapCenter: tap, areas: { areas }, strips: { strips ?? [] },
                 frontApp: { OtherApp(processID: 70, name: "Editor") }, preview: { preview }))
         // Started.
         try await feature.start()
@@ -309,15 +328,15 @@ struct WindowSnappingTests {
         let window = try #require(rig.windows.windows.last)
         // The right third of the external display is 853 wide; it needs 1000.
         let result = await WindowSnapper(windows: rig.windows).snap(
-            window, to: try zone("rightThird"), on: Self.external, gap: 0)
+            window, to: try zone("rightThird"), on: Self.external, gap: 0, strips: [])
         // Flush with the right edge instead of hanging off it.
         #expect(result == .success(CGRect(x: 3072, y: -176, width: 1000, height: 1416)))
         // Full-screen windows are left alone.
         let full = ControlledWindow(id: 1, processID: 70, frame: Self.laptop.frame, isFullScreen: true)
         // Refused.
         #expect(
-            await WindowSnapper(windows: rig.windows).snap(full, to: try zone("full"), on: Self.laptop, gap: 0)
-                == .failure(.fullScreen))
+            await WindowSnapper(windows: rig.windows).snap(
+                full, to: try zone("full"), on: Self.laptop, gap: 0, strips: []) == .failure(.fullScreen))
         // Stopped.
         await rig.feature.stop()
     }
@@ -431,5 +450,160 @@ struct WindowSnappingTests {
         await rig.feature.stop()
         // Nothing left.
         #expect(rig.context.resources.isEmpty)
+    }
+
+    // MARK: Below the island
+
+    /// With both features on, a snapped window moves once: Keep Windows Below finds nothing to do.
+    @Test func movesOnceWhileWindowsAreKeptBelow() async throws {
+        // Snapping, with the other feature's switch on.
+        let rig = try await makeRig(strips: [Self.bareMonitor], keptBelow: true)
+        // The other feature's services.
+        let harness = FeatureHarness(
+            WindowsBelowFeature.id, permissions: await rig.answers.center(knowing: [.accessibility]))
+        // Tells it that a window changed.
+        let changes = MemoryWindowChanges()
+        // The other feature itself, moving the same windows.
+        let below = WindowsBelowFeature(
+            context: harness.context,
+            environment: WindowsBelowEnvironment(
+                windows: rig.windows, changes: changes, ownWindows: { [] }, strips: { [Self.bareMonitor] },
+                apps: { [OtherApp(processID: 70, name: "Editor")] },
+                frontApp: { OtherApp(processID: 70, name: "Editor") }, isDragging: { false },
+                settleDelay: .milliseconds(5), retryDelay: .milliseconds(5)))
+        // Started.
+        try await below.start()
+        // It watches the app in front.
+        #expect(await harness.eventually { await changes.watched == 70 })
+        // It has looked at the window…
+        await below.work?.value
+        // …and left it alone, far from the top.
+        #expect(rig.windows.changes == 0)
+        // ⌃⌥⌘←.
+        rig.feature.snapFront(toZone: SnapZones.leftHalf)
+        // Done.
+        await rig.feature.snapWork?.value
+        // Below the island at once, down to the bottom.
+        #expect(rig.windows.windows.first?.frame == CGRect(x: 0, y: 26, width: 960, height: 1054))
+        // The other feature hears of it.
+        await changes.change()
+        // And has looked.
+        await below.work?.value
+        // Still where the snap put it, after a single move.
+        #expect(rig.windows.windows.first?.frame == CGRect(x: 0, y: 26, width: 960, height: 1054))
+        // Only one.
+        #expect(rig.windows.changes == 1)
+        // Stopped.
+        await below.stop()
+        // The other too.
+        await rig.feature.stop()
+    }
+
+    /// Every zone at the top starts below the island and keeps its lower edge; the others stay.
+    @Test(arguments: [
+        // Everything.
+        ("full", 0.0, CGRect(x: 0, y: 26, width: 1920, height: 1054)),
+        // Half of it, with space around the windows.
+        ("leftHalf", 10, CGRect(x: 10, y: 26, width: 945, height: 1044)),
+        // An upper quarter ends where the lower one begins.
+        ("topRight", 0, CGRect(x: 960, y: 26, width: 960, height: 514)),
+        // The lower one is far from the island.
+        ("bottomRight", 0, CGRect(x: 960, y: 540, width: 960, height: 540)),
+        // Enough space around the windows already.
+        ("full", 28, CGRect(x: 28, y: 28, width: 1864, height: 1024)),
+    ])
+    func zonesStartBelowTheIsland(id: String, gap: Double, expected: CGRect) async throws {
+        // On the monitor.
+        let rig = try await makeRig(strips: [Self.bareMonitor], keptBelow: true)
+        // The space between windows.
+        rig.context.settings[WindowSnappingSettings.gap] = gap
+        // Its tile.
+        rig.feature.model.snap(try zone(id))
+        // Done.
+        await rig.feature.snapWork?.value
+        // There, in one move.
+        #expect(rig.windows.windows.first?.frame == expected && rig.windows.changes == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// The outline and the dropped window agree, both below the island.
+    @Test func dropsBelowTheIsland() async throws {
+        // On the monitor.
+        let rig = try await makeRig(strips: [Self.bareMonitor], keptBelow: true)
+        // A tile on screen.
+        rig.feature.model.fixedTiles = [SnapZones.rightHalf: CGRect(x: 900, y: 80, width: 90, height: 60)]
+        // Grab the title bar.
+        await send(rig, .leftMouseDown, CGPoint(x: 600, y: 310))
+        // Drag.
+        await send(rig, .leftMouseDragged, CGPoint(x: 615, y: 300))
+        // The window follows.
+        rig.windows.windows[0].frame.origin = CGPoint(x: 745, y: 5)
+        // At the pill.
+        await send(rig, .leftMouseDragged, CGPoint(x: 960, y: 5))
+        // Over the tile.
+        await send(rig, .leftMouseDragged, CGPoint(x: 940, y: 100))
+        // The outline of the right half.
+        #expect(rig.preview.frames.last == CGRect(x: 960, y: 26, width: 960, height: 1054))
+        // Dropped.
+        await send(rig, .leftMouseUp, CGPoint(x: 940, y: 100))
+        // Snapped to the same place, in one move.
+        #expect(rig.windows.windows.first?.frame == CGRect(x: 960, y: 26, width: 960, height: 1054))
+        // Only one.
+        #expect(rig.windows.changes == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Where nothing is kept free by this app, a zone still starts at the top of the usable area.
+    @Test(arguments: [
+        // Keep Windows Below is off.
+        (bareMonitor, false, CGRect(x: 0, y: 0, width: 960, height: 1080)),
+        // The display has no island.
+        (
+            TopStrip(area: bareMonitor.area, islandBottom: 0, gap: 0), true,
+            CGRect(x: 0, y: 0, width: 960, height: 1080)
+        ),
+        // The menu bar shows, and ends a point above where windows would be kept.
+        (
+            TopStrip(
+                area: ScreenArea(
+                    displayID: 3, frame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+                    visibleFrame: CGRect(x: 0, y: 25, width: 1920, height: 1055)),
+                islandBottom: 22, gap: 4), true, CGRect(x: 0, y: 25, width: 960, height: 1055)
+        ),
+        // The built-in screen, whose notch keeps the room free.
+        (TopStrip(area: laptop, islandBottom: 32, gap: 0), true, CGRect(x: 0, y: 33, width: 756, height: 870)),
+    ])
+    func otherwiseNothingChanges(strip: TopStrip, keptBelow: Bool, expected: CGRect) async throws {
+        // On that display.
+        let rig = try await makeRig(strips: [strip], keptBelow: keptBelow)
+        // ⌃⌥⌘←.
+        rig.feature.snapFront(toZone: SnapZones.leftHalf)
+        // Done.
+        await rig.feature.snapWork?.value
+        // As before.
+        #expect(rig.windows.windows.first?.frame == expected)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Windows that refuse their zone's size stay out of the strip too, and those that wouldn't
+    /// reach it stay centered on the display.
+    @Test(arguments: [
+        // Taller than the room below the island: its lower end hangs over instead.
+        (CGSize(width: 960, height: 1070), CGRect(x: 0, y: 26, width: 960, height: 1070)),
+        // A small window of a fixed size.
+        (CGSize(width: 600, height: 540), CGRect(x: 0, y: 270, width: 600, height: 540)),
+    ])
+    func refusedSizesStayBelowTheIsland(size: CGSize, expected: CGRect) async throws {
+        // A window that keeps its size.
+        let window = ControlledWindow(
+            id: 1, processID: 70, frame: CGRect(origin: CGPoint(x: 400, y: 200), size: size), isResizable: false)
+        // Snapped to the left half.
+        let result = await WindowSnapper(windows: MemoryWindowController(windows: [window])).snap(
+            window, to: try zone("leftHalf"), on: Self.bareMonitor.area, gap: 0, strips: [Self.bareMonitor])
+        // There.
+        #expect(result == .success(expected))
     }
 }
