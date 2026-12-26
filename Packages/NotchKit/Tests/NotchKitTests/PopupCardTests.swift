@@ -264,8 +264,8 @@ struct PopupCardTests {
             // Pushed away.
             fixture.island.handleSwipe(.up, inHeader: false)
         }
-        // The newest messages, and the question before them; only messages were dropped.
-        #expect(titles == ["Message 0", "Question", "Message 5", "Message 6", "Message 7", "Message 8"])
+        // The newest messages, and the question after them; only messages were dropped.
+        #expect(titles == ["Message 0", "Message 5", "Message 6", "Message 7", "Message 8", "Question"])
         // While a volume key covers a message.
         fixture.island.pointerMoved(inside: false)
         // The message.
@@ -317,6 +317,86 @@ struct PopupCardTests {
         // Unlocked.
         fixture.island.setLocked(false)
         // Now it is.
+        #expect(fixture.island.popup?.title == "Question")
+    }
+
+    /// Such a card isn't used up where nobody sees it: when a video starts while it's up, or behind the open panel.
+    @Test func patientCardsAreOnlyUpWhileTheyreSeen() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // Something that needs an answer.
+        fixture.island.showPopup(card("Question", waitsItsTurn: true))
+        // A video fills the screen.
+        fixture.island.setHideReasons([.fullScreen])
+        // Its time doesn't run.
+        #expect(fixture.island.popup == nil && !fixture.scheduler.pendingDelays.contains(5))
+        // The video ends.
+        fixture.island.setHideReasons([])
+        // Back, for its whole time.
+        #expect(fixture.island.popup?.title == "Question" && fixture.scheduler.pendingDelays.contains(5))
+        // A volume key covers it.
+        fixture.island.showPopup(IslandPopup(systemImage: "speaker", title: "Volume", showsOverFullScreen: true))
+        // The next video.
+        fixture.island.setHideReasons([.fullScreen])
+        // The volume stays, as over any video.
+        #expect(fixture.island.popup?.title == "Volume")
+        // Released.
+        fixture.scheduler.fire(2)
+        // The question doesn't come out there.
+        #expect(fixture.island.popup == nil)
+        // The video ends.
+        fixture.island.setHideReasons([])
+        // It does now.
+        #expect(fixture.island.popup?.title == "Question")
+        // The shortcut opens the panel over it.
+        fixture.island.send(.toggle)
+        // Its time doesn't run there either.
+        #expect(
+            fixture.island.state == .open && fixture.island.popup == nil && !fixture.scheduler.pendingDelays.contains(5)
+        )
+        // A message comes, and its time runs out behind the panel, as always.
+        fixture.island.showPopup(card("Message"))
+        // Over.
+        fixture.scheduler.fire(5)
+        // The question isn't next yet.
+        #expect(fixture.island.popup == nil)
+        // The panel closes.
+        fixture.island.send(.close)
+        // Now it is.
+        #expect(fixture.island.popup?.title == "Question")
+        // Answered.
+        fixture.island.dismissPopup()
+        // The panel again.
+        fixture.island.send(.toggle)
+        // Another question comes while it's open.
+        fixture.island.showPopup(card("Another", waitsItsTurn: true))
+        // Not behind it.
+        #expect(fixture.island.popup == nil)
+        // The shortcut closes it.
+        fixture.island.send(.toggle)
+        // There it is.
+        #expect(fixture.island.popup?.title == "Another")
+    }
+
+    /// The panel can be opened for a moment over a video. A card waits for the end of the video, not of the panel.
+    @Test func patientCardsWaitThroughAShortLook() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A video fills the screen.
+        fixture.island.setHideReasons([.fullScreen])
+        // Something that needs an answer.
+        fixture.island.showPopup(card("Question", waitsItsTurn: true))
+        // The shortcut shows the panel anyway.
+        fixture.island.send(.toggle)
+        // Without it.
+        #expect(fixture.island.state == .open && fixture.island.popup == nil)
+        // And away.
+        fixture.island.send(.toggle)
+        // Hidden again, with nothing on it.
+        #expect(fixture.island.state == .hidden && fixture.island.popup == nil)
+        // The video ends.
+        fixture.island.setHideReasons([])
+        // There it is.
         #expect(fixture.island.popup?.title == "Question")
     }
 

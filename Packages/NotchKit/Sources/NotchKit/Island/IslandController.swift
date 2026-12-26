@@ -130,8 +130,8 @@ public final class IslandController {
     public private(set) var isTypingInCard = false
     /// A card a plain popup (a volume key) is covering for a moment.
     @ObservationIgnored private var coveredCard: IslandPopup?
-    /// Cards that can't be shown yet: another is being read or typed in, the Mac is locked, or it's their turn only
-    /// after the one on screen (`IslandPopup.waitsItsTurn`). In the order they come up.
+    /// Cards that can't be shown yet: another is being read or typed in, the Mac is locked, or it isn't their turn
+    /// (`IslandPopup.waitsItsTurn`). In the order they come up.
     @ObservationIgnored private var waitingCards: [IslandPopup] = []
     /// The most cards that wait; older ones are dropped, since their feature keeps a list anyway.
     static let waitingCardLimit = 5
@@ -608,7 +608,7 @@ public final class IslandController {
         // Back to normal.
         guard locked else {
             // The cards that waited, one after another.
-            if state != .hidden, popup == nil, !waitingCards.isEmpty { present(waitingCards.removeFirst()) }
+            presentWaitingCard()
             // Done.
             return
         }
@@ -662,7 +662,7 @@ public final class IslandController {
     ///
     /// A card that's being read (pointer on it) or typed in isn't replaced by another card: that one
     /// waits. A plain popup covers a card only for its own short time. A card that waits its turn never
-    /// replaces another one, and comes back after one that replaced it.
+    /// replaces another one, comes back after one that replaced it, and is only up while it can be seen.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing but a level, and that only over a full-screen app.
@@ -679,8 +679,8 @@ public final class IslandController {
             // Not shown.
             return
         }
-        // A plain popup covers a card for a moment, and that card comes first.
-        if popup.waitsItsTurn, coveredCard != nil { return line(up: [popup]) }
+        // Nobody would see it behind the open panel, and a card that's covered for a moment comes first.
+        if popup.waitsItsTurn, state == .open || coveredCard != nil { return line(up: [popup]) }
         // A card is up, and this isn't a newer version of it.
         if let current = self.popup, current.card != nil, popup.group == nil || popup.group != current.group {
             // Another card.
@@ -693,13 +693,13 @@ public final class IslandController {
                     return
                 }
                 // The one on screen makes room, and comes back if it mustn't get lost.
-                if current.waitsItsTurn { line(up: [current], inFront: true) }
+                if current.waitsItsTurn { line(up: [current]) }
             } else if isTypingInCard {
                 // Never take a text field away for a volume bar.
                 return
             } else {
                 // A card that was covered before this one comes later, if it mustn't get lost.
-                if let coveredCard, coveredCard.waitsItsTurn { line(up: [coveredCard], inFront: true) }
+                if let coveredCard, coveredCard.waitsItsTurn { line(up: [coveredCard]) }
                 // Back once the plain one is done.
                 coveredCard = current
             }
@@ -714,12 +714,42 @@ public final class IslandController {
     ///   - inFront: Whether they come before the ones that wait already.
     private func line(up cards: [IslandPopup], inFront: Bool = false) {
         // Before the others, or after them.
-        waitingCards = inFront ? cards + waitingCards : waitingCards + cards
-        // Too many.
-        while waitingCards.count > Self.waitingCardLimit {
-            // The oldest one that may get lost, or the oldest of all.
-            waitingCards.remove(at: waitingCards.firstIndex { !$0.waitsItsTurn } ?? 0)
+        let all = inFront ? cards + waitingCards : waitingCards + cards
+        // The ones that mustn't get lost go last. They have time, and a message shouldn't wait for them.
+        waitingCards = all.filter { !$0.waitsItsTurn } + all.filter(\.waitsItsTurn)
+        // The oldest go when there are too many.
+        waitingCards.removeFirst(max(waitingCards.count - Self.waitingCardLimit, 0))
+    }
+
+    /// Has the cards wait that mustn't get lost, because nobody can see them from now on. Others stay where they
+    /// are, and their time runs out there.
+    /// - Returns: What's left in the slot.
+    private func lineUpUnseenCards() -> IslandPopup? {
+        // The one under a plain popup.
+        if let coveredCard, coveredCard.waitsItsTurn {
+            // Not there any more.
+            self.coveredCard = nil
+            // It comes back later.
+            line(up: [coveredCard])
         }
+        // The one on screen, if it's such a card.
+        guard let popup, popup.waitsItsTurn else { return popup }
+        // Its time doesn't run while it waits.
+        popupWork?.cancel()
+        // Forget the timer.
+        popupWork = nil
+        // It comes back later, for its whole time.
+        line(up: [popup])
+        // Nothing.
+        return nil
+    }
+
+    /// Shows the first card that waits, now that it can be seen.
+    private func presentWaitingCard() {
+        // Not on the lock screen, on a hidden island or behind the open panel, and not over another popup.
+        guard !isLocked, state == .closed || state == .peek, popup == nil, !waitingCards.isEmpty else { return }
+        // Its turn.
+        present(waitingCards.removeFirst())
     }
 
     /// Puts a popup in the slot and starts its countdown.
@@ -781,10 +811,13 @@ public final class IslandController {
         popupWork = nil
         // Nobody types in it any more.
         isTypingInCard = false
-        // The card it covered, or the next one in line; that one waits on while nobody would see it.
-        if !isLocked, let next = coveredCard ?? (state == .hidden ? nil : waitingCards.first) {
-            // Taken from under the popup.
-            if coveredCard != nil { coveredCard = nil } else { waitingCards.removeFirst() }
+        // The next one in line waits on while nobody would see it: on a hidden island, and behind the open panel
+        // if it mustn't get lost.
+        let first = state == .hidden ? nil : waitingCards.first { state != .open || !$0.waitsItsTurn }
+        // The card it covered goes before that.
+        if !isLocked, let next = coveredCard ?? first {
+            // Taken from under the popup, or out of the line.
+            if coveredCard != nil { coveredCard = nil } else { waitingCards.removeAll { $0.id == next.id } }
             // Straight on to it.
             present(next)
             // Done.
@@ -866,7 +899,7 @@ public final class IslandController {
             // Put it on screen.
             transition(to: .closed, because: .show)
             // With the first card that waited for that.
-            if !isLocked, popup == nil, !waitingCards.isEmpty { present(waitingCards.removeFirst()) }
+            presentWaitingCard()
         }
     }
 
@@ -916,8 +949,10 @@ public final class IslandController {
         )
         // The panel's size may depend on the tab just picked.
         if next == .open && previous != .open { onNeedsLayout?(false) }
+        // A card that mustn't get lost isn't used up behind the panel or on a hidden island.
+        let kept = next == .open || next == .hidden ? lineUpUnseenCards() : popup
         // Apply the state through the motion system.
-        commit(state: next, popup: popup, layout: layout, motion: kind)
+        commit(state: next, popup: kept, layout: layout, motion: kind)
         // Opening and closing tap the trackpad.
         if (next == .open) != (previous == .open) { motion.playHaptic(.transition) }
         // Entering peek starts the hover countdown.
@@ -937,6 +972,8 @@ public final class IslandController {
             // Hide again if the reason still holds.
             applyVisibility()
         }
+        // What waited behind the panel comes out.
+        if previous == .open && next == .closed { presentWaitingCard() }
     }
 
     /// Applies new state inside an animation and arranges for the settle callback.

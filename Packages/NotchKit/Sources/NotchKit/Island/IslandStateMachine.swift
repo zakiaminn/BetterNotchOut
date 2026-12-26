@@ -125,9 +125,9 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     /// Whether it also comes out while a full-screen app hides the island. Only for the level a volume or
     /// brightness key just changed: whoever pressed the key wants to see it, and nothing else belongs over a video.
     public let showsOverFullScreen: Bool
-    /// Whether its card is never lost to another one: it waits until the card on screen is done, comes back after a
-    /// newer one that took its place, and waits while the island is hidden. Only for what's said once and needs an
-    /// answer; other cards replace each other.
+    /// Whether its card isn't lost when nobody can see it: it lets all other cards go first, comes back after one that
+    /// took its place, and waits while the island is hidden or its panel is open. Only for what's said once and needs
+    /// an answer; other cards replace each other.
     public let waitsItsTurn: Bool
 
     /// Creates a popup.
