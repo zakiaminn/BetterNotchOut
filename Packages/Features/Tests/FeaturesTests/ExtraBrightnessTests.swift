@@ -1,7 +1,11 @@
+// AppKit provides a window that is never shown.
+import AppKit
 // CoreGraphics provides display IDs.
 import CoreGraphics
 // Foundation provides the thermal state.
 import Foundation
+// SwiftUI provides the view that holds the page's row.
+import SwiftUI
 // SystemBridge provides the doubles.
 import SystemBridge
 // Swift Testing.
@@ -245,6 +249,80 @@ struct BrightnessLimitTests {
         _ = await survey.look(fresh: true)
         // Once more.
         #expect(await presets.looks == 3)
+    }
+
+    /// Issue 94: the page names the new preset although AppKit still tells the old one's ceiling, and it doesn't
+    /// look while nobody can see it.
+    @Test func pageFollowsThePreset() async {
+        // The built-in screen in the plain preset.
+        let range = MemoryBrightRange([BrightScreen(id: 1, headroom: 1, ceiling: 5)])
+        // Its preset.
+        let presets = MemoryDisplayPresets([1: Self.held])
+        // Used by the page.
+        let survey = ScreenSurvey(range: range, reader: presets)
+        // The page.
+        let watch = BrightnessLimitWatch(survey: survey)
+        // The first look, before its window is there.
+        await watch.look(isSeen: false)
+        // The plain preset is in the way.
+        #expect(watch.limit == .preset(current: Self.plain, brighter: Self.xdr))
+        // The user chooses the other one. The ceiling stays as it was, as seen on a real screen.
+        await presets.set([1: Self.free])
+        // An ordinary look doesn't notice, which is why the page insists.
+        #expect(await survey.look().limit == watch.limit)
+        // Under other windows nothing is read.
+        for _ in 0..<5 { await watch.look(isSeen: false) }
+        // Only the first time.
+        #expect(await presets.looks == 1)
+        // In sight again.
+        await watch.look(isSeen: true)
+        // Nothing in the way any more.
+        #expect(watch.limit == nil)
+        // And back.
+        await presets.set([1: Self.held])
+        // Seen.
+        await watch.look(isSeen: true)
+        // In the way again.
+        #expect(watch.limit == .preset(current: Self.plain, brighter: Self.xdr))
+    }
+
+    /// The row looks by itself as soon as it's there, and a window that isn't on the screen counts as unseen.
+    @Test func rowLooksByItself() async {
+        // Fresh services, for waiting.
+        let harness = FeatureHarness(ExtraBrightnessFeature.id)
+        // The plain preset.
+        let presets = MemoryDisplayPresets([1: Self.held])
+        // One screen.
+        let range = MemoryBrightRange([BrightScreen(id: 1, headroom: 1, ceiling: 5)])
+        // Asks for the window.
+        let sight = WindowSight()
+        // No view yet.
+        #expect(!sight.isSeen)
+        // A window that is never shown.
+        let window = NSWindow(
+            contentRect: CGRect(x: -20_000, y: -20_000, width: 400, height: 200), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        // Ours to release.
+        window.isReleasedWhenClosed = false
+        // The row as on the page.
+        let host = NSHostingView(
+            rootView: BrightnessLimitRow(survey: ScreenSurvey(range: range, reader: presets), model: nil)
+                // With a second pair of eyes for the test.
+                .background(WindowSightView(sight: sight)))
+        // In the window.
+        window.contentView = host
+        // It looks.
+        #expect(
+            await harness.eventually {
+                // Laid out, as a window does it.
+                host.layoutSubtreeIfNeeded()
+                // Read.
+                return await presets.looks > 0
+            })
+        // The window is found, and it isn't on the screen.
+        #expect(sight.view?.window === window && !sight.isSeen)
+        // Done with it.
+        window.close()
     }
 
     /// Issue 89: with a preset that ends at white the button doesn't stay on, however bright the screen is set.
