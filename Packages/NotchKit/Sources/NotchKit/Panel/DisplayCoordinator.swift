@@ -245,6 +245,8 @@ public final class DisplayCoordinator {
         }
         // Forget them all.
         panels.removeAll()
+        // No island shows a level now.
+        services.activities.levelReach.update([])
     }
 
     // MARK: Actions
@@ -265,8 +267,15 @@ public final class DisplayCoordinator {
         let pointer = NSEvent.mouseLocation
         // The screen containing it, or the main screen as a fallback.
         let screen = NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+        // Its island.
+        return island(for: screen)
+    }
+
+    /// The island a popup goes to while the pointer is on a screen.
+    /// - Parameter screen: The screen.
+    private func island(for screen: NSScreen?) -> IslandController? {
         // That screen's island, or any island if that display doesn't show one.
-        return screen?.displayID.flatMap { panels[$0]?.island } ?? islands.first
+        screen?.displayID.flatMap { panels[$0]?.island } ?? islands.first
     }
 
     /// Gives the island under the pointer the keyboard, if it's open, so a tab that is a text field
@@ -583,6 +592,27 @@ public final class DisplayCoordinator {
                 capturePrivacy: settings[BehaviorSettings.capturePrivacy],
                 hideInMissionControl: settings[BehaviorSettings.hideInMissionControl])
         }
+        // Volume and brightness keys go to macOS where no island would show the level.
+        updateLevelReach()
+    }
+
+    /// Notes for every display whether a level would be seen while the pointer is on it. It follows the same rules as
+    /// `showPopup`, so both always agree.
+    private func updateLevelReach() {
+        // On one display or on all of them.
+        let followsPointer = services.settings[DisplaySettings.popupsFollowPointer]
+        // With popups everywhere, one island that shows them is enough.
+        let anyShows = islands.contains(where: \.showsLevels)
+        // Events measure from the top left of the main display.
+        let height = ScreenMap.primaryHeight
+        // AppKit lists the main display first.
+        services.activities.levelReach.update(
+            NSScreen.screens.map { screen in
+                // This display's answer.
+                LevelReach.Display(
+                    frame: ScreenMap.flip(screen.frame, primaryHeight: height),
+                    showsLevels: followsPointer ? island(for: screen)?.showsLevels ?? false : anyShows)
+            })
     }
 
     // MARK: Lock screen
