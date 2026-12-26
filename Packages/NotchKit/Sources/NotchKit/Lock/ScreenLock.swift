@@ -67,6 +67,8 @@ public final class ScreenLock {
     @ObservationIgnored private var listener: ScreenLockListener?
     /// Whether the real announcements are heard; tests send their own.
     @ObservationIgnored private let listensToSystem: Bool
+    /// Whether the displays are asleep, asked when the listening begins.
+    @ObservationIgnored private let isAsleep: @MainActor () -> Bool
     /// Asks the window server whether an announcement was true.
     @ObservationIgnored private var check: Task<Void, Never>?
 
@@ -76,9 +78,11 @@ public final class ScreenLock {
     ///   - space: Shows windows above the lock screen.
     ///   - listensToSystem: Whether the system's announcements are heard.
     ///   - checkInterval: The time between two checks.
+    ///   - isAsleep: Whether the displays are asleep; nil asks the real ones, if the system is heard at all.
     public init(
         session: any LoginSessionReading = LoginSessionBridge(), space: any LockSpacing = LockSpaceBridge.shared,
-        listensToSystem: Bool = true, checkInterval: Duration = .milliseconds(100)
+        listensToSystem: Bool = true, checkInterval: Duration = .milliseconds(100),
+        isAsleep: (@MainActor () -> Bool)? = nil
     ) {
         // The session.
         self.session = session
@@ -88,6 +92,8 @@ public final class ScreenLock {
         self.listensToSystem = listensToSystem
         // The pace.
         self.checkInterval = checkInterval
+        // The displays: the one with the menu bar stands for all of them.
+        self.isAsleep = isAsleep ?? { listensToSystem && CGDisplayIsAsleep(CGMainDisplayID()) != 0 }
     }
 
     /// A state that knows nothing of the real screen, for tests and for features that run without the app.
@@ -271,10 +277,10 @@ public final class ScreenLock {
     private func listen() {
         // How it is.
         isLocked = session.state().isLocked
-        // Tests send their own events.
-        guard listensToSystem else { return }
-        // Hear it from now on.
-        listener = ScreenLockListener { [weak self] in self?.receive($0) }
+        // Hear it from now on; tests send their own events.
+        if listensToSystem { listener = ScreenLockListener { [weak self] in self?.receive($0) } }
+        // The app can start in the dark, after an update for one. Asked last, so the waking up isn't missed.
+        if isAsleep() { isDisplayAsleep = true }
     }
 
     /// Stops hearing the system.

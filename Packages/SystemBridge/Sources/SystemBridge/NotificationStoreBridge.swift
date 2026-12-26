@@ -17,11 +17,17 @@ public struct StoredNotification: Identifiable, Equatable, Sendable {
     public let body: String
     /// When it came.
     public let date: Date
+    /// The name the app gave it, or empty. When an app asks again under the same name, macOS takes the
+    /// old entry out and makes a new one, with a new number and a new banner identifier.
+    public let requestID: String
+    /// Whether the app wanted a banner; without one it's only on the lock screen and in Notification
+    /// Center. What a Focus silences did want one.
+    public let wantsBanner: Bool
 
     /// Creates a notification.
     public init(
         id: Int64, bannerID: String, bundleID: String, title: String, subtitle: String = "", body: String = "",
-        date: Date
+        date: Date, requestID: String = "", wantsBanner: Bool = true
     ) {
         // Kept.
         self.id = id
@@ -37,6 +43,10 @@ public struct StoredNotification: Identifiable, Equatable, Sendable {
         self.body = body
         // Kept.
         self.date = date
+        // Kept.
+        self.requestID = requestID
+        // Kept.
+        self.wantsBanner = wantsBanner
     }
 }
 
@@ -64,6 +74,9 @@ public actor NotificationStoreBridge: NotificationStoreReading {
         FROM record JOIN app ON app.app_id = record.app_id
         ORDER BY record.rec_id DESC LIMIT ?
         """
+    /// The bit for a banner among the places an app wants a notification in (`UNNotificationRequest`'s
+    /// destinations). The lock screen is 2, Notification Center 4, CarPlay 8; 15 is the usual.
+    private static let bannerPlace = 1
 
     /// The database.
     private let database: URL
@@ -128,10 +141,13 @@ public actor NotificationStoreBridge: NotificationStoreReading {
         let bannerID = row[1].data.flatMap(uuid)?.uuidString ?? ""
         // When it came, from macOS's reference date; else now.
         let seconds = row[4].double ?? (contents["date"] as? Double) ?? Date.timeIntervalSinceReferenceDate
+        // The places the app wants it in; one that names none gets a banner as always.
+        let places = request["dest"] as? Int ?? bannerPlace
         // Together.
         return StoredNotification(
             id: id, bannerID: bannerID, bundleID: bundleID, title: title, subtitle: text(request["subt"]), body: body,
-            date: Date(timeIntervalSinceReferenceDate: seconds))
+            date: Date(timeIntervalSinceReferenceDate: seconds), requestID: request["iden"] as? String ?? "",
+            wantsBanner: places & bannerPlace != 0)
     }
 
     /// The text in a field: plain, or a list with the format first and its values after it.

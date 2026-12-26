@@ -183,6 +183,73 @@ struct FaceUnlockHint: View {
     }
 }
 
+/// The message that Face Unlock waits for Touch ID, with a button for it (FACE-02). It never shows on the lock screen.
+struct FaceUnlockConfirmCard: View {
+    /// The card's size.
+    static let size = CGSize(width: 440, height: 76)
+    /// The strong line, also the popup's title.
+    static var title: String {
+        // Localized.
+        String(localized: "Face Unlock is waiting for Touch ID", bundle: .texts)
+    }
+
+    /// Asks for Touch ID, as in Settings.
+    let confirm: @MainActor () -> Void
+    /// Puts the card away.
+    let close: @MainActor () -> Void
+    /// Runs once the card is on screen. It may have waited until then.
+    let shown: @MainActor () -> Void
+    /// The island's look.
+    @Environment(\.islandTheme) private var theme
+
+    /// The words and two buttons.
+    var body: some View {
+        // Side by side.
+        HStack(spacing: 12) {
+            // The words.
+            VStack(alignment: .leading, spacing: 2) {
+                // Strong.
+                Text(verbatim: Self.title).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1)
+                    // Longer in some languages.
+                    .minimumScaleFactor(0.8)
+                // Quiet: the sentence that Settings has, too.
+                Text("Confirm that it's you, and Face Unlock works at the next lock.", bundle: .texts)
+                    // Small.
+                    .font(theme.font(.caption)).foregroundStyle(theme.secondary).lineLimit(2)
+                    // Both lines.
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Between them.
+            Spacer(minLength: 0)
+            // To Touch ID.
+            Button(action: confirm) { Text("Confirm…", bundle: .texts) }
+                // The one thing to do.
+                .buttonStyle(IslandPillButtonStyle(isProminent: true))
+                // Its word is never cut.
+                .fixedSize()
+            // Not now.
+            Button(action: close) {
+                // A small cross.
+                Image(systemName: "xmark").font(.system(size: 10 * theme.layoutScale, weight: .bold))
+                    // Quiet.
+                    .foregroundStyle(theme.secondary)
+                    // A comfortable target.
+                    .frame(width: 24, height: 24).contentShape(Rectangle())
+            }
+            // No button look.
+            .buttonStyle(.plain)
+            // For VoiceOver.
+            .accessibilityLabel(Text("Close", bundle: .texts))
+        }
+        // Off the edges; the cross has room of its own.
+        .padding(.leading, 18).padding(.trailing, 12).padding(.bottom, 6)
+        // In the middle of the card.
+        .frame(maxHeight: .infinity)
+        // Now somebody can read it.
+        .onAppear(perform: shown)
+    }
+}
+
 /// Lights up a face in the dark: a wide bright frame along the edges of the screen, with the middle clear.
 struct FaceLightView: View {
     /// The frame.

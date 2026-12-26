@@ -98,12 +98,14 @@ struct NotificationsTests {
     }
 
     /// An entry in macOS's list.
-    private func entry(_ id: Int64, _ title: String, banner: String = "", at seconds: Double = 0) -> StoredNotification
-    {
+    private func entry(
+        _ id: Int64, _ title: String, banner: String = "", at seconds: Double = 0, request: String = "",
+        wantsBanner: Bool = true
+    ) -> StoredNotification {
         // From Mail.
         StoredNotification(
             id: id, bannerID: banner, bundleID: "com.apple.mail", title: title, body: "Lunch?",
-            date: Date().addingTimeInterval(seconds))
+            date: Date().addingTimeInterval(seconds), requestID: request, wantsBanner: wantsBanner)
     }
 
     /// A banner pops up once, is listed and counted, and macOS's own is hidden.
@@ -300,6 +302,188 @@ struct NotificationsTests {
         rig.feature.take([entry(5, "Quiet 2"), entry(4, "Quiet 1")])
         // Shown.
         #expect(rig.harness.said == ["Live", "Quiet 2"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// A notice macOS renews is listed and counted once, however long that goes on.
+    @Test func countsARenewalOnce() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // Renewed every hour: the old entry is gone each time, the new one has its own number and banner.
+        for hour in 1...16 {
+            // Still the same request.
+            rig.feature.take([
+                entry(Int64(hour), "Pills", banner: "\(hour)", at: Double(hour - 16) * 3600, request: "pills")
+            ])
+            // One, and one to read.
+            #expect(rig.feature.model.items.count == 1 && rig.feature.model.unread == 1)
+        }
+        // The latest, so its banner is found.
+        #expect(rig.feature.model.items.first?.id == "16")
+        // Beside the notch too.
+        #expect(rig.harness.status.items.first?.badge == "1")
+        // The list is looked at and closed again.
+        rig.feature.model.listAppeared()
+        // Closed.
+        rig.feature.model.listDisappeared()
+        // The next one would be a banner again.
+        rig.feature.take([entry(17, "Pills", banner: "17", request: "pills")])
+        // Something new to see, still in one place.
+        #expect(rig.feature.model.items.count == 1 && rig.feature.model.unread == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Separate notifications count as such, also with the same words at the same time.
+    @Test func countsSeparateOnes() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // Two messages with one word, a second apart.
+        rig.feature.take([
+            entry(2, "Hi", banner: "B", request: "message 2"),
+            entry(1, "Hi", banner: "A", at: -1, request: "message 1"),
+        ])
+        // Two.
+        #expect(rig.feature.model.items.count == 2 && rig.feature.model.unread == 2)
+        // An app that uses one name for a whole chat: new words are a new message.
+        rig.feature.take([entry(3, "Bye", banner: "C", request: "message 2")])
+        // Three.
+        #expect(rig.feature.model.items.map(\.title) == ["Bye", "Hi", "Hi"] && rig.feature.model.unread == 3)
+        // Another one, whose banner comes first.
+        rig.feature.show([mail("D", title: "Bye")])
+        // Then its entry.
+        rig.feature.take([entry(4, "Bye", banner: "D", request: "message 4")])
+        // Four.
+        #expect(rig.feature.model.items.count == 4 && rig.feature.model.unread == 4)
+        // Two that came an older way, without a name.
+        rig.feature.take([entry(6, "Done", banner: "F"), entry(5, "Done", banner: "E", at: -60)])
+        // Six.
+        #expect(rig.feature.model.items.count == 6 && rig.feature.model.unread == 6)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// What no app wanted a banner for is only listed; what a Focus silences counts.
+    @Test func leavesQuietOnesOutOfTheNumber() async throws {
+        // Started, and shows what a Focus silences.
+        let rig = try await makeRig { $0[NotificationsSettings.duringFocus] = true }
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // FaceTime's notice about a call nearby, renewed every 12 seconds.
+        for number in 1...16 {
+            // A Focus is on for some of them.
+            rig.focus.isOn = number > 8
+            // Only for the lock screen and Notification Center.
+            rig.feature.take([
+                entry(
+                    Int64(number), "Call nearby", banner: "\(number)", at: Double(number - 16) * 12, request: "handoff",
+                    wantsBanner: false)
+            ])
+        }
+        // Listed once.
+        #expect(rig.feature.model.items.map(\.title) == ["Call nearby"])
+        // No number and no popup.
+        #expect(rig.feature.model.unread == 0 && rig.harness.status.items.isEmpty && rig.harness.said.isEmpty)
+        // A message the Focus silences.
+        rig.feature.take([entry(17, "Anna", banner: "17", request: "message")])
+        // Counted, and shown as asked for.
+        #expect(rig.feature.model.unread == 1 && rig.harness.said == ["Anna"])
+        // A real banner with the words of the quiet one.
+        rig.feature.show([mail("18", title: "Call nearby")])
+        // Its entry.
+        rig.feature.take([entry(18, "Call nearby", banner: "18", request: "call")])
+        // One more, not two.
+        #expect(rig.feature.model.unread == 2 && rig.harness.said == ["Anna", "Call nearby"])
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// A real banner pops up each time, also when macOS renews its notice; the number stays at one.
+    @Test func popsUpRenewedBanners() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Nothing in macOS's list yet.
+        rig.feature.take([])
+        // Three times.
+        for number in 1...3 {
+            // Its banner.
+            rig.feature.show([mail("\(number)", title: "Pills")])
+            // Its entry.
+            rig.feature.take([entry(Int64(number), "Pills", banner: "\(number)", request: "pills")])
+        }
+        // Seen each time.
+        #expect(rig.harness.said == ["Pills", "Pills", "Pills"])
+        // Listed and counted once.
+        #expect(rig.feature.model.items.map(\.id) == ["3"] && rig.feature.model.unread == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Banners don't say what they renew. The list does a moment later, and the number is one again.
+    @Test func learnsWhatABannerRenews() {
+        // Empty.
+        let model = NotificationsModel(apps: MemoryAppDirectory())
+        // A reminder, from its banner or from macOS's list.
+        func pills(_ id: String, at seconds: Double, isListed: Bool, isQuiet: Bool = false) -> MirroredNotification {
+            // Only the list knows the request.
+            MirroredNotification(
+                id: id, appName: "Mail", bundleID: "com.apple.mail", title: "Pills", subtitle: "", body: "",
+                date: Date(timeIntervalSince1970: seconds), listID: isListed ? id : nil,
+                requestID: isListed ? "pills" : nil, isQuiet: isQuiet)
+        }
+        // Yesterday's, listed.
+        model.add(pills("A", at: 0, isListed: true))
+        // Today's banner.
+        model.add(pills("B", at: 86_400, isListed: false))
+        // Two, as far as anybody knows.
+        #expect(model.items.count == 2 && model.unread == 2)
+        // Its entry.
+        #expect(!model.add(pills("B", at: 86_400, isListed: true)))
+        // One, with today's banner.
+        #expect(model.items.map(\.id) == ["B"] && model.unread == 1)
+        // Looked at.
+        model.listAppeared()
+        // Closed again.
+        model.listDisappeared()
+        // Once more, without a banner.
+        model.add(pills("C", at: 90_000, isListed: true, isQuiet: true))
+        // Seen already.
+        #expect(model.items.map(\.id) == ["C"] && model.unread == 0)
+        // macOS shows a banner for it after all.
+        model.add(pills("C", at: 90_000, isListed: false))
+        // That counts.
+        #expect(model.items.map(\.id) == ["C"] && model.unread == 1)
+        // The same banner a moment later.
+        model.add(pills("C", at: 90_001, isListed: false))
+        // Not again.
+        #expect(model.unread == 1)
+        // Removed by hand.
+        model.remove(pills("C", at: 90_000, isListed: true))
+        // Nothing left.
+        #expect(model.items.isEmpty && model.unread == 0)
+    }
+
+    /// macOS gives the newest entry's number to the next one when it takes the newest out.
+    @Test func noticesAReusedNumber() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // One old entry.
+        rig.feature.take([entry(7, "Old", banner: "A")])
+        // Not counted.
+        #expect(rig.feature.model.unread == 0)
+        // Another in its place, with its number.
+        rig.feature.take([entry(7, "New", banner: "B")])
+        // New.
+        #expect(rig.feature.model.items.count == 2 && rig.feature.model.unread == 1)
+        // Looked at once more.
+        rig.feature.take([entry(7, "New", banner: "B")])
+        // Nothing new.
+        #expect(rig.feature.model.items.count == 2 && rig.feature.model.unread == 1)
         // Stopped.
         await rig.feature.stop()
     }
