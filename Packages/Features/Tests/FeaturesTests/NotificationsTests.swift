@@ -666,6 +666,76 @@ struct NotificationsTests {
         await rig.feature.stop()
     }
 
+    /// Removals outlast a restart, and nothing a notification said is stored for that.
+    @Test func removalsOutlastARestart() async throws {
+        // The first run.
+        let first = try await makeRig()
+        // What macOS has; the oldest is too far down to be read.
+        let old = [
+            entry(5, "Call nearby", banner: "E", at: -10, request: "handoff", wantsBanner: false),
+            entry(4, "Secret 4", banner: "D", at: -20, request: "message 4"),
+            entry(3, "Secret 3", banner: "C", at: -30, request: "message 3"),
+        ]
+        // Read.
+        first.feature.take(old)
+        // Cleared.
+        first.feature.model.clear()
+        // One more.
+        let sixth = entry(6, "Secret 6", banner: "F", request: "message 6")
+        // And one that stays.
+        let seventh = entry(7, "Kept 7", banner: "G", request: "message 7")
+        // Read.
+        first.feature.take([seventh, sixth] + old)
+        // One of them is removed.
+        first.feature.model.remove(try #require(first.feature.model.items.first { $0.title == "Secret 6" }))
+        // Quit.
+        await first.feature.stop()
+        // What's left behind.
+        let stored = first.harness.settings[NotificationsSettings.removed]
+        // Which entries, and nothing about them.
+        #expect(stored.contains("\"F\":6"))
+        // No words, no app and no request.
+        for word in ["Secret", "Call", "Lunch", "mail", "message", "handoff", "Kept"] {
+            // Nowhere.
+            #expect(!stored.contains(word), "\(word)")
+        }
+        // Opened again.
+        let second = try await makeRig { $0[NotificationsSettings.removed] = stored }
+        // macOS still has everything, and an old one moved up.
+        second.feature.take([seventh, sixth] + old + [entry(2, "Older", banner: "B", at: -40)])
+        // Only what was there before.
+        #expect(second.feature.model.items.map(\.title) == ["Kept 7"] && second.feature.model.unread == 0)
+        // The call is renewed without a banner.
+        second.feature.take([
+            entry(8, "Call nearby", banner: "H", request: "handoff", wantsBanner: false), seventh, sixth,
+        ])
+        // Still away.
+        #expect(second.feature.model.items.map(\.title) == ["Kept 7"] && second.feature.model.unread == 0)
+        // One of the removed ones is renewed with a banner.
+        second.feature.take([entry(9, "Secret 6", banner: "I", request: "message 6"), seventh])
+        // News.
+        #expect(second.feature.model.items.map(\.id) == ["I", "G"] && second.feature.model.unread == 1)
+        // Cleared once more.
+        second.feature.model.clear()
+        // Quit.
+        await second.feature.stop()
+        // Notification Center is emptied while the app isn't running, and macOS counts from the start.
+        let third = try await makeRig {
+            // As the second run left it.
+            $0[NotificationsSettings.removed] = second.harness.settings[NotificationsSettings.removed]
+        }
+        // Two new ones.
+        third.feature.take([entry(2, "New 2", banner: "K"), entry(1, "New 1", banner: "J")])
+        // Both listed.
+        #expect(Set(third.feature.model.items.map(\.title)) == ["New 1", "New 2"])
+        // Notification Center is emptied again.
+        third.feature.take([])
+        // Nothing left to remember.
+        #expect(third.harness.settings[NotificationsSettings.removed].isEmpty)
+        // Stopped.
+        await third.feature.stop()
+    }
+
     /// Only what could come back is remembered.
     @Test func forgetsWhatMacOSForgot() throws {
         // An entry as the list shows it.

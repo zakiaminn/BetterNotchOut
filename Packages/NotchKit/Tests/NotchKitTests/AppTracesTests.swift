@@ -263,11 +263,13 @@ struct AppTracesTests {
             // In no copy.
             #expect(AppTraces.isOurs(name) && !AppTraces.isCopied(name))
         }
-        // Which events were dismissed is only true on this Mac: a reset deletes it, no copy has it, and
-        // "Restore Defaults" doesn't bring the events back.
-        #expect(AppTraces.isOurs("calendar.island.dismissed") && !AppTraces.isCopied("calendar.island.dismissed"))
-        // Not a choice that has a standard.
-        #expect(!AppTraces.isRestorable("calendar.island.dismissed"))
+        // Which events were dismissed and which notifications were removed is only true on this Mac.
+        for name in ["calendar.island.dismissed", "notifications.removed"] {
+            // A reset deletes it, and no copy has it.
+            #expect(AppTraces.isOurs(name) && !AppTraces.isCopied(name))
+            // "Restore Defaults" doesn't bring them back.
+            #expect(!AppTraces.isRestorable(name))
+        }
         // macOS's notes aren't ours.
         for name in ["NSWindow Frame BetterNotchOutSettings", "AppleLanguages", "NSNavLastRootDirectory"] {
             // Left alone.

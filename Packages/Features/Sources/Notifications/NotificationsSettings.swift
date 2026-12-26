@@ -27,6 +27,9 @@ enum NotificationsSettings {
     static let showsBadge = SettingKey<Bool>("notifications.showsBadge", default: true)
     /// Apps that never show on the island, by bundle ID; macOS shows their banners as always.
     static let mutedApps = SettingKey<[String]>("notifications.mutedApps", default: [])
+    /// What was removed from the list or cleared, as JSON (`RemovedNotifications`): macOS's numbers and
+    /// identifiers and a date, no words and no apps. True for this Mac only, so no backup has it.
+    static let removed = SettingKey<String>("notifications.removed", default: "")
 }
 
 /// A notification in the island's list. Kept in memory only, never on disk.

@@ -104,6 +104,8 @@ final class NotificationsFeature: Feature {
     func start() async throws {
         // What the views ask for.
         connectModel()
+        // What was removed before stays away.
+        model.begin(removed: context.settings[NotificationsSettings.removed])
         // The tab.
         context.addTab(
             IslandTab(id: "notifications", title: Self.displayName, systemImage: "bell.badge", preferredHeight: 260) {
@@ -383,12 +385,27 @@ final class NotificationsFeature: Feature {
     private func connectModel() {
         // The number.
         model.onUnreadChange = { [weak self] in self?.updateBadge() }
+        // What was removed.
+        model.onRemovedChange = { [weak self] in self?.store(removed: $0) }
         // Opening.
         model.onOpen = { [weak self] item in self?.open(item) }
         // A button of its own.
         model.onAction = { [weak self] item, action in self?.answer(item, with: action) }
         // Closing.
         model.onClose = { [banners = environment.banners] item in Task { await banners.close(item.id) } }
+    }
+
+    /// Writes down what was removed; nothing is written when nothing changed.
+    /// - Parameter removed: The text to store, or nil when there's nothing.
+    private func store(removed: String?) {
+        // Something to remember.
+        if let removed {
+            // For the next start.
+            context.settings[NotificationsSettings.removed] = removed
+        } else {
+            // Nothing is left behind.
+            context.settings.reset(NotificationsSettings.removed)
+        }
     }
 
     /// Opens a notification: through its banner when it's still there, which leads to the right
