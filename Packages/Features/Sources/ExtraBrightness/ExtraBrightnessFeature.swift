@@ -74,6 +74,8 @@ final class ExtraBrightnessFeature: Feature {
     private let power: any PowerSourceReading
     /// How hot the Mac is.
     private let heat: @MainActor () -> ProcessInfo.ThermalState
+    /// The time between two looks.
+    private let interval: TimeInterval
     /// Whether it's on.
     let model = ExtraBrightnessModel()
     /// What each picture is brightened by now.
@@ -101,10 +103,12 @@ final class ExtraBrightnessFeature: Feature {
     ///   - gamma: Brightens the picture.
     ///   - power: Reads the battery.
     ///   - heat: How hot the Mac is.
+    ///   - interval: The time between two looks; tests that count looks do them all themselves.
     init(
         context: FeatureContext, range: any BrightRange, presets: any DisplayPresetReading,
         gamma: any GammaControlling, power: any PowerSourceReading,
-        heat: @escaping @MainActor () -> ProcessInfo.ThermalState
+        heat: @escaping @MainActor () -> ProcessInfo.ThermalState,
+        interval: TimeInterval = ExtraBrightnessFeature.interval
     ) {
         // Kept.
         self.context = context
@@ -118,6 +122,8 @@ final class ExtraBrightnessFeature: Feature {
         self.power = power
         // Kept.
         self.heat = heat
+        // Kept.
+        self.interval = interval
     }
 
     /// Adds the button, the command and the shortcut. The displays stay as they are.
@@ -185,7 +191,7 @@ final class ExtraBrightnessFeature: Feature {
         // On, and nothing is known about how it goes.
         (model.isOn, model.wasRefused, emptyLooks) = (true, false, 0)
         // Keeps asking, and keeps an eye on heat and battery.
-        timerToken = context.resources.repeating(every: Self.interval, leeway: 0.1) { [weak self] in
+        timerToken = context.resources.repeating(every: interval, leeway: 0.1) { [weak self] in
             // One of the looks that count.
             self?.tickSoon(isRegular: true)
         }

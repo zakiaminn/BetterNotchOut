@@ -173,7 +173,8 @@ struct BrightnessLimitTests {
     /// A display as it comes.
     private static let free = DisplayPresets(current: xdr, brighter: xdr)
 
-    /// Makes the feature with everything in memory, with the charger and cool.
+    /// Makes the feature with everything in memory, with the charger and cool. Its clock is so slow that only the
+    /// test looks: on a busy Mac a test takes longer than two seconds, and a look by the clock would count, too.
     /// - Parameters:
     ///   - harness: Its services.
     ///   - range: The screens.
@@ -185,7 +186,8 @@ struct BrightnessLimitTests {
         // Nothing here is real.
         ExtraBrightnessFeature(
             context: harness.context, range: range, presets: presets, gamma: gamma,
-            power: MemoryPowerSource(BatteryDetails(percent: 100, isPluggedIn: true)), heat: { .nominal })
+            power: MemoryPowerSource(BatteryDetails(percent: 100, isPluggedIn: true)), heat: { .nominal },
+            interval: 3600)
     }
 
     /// What's in the way is told apart: another preset helps, nothing helps, or nothing is in the way.
