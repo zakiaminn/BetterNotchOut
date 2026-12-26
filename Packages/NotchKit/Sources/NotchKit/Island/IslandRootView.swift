@@ -155,8 +155,9 @@ extension IslandRootView {
     /// (CORE-09).
     /// - Parameter theme: The island's look.
     fileprivate func coveredActivityColor(theme: IslandTheme) -> Color? {
-        // Only when wanted, and only when an activity is going on.
-        guard services.settings[ActivitySettings.lineUnderPopups],
+        // Only when wanted, and only when an activity is going on. A level over a full-screen app covers none:
+        // the island is hidden there, activities and all.
+        guard services.settings[ActivitySettings.lineUnderPopups], island.state != .hidden,
             let activity = services.activities.arrangement.primary
         else { return nil }
         // Monochrome keeps it white (LOOK-07); otherwise the activity's own color.

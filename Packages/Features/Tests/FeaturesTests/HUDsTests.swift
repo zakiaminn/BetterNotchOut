@@ -6,6 +6,8 @@ import Foundation
 import NotchKit
 // Settings that leave no files behind.
 import NotchTestSupport
+// NotchUI provides the motion system for a real island.
+import NotchUI
 // SystemBridge provides the hardware doubles.
 import SystemBridge
 // Swift Testing.
@@ -59,8 +61,12 @@ struct HUDsTests {
     }
 
     /// Builds a started feature over doubles.
-    /// - Parameter displayAvailability: What the display bridge reports.
-    static func makeRig(displayAvailability: BridgeAvailability = .available) async throws -> Rig {
+    /// - Parameters:
+    ///   - displayAvailability: What the display bridge reports.
+    ///   - activities: Where popups go instead of the recorder.
+    static func makeRig(
+        displayAvailability: BridgeAvailability = .available, activities: ActivityCenter? = nil
+    ) async throws -> Rig {
         // Speakers at half volume, unmuted, by default; the display's speakers are fixed.
         let audio = MemoryAudioHardware(devices: [speakers, display], defaults: [.output: 10])
         // Their volumes.
@@ -79,7 +85,7 @@ struct HUDsTests {
         let context = FeatureContext(
             featureID: HUDsFeature.id,
             settings: SettingsStore(defaults: MemoryDefaults()),
-            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: popups.center())
+            permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities ?? popups.center())
         // Sounds on, so they can be counted.
         context.settings[HUDSettings.sounds] = true
         // A detached tap.
@@ -181,6 +187,116 @@ struct HUDsTests {
         await BreakRemindersTests.waitUntil { rig.audio.volume(of: 10, .output) == 0.4375 }
         // Only the speakers were written: two default switches and that one press.
         #expect(rig.audio.writes == ["default output 11", "default output 10", "volume output 10 0.4375"])
+        // Stop.
+        await rig.feature.stop()
+    }
+
+    /// The keys that change a level.
+    static let levelKeys: [SystemKeyPress.Key] = [
+        .volumeUp, .volumeDown, .mute, .brightnessUp, .brightnessDown, .backlightUp, .backlightDown, .backlightToggle,
+    ]
+
+    /// A key is never swallowed with nothing to see: in full screen its level comes out on the island, and hidden for
+    /// any other reason the island stays hidden and macOS gets the key.
+    @Test(arguments: IslandHideReason.allCases) func hiddenIsland(_ reason: IslandHideReason) async throws {
+        // A real island on a display without a notch, with no window.
+        let island = IslandController(
+            displayID: 1,
+            layout: IslandLayout(
+                geometry: NotchGeometry(
+                    screenFrame: CGRect(x: 0, y: 0, width: 1920, height: 1080),
+                    notchRect: CGRect(x: 870, y: 1056, width: 180, height: 24), hasHardwareNotch: false)),
+            settings: SettingsStore(defaults: MemoryDefaults()), motion: MotionSystem(readSystemReduceMotion: { true }),
+            scheduler: TaskIslandScheduler(), input: SystemIslandInputMonitor())
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Popups go to it.
+        let activities = ActivityCenter()
+        // As the displays do it.
+        activities.popupHandler = { island.showPopup($0) }
+        // The feature.
+        let rig = try await Self.makeRig(activities: activities)
+        // Hidden.
+        island.setHideReasons([reason])
+        // Noted, as the displays do it.
+        activities.levelReach.update([.init(frame: .zero, showsLevels: island.showsLevels)])
+        // Every key.
+        for key in Self.levelKeys {
+            // Only full screen leaves it to the island; the release goes the same way.
+            let expected: TapDecision = reason == .fullScreen ? .swallow : .pass
+            // Pressed.
+            #expect(rig.tap.deliver(SystemKeyPress(key: key).tapEvent) == expected, "\(key)")
+            // Let go.
+            #expect(rig.tap.deliver(SystemKeyPress(key: key, isDown: false).tapEvent) == expected, "\(key)")
+            // The level is on the island, or nothing is.
+            if reason == .fullScreen {
+                // Handled on the main actor.
+                await BreakRemindersTests.waitUntil { island.shownPopup?.level != nil }
+                // Over the full-screen app.
+                #expect(island.presentation == .popup && island.shownPopup?.level != nil, "\(key)")
+                // Put away for the next key.
+                island.dismissPopup()
+                // Hidden again.
+                #expect(island.presentation == .hidden && island.state == .hidden)
+            }
+        }
+        // Whatever was passed on wasn't changed here as well.
+        if reason != .fullScreen {
+            // Time for anything that was started.
+            try await Task.sleep(for: .milliseconds(20))
+            // No volume, no brightness, no backlight, no popup.
+            #expect(rig.audio.writes.isEmpty && island.popup == nil && rig.sound.plays == 0)
+            // The display's level is macOS's business.
+            #expect(await rig.brightness.brightness(of: 1) == 0.5)
+            // So is the keyboard's.
+            #expect(await rig.backlight.brightness(of: 7) == 0.5)
+        }
+        // Stop.
+        await rig.feature.stop()
+    }
+
+    /// Caps Lock isn't a level, and macOS never lost the key: it stays off a full-screen app.
+    @Test func onlyLevelsComeOverFullScreen() async throws {
+        // The rig.
+        let rig = try await Self.makeRig()
+        // Caps Lock.
+        rig.tap.deliver(TapEvent(type: .flagsChanged, keyCode: HUDsFeature.capsLockKeyCode, flags: .maskAlphaShift))
+        // Said.
+        await BreakRemindersTests.waitUntil { rig.popups.popups.count == 1 }
+        // The volume.
+        rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent)
+        // Shown.
+        await BreakRemindersTests.waitUntil { rig.popups.popups.count == 2 }
+        // Only the second.
+        #expect(rig.popups.popups.map(\.showsOverFullScreen) == [false, true])
+        // Stop.
+        await rig.feature.stop()
+    }
+
+    /// The release of a key goes where its press went, even when the island was hidden or came back in between.
+    @Test func releasesFollowTheirPress() async throws {
+        // The rig, with an island on screen.
+        let rig = try await Self.makeRig()
+        // Pressed: ours.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .swallow)
+        // The user hides the island.
+        rig.context.levelReach.update([.init(frame: .zero, showsLevels: false)])
+        // Let go: ours too.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isDown: false).tapEvent) == .swallow)
+        // Pressed again: macOS's.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .pass)
+        // The island is back.
+        rig.context.levelReach.update([.init(frame: .zero, showsLevels: true)])
+        // Let go: macOS's too.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isDown: false).tapEvent) == .pass)
+        // Held down while the island goes.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .swallow)
+        // Gone.
+        rig.context.levelReach.update([.init(frame: .zero, showsLevels: false)])
+        // From here on macOS repeats it.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isRepeat: true).tapEvent) == .pass)
+        // And hears that it was let go.
+        #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isDown: false).tapEvent) == .pass)
         // Stop.
         await rig.feature.stop()
     }

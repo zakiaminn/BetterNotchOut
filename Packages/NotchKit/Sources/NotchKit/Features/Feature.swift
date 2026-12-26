@@ -340,6 +340,13 @@ public final class FeatureContext {
         activities.post(popup)
     }
 
+    /// Whether the level after a volume or brightness key would be seen on an island, for a feature that keeps such
+    /// keys from macOS: ask it for every key, on whichever thread the key arrives, and pass the key on if not.
+    public var levelReach: LevelReach {
+        // The displays keep it current.
+        activities.levelReach
+    }
+
     /// Takes a popup down before its time, e.g. after a button on its card was used.
     /// - Parameter id: The popup's identity.
     public func dismissPopup(id: UUID) {

@@ -182,12 +182,12 @@ final class DisplaysFeature: Feature {
         else { return }
         // With the lid closed nobody else shows the level.
         guard model.displays?.contains(where: \.isBuiltIn) == false else { return }
-        // Like the other levels.
+        // Like the other levels, and like them also over a full-screen app.
         context.showPopup(
             IslandPopup(
                 systemImage: level < 0.5 ? "sun.min.fill" : "sun.max.fill",
                 title: String(localized: "Brightness \(Int((level * 100).rounded()))%", bundle: .texts), duration: 1.5,
-                level: level, steps: 16, group: "displays.level"))
+                level: level, steps: 16, group: "displays.level", showsOverFullScreen: true))
     }
 
     /// Changes a refresh rate.

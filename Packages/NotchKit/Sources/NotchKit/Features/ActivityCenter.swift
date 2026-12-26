@@ -229,9 +229,15 @@ public final class ActivityCenter {
     @ObservationIgnored public var settingsHandler: (@MainActor (String) -> Void)?
     /// Where files dragged onto the island go (FILE-01), or nil when no feature takes them.
     public internal(set) var fileDropTarget: IslandFileDropTarget?
+    /// Whether the level after a volume or brightness key would be seen; the displays keep it current.
+    @ObservationIgnored public let levelReach: LevelReach
 
     /// Creates an empty center.
-    public init() {}
+    /// - Parameter levelReach: Whether a level would be seen; tests bring one with a pointer of their own.
+    public init(levelReach: LevelReach = LevelReach()) {
+        // Kept.
+        self.levelReach = levelReach
+    }
 
     /// Posts an activity, or updates the one with the same ID in place (keeping its rank among
     /// equals).

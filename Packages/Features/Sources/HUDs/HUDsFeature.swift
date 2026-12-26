@@ -40,9 +40,9 @@ final class SystemFeedbackSound: HUDSoundPlaying {
 ///
 /// The keys are swallowed through the shared event tap and handled here, so the system overlay
 /// never shows. A key is swallowed only while this feature can do its job (the output's volume can
-/// change, the display's brightness can, a backlit keyboard exists); otherwise it passes through
-/// and macOS handles it as usual. When the feature stops or the app quits, the subscription goes
-/// and the system overlay is back: nothing about macOS is changed.
+/// change, the display's brightness can, a backlit keyboard exists) and an island would show the
+/// new level; otherwise it passes through and macOS handles it as usual. When the feature stops or
+/// the app quits, the subscription goes and the system overlay is back: nothing about macOS is changed.
 @MainActor
 final class HUDsFeature: Feature {
     /// Stable key; also names its settings (`huds.*`).
@@ -236,16 +236,36 @@ final class HUDsFeature: Feature {
         context.resources.track(.observer) { observation.cancel() }
     }
 
-    /// Subscribes to the special keys, swallowing the ones the policy says.
+    /// Subscribes to the special keys, swallowing the ones the policy says while their level would be seen.
     private func subscribeKeys() {
         // The policy, shared with the tap's thread.
         let policy = policy
+        // Whether an island would show the level, asked for every press.
+        let reach = context.levelReach
+        // The keys whose last press was swallowed.
+        let held = OSAllocatedUnfairLock(initialState: Set<SystemKeyPress.Key>())
         // Filter system-defined events.
         keyToken = context.listen(to: .systemDefined, mode: .filter, center: tapCenter) { [weak self] event in
             // Not a key we know: let it through.
             guard let press = SystemKeyPress(event) else { return .pass }
-            // Not one we handle right now: macOS takes it.
-            guard policy.withLock({ $0.swallows(press.key) }) else { return .pass }
+            // Ours or macOS's.
+            let isOurs = held.withLock { keys in
+                // A release goes where its press went, even if the island came or went in between.
+                guard press.isDown else { return keys.remove(press.key) != nil }
+                // Not one we handle right now, or nobody would see its level.
+                guard policy.withLock({ $0.swallows(press.key) }), reach.showsLevels else {
+                    // Its release isn't ours either.
+                    keys.remove(press.key)
+                    // macOS's.
+                    return false
+                }
+                // Its release is ours too.
+                keys.insert(press.key)
+                // Ours.
+                return true
+            }
+            // macOS takes the others, and shows the level itself.
+            guard isOurs else { return .pass }
             // Handle it on the main actor.
             Task { @MainActor [weak self] in self?.handle(press) }
             // The system overlay never sees it.
@@ -417,11 +437,11 @@ final class HUDsFeature: Feature {
     private func showLevel(symbol: String, title: String, level: Float, dimmed: Bool) {
         // Segments or a smooth bar.
         let style = HUDStyle(rawValue: context.settings[HUDSettings.style]) ?? .steps
-        // The popup.
+        // The popup. It also comes out over a full-screen app: the key was swallowed, so nobody else shows the level.
         context.showPopup(
             IslandPopup(
                 systemImage: symbol, title: title, duration: HUDLevels.duration, level: Double(level),
-                steps: style.segments, group: HUDLevels.group, isDimmed: dimmed))
+                steps: style.segments, group: HUDLevels.group, isDimmed: dimmed, showsOverFullScreen: true))
     }
 
     /// Shows Caps Lock turning on or off.
