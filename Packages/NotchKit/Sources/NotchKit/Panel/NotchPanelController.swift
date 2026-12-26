@@ -72,6 +72,8 @@ final class NotchPanelController {
             guard let self else { return false }
             // Inside the open panel, SwiftUI's own context menus win.
             guard self.island.state != .open else { return false }
+            // A level over a full-screen app has no island to open or hide.
+            guard self.island.state != .hidden else { return false }
             // Show the menu.
             self.showContextMenu(for: event)
             // Handled.
