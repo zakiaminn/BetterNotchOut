@@ -223,6 +223,41 @@ struct DisplaysTests {
         #expect(harness.context.resources.isEmpty)
     }
 
+    /// With the lid closed nobody else shows a monitor's new brightness, so the island does, over a full-screen app too.
+    @Test func keysShowTheLevelWithTheLidClosed() async throws {
+        // Only the monitor is on.
+        let hardware = DisplayHardware(
+            system: MemoryDisplayBrightness(levels: [:]),
+            monitors: MemoryMonitors([Self.monitor: [.brightness: MonitorLevel(current: 25, maximum: 50)]]),
+            gamma: MemoryGamma(),
+            modes: MemoryDisplayModes([
+                DisplayModes(id: Self.monitor, isBuiltIn: false, rates: [60], currentRate: 60)
+            ]))
+        // Allowed to listen for keys.
+        let permissions = TestPermissions(granted: [.inputMonitoring])
+        // Services with that.
+        let harness = FeatureHarness(
+            DisplaysFeature.id, permissions: await permissions.center(knowing: [.inputMonitoring]))
+        // Wanted.
+        harness.settings[DisplaysSettings.keysDriveExternals] = true
+        // Keys from the test.
+        let tap = EventTapCenter.detached()
+        // The feature.
+        let feature = DisplaysFeature(context: harness.context, hardware: hardware, tapCenter: tap) { [:] }
+        // Started.
+        try await feature.start()
+        // Brighter.
+        #expect(tap.deliver(SystemKeyPress(key: .brightnessUp).tapEvent) == .pass)
+        // Shown.
+        #expect(await harness.eventually { harness.popups.popups.count == 1 })
+        // One step up, and not kept back by a video.
+        let popup = try #require(harness.popups.popups.first)
+        // As the HUDs show it.
+        #expect(popup.level == 0.5625 && popup.showsOverFullScreen)
+        // Stopped.
+        await feature.stop()
+    }
+
     /// Commands change the refresh rate, the brightness and the extra dimming.
     @Test func offersCommands() async throws {
         // Three displays.
