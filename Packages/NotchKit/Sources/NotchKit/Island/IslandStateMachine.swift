@@ -125,6 +125,10 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     /// Whether it also comes out while a full-screen app hides the island. Only for the level a volume or
     /// brightness key just changed: whoever pressed the key wants to see it, and nothing else belongs over a video.
     public let showsOverFullScreen: Bool
+    /// Whether its card is never lost to another one: it waits until the card on screen is done, comes back after a
+    /// newer one that took its place, and waits while the island is hidden. Only for what's said once and needs an
+    /// answer; other cards replace each other.
+    public let waitsItsTurn: Bool
 
     /// Creates a popup.
     /// - Parameters:
@@ -140,12 +144,13 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     ///   - card: Its own view, for more than a line of text.
     ///   - showsWhenLocked: Whether it may be shown on the lock screen.
     ///   - showsOverFullScreen: Whether it also comes out while a full-screen app hides the island.
+    ///   - waitsItsTurn: Whether its card waits for others instead of getting lost.
     ///   - id: Its identity; pass one to be able to take the popup down early.
     public init(
         systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
         group: String? = nil, isDimmed: Bool = false, alert: AlertKind? = nil, importance: PopupImportance? = nil,
         card: IslandPopupCard? = nil, showsWhenLocked: Bool = false, showsOverFullScreen: Bool = false,
-        id: UUID = UUID()
+        waitsItsTurn: Bool = false, id: UUID = UUID()
     ) {
         // Its identity.
         self.id = id
@@ -173,6 +178,8 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.showsWhenLocked = showsWhenLocked
         // Kept away from full-screen apps unless said otherwise.
         self.showsOverFullScreen = showsOverFullScreen
+        // A line of text is old news by the time others are done, so only cards wait.
+        self.waitsItsTurn = waitsItsTurn && card != nil
     }
 
     /// Two popups are the same when they're the same post; a card's view can't be compared.
