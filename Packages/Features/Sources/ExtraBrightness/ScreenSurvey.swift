@@ -50,7 +50,8 @@ struct ScreenFinding: Equatable, Sendable {
 }
 
 /// Looks at the screens and their presets. Reading the presets takes macOS a moment, so they're only read again
-/// when the most a screen can do has changed, which is what another preset does.
+/// when the most a screen can do has changed, which is what another preset does. AppKit tells of that change only
+/// once something bright is on the screen; whoever can't wait for it asks for a fresh look.
 @MainActor
 final class ScreenSurvey {
     /// Asks the screens.

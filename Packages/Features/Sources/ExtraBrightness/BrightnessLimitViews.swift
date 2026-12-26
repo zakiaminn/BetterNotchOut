@@ -2,6 +2,8 @@
 import AppKit
 // NotchUI provides the island's look and work that only runs while it's seen.
 import NotchUI
+// Observation provides the @Observable macro.
+import Observation
 // SwiftUI provides the views.
 import SwiftUI
 // SystemBridge provides the presets.
@@ -84,24 +86,104 @@ struct PresetCard: View {
     }
 }
 
+/// Knows whether the window around a view can be seen, or is closed, hidden or under other windows.
+@MainActor
+final class WindowSight {
+    /// A view in that window.
+    fileprivate(set) weak var view: NSView?
+
+    /// Whether any of it can be seen.
+    var isSeen: Bool {
+        // macOS keeps track of that; without a window there's nothing to see.
+        view?.window?.occlusionState.contains(.visible) == true
+    }
+}
+
+/// An empty view that leads to its window.
+struct WindowSightView: NSViewRepresentable {
+    /// Who wants to know.
+    let sight: WindowSight
+
+    /// Makes the view.
+    func makeNSView(context: Context) -> NSView {
+        // Empty.
+        let view = NSView()
+        // Its window comes later, so it's asked for each time.
+        sight.view = view
+        // In the page.
+        return view
+    }
+
+    /// Nothing about it changes.
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+
+/// What the settings page knows about the displays.
+@MainActor
+@Observable
+final class BrightnessLimitWatch {
+    /// The time between two looks. A look takes about 35 ms of processor time.
+    static let interval = Duration.seconds(3)
+
+    /// What's in the way; nil for nothing, or before the first look.
+    private(set) var limit: BrightnessLimit?
+    /// Whether anything is known yet.
+    @ObservationIgnored private var hasLooked = false
+    /// Looks at the displays.
+    @ObservationIgnored private let survey: ScreenSurvey
+
+    /// Creates the watch; nothing is read yet.
+    /// - Parameter survey: Looks at the displays.
+    init(survey: ScreenSurvey) {
+        // Kept.
+        self.survey = survey
+    }
+
+    /// Looks at the displays, with their presets.
+    ///
+    /// Waiting for a screen's ceiling to change isn't enough here: after another preset was chosen, AppKit goes on
+    /// telling the old one's until something bright is on the screen.
+    /// - Parameter isSeen: Whether somebody can read the page. If not, only the first look is taken.
+    func look(isSeen: Bool) async {
+        // Nobody is looking.
+        guard isSeen || !hasLooked else { return }
+        // Once is enough for a page out of sight.
+        hasLooked = true
+        // The presets as they are now.
+        let found = await survey.look(fresh: true).limit
+        // The page is only drawn again when it says something else.
+        if found != limit { limit = found }
+    }
+}
+
 /// Says on the feature's page whether the display can go brighter, and what to do when its preset is in the way.
 struct BrightnessLimitRow: View {
-    /// Looks at the displays.
-    let survey: ScreenSurvey
     /// How the feature is doing; nil while it's off.
     let model: ExtraBrightnessModel?
-    /// What the last look found; nil before the first.
-    @State private var finding: ScreenFinding?
+    /// What's known about the displays.
+    @State private var watch: BrightnessLimitWatch
+    /// Whether the page can be seen.
+    @State private var sight = WindowSight()
+
+    /// Creates the row.
+    /// - Parameters:
+    ///   - survey: Looks at the displays.
+    ///   - model: How the feature is doing.
+    init(survey: ScreenSurvey, model: ExtraBrightnessModel?) {
+        // Kept.
+        self.model = model
+        // Its own, for as long as the page is open.
+        _watch = State(initialValue: BrightnessLimitWatch(survey: survey))
+    }
 
     /// The words, kept up to date while they're seen.
     var body: some View {
         // What it means.
-        BrightnessLimitNote(limit: finding?.limit, wasRefused: model?.wasRefused == true)
+        BrightnessLimitNote(limit: watch.limit, wasRefused: model?.wasRefused == true)
+            // Leads to the window.
+            .background(WindowSightView(sight: sight))
             // The user may be choosing another preset right now.
-            .whileVisible(every: .seconds(2)) {
-                // The presets themselves are only read when something changed.
-                finding = await survey.look()
-            }
+            .whileVisible(every: BrightnessLimitWatch.interval) { await watch.look(isSeen: sight.isSeen) }
     }
 }
 
