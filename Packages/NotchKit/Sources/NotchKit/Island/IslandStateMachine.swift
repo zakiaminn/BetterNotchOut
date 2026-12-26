@@ -122,6 +122,9 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     public let card: IslandPopupCard?
     /// Whether it may be shown on the lock screen, where anybody can read it (LOCK-01).
     public let showsWhenLocked: Bool
+    /// Whether it also comes out while a full-screen app hides the island. Only for the level a volume or
+    /// brightness key just changed: whoever pressed the key wants to see it, and nothing else belongs over a video.
+    public let showsOverFullScreen: Bool
 
     /// Creates a popup.
     /// - Parameters:
@@ -136,11 +139,13 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
     ///   - importance: How much it matters; nil goes by the kind of news.
     ///   - card: Its own view, for more than a line of text.
     ///   - showsWhenLocked: Whether it may be shown on the lock screen.
+    ///   - showsOverFullScreen: Whether it also comes out while a full-screen app hides the island.
     ///   - id: Its identity; pass one to be able to take the popup down early.
     public init(
         systemImage: String, title: String, duration: TimeInterval = 2, level: Double? = nil, steps: Int? = nil,
         group: String? = nil, isDimmed: Bool = false, alert: AlertKind? = nil, importance: PopupImportance? = nil,
-        card: IslandPopupCard? = nil, showsWhenLocked: Bool = false, id: UUID = UUID()
+        card: IslandPopupCard? = nil, showsWhenLocked: Bool = false, showsOverFullScreen: Bool = false,
+        id: UUID = UUID()
     ) {
         // Its identity.
         self.id = id
@@ -166,6 +171,8 @@ public struct IslandPopup: Identifiable, Equatable, Sendable {
         self.card = card
         // Kept to the unlocked Mac unless said otherwise.
         self.showsWhenLocked = showsWhenLocked
+        // Kept away from full-screen apps unless said otherwise.
+        self.showsOverFullScreen = showsOverFullScreen
     }
 
     /// Two popups are the same when they're the same post; a card's view can't be compared.
