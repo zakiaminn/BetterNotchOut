@@ -18,6 +18,8 @@ final class NotificationsModel {
     private(set) var unread = 0
     /// Which ones those are.
     @ObservationIgnored private var unreadIDs: Set<String> = []
+    /// The last look at macOS's list; nil until it was read.
+    @ObservationIgnored var lastLook: NotificationLook?
     /// The ones macOS is showing now, whose buttons work.
     var onScreen: Set<String> = []
     /// How many lists are on screen.
@@ -87,6 +89,8 @@ final class NotificationsModel {
         if let listID = item.listID {
             // It knows its own identifier.
             items[index].listID = listID
+            // Its number.
+            items[index].number = item.number
             // And the request.
             items[index].requestID = item.requestID
         }

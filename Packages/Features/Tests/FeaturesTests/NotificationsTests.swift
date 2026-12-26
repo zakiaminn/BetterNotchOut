@@ -488,6 +488,20 @@ struct NotificationsTests {
         await rig.feature.stop()
     }
 
+    /// A message a Focus silences counts, also when Notification Center was emptied just before.
+    @Test func countsAfterNotificationCenterWasEmptied() async throws {
+        // Started.
+        let rig = try await makeRig()
+        // Some old ones.
+        rig.feature.take([entry(9, "Old 9", banner: "A", at: -10), entry(8, "Old 8", banner: "B", at: -20)])
+        // Emptied; macOS counts from the start again.
+        rig.feature.take([entry(1, "Anna", banner: "C")])
+        // New.
+        #expect(rig.feature.model.items.first?.title == "Anna" && rig.feature.model.unread == 1)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
     /// The list stays short, in order, and forgets what's removed.
     @Test func listKeepsOrder() {
         // Empty.

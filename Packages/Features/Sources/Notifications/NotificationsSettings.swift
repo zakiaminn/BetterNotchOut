@@ -49,6 +49,8 @@ struct MirroredNotification: Identifiable, Equatable, Sendable {
     var actions: [BannerAction] = []
     /// Its identifier in macOS's list; nil while only its banner is known.
     var listID: String?
+    /// Its number there. macOS gives the same one again after it has taken the newest entry out.
+    var number: Int64?
     /// The name the app gave its request, from macOS's list; nil when there's none.
     var requestID: String?
     /// The app wanted no banner for it.
@@ -74,5 +76,13 @@ struct MirroredNotification: Identifiable, Equatable, Sendable {
         requestID != nil && requestID == other.requestID && bundleID == other.bundleID && id != other.id
             // With the same words.
             && title == other.title && subtitle == other.subtitle && body == other.body
+    }
+}
+
+extension StoredNotification {
+    /// What an entry is known by: its banner's identifier, or a name made of its number.
+    var listID: String {
+        // Nearly every entry has the first.
+        bannerID.isEmpty ? "stored.\(id)" : bannerID
     }
 }

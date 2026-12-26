@@ -77,8 +77,6 @@ final class NotificationsFeature: Feature {
     private var shown: Set<String> = []
     /// Banners brought back on screen, because one of their buttons asks for more.
     private var revealed: Set<String> = []
-    /// The newest entry's number and identifier in macOS's list; later ones are new. Nil until it was read.
-    private var newestStored: (number: Int64, listID: String)?
     /// The number beside the notch, while shown.
     private var badge: ResourceLedger.Token?
 
@@ -152,7 +150,7 @@ final class NotificationsFeature: Feature {
         // Nor here.
         revealed = []
         // The next start reads afresh.
-        newestStored = nil
+        model.lastLook = nil
         // Taken down with the rest.
         badge = nil
         // Noted.
@@ -334,20 +332,24 @@ final class NotificationsFeature: Feature {
         let store = environment.store
         // One at a time.
         work.add { [weak self] in
+            // Whatever comes from now on may be missing in the answer.
+            let start = Date()
             // Unreadable, or stopped meanwhile.
             guard let entries = await store.recent(Self.historyLimit), let self else { return }
             // Taken in.
-            take(entries)
+            take(entries, readAt: start)
         }
     }
 
     /// Takes in what macOS's list has.
-    /// - Parameter entries: The newest, newest first.
-    func take(_ entries: [StoredNotification]) {
+    /// - Parameters:
+    ///   - entries: The newest, newest first.
+    ///   - date: When macOS was asked for them.
+    func take(_ entries: [StoredNotification], readAt date: Date = Date()) {
         // Everything is old the first time.
-        let newest = newestStored
+        let lastLook = model.lastLook
         // The first look says whether macOS's list has what this relies on; numbers only.
-        if newest == nil {
+        if lastLook == nil {
             // Whose renewals can be told.
             let named = entries.count { !$0.requestID.isEmpty }
             // The ones that never count.
@@ -356,22 +358,20 @@ final class NotificationsFeature: Feature {
             context.logger.notice(
                 "macOS lists \(entries.count) entries, \(named) with a name, \(quiet) without a banner")
         }
-        // Remembered for next time.
-        newestStored = entries.first.map { ($0.id, $0.bannerID) } ?? newest ?? (0, "")
+        // Remembered for next time. An empty list has no newest entry, but what came before it stays old.
+        model.lastLook = NotificationLook(
+            number: entries.first?.id ?? lastLook?.number ?? 0, listID: entries.first?.listID ?? lastLook?.listID ?? "",
+            date: date)
         // Oldest first, so the newest pops up last.
         for entry in entries.reversed() where !isMuted(entry.bundleID) {
-            // Its banner's identifier, or a name made of its number.
-            let listID = entry.bannerID.isEmpty ? "stored.\(entry.id)" : entry.bannerID
             // With the app's real name.
             let item = MirroredNotification(
-                id: listID, appName: environment.apps.name(of: entry.bundleID) ?? entry.bundleID,
+                id: entry.listID, appName: environment.apps.name(of: entry.bundleID) ?? entry.bundleID,
                 bundleID: entry.bundleID, title: entry.title, subtitle: entry.subtitle, body: entry.body,
-                date: entry.date, listID: listID, requestID: entry.requestID.isEmpty ? nil : entry.requestID,
-                isQuiet: !entry.wantsBanner)
-            // Whether it was there at the last look. When macOS takes the newest entry out, as it does to
-            // renew it, the next one gets its number.
-            let isOld =
-                newest.map { entry.id < $0.number || entry.id == $0.number && entry.bannerID == $0.listID } ?? true
+                date: entry.date, listID: entry.listID, number: entry.id,
+                requestID: entry.requestID.isEmpty ? nil : entry.requestID, isQuiet: !entry.wantsBanner)
+            // Whether it was there at the last look.
+            let isOld = lastLook?.had(item) ?? true
             // Known ones only learn what the list knows, and one that wanted no banner wasn't silenced.
             guard model.add(item, isOld: isOld), !isOld, !item.isQuiet else { continue }
             // Quiet because of a Focus, and wanted anyway.
