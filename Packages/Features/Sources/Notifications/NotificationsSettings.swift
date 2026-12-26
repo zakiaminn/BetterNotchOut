@@ -47,12 +47,32 @@ struct MirroredNotification: Identifiable, Equatable, Sendable {
     let date: Date
     /// Its own buttons, which work while macOS shows it.
     var actions: [BannerAction] = []
+    /// Its identifier in macOS's list; nil while only its banner is known.
+    var listID: String?
+    /// The name the app gave its request, from macOS's list; nil when there's none.
+    var requestID: String?
+    /// The app wanted no banner for it.
+    var isQuiet = false
 
     /// Whether another is the same notification: the same identifier, or the same words at almost the same time.
     /// - Parameter other: The other.
     func isSame(as other: MirroredNotification) -> Bool {
+        // The same for sure.
+        if id == other.id { return true }
+        // Both are from macOS's list, where each has an identifier of its own: two messages may say the same.
+        if let listID, let otherID = other.listID { return listID == otherID }
         // The banner and macOS's list may name one notification differently.
-        id == other.id
-            || (title == other.title && body == other.body && abs(date.timeIntervalSince(other.date)) < 15)
+        return title == other.title && body == other.body && abs(date.timeIntervalSince(other.date)) < 15
+    }
+
+    /// Whether this is another once more: the app asked for the same thing under the same name, and macOS
+    /// took the earlier one out of its list. With other words it's something new, because some apps use
+    /// one name for a whole chat.
+    /// - Parameter other: The other.
+    func isRenewal(of other: MirroredNotification) -> Bool {
+        // Two entries of one app, under one name.
+        requestID != nil && requestID == other.requestID && bundleID == other.bundleID && id != other.id
+            // With the same words.
+            && title == other.title && subtitle == other.subtitle && body == other.body
     }
 }

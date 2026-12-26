@@ -105,6 +105,34 @@ struct StoreReadingTests {
         #expect(await NotificationStoreBridge(database: file.appendingPathExtension("no")).recent(10) == nil)
     }
 
+    /// An entry says which request it answers and whether the app wanted a banner.
+    @Test func readsTheRequest() throws {
+        // What the bridge makes of a request with these fields.
+        func parse(_ fields: [String: Any]) throws -> StoredNotification? {
+            // Every one has words.
+            let request = fields.merging(["titl": "Call nearby"]) { own, _ in own }
+            // As macOS keeps it.
+            let data = try PropertyListSerialization.data(
+                fromPropertyList: ["app": "com.apple.FaceTime", "req": request], format: .binary, options: 0)
+            // A row of the list.
+            return NotificationStoreBridge.parse([
+                .integer(1), .blob(Data()), .text("com.apple.FaceTime"), .blob(data), .real(100),
+            ])
+        }
+        // Only for the lock screen and Notification Center, as FaceTime sends a call nearby.
+        let quiet = try #require(try parse(["iden": "conversation-handoff-nearby", "dest": 6]))
+        // Known by its name, and without a banner.
+        #expect(quiet.requestID == "conversation-handoff-nearby" && !quiet.wantsBanner)
+        // Everywhere, as most apps ask; a Focus doesn't change that.
+        #expect(try parse(["iden": "message", "dest": 15])?.wantsBanner == true)
+        // Only a banner.
+        #expect(try parse(["dest": 1])?.wantsBanner == true)
+        // An older way to send one, without a name or places.
+        let old = try #require(try parse([:]))
+        // No name, and a banner as always.
+        #expect(old.requestID.isEmpty && old.wantsBanner)
+    }
+
     /// Messages from others come back oldest first; own ones and reactions don't.
     @Test func readsMessages() async throws {
         // A text only in the archive, as macOS 14 and later write it.
