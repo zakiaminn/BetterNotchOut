@@ -140,17 +140,13 @@ final class NotificationsFeature: Feature {
         // The bridge is off when this returns.
         await work.finish()
         // Nothing is kept.
-        model.clear()
-        // Nothing on screen.
-        model.onScreen = []
+        model.end()
         // Nor here.
         banners = []
         // Nor here.
         shown = []
         // Nor here.
         revealed = []
-        // The next start reads afresh.
-        model.lastLook = nil
         // Taken down with the rest.
         badge = nil
         // Noted.
@@ -377,6 +373,8 @@ final class NotificationsFeature: Feature {
             // Quiet because of a Focus, and wanted anyway.
             if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet { pop(item) }
         }
+        // What macOS took out can't come back.
+        model.tidyRemoved(entries)
     }
 
     // MARK: - Answers
