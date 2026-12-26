@@ -346,6 +346,16 @@ final class NotificationsFeature: Feature {
     func take(_ entries: [StoredNotification]) {
         // Everything is old the first time.
         let newest = newestStored
+        // The first look says whether macOS's list has what this relies on; numbers only.
+        if newest == nil {
+            // Whose renewals can be told.
+            let named = entries.count { !$0.requestID.isEmpty }
+            // The ones that never count.
+            let quiet = entries.count { !$0.wantsBanner }
+            // Noted.
+            context.logger.notice(
+                "macOS lists \(entries.count) entries, \(named) with a name, \(quiet) without a banner")
+        }
         // Remembered for next time.
         newestStored = entries.first.map { ($0.id, $0.bannerID) } ?? newest ?? (0, "")
         // Oldest first, so the newest pops up last.
