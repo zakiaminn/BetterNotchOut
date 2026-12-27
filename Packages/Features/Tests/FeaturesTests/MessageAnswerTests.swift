@@ -544,9 +544,19 @@ struct MessageAnswerTests {
             view as? NSTextField ?? view.subviews.lazy.compactMap { field(in: $0) }.first
         }
 
-        /// Everything VoiceOver could read in a view.
-        /// - Parameter view: The view.
-        private func read(_ view: NSView) -> [String] {
+        /// Whether VoiceOver would read some words in a view, and not others. SwiftUI only says what's in a view while
+        /// somebody asks.
+        /// - Parameters:
+        ///   - view: The view.
+        ///   - wanted: What's read, in one piece each.
+        ///   - unwanted: What isn't.
+        private func reads(_ view: NSView, _ wanted: [String], without unwanted: [String] = []) -> Bool {
+            // Asked every time, because other tests stop asking when they're done.
+            _ = NSApplication.shared.perform(
+                NSSelectorFromString("accessibilitySetValue:forAttribute:"), with: true as NSNumber,
+                with: "AXEnhancedUserInterface")
+            // Drawn.
+            view.layoutSubtreeIfNeeded()
             // What's still to look at, and what was found.
             var (elements, words): ([Any], [String]) = ([view], [])
             // One after the other.
@@ -563,12 +573,13 @@ struct MessageAnswerTests {
                 // What's in it.
                 elements += answer("accessibilityChildren") as? [Any] ?? []
             }
-            // All of it.
-            return words
+            // All of these, and none of those.
+            return wanted.allSatisfy { text in words.contains { $0.contains(text) } }
+                && !unwanted.contains { text in words.contains { $0.contains(text) } }
         }
 
-        /// The text of a card that left doesn't come back with the next message: with the island's real view, too, nothing
-        /// keeps the card once it's gone.
+        /// The text of a card that left doesn't come back with the next message: with the island's real view, too,
+        /// nothing keeps the card once it's gone.
         @Test func aNewCardIsEmpty() async throws {
             // Started.
             let rig = try await MessageAnswerTests.makeRig()
@@ -615,9 +626,9 @@ struct MessageAnswerTests {
             await rig.stop()
         }
 
-        /// In the real view a newer message leaves the field alone: the same field, the cursor in the middle of the text,
-        /// and the keyboard in it, also when a Copy button comes in beside it. VoiceOver reads the newer message. After an
-        /// answer that didn't go out, the keyboard is in the field again.
+        /// In the real view a newer message leaves the field alone: the same field, the cursor in the middle of the
+        /// text, and the keyboard in it, also when a Copy button comes in beside it. VoiceOver reads the newer message.
+        /// After an answer that didn't go out, the keyboard is in the field again.
         @Test func theFieldKeepsTheKeyboard() async throws {
             // Waits for things.
             let harness = FeatureHarness(MessageReplyFeature.id)
@@ -629,17 +640,13 @@ struct MessageAnswerTests {
             let window = window(size: MessageCard.size)
             // Closed at the end.
             defer { window.close() }
-            // SwiftUI only says what's in a view while somebody asks.
-            let (key, app) = ("AXEnhancedUserInterface", NSApplication.shared)
-            // Another test may be asking right now.
-            let was = app.perform(NSSelectorFromString("accessibilityAttributeValue:"), with: key)?
-                .takeUnretainedValue()
-            // How it's changed.
-            let setValue = NSSelectorFromString("accessibilitySetValue:forAttribute:")
-            // On.
-            _ = app.perform(setValue, with: true as NSNumber, with: key)
-            // And back.
-            defer { _ = app.perform(setValue, with: was ?? false as NSNumber, with: key) }
+            // Nobody asks what's in it any more.
+            defer {
+                // As it was.
+                _ = NSApplication.shared.perform(
+                    NSSelectorFromString("accessibilitySetValue:forAttribute:"), with: false as NSNumber,
+                    with: "AXEnhancedUserInterface")
+            }
             // The card.
             let view = NSHostingView(
                 rootView: MessageCard(model: card).frame(width: MessageCard.size.width, height: MessageCard.size.height)
@@ -661,19 +668,20 @@ struct MessageAnswerTests {
             // The card knows.
             #expect(await harness.eventually { card.reply == "On my way" })
             // Read as it is.
-            #expect(await harness.eventually { read(view).contains { $0.contains("One") } })
+            #expect(await harness.eventually { reads(view, ["Anna Example · Team", "One", "Reply to Anna Example"]) })
             // A newer one, from somebody else and with a code.
             card.show(
                 MessageAnswerTests.message(
                     2, "Your code is 123456", chat: MessageAnswerTests.team, handle: "+15550101"),
                 from: Person(name: "Ben Example"))
-            // VoiceOver reads it, and the button and the field belong to it.
-            for words in ["Ben Example · Team", "Your code is 123456", "Copy 123456", "Reply to Ben Example"] {
-                // A moment later.
-                #expect(await harness.eventually { read(view).contains { $0.contains(words) } }, "\(words)")
-            }
-            // Nothing of the older one.
-            #expect(!read(view).contains { $0.contains("Anna") || $0.contains("One") })
+            // VoiceOver reads it, the button and the field belong to it, and nothing is left of the older one.
+            #expect(
+                await harness.eventually {
+                    // In the group it's Ben now.
+                    reads(
+                        view, ["Ben Example · Team", "Your code is 123456", "Copy 123456", "Reply to Ben Example"],
+                        without: ["Anna", "One"])
+                })
             // The same field, with the keyboard.
             #expect(self.field(in: view) === field && window.firstResponder === editor)
             // The text and the cursor.
@@ -686,18 +694,14 @@ struct MessageAnswerTests {
             card.sending = .failed("Not possible")
             // The keyboard is in the field again.
             #expect(await harness.eventually { (window.firstResponder as? NSTextView)?.string == "On my way" })
-            // The reason takes the place of the message that was answered.
-            #expect(await harness.eventually { read(view).contains { $0.contains("Not possible") } })
-            // It was read.
-            #expect(!read(view).contains { $0.contains("Your code") })
+            // The reason takes the place of the message, which was read before it was answered.
+            #expect(await harness.eventually { reads(view, ["Not possible"], without: ["Your code"]) })
             // The next one.
             card.show(
                 MessageAnswerTests.message(3, "Hello?", chat: MessageAnswerTests.team),
                 from: Person(name: "Anna Example"))
-            // Both can be read.
-            #expect(await harness.eventually { read(view).contains { $0.contains("Hello?") } })
-            // Still.
-            #expect(read(view).contains { $0.contains("Not possible") })
+            // It shows, and so does the reason.
+            #expect(await harness.eventually { reads(view, ["Hello?", "Not possible"]) })
             // Nobody took the keyboard away.
             #expect((window.firstResponder as? NSTextView)?.string == "On my way")
         }
@@ -726,7 +730,7 @@ struct MessageAnswerTests {
                 // The editor has the keys.
                 return windows[index].firstResponder is NSTextView
             }
-            // The one drawn last would get the keyboard if both asked for it, so the first one is clicked, then the other.
+            // If both asked for the keyboard, the last one would get it. So each has its turn.
             for index in windows.indices {
                 // Clicked.
                 #expect(windows[index].makeFirstResponder(try #require(field(in: views[index]))))
