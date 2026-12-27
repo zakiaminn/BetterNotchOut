@@ -82,6 +82,11 @@ final class MeetingCallsFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Shows Zoom, Teams, Slack, Discord and browser meetings while they last.", bundle: .texts)
     }
+    /// The level needs the Microphone, where that's allowed.
+    static var permissionDescriptors: [PermissionDescriptor] {
+        // Known before the feature runs, or its page couldn't show the row. This asks for nothing.
+        [.microphone]
+    }
     /// The activity.
     static let activityID = "meetingCalls.meeting"
 
@@ -124,8 +129,6 @@ final class MeetingCallsFeature: Feature {
     func start() async throws {
         // A crash during a muted meeting left them off.
         microphone.restore()
-        // The level needs the Microphone; registering never prompts.
-        context.permissions.register(.microphone)
         // Every app that starts or stops recording.
         let recording = environment.microphones.observe { [weak self] in self?.check() }
         // Released with the feature.
