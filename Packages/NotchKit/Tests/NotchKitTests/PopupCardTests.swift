@@ -1,7 +1,11 @@
+// AppKit provides the window with a text field.
+import AppKit
 // CoreGraphics provides CGSize.
 import CoreGraphics
 // Foundation provides files and UUID.
 import Foundation
+// NotchUI provides the motion system.
+import NotchUI
 // SwiftUI provides the card's view.
 import SwiftUI
 // Swift Testing provides @Test, @Suite and #expect.
@@ -21,16 +25,36 @@ struct PopupCardTests {
     ///   - takesTyping: Whether it has a text field.
     ///   - waitsItsTurn: Whether it waits for others instead of getting lost.
     ///   - group: The conversation it belongs to.
+    ///   - id: Its identity; a new one unless a test shows a card again.
     private func card(
         _ title: String = "Card", expandsOnHover: Bool = false, takesTyping: Bool = false, waitsItsTurn: Bool = false,
-        group: String? = nil
+        group: String? = nil, id: UUID = UUID()
     ) -> IslandPopup {
         // 5 s on screen, 90 points below the notch row.
         IslandPopup(
             systemImage: "bell", title: title, duration: 5, group: group,
             card: IslandPopupCard(
                 size: CGSize(width: 440, height: 90), expandsOnHover: expandsOnHover, takesTyping: takesTyping
-            ) { Text(verbatim: title) }, waitsItsTurn: waitsItsTurn)
+            ) { Text(verbatim: title) }, waitsItsTurn: waitsItsTurn, id: id)
+    }
+
+    /// A card that remembers what's typed in it, as long as it's the same view.
+    private struct TypedCard: View {
+        /// Its text.
+        let title: String
+        /// What was typed.
+        @State private var answer = ""
+
+        /// The text and the field.
+        var body: some View {
+            // Both.
+            HStack {
+                // The text.
+                Text(verbatim: title)
+                // The field.
+                TextField("Reply", text: $answer)
+            }
+        }
     }
 
     /// A card decides its own size, and gives the space back to plain popups.
@@ -605,6 +629,160 @@ struct PopupCardTests {
         fixture.island.dismissPopup()
         // Given back.
         #expect(!fixture.island.keepsKeyboard)
+    }
+
+    /// A card under the ID of the one that's up is the same card: whoever types in it goes on. Another one of its group
+    /// takes its place with a field of its own, so nobody types any more and it counts down.
+    @Test func theSameCardKeepsTheKeyboard() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A message with a text field.
+        let first = card("One", takesTyping: true, group: "conversation")
+        // Shown.
+        fixture.island.showPopup(first)
+        // Clicked.
+        fixture.island.setTypingInCard(true)
+        // The next message, in the same card.
+        fixture.island.showPopup(card("Two", takesTyping: true, group: "conversation", id: first.id))
+        // It shows, and the keyboard stays.
+        #expect(fixture.island.popup?.title == "Two" && fixture.island.keepsKeyboard)
+        // Nothing counts down.
+        #expect(fixture.scheduler.pendingDelays.isEmpty)
+        // One with a card of its own.
+        fixture.island.showPopup(card("Three", takesTyping: true, group: "conversation"))
+        // It shows, and the front app gets the keyboard back.
+        #expect(fixture.island.popup?.title == "Three" && !fixture.island.keepsKeyboard)
+        // Its time runs.
+        #expect(fixture.scheduler.pendingDelays == [5])
+        // It's up.
+        fixture.scheduler.fire(5)
+        // Gone.
+        #expect(fixture.island.presentation == .closed)
+    }
+
+    /// A newer card takes the older one's place where that waits or is covered, so nothing old comes after it.
+    @Test func newerCardsTakeTheOldersPlace() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // Something that's being read.
+        fixture.island.showPopup(card("Read"))
+        // By the pointer.
+        fixture.island.pointerMoved(inside: true)
+        // A message waits.
+        fixture.island.showPopup(card("One", group: "conversation"))
+        // Something else waits.
+        fixture.island.showPopup(card("Other"))
+        // The next message waits, in place of the first.
+        fixture.island.showPopup(card("Two", group: "conversation"))
+        // What came up, in this order.
+        var titles: [String] = []
+        // One after another.
+        while let popup = fixture.island.popup, titles.count < 20 {
+            // Noted.
+            titles.append(popup.title)
+            // Pushed away.
+            fixture.island.handleSwipe(.up, inHeader: false)
+        }
+        // One of each.
+        #expect(titles == ["Read", "Other", "Two"])
+        // The pointer leaves.
+        fixture.island.pointerMoved(inside: false)
+        // A message.
+        fixture.island.showPopup(card("One", group: "conversation"))
+        // A volume key covers it.
+        fixture.island.showPopup(IslandPopup(systemImage: "speaker", title: "Volume"))
+        // The next message comes.
+        fixture.island.showPopup(card("Two", group: "conversation"))
+        // Shown, for its whole time.
+        #expect(fixture.island.popup?.title == "Two" && fixture.scheduler.pendingDelays == [5])
+        // It's up.
+        fixture.scheduler.fire(5)
+        // The older one doesn't come back.
+        #expect(fixture.island.presentation == .closed)
+    }
+
+    /// On the island's real view the same card keeps its text field, with the text, the cursor and the keyboard.
+    @Test func theSameCardKeepsItsField() async throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // What it needs to be drawn.
+        let services = IslandServices(
+            settings: fixture.settings, motion: MotionSystem(readSystemReduceMotion: { false }), tabs: TabRegistry(),
+            buttons: HeaderButtonRegistry(), status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+        // A window that's never shown.
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 600, height: 300), styleMask: .borderless, backing: .buffered,
+            defer: true)
+        // The test's to release.
+        window.isReleasedWhenClosed = false
+        // Closed at the end.
+        defer { window.close() }
+        // The island.
+        let view = NSHostingView(rootView: IslandRootView(island: fixture.island, services: services))
+        // In it.
+        window.contentView = view
+        /// A card with a text field.
+        /// - Parameters:
+        ///   - title: Its text.
+        ///   - id: Its identity.
+        func reply(_ title: String, id: UUID) -> IslandPopup {
+            // 5 s on screen.
+            IslandPopup(
+                systemImage: "message", title: title, duration: 5, group: "conversation",
+                card: IslandPopupCard(size: CGSize(width: 440, height: 90), takesTyping: true) {
+                    // The message and the answer.
+                    TypedCard(title: title)
+                }, id: id)
+        }
+        /// The text field that's drawn, once there is one.
+        func field(in view: NSView) -> NSTextField? {
+            // This one, or the first one in it.
+            view as? NSTextField ?? view.subviews.lazy.compactMap { field(in: $0) }.first
+        }
+        /// Draws the island, and what follows from it.
+        func draw() async throws {
+            // A few times.
+            for _ in 0..<5 {
+                // Now.
+                view.layoutSubtreeIfNeeded()
+                // And what SwiftUI does a moment later.
+                try await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        // The card.
+        let id = UUID()
+        // Shown.
+        fixture.island.showPopup(reply("One", id: id))
+        // Drawn.
+        try await draw()
+        // Its field.
+        let first = try #require(field(in: view))
+        // Clicked.
+        #expect(window.makeFirstResponder(first))
+        // The island knows.
+        fixture.island.setTypingInCard(true)
+        // What takes the keys.
+        let editor = try #require(window.firstResponder as? NSTextView)
+        // Something typed.
+        editor.insertText("On my way", replacementRange: NSRange(location: NSNotFound, length: 0))
+        // The cursor goes back a word.
+        editor.setSelectedRange(NSRange(location: 6, length: 0))
+        // The next message in the same card.
+        fixture.island.showPopup(reply("Two", id: id))
+        // Drawn.
+        try await draw()
+        // The same field, with the keyboard.
+        #expect(field(in: view) === first && window.firstResponder === editor)
+        // The text and the cursor.
+        #expect(editor.string == "On my way" && editor.selectedRange() == NSRange(location: 6, length: 0))
+        // A card of its own.
+        fixture.island.showPopup(reply("Three", id: UUID()))
+        // Drawn.
+        try await draw()
+        // Another field, and it's empty.
+        #expect(field(in: view) !== first && field(in: view)?.stringValue == "")
+        // Nobody types in it.
+        #expect(!(window.firstResponder is NSTextView) && !fixture.island.isTypingInCard)
     }
 
     /// An activity with buttons gets the clicks, and hovering doesn't open the panel over it.
