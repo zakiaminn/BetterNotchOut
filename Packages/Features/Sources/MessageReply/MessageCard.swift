@@ -237,25 +237,26 @@ struct MessageCard: View {
                 // Done.
                 IslandNote(Text("Sent", bundle: .texts))
             } else {
+                // Whose message it answers.
+                let name = Text("Reply to \(model.sender)", bundle: .texts)
                 // The field.
-                TextField(text: $model.reply, prompt: Text("Reply", bundle: .texts)) {
-                    // For VoiceOver.
-                    Text("Reply to \(model.sender)", bundle: .texts)
-                }
-                // Drawn by us.
-                .textFieldStyle(.plain).font(theme.font(.body))
-                // Follows the keyboard.
-                .focused($isTyping)
-                // Return sends.
-                .onSubmit(send)
-                // Room around the words.
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                // A quiet field.
-                .background(Capsule().fill(theme.subtle))
-                // Not while it's on its way.
-                .disabled(model.sending == .sending)
-                // That takes the keyboard out of the field. It goes back in to try again.
-                .onChange(of: model.failure) { _, failure in if failure != nil, wasTyping { isTyping = true } }
+                TextField(text: $model.reply, prompt: Text("Reply", bundle: .texts)) { name }
+                    // For VoiceOver, which only gets to hear the prompt otherwise.
+                    .accessibilityLabel(name)
+                    // Drawn by us.
+                    .textFieldStyle(.plain).font(theme.font(.body))
+                    // Follows the keyboard.
+                    .focused($isTyping)
+                    // Return sends.
+                    .onSubmit(send)
+                    // Room around the words.
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    // A quiet field.
+                    .background(Capsule().fill(theme.subtle))
+                    // Not while it's on its way.
+                    .disabled(model.sending == .sending)
+                    // That takes the keyboard out of the field. It goes back in to try again.
+                    .onChange(of: model.failure) { _, failure in if failure != nil, wasTyping { isTyping = true } }
                 // The button.
                 CallButton(
                     "arrow.up", label: String(localized: "Send", bundle: .texts),
