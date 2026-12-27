@@ -291,6 +291,8 @@ struct ClosedIslandContent: View {
         } else {
             // The side's status item, if any.
             StatusWingView(item: services.status.shown(on: side))
+                // Beside the camera housing, not behind it, on an island set smaller than the notch.
+                .padding(side == .leading ? .trailing : .leading, layout.coveredWingWidth)
         }
     }
 

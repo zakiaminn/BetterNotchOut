@@ -118,6 +118,15 @@ public struct IslandLayout: Equatable, Sendable {
         style == .pill && !geometry.hasHardwareNotch ? metrics.pillTopMargin : 0
     }
 
+    /// How far each wing reaches behind the camera housing. A closed island set smaller than the notch starts its
+    /// wings there, and nobody sees what's drawn in that part; 0 without a housing.
+    public var coveredWingWidth: CGFloat {
+        // Only a real housing covers anything.
+        guard geometry.hasHardwareNotch else { return 0 }
+        // Half of what the housing is wider than the island's middle.
+        return max(0, geometry.notchRect.width * (1 - closedScale) / 2)
+    }
+
     /// Height of the notch row: the notch itself, less the pill's margins on notch-less displays.
     public var notchRowHeight: CGFloat {
         // The notch's own height.

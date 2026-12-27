@@ -549,7 +549,7 @@ public final class DisplayCoordinator {
             case .dock: (34 * scale).rounded()
             }
         // Status wings only when something is posted (CORE-10).
-        let statusWing = statusWingWidth()
+        let statusWing = statusWingWidth(beside: resting)
         // What the live activities need (CORE-09).
         let activities = services.activities.layoutKey
         // Wide enough for the widest of the two.
@@ -569,8 +569,9 @@ public final class DisplayCoordinator {
     }
 
     /// The width the status items need on each side of the closed island (CORE-10): the usual one, or more for a
-    /// long number or large text.
-    private func statusWingWidth() -> CGFloat {
+    /// long number, large text, or an island whose wings start behind the camera housing.
+    /// - Parameter resting: The closed island without wings.
+    private func statusWingWidth(beside resting: IslandLayout) -> CGFloat {
         // What's shown.
         let items = services.status.shownItems
         // Nothing: no wings.
@@ -579,10 +580,10 @@ public final class DisplayCoordinator {
         let usual = metrics.statusWingWidth * services.minimalScale
         // An activity takes the wings and has a width of its own; the items aren't drawn then.
         guard services.activities.arrangement.primary == nil else { return usual }
-        // The widest item with space on both sides.
+        // The widest item with space on both sides, and what the housing hides.
         let needed =
             statusRuler.width(of: items, theme: services.theme)
-            + 2 * metrics.statusWingPadding * services.minimalScale
+            + 2 * metrics.statusWingPadding * services.minimalScale + resting.coveredWingWidth
         // Never less than usual, so a symbol and a small number look the same.
         return max(usual, needed)
     }
