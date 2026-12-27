@@ -61,6 +61,11 @@ final class CallsFeature: Feature {
         // Localized from this feature's own catalog.
         String(localized: "Answer, mute and hang up calls from the island.", bundle: .texts)
     }
+    /// Names and pictures come from Contacts, where that's allowed.
+    static var permissionDescriptors: [PermissionDescriptor] {
+        // Known before the feature runs, or its page couldn't show the row. This asks for nothing.
+        [.contacts]
+    }
     /// The ringing call.
     static let ringingID = "calls.ringing"
 
@@ -122,8 +127,6 @@ final class CallsFeature: Feature {
     func start() async throws {
         // A crash during a muted call left them off.
         microphone.restore()
-        // Names and pictures come from Contacts, where that's allowed; registering never prompts.
-        context.permissions.register(.contacts)
         // Banners need Accessibility.
         context.whileGranted(
             [.accessibility], begin: { [weak self] in self?.begin() ?? [] }, end: { [weak self] in self?.show([]) })
