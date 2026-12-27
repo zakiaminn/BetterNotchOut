@@ -221,6 +221,14 @@ public final class IslandController {
         !isLocked && hideReasons.isSubset(of: [.fullScreen])
     }
 
+    /// Whether a card shown now would be seen here: at once, or as soon as the open panel closes or the Mac is
+    /// unlocked. An island that's only out on request, with the shortcut, doesn't count: it hides again when its panel
+    /// closes, and takes the card along. Where a card may not show, news is macOS's (`BannerHandover`).
+    public var showsCards: Bool {
+        // On screen, and with nothing that hides it.
+        state != .hidden && hideReasons.isEmpty
+    }
+
     /// The window frame for what's on screen now, or nil while hidden.
     public var currentFrame: CGRect? {
         // Hidden islands have no frame.
