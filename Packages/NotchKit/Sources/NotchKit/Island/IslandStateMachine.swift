@@ -97,7 +97,8 @@ public enum IslandStateMachine {
 
 /// A transient message shown over the closed island (a HUD, a notification): the popup slot.
 public struct IslandPopup: Identifiable, Equatable, Sendable {
-    /// Unique per popup, so a newer popup replaces an older one.
+    /// Unique per popup, so a newer popup replaces an older one. A card shown again under its own ID stays the same
+    /// view, which keeps what was typed in it.
     public let id: UUID
     /// SF Symbol shown on the left wing.
     public let systemImage: String

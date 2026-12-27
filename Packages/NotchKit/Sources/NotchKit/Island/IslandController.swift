@@ -664,6 +664,9 @@ public final class IslandController {
     /// waits. The same goes for one behind the open panel, whose time starts when the panel closes. A
     /// plain popup covers a card only for its own short time. A card that waits its turn never replaces
     /// another one, comes back after one that replaced it, and is only up while it can be seen.
+    ///
+    /// A newer card of the same group takes the older one's place, wherever that is. With the ID the older one had
+    /// it's the same view, so a text field on it keeps its text, its cursor and the keyboard.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing but a level, and that only over a full-screen app.
@@ -672,6 +675,13 @@ public final class IslandController {
             if popup.waitsItsTurn { line(up: [popup]) }
             // Not shown.
             return
+        }
+        // An older one of its group that waits or is covered is old news, and must not come up after it.
+        if let group = popup.group {
+            // Not in the line any more.
+            waitingCards.removeAll { $0.group == group }
+            // Nor under a plain popup.
+            if coveredCard?.group == group { coveredCard = nil }
         }
         // On the lock screen only what's made for it.
         if isLocked, popup.card != nil || !popup.showsWhenLocked {
@@ -763,6 +773,8 @@ public final class IslandController {
     private func present(_ popup: IslandPopup) {
         // Cancel the previous popup's timer.
         popupWork?.cancel()
+        // Another card has a text field of its own, and nobody has clicked that one yet.
+        if popup.id != self.popup?.id { isTypingInCard = false }
         // A popup of the same group is up: swap its content in place, with no new transition.
         if let group = popup.group, self.popup?.group == group, self.popup?.card == nil, popup.card == nil {
             // The slot.
