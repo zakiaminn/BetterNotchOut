@@ -354,10 +354,12 @@ struct PopupCardTests {
         #expect(
             fixture.island.state == .open && fixture.island.popup == nil && !fixture.scheduler.pendingDelays.contains(5)
         )
-        // A message comes, and its time runs out behind the panel, as always.
-        fixture.island.showPopup(card("Message"))
-        // Over.
-        fixture.scheduler.fire(5)
+        // A message comes, stays behind the panel and is taken back there.
+        let message = card("Message")
+        // Shown.
+        fixture.island.showPopup(message)
+        // Read somewhere else.
+        fixture.island.dismissPopup(id: message.id)
         // The question isn't next yet.
         #expect(fixture.island.popup == nil)
         // The panel closes.

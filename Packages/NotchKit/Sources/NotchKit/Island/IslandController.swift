@@ -661,8 +661,9 @@ public final class IslandController {
     /// Shows a transient popup over the closed island, replacing any popup already up.
     ///
     /// A card that's being read (pointer on it) or typed in isn't replaced by another card: that one
-    /// waits. A plain popup covers a card only for its own short time. A card that waits its turn never
-    /// replaces another one, comes back after one that replaced it, and is only up while it can be seen.
+    /// waits. The same goes for one behind the open panel, whose time starts when the panel closes. A
+    /// plain popup covers a card only for its own short time. A card that waits its turn never replaces
+    /// another one, comes back after one that replaced it, and is only up while it can be seen.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing but a level, and that only over a full-screen app.
@@ -722,7 +723,7 @@ public final class IslandController {
     }
 
     /// Has the cards wait that mustn't get lost, because nobody can see them from now on. Others stay where they
-    /// are, and their time runs out there.
+    /// are: behind the open panel until it closes, and on a hidden island their time runs out.
     /// - Returns: What's left in the slot.
     private func lineUpUnseenCards() -> IslandPopup? {
         // The one under a plain popup.
@@ -784,7 +785,7 @@ public final class IslandController {
     private func scheduleDismissal() {
         // Replace an older countdown.
         popupWork?.cancel()
-        // Nothing up, or something being read.
+        // Nothing up, or something being read or behind the panel.
         guard let popup, !cardIsHeld else {
             // No countdown.
             popupWork = nil
@@ -832,10 +833,11 @@ public final class IslandController {
         commit(state: state, popup: nil, layout: layout, motion: .popup)
     }
 
-    /// Whether the card on screen is in use: the pointer is on it, or its text field has the keyboard.
+    /// Whether the card in the slot stays there: the pointer is on it, its text field has the keyboard, or it's behind
+    /// the open panel, where nobody has seen it yet.
     private var cardIsHeld: Bool {
-        // A card, being read or typed in.
-        popup?.card != nil && (isPointerInside || isTypingInCard)
+        // A card, being read, typed in or covered.
+        popup?.card != nil && (state == .open || isPointerInside || isTypingInCard)
     }
 
     /// Whether clicks on the closed island belong to an activity's own buttons.
@@ -936,6 +938,13 @@ public final class IslandController {
         }
         // Opening covers a card, so nobody types in it.
         if next == .open { isTypingInCard = false }
+        // Nor does its time run until it can be seen again. A plain popup's does: a volume bar is old news by then.
+        if next == .open, popup?.card != nil {
+            // No countdown.
+            popupWork?.cancel()
+            // Forget it.
+            popupWork = nil
+        }
         // Opening picks its tab before the panel draws.
         if next == .open && previous != .open {
             // A requested tab wins, then the default-tab rule, then the current tab.
