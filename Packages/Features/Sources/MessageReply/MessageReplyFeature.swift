@@ -95,6 +95,10 @@ final class MessageReplyFeature: Feature {
     static let messagesApp = "com.apple.MobileSMS"
     /// How old a message may be to show: what came while the Mac slept is no news.
     static let freshness: TimeInterval = 120
+    /// How much a message matters: Quiet Popups may keep it for later.
+    private static let importance = PopupImportance.notice
+    /// How far apart a message and its banner come at most, in seconds.
+    private static let apart = BannerHandover.patience / .seconds(1)
 
     /// The services the registry gave us.
     private let context: FeatureContext
@@ -110,8 +114,8 @@ final class MessageReplyFeature: Feature {
     private var rule: BannerRule?
     /// To stop following the banners.
     private var watch: UUID?
-    /// Messages' banners on screen, by ID.
-    private var bannerIDs: [String] = []
+    /// Messages' banners on screen, by ID, and when each came.
+    private var bannerTimes: [String: Date] = [:]
 
     /// Creates the feature with the real world.
     /// - Parameter context: The feature's services.
@@ -158,7 +162,7 @@ final class MessageReplyFeature: Feature {
         // Nor who wrote.
         cards.removeAllObjects()
         // Nor their banners.
-        bannerIDs = []
+        bannerTimes = [:]
         // Noted.
         context.logger.info("message replies stopped")
     }
@@ -216,7 +220,7 @@ final class MessageReplyFeature: Feature {
         // Cards don't depend on them any more.
         rule = nil
         // Nobody asks about them.
-        bannerIDs = []
+        bannerTimes = [:]
         // In order, also after the feature is gone.
         work.add { [self, banners = environment.banners] in
             // No longer followed.
@@ -246,19 +250,24 @@ final class MessageReplyFeature: Feature {
     private func follow(_ banners: [ScreenBanner]) {
         // Not hidden any more: both show, as the user wants.
         guard rule != nil else { return }
-        // Only their names.
-        bannerIDs = banners.map(\.id)
+        // Whether one has just come.
+        let isNew = banners.contains { bannerTimes[$0.id] == nil }
+        // Only their names and times.
+        bannerTimes = banners.reduce(into: [:]) { $0[$1.id] = bannerTimes[$1.id] ?? environment.now() }
+        // Its message wouldn't be on the island, so the banner comes back right away, not once the message is read.
+        if isNew, isQuiet || isHeld { context.bannerHandover.leaveToMacOS(by: Self.id) }
         // One may have come after its card's island was hidden.
         putCardsAway()
     }
 
-    /// Takes the cards down when macOS shows its banners, because their island was hidden. They'd come back with it.
+    /// Takes the cards down whose banner macOS shows, because their island was hidden or they're kept for later.
+    /// Otherwise the message would be there twice.
     private func putCardsAway() {
-        // Hidden, or none there.
-        guard bannerIDs.contains(where: context.bannerHandover.isLeftToMacOS) else { return }
-        // Banners don't say which message they're for, and what came before has had its time. An answer stays.
+        // When the ones that macOS shows came.
+        let times = bannerTimes.filter { context.bannerHandover.isLeftToMacOS($0.key) }.values
+        // Banners don't say which message they're for, but both come at about the same time. An answer stays.
         for case let card as MessageCardModel in cards.objectEnumerator() ?? NSEnumerator()
-        where !card.isBeingAnswered {
+        where !card.isBeingAnswered && times.contains(where: { abs($0.timeIntervalSince(card.cameAt)) < Self.apart }) {
             // Wherever it is.
             context.dismissPopup(id: card.id)
         }
@@ -268,11 +277,31 @@ final class MessageReplyFeature: Feature {
     /// - Returns: Whether the card is for the island.
     private func findsIsland() -> Bool {
         // A banner that isn't hidden shows in any case, as the user wants. Otherwise it's one or the other.
-        guard rule != nil, !context.bannerHandover.takesCard(of: Self.id) else { return true }
+        guard rule != nil else { return true }
+        // Quiet Popups keeps the card until the Focus is over. During a Focus macOS only has a banner for somebody the
+        // user lets through, who isn't meant to wait: that one stays, and takes the card along.
+        if isHeld {
+            // Whether it's there already or comes in a moment.
+            leaveToMacOS()
+            // Kept, for a message without a banner.
+            return true
+        }
+        // On the island.
+        if context.bannerHandover.takesCard(of: Self.id) { return true }
         // Noted, without who or what.
         context.logger.info("message left to macOS")
         // No card.
         return false
+    }
+
+    /// Has macOS keep its banner for a message that isn't on the island, whether it's there already or still comes.
+    private func leaveToMacOS() {
+        // It isn't hidden anyway.
+        guard rule != nil else { return }
+        // Only Messages' banners; what other apps say isn't touched.
+        context.bannerHandover.leaveToMacOS(by: Self.id)
+        // Noted, without who or what.
+        context.logger.info("message left to macOS")
     }
 
     // MARK: New messages
@@ -302,7 +331,14 @@ final class MessageReplyFeature: Feature {
             if !list.contains(where: { $0.chatID == message.chatID }) { list.append(message) }
         }
         // Oldest first.
-        for message in shown.reversed() where wants(message) {
+        for message in shown.reversed() {
+            // Not for the island: macOS's banner is all there is.
+            guard wants(message) else {
+                // Not hidden.
+                leaveToMacOS()
+                // The next one.
+                continue
+            }
             // Asked right away: its banner is on its way, or there already.
             guard findsIsland() else { continue }
             // Who.
@@ -317,10 +353,21 @@ final class MessageReplyFeature: Feature {
     /// Whether a message is shown.
     /// - Parameter message: The message.
     private func wants(_ message: IncomingMessage) -> Bool {
-        // Fresh, not already in front of the user, and not during a Focus.
-        environment.now().timeIntervalSince(message.date) < Self.freshness
-            && environment.frontmost() != Self.messagesApp
-            && (context.settings[MessageReplySettings.duringFocus] || !environment.focus.wantsQuiet)
+        // Fresh, and at a time for messages.
+        environment.now().timeIntervalSince(message.date) < Self.freshness && !isQuiet
+    }
+
+    /// Whether messages aren't shown right now, whoever writes: the user has Messages in front, or a Focus is on.
+    private var isQuiet: Bool {
+        // Not during a Focus, unless the user wants that.
+        environment.frontmost() == Self.messagesApp
+            || (environment.focus.wantsQuiet && !context.settings[MessageReplySettings.duringFocus])
+    }
+
+    /// Whether the cards are kept for later right now.
+    private var isHeld: Bool {
+        // By Quiet Popups, during a Focus.
+        context.holdsPopups(Self.importance)
     }
 
     /// The card of a conversation, while it's on an island or waits for one.
@@ -342,16 +389,20 @@ final class MessageReplyFeature: Feature {
         current?.show(message, from: person)
         // Otherwise it gets a card of its own, with an empty field.
         let model = current ?? makeCard(for: message, from: person)
+        // Its banner comes at about the same time.
+        model.cameAt = environment.now()
         // One popup per conversation. With the ID it had, a card that's up stays the same view, keyboard and all.
         context.showPopup(
             IslandPopup(
                 systemImage: "message.fill", title: "\(model.heading): \(model.text)",
                 duration: context.settings[MessageReplySettings.seconds], group: "messageReply.\(message.chatID)",
-                alert: isNews ? .messages : nil, importance: .notice,
+                alert: isNews ? .messages : nil, importance: Self.importance,
                 card: IslandPopupCard(size: MessageCard.size, takesTyping: true) { MessageCard(model: model) },
                 id: model.id))
         // Noted, without who or what.
         context.logger.info("message shown")
+        // Kept for later, with its banner on screen: that's enough.
+        putCardsAway()
     }
 
     /// Makes a conversation's card.

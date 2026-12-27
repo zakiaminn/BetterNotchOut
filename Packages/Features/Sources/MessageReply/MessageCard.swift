@@ -45,6 +45,8 @@ final class MessageCardModel {
     private var answered: Int64?
     /// Whether the code was copied.
     var didCopy = false
+    /// When its newest message came to the island.
+    @ObservationIgnored var cameAt = Date.distantPast
 
     /// Sends the answer.
     @ObservationIgnored var onSend: @MainActor (String) -> Void = { _ in }
