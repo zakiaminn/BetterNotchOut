@@ -665,7 +665,8 @@ public final class IslandController {
     /// plain popup covers a card only for its own short time. A card that waits its turn never replaces
     /// another one, comes back after one that replaced it, and is only up while it can be seen.
     ///
-    /// A newer card of the same group takes the older one's place, wherever that is.
+    /// A newer card of the same group takes the older one's place, wherever that is. With the ID the older one had
+    /// it's the same view, so a text field on it keeps its text, its cursor and the keyboard.
     /// - Parameter popup: What to show.
     public func showPopup(_ popup: IslandPopup) {
         // A hidden island shows nothing but a level, and that only over a full-screen app.
@@ -772,6 +773,8 @@ public final class IslandController {
     private func present(_ popup: IslandPopup) {
         // Cancel the previous popup's timer.
         popupWork?.cancel()
+        // Another card has a text field of its own, and nobody has clicked that one yet.
+        if popup.id != self.popup?.id { isTypingInCard = false }
         // A popup of the same group is up: swap its content in place, with no new transition.
         if let group = popup.group, self.popup?.group == group, self.popup?.card == nil, popup.card == nil {
             // The slot.
