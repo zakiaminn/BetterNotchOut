@@ -4,6 +4,8 @@ import AppKit
 import NotchKit
 // Observation provides the @Observable macro.
 import Observation
+// SystemBridge provides the entries of macOS's list.
+import SystemBridge
 
 /// The notifications the tab, the card and the popups show.
 @MainActor
@@ -18,6 +20,12 @@ final class NotificationsModel {
     private(set) var unread = 0
     /// Which ones those are.
     @ObservationIgnored private var unreadIDs: Set<String> = []
+    /// The last look at macOS's list; nil until it was read.
+    @ObservationIgnored var lastLook: NotificationLook?
+    /// What the user removed or cleared.
+    @ObservationIgnored private var removed = RemovedNotifications()
+    /// Banners that were on screen before, by identifier.
+    @ObservationIgnored private var seenBanners: Set<String> = []
     /// The ones macOS is showing now, whose buttons work.
     var onScreen: Set<String> = []
     /// How many lists are on screen.
@@ -26,6 +34,8 @@ final class NotificationsModel {
     @ObservationIgnored let apps: any AppDirectory
     /// Called after `unread` changed.
     @ObservationIgnored var onUnreadChange: @MainActor () -> Void = {}
+    /// Called with the text to store after `removed` may have changed; nil when there's nothing to store.
+    @ObservationIgnored var onRemovedChange: @MainActor (String?) -> Void = { _ in }
     /// Opens a notification.
     @ObservationIgnored var onOpen: @MainActor (MirroredNotification) -> Void = { _ in }
     /// Uses one of a notification's buttons.
@@ -41,7 +51,8 @@ final class NotificationsModel {
     }
 
     /// Adds a notification, or fills in what a known one lacks. One that macOS renewed takes the
-    /// earlier one's place, so it's listed once and never counts more than once.
+    /// earlier one's place, so it's listed once and never counts more than once. What the user removed stays
+    /// away, until macOS shows a banner for it again.
     /// - Parameters:
     ///   - item: The notification.
     ///   - isOld: It came before the feature started, so it isn't unread.
@@ -50,9 +61,14 @@ final class NotificationsModel {
     func add(_ item: MirroredNotification, isOld: Bool = false) -> Bool {
         // Counted while nobody looks, unless the app wanted no banner for it: then nobody missed anything.
         let counts = !isOld && !item.isQuiet && visibleLists == 0
-        // Known, from the banner or from macOS's list; its own identifier goes before the same words.
-        if let index = items.firstIndex(where: { $0.id == item.id }) ?? items.firstIndex(where: { $0.isSame(as: item) })
-        {
+        // A banner that's on screen for the first time is always news.
+        let isNewBanner = item.listID == nil && seenBanners.insert(item.id).inserted
+        // Known, from the banner or from macOS's list.
+        var known = items.firstIndex { $0.id == item.id }
+        // By the same words only when its own identifier says nothing, not even that it was removed.
+        if known == nil, !removed.has(item) { known = items.firstIndex { $0.isSame(as: item) } }
+        // One of the list.
+        if let index = known {
             // What the other side knows.
             fillIn(index, from: item)
             // Listed as quiet, and here's its own banner all the same.
@@ -64,6 +80,8 @@ final class NotificationsModel {
             // Nothing new.
             return false
         }
+        // A banner that's still on screen left the list since, and an entry may be one the user removed.
+        if item.listID == nil ? !isNewBanner : removed.keepsAway(item) { return false }
         // What it renews leaves.
         replaceEarlier(with: item, counts: counts)
         // By time, newest first.
@@ -87,16 +105,20 @@ final class NotificationsModel {
         if let listID = item.listID {
             // It knows its own identifier.
             items[index].listID = listID
+            // Its number.
+            items[index].number = item.number
             // And the request.
             items[index].requestID = item.requestID
         }
     }
 
-    /// Takes out what a notification renews, and counts it.
+    /// Takes out what a listed notification renews, and counts it.
     /// - Parameters:
     ///   - item: The notification.
     ///   - counts: Whether it's unread in any case; else only if the earlier one was.
     private func replaceEarlier(with item: MirroredNotification, counts: Bool) {
+        // Listed again, so its next renewal is wanted too.
+        removed.forget(item)
         // Usually none.
         let earlier = Set(items.filter(item.isRenewal).map(\.id))
         // Gone from the list.
@@ -107,21 +129,61 @@ final class NotificationsModel {
         setUnread(unreadIDs.subtracting(earlier).union(counts || wasUnread ? [item.id] : []))
     }
 
-    /// Takes one off the list.
+    /// Takes one off the list for good. macOS's Notification Center keeps it.
     /// - Parameter item: The notification.
     func remove(_ item: MirroredNotification) {
-        // Gone.
-        items.removeAll { $0.id == item.id }
+        // As the list knows it by now.
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        // Gone, and remembered.
+        removed.insert(items.remove(at: index))
+        // Also after a restart.
+        onRemovedChange(removed.stored)
         // Nor left to read.
         setUnread(unreadIDs.subtracting([item.id]))
     }
 
-    /// Empties the list.
+    /// Empties the list for good. macOS's Notification Center keeps everything.
     func clear() {
+        // Everything macOS had at the last look; if it was never read, everything until now.
+        removed.clear(items, after: lastLook ?? NotificationLook(number: .max, listID: "", date: Date()))
+        // Also after a restart.
+        onRemovedChange(removed.stored)
         // Gone.
         items = []
         // Nothing left to read.
         setUnread([])
+    }
+
+    /// Starts with an empty list.
+    /// - Parameter stored: What an earlier run stored about removed notifications.
+    func begin(removed stored: String) {
+        // They stay away.
+        removed = RemovedNotifications(stored: stored)
+    }
+
+    /// Forgets everything, without a word to the user's list of removed ones.
+    func end() {
+        // No notifications.
+        items = []
+        // Nothing left to read.
+        setUnread([])
+        // Nothing on screen.
+        onScreen = []
+        // Nor before.
+        seenBanners = []
+        // The next start reads macOS's list afresh.
+        lastLook = nil
+        // What's stored is read again then.
+        removed = RemovedNotifications()
+    }
+
+    /// Forgets what was removed once macOS doesn't have it any more either.
+    /// - Parameter entries: The newest entries of macOS's list.
+    func tidyRemoved(_ entries: [StoredNotification]) {
+        // Only those that could come back.
+        removed.tidy(entries)
+        // Renewals may have come as well.
+        onRemovedChange(removed.stored)
     }
 
     /// A list came on screen.
