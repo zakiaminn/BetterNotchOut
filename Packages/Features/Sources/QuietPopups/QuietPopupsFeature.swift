@@ -76,7 +76,10 @@ final class QuietPopupsFeature: Feature {
                 if isOn != true { self?.release() }
             })
         // Every popup asks first.
-        context.filterPopups { [weak self] popup in self?.allows(popup) ?? true }
+        context.holdPopups(
+            PopupHold(
+                holds: { [weak self] in self?.holds($0) ?? false }, keep: { [weak self] in self?.keep($0) },
+                drop: { [weak self] id in self?.held.removeAll { $0.id == id } }))
         // Noted.
         context.logger.info("quiet popups started")
     }
@@ -91,19 +94,22 @@ final class QuietPopupsFeature: Feature {
         context.logger.info("quiet popups stopped")
     }
 
-    /// Whether a popup shows now; one that doesn't is kept for later.
-    /// - Parameter popup: The popup.
-    private func allows(_ popup: IslandPopup) -> Bool {
+    /// Whether popups have to wait now.
+    /// - Parameter importance: How much they matter.
+    private func holds(_ importance: PopupImportance) -> Bool {
         // Only news that can wait, and only while a Focus is known to be on.
-        guard focus.wantsQuiet, popup.importance == .notice else { return true }
+        focus.wantsQuiet && importance == .notice
+    }
+
+    /// Keeps a popup for later.
+    /// - Parameter popup: The popup.
+    private func keep(_ popup: IslandPopup) {
         // Kept, once per group: only the last of a series says how things are.
         held.removeAll { popup.group != nil && $0.group == popup.group }
         // The newest last.
         held.append(popup)
         // Not endlessly.
         if held.count > Self.limit { held.removeFirst() }
-        // Not now.
-        return false
     }
 
     /// Says what was held, now that the Focus is over.

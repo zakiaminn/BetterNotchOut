@@ -805,8 +805,8 @@ struct PopupCardTests {
         #expect(fixture.island.state == .open)
     }
 
-    /// A filter keeps popups off the island until it's removed with its feature.
-    @Test func filterHoldsPopups() async throws {
+    /// A hold keeps popups off the island until it's removed with its feature, and forgets one that's taken down.
+    @Test func holdKeepsPopups() async throws {
         // The center.
         let activities = ActivityCenter()
         // What reaches the displays.
@@ -817,16 +817,30 @@ struct PopupCardTests {
         let context = FeatureContext(
             featureID: "test", settings: SettingsStore(defaults: try makeTestDefaults()),
             permissions: PermissionsCenter(), tabs: TabRegistry(), activities: activities)
+        // What waits.
+        var kept: [IslandPopup] = []
         // Only answers get through.
-        context.filterPopups { $0.importance != .notice }
+        context.holdPopups(
+            PopupHold(
+                holds: { $0 == .notice }, keep: { kept.append($0) }, drop: { id in kept.removeAll { $0.id == id } }))
+        // Known beforehand.
+        #expect(context.holdsPopups(.notice) && !context.holdsPopups(.response))
         // News.
-        context.showPopup(IslandPopup(systemImage: "cart", title: "Sale", importance: .notice))
+        let sale = IslandPopup(systemImage: "cart", title: "Sale", importance: .notice)
+        // Posted.
+        context.showPopup(sale)
         // An answer.
         context.showPopup(IslandPopup(systemImage: "speaker", title: "Volume"))
         // Just that.
-        #expect(shown == ["Volume"])
+        #expect(shown == ["Volume"] && kept.map(\.title) == ["Sale"])
+        // No longer news.
+        context.dismissPopup(id: sale.id)
+        // Forgotten.
+        #expect(kept.isEmpty)
         // The feature stops.
         context.resources.releaseAll()
+        // Nothing waits any more.
+        #expect(!context.holdsPopups(.notice))
         // News again.
         context.showPopup(IslandPopup(systemImage: "cart", title: "Sale", importance: .notice))
         // Through.

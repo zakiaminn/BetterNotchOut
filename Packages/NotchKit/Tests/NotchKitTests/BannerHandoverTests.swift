@@ -10,6 +10,9 @@ import os
 // The module under test.
 @testable import NotchKit
 
+/// The feature whose cards these are, unless a test says otherwise.
+private let messages: FeatureID = "messageReply"
+
 /// Who shows the news of a macOS banner: an island or macOS, never both and never neither.
 @MainActor
 @Suite("Banner handover")
@@ -59,7 +62,7 @@ struct BannerHandoverTests {
         /// - Parameter ids: The banners.
         func hides(_ ids: String...) -> Bool {
             // As the bridge asks.
-            handover.hides(ids.map { ScreenBanner(id: $0, appName: "Messages", title: "") }) { _ in .card }
+            handover.hides(ids.map { ScreenBanner(id: $0, appName: "Messages", title: "") }) { _ in .card(messages) }
         }
     }
 
@@ -68,7 +71,7 @@ struct BannerHandoverTests {
         // On screen.
         let rig = Rig()
         // The card is shown, the banner isn't.
-        #expect(rig.handover.takesCard() && rig.hides("1") && !rig.handover.isLeftToMacOS("1"))
+        #expect(rig.handover.takesCard(of: messages) && rig.hides("1") && !rig.handover.isLeftToMacOS("1"))
         // It left, and a video starts.
         #expect(!rig.hides())
         // A while later.
@@ -76,7 +79,7 @@ struct BannerHandoverTests {
         // Hidden.
         rig.show([])
         // The banner is shown, the card isn't.
-        #expect(!rig.hides("2") && !rig.handover.takesCard() && rig.handover.isLeftToMacOS("2"))
+        #expect(!rig.hides("2") && !rig.handover.takesCard(of: messages) && rig.handover.isLeftToMacOS("2"))
         // It left.
         #expect(!rig.hides())
         // A while later.
@@ -84,7 +87,7 @@ struct BannerHandoverTests {
         // The video is over.
         rig.show([1])
         // The island's again, at once.
-        #expect(rig.hides("3") && rig.handover.takesCard())
+        #expect(rig.hides("3") && rig.handover.takesCard(of: messages))
     }
 
     /// The island comes back between a message's two halves: whoever has the first half has the second one too.
@@ -92,7 +95,7 @@ struct BannerHandoverTests {
         // The message is read first.
         let read = Rig(islands: [])
         // No card.
-        #expect(!read.handover.takesCard())
+        #expect(!read.handover.takesCard(of: messages))
         // A moment later the video is over.
         read.wait(.seconds(1))
         // Back.
@@ -110,17 +113,17 @@ struct BannerHandoverTests {
         // It stays on screen instead of vanishing while it's read.
         #expect(!slid.hides("1"))
         // The message is read now: no card, or it would be there twice.
-        #expect(!slid.handover.takesCard())
+        #expect(!slid.handover.takesCard(of: messages))
         // Another one comes while the first banner is up: macOS has one window for both.
         slid.wait(.seconds(4))
         // Shown.
-        #expect(!slid.hides("1", "2") && !slid.handover.takesCard())
+        #expect(!slid.hides("1", "2") && !slid.handover.takesCard(of: messages))
         // Both have left.
         #expect(!slid.hides())
         // Nothing new for a while.
         slid.wait(BannerHandover.patience)
         // The island's again.
-        #expect(slid.handover.takesCard() && slid.hides("3"))
+        #expect(slid.handover.takesCard(of: messages) && slid.hides("3"))
     }
 
     /// The island goes away between a message's two halves, or right after them: the banner is shown.
@@ -128,7 +131,7 @@ struct BannerHandoverTests {
         // The card is up.
         let shown = Rig()
         // On the island.
-        #expect(shown.handover.takesCard())
+        #expect(shown.handover.takesCard(of: messages))
         // A video starts.
         shown.show([])
         // Its banner comes, and stays.
@@ -142,11 +145,11 @@ struct BannerHandoverTests {
         // Back on screen.
         #expect(!hidden.hides("1"))
         // The message is read now.
-        #expect(!hidden.handover.takesCard())
+        #expect(!hidden.handover.takesCard(of: messages))
         // Both were there.
         let both = Rig()
         // On the island only.
-        #expect(both.handover.takesCard() && both.hides("1"))
+        #expect(both.handover.takesCard(of: messages) && both.hides("1"))
         // Two seconds later a video starts.
         both.wait(.seconds(2))
         // Hidden.
@@ -165,7 +168,7 @@ struct BannerHandoverTests {
         // On the island.
         let rig = Rig()
         // Hidden, and never closed.
-        #expect(rig.handover.takesCard() && rig.hides("old"))
+        #expect(rig.handover.takesCard(of: messages) && rig.hides("old"))
         // Much later.
         rig.wait(.seconds(3600))
         // A video starts.
@@ -173,7 +176,7 @@ struct BannerHandoverTests {
         // It had its card.
         #expect(rig.hides("old"))
         // A new one comes: that has to be seen.
-        #expect(!rig.hides("old", "new") && !rig.handover.takesCard())
+        #expect(!rig.hides("old", "new") && !rig.handover.takesCard(of: messages))
     }
 
     /// With two displays only the island that gets the card counts, and the pointer may move between a message's two
@@ -184,7 +187,7 @@ struct BannerHandoverTests {
         // There.
         rig.point(at: 2)
         // The card is up there.
-        #expect(rig.handover.takesCard())
+        #expect(rig.handover.takesCard(of: messages))
         // The pointer goes to the video.
         rig.point(at: 1)
         // The banner is hidden all the same: the card is still there.
@@ -194,7 +197,7 @@ struct BannerHandoverTests {
         // Left.
         #expect(!rig.hides())
         // A new one, with the pointer on the video: macOS shows it.
-        #expect(!rig.hides("2") && !rig.handover.takesCard())
+        #expect(!rig.hides("2") && !rig.handover.takesCard(of: messages))
         // A while later.
         rig.wait(.seconds(10))
         // Left.
@@ -210,7 +213,7 @@ struct BannerHandoverTests {
         // To have the bridge look again.
         let subscription = rig.handover.onChange { isTold = true }
         // No card.
-        #expect(!rig.handover.takesCard() && isTold)
+        #expect(!rig.handover.takesCard(of: messages) && isTold)
         // Back on screen.
         #expect(!rig.hides("3"))
         // Done.
@@ -218,7 +221,7 @@ struct BannerHandoverTests {
         // The other display's video doesn't matter to a card that's up.
         let other = Rig(islands: [1, 2])
         // On the first display.
-        #expect(other.handover.takesCard() && other.hides("1"))
+        #expect(other.handover.takesCard(of: messages) && other.hides("1"))
         // The second one is hidden.
         other.show([1])
         // Still hidden.
@@ -250,7 +253,7 @@ struct BannerHandoverTests {
         #expect(
             rig.handover.hides(call + [ScreenBanner(id: "1", appName: "Messages", title: "")]) { banner in
                 // Each in its way.
-                banner.id == "call" ? .activity : .card
+                banner.id == "call" ? .activity : .card(messages)
             })
         // One that isn't shown here keeps the window there.
         #expect(
@@ -260,6 +263,83 @@ struct BannerHandoverTests {
             })
         // Nothing is on screen: nothing to hide.
         #expect(!rig.handover.hides([]) { _ in .activity })
+    }
+
+    /// A feature leaves a message out, before or after its banner: the banner is shown, and so is what comes right after
+    /// it. A while later the island has the feature's news again.
+    @Test(arguments: [true, false]) func leftOut(isReadFirst: Bool) {
+        // On screen.
+        let rig = Rig()
+        // Whether the features were told.
+        var isTold = false
+        // To have the bridge look again.
+        let subscription = rig.handover.onChange { isTold = true }
+        // The message is read, or its banner comes and is hidden.
+        if isReadFirst { rig.handover.leaveToMacOS(by: messages) } else { #expect(rig.hides("1")) }
+        // A second and a half later.
+        rig.wait(.milliseconds(1500))
+        // Read now.
+        if !isReadFirst { rig.handover.leaveToMacOS(by: messages) }
+        // Shown, also when the bridge looks again.
+        #expect(!rig.hides("1") && !rig.hides("1") && rig.handover.isLeftToMacOS("1"))
+        // Only a banner that was hidden has to come back.
+        #expect(isTold == !isReadFirst)
+        // Another message comes, which could be on the island. Nobody knows which one the next banner is for.
+        #expect(!rig.handover.takesCard(of: messages) && !rig.hides("1", "2"))
+        // Both have left.
+        #expect(!rig.hides())
+        // A while later.
+        rig.wait(BannerHandover.patience)
+        // The island's again.
+        #expect(rig.handover.takesCard(of: messages) && rig.hides("3"))
+        // Done.
+        subscription.cancel()
+    }
+
+    /// What a feature leaves out only matters to its own banners: without one, the island goes on showing what others
+    /// have to say.
+    @Test func leftOutByOneFeature() {
+        // On screen.
+        let rig = Rig()
+        // A message is left out.
+        rig.handover.leaveToMacOS(by: messages)
+        // Mail's.
+        let mail = ScreenBanner(id: "mail", appName: "Mail", title: "")
+        // On the island.
+        #expect(rig.handover.hides([mail]) { _ in .card("notifications") })
+        // With its card.
+        #expect(rig.handover.takesCard(of: "notifications"))
+        // Another message has no card that would be there for a moment, until a banner comes for either of the two.
+        #expect(!rig.handover.takesCard(of: messages))
+        // Mail's banner isn't touched by that.
+        #expect(rig.handover.hides([mail]) { _ in .card("notifications") })
+        // The message's banner comes after all.
+        let both = [mail, ScreenBanner(id: "1", appName: "Messages", title: "")]
+        // macOS has one window for both.
+        #expect(
+            !rig.handover.hides(both) { banner in
+                // Each its own.
+                .card(banner.id == "mail" ? "notifications" : messages)
+            })
+        // So Mail's card has to go.
+        #expect(rig.handover.isLeftToMacOS("mail") && rig.handover.isLeftToMacOS("1"))
+    }
+
+    /// A hidden banner that stays until it's closed had its card long ago, so a message that's left out doesn't bring it
+    /// up. The message's own banner does.
+    @Test func leftOutLongAfterAnother() {
+        // On the island.
+        let rig = Rig()
+        // Hidden, and never closed.
+        #expect(rig.handover.takesCard(of: messages) && rig.hides("old"))
+        // An hour later.
+        rig.wait(.seconds(3600))
+        // The user writes in Messages, and an answer comes there.
+        rig.handover.leaveToMacOS(by: messages)
+        // Still hidden.
+        #expect(rig.hides("old") && !rig.handover.isLeftToMacOS("old"))
+        // Somebody else writes.
+        #expect(!rig.hides("old", "new"))
     }
 
     /// Every order of a message's two halves and of the island going and coming back: at no time are the card and the
@@ -289,7 +369,7 @@ struct BannerHandoverTests {
                         rig.show(isVisible ? [1] : [])
                     }
                     // The message is read: a card for eight seconds, if the island takes it.
-                    if time == read, rig.handover.takesCard() { card = time + 16 }
+                    if time == read, rig.handover.takesCard(of: messages) { card = time + 16 }
                     // macOS has the banner for five seconds.
                     let hasBanner = time >= slid && time < slid + 10
                     // The bridge looks at each change.
@@ -310,6 +390,49 @@ struct BannerHandoverTests {
                 // Never neither. The shortest is a card that comes two seconds after its banner and goes with the
                 // island when macOS takes the banner away as well.
                 #expect(seen >= 6, "\(name): seen for \(seen) half seconds")
+            }
+        }
+    }
+
+    /// The same for a message that its feature leaves out: whatever the island does, the banner is seen for three seconds
+    /// at least, and once it's seen it stays.
+    @Test func everyOrderLeftOut() {
+        // In half seconds, as above.
+        for (read, slid, first, second) in Self.orders {
+            // It's there at the start, or not.
+            for startsVisible in [true, false] {
+                // The case, for a failure.
+                let name = "read \(read), banner \(slid), island \(startsVisible) until \(first), again at \(second)"
+                // The island.
+                let rig = Rig(islands: startsVisible ? [1] : [])
+                // Whether it's there now.
+                var isVisible = startsVisible
+                // When the banner was seen.
+                var seen: [Int] = []
+                // Ten seconds.
+                for time in 0...20 {
+                    // It goes or comes back.
+                    if time == first || time == second {
+                        // The other way.
+                        isVisible.toggle()
+                        // Noted.
+                        rig.show(isVisible ? [1] : [])
+                    }
+                    // The message is read, and left out.
+                    if time == read { rig.handover.leaveToMacOS(by: messages) }
+                    // macOS has the banner for five seconds.
+                    let hasBanner = time >= slid && time < slid + 10
+                    // The bridge looks at each change.
+                    let isHidden = hasBanner ? rig.hides("1") : rig.hides()
+                    // Seen.
+                    if hasBanner, !isHidden { seen.append(time) }
+                    // The clock.
+                    rig.wait(.milliseconds(500))
+                }
+                // From when both halves are there until macOS takes it away, without a gap.
+                #expect(seen.suffix(slid + 10 - max(read, slid)) == Array(max(read, slid)..<slid + 10)[...], "\(name)")
+                // Long enough to read.
+                #expect(seen.count >= 6, "\(name): seen for \(seen.count) half seconds")
             }
         }
     }
