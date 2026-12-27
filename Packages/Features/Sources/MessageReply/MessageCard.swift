@@ -141,6 +141,8 @@ struct MessageCard: View {
     @Bindable var model: MessageCardModel
     /// Whether the field has the keyboard.
     @FocusState private var isTyping: Bool
+    /// Whether it had the keyboard when the answer was sent. The same card may be up on another display.
+    @State private var wasTyping = false
     /// The island's look.
     @Environment(\.islandTheme) private var theme
 
@@ -245,21 +247,31 @@ struct MessageCard: View {
                 // Follows the keyboard.
                 .focused($isTyping)
                 // Return sends.
-                .onSubmit(model.send)
+                .onSubmit(send)
                 // Room around the words.
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 // A quiet field.
                 .background(Capsule().fill(theme.subtle))
                 // Not while it's on its way.
                 .disabled(model.sending == .sending)
+                // That takes the keyboard out of the field. It goes back in to try again.
+                .onChange(of: model.failure) { _, failure in if failure != nil, wasTyping { isTyping = true } }
                 // The button.
                 CallButton(
                     "arrow.up", label: String(localized: "Send", bundle: .texts),
-                    color: model.canSend ? theme.accent : nil, size: 24, action: model.send
+                    color: model.canSend ? theme.accent : nil, size: 24, action: send
                 )
                 // Something to send.
                 .disabled(!model.canSend)
             }
         }
+    }
+
+    /// Sends the answer.
+    private func send() {
+        // Where the keyboard is.
+        wasTyping = isTyping
+        // On its way.
+        model.send()
     }
 }
