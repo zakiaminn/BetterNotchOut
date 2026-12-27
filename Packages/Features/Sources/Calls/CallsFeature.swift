@@ -177,14 +177,21 @@ final class CallsFeature: Feature {
         self.reader = reader
         // Mirroring leaves calls to us.
         environment.claims.claim(for: Self.id, as: .activity) { reader.isCall($0) }
+        // An island shows calls, so macOS doesn't have to. Without one, its banner is all there is.
+        let rule = BannerRule(
+            .hide,
+            fits: { [handover = context.bannerHandover] banners in
+                // Only calls.
+                handover.hides(banners) { reader.isCall($0) ? .activity : nil }
+            })
         // Set once the bridge answers.
         var watch: UUID?
         // In order with what comes later.
         work.add { [weak self] in
             // Follow them.
             watch = await bridge.watch { banners in self?.show(banners) }
-            // The island shows calls, so macOS doesn't have to.
-            await bridge.setRule(BannerRule(.hide) { reader.isCall($0) }, for: Self.id.rawValue)
+            // And hide them.
+            await bridge.setRule(rule, for: Self.id.rawValue)
         }
         // Who records.
         let recording = environment.microphones.observe { [weak self] in self?.checkMicrophone() }
@@ -192,6 +199,11 @@ final class CallsFeature: Feature {
         return [
             // The microphone.
             context.resources.track(.observer) { recording.cancel() },
+            // An island went away or came back while it rings: the bridge looks again.
+            context.onBannerHandoverChange { [work] in
+                // In order.
+                work.add { await bridge.setRule(rule, for: Self.id.rawValue) }
+            },
             // The banners.
             context.resources.track(.observer) { [work, claims = environment.claims] in
                 // Mirroring may have them.
