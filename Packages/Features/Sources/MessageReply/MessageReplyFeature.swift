@@ -192,7 +192,7 @@ final class MessageReplyFeature: Feature {
         // What Messages is called here.
         let name = (environment.apps.name(of: Self.messagesApp) ?? "Messages").lowercased()
         // Mirroring leaves them to us.
-        claims.claim(for: Self.id) { $0.appName.lowercased() == name }
+        claims.claim(for: Self.id, as: .card) { $0.appName.lowercased() == name }
         // Off screen.
         work.add {
             // Only Messages'.

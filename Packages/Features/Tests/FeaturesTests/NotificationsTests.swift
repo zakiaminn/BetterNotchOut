@@ -173,7 +173,7 @@ struct NotificationsTests {
         // Mail is muted.
         let rig = try await makeRig { $0[NotificationsSettings.mutedApps] = ["com.apple.mail"] }
         // Calls belong to another feature.
-        rig.claims.claim(for: "calls") { $0.appName == "FaceTime" }
+        rig.claims.claim(for: "calls", as: .activity) { $0.appName == "FaceTime" }
         // Three banners.
         await rig.banners.show([])
         // All at once.

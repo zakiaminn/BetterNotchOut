@@ -176,7 +176,7 @@ final class CallsFeature: Feature {
         // Kept.
         self.reader = reader
         // Mirroring leaves calls to us.
-        environment.claims.claim(for: Self.id) { reader.isCall($0) }
+        environment.claims.claim(for: Self.id, as: .activity) { reader.isCall($0) }
         // Set once the bridge answers.
         var watch: UUID?
         // In order with what comes later.
