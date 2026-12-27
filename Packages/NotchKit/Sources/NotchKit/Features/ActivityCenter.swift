@@ -212,9 +212,8 @@ public final class ActivityCenter {
     @ObservationIgnored public var popupHandler: (@MainActor (IslandPopup) -> Void)?
     /// Takes a popup down early on every display; set by the app, nil in tests.
     @ObservationIgnored public var dismissPopupHandler: (@MainActor (UUID) -> Void)?
-    /// Decides whether a popup shows now; returning false means the filter keeps it (or drops it).
-    /// Set by the feature that holds popups while a Focus is on, nil otherwise.
-    @ObservationIgnored public var popupFilter: (@MainActor (IslandPopup) -> Bool)?
+    /// Keeps popups for later. Set by the feature that holds them while a Focus is on, nil otherwise.
+    @ObservationIgnored public var popupHold: PopupHold?
     /// Plays the sound for a kind of news; set by the feature that has the sounds, nil otherwise.
     @ObservationIgnored public var alertSoundHandler: (@MainActor (AlertKind) -> Void)?
     /// Opens the island under the pointer on a tab; set by the app, nil in tests.
@@ -327,18 +326,20 @@ public final class ActivityCenter {
     /// Shows a popup on the displays (the one with the pointer, by default).
     /// - Parameter popup: What to show.
     public func post(_ popup: IslandPopup) {
-        // Held back for now.
-        if let popupFilter, !popupFilter(popup) { return }
+        // Kept for later.
+        if let popupHold, popupHold.holds(popup.importance) { return popupHold.keep(popup) }
         // Forward to the app's handler, when there is one.
         popupHandler?(popup)
         // News can be heard too.
         if let kind = popup.alert { alertSoundHandler?(kind) }
     }
 
-    /// Takes a popup down before its time, wherever it's up or waiting.
+    /// Takes a popup down before its time, wherever it's up or waiting, also when it's kept for later.
     /// - Parameter id: The popup.
     public func dismissPopup(id: UUID) {
         // Forward to the app's handler, when there is one.
         dismissPopupHandler?(id)
+        // Not later either.
+        popupHold?.drop(id)
     }
 }

@@ -364,7 +364,8 @@ public final class FeatureContext {
         resources.own(activities.bannerHandover.onChange(perform: handler))
     }
 
-    /// Takes a popup down before its time, e.g. after a button on its card was used.
+    /// Takes a popup down before its time, e.g. after a button on its card was used. One that's kept for later doesn't
+    /// come any more.
     /// - Parameter id: The popup's identity.
     public func dismissPopup(id: UUID) {
         // Hand it to the displays.
@@ -390,16 +391,23 @@ public final class FeatureContext {
         return resources.track(.registration) { [activities] in activities.alertSoundHandler = nil }
     }
 
-    /// Decides for every popup whether it shows now; removed when the feature stops. One feature
-    /// at a time: popups held during a Focus use this.
-    /// - Parameter filter: Returns false to keep a popup off the island; the filter holds on to it.
+    /// Keeps popups off the island for a while; removed when the feature stops. One feature at a time: popups held
+    /// during a Focus use this.
+    /// - Parameter hold: Which popups wait, and what happens to them.
     /// - Returns: A ledger token, to let popups through again early.
     @discardableResult
-    public func filterPopups(_ filter: @escaping @MainActor (IslandPopup) -> Bool) -> ResourceLedger.Token {
+    public func holdPopups(_ hold: PopupHold) -> ResourceLedger.Token {
         // Install it.
-        activities.popupFilter = filter
+        activities.popupHold = hold
         // Removing it is the release.
-        return resources.track(.registration) { [activities] in activities.popupFilter = nil }
+        return resources.track(.registration) { [activities] in activities.popupHold = nil }
+    }
+
+    /// Whether popups that matter this much are kept for later right now, instead of being shown.
+    /// - Parameter importance: How much they matter.
+    public func holdsPopups(_ importance: PopupImportance) -> Bool {
+        // Nobody holds any most of the time.
+        activities.popupHold?.holds(importance) ?? false
     }
 
     /// Opens the island under the pointer on one of this feature's tabs (copy twice to open,
