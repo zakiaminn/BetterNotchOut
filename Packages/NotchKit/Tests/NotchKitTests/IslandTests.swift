@@ -210,7 +210,8 @@ struct IslandFixture {
     let island: IslandController
 
     /// Builds a shown (closed) island on a MacBook-like display.
-    init() throws {
+    /// - Parameter displayID: The display's number.
+    init(displayID: DisplayID = 1) throws {
         // A private settings suite with every default.
         settings = SettingsStore(defaults: try makeTestDefaults())
         // The 14" MacBook Pro notch.
@@ -219,7 +220,7 @@ struct IslandFixture {
             notchRect: CGRect(x: 790, y: 1131, width: 220, height: 38), hasHardwareNotch: true)
         // The island under test.
         island = IslandController(
-            displayID: 1, layout: IslandLayout(geometry: geometry), settings: settings,
+            displayID: displayID, layout: IslandLayout(geometry: geometry), settings: settings,
             motion: MotionSystem(readSystemReduceMotion: { false }), scheduler: scheduler, input: input)
         // Nothing hides it, so it comes on screen closed.
         island.setHideReasons([])

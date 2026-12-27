@@ -1,0 +1,218 @@
+// Foundation provides UUID.
+import Foundation
+// SystemBridge provides the banners.
+import SystemBridge
+// os provides the lock shared with the thread that looks at the banners.
+import os
+
+/// Who shows the news of a macOS banner right now: an island, with a card of its own, or macOS, with the banner.
+/// Never both, and never neither.
+///
+/// Three things make that more than one question:
+/// - The card and the banner of the same message come within about two seconds of each other, in either order, and the
+///   island can go or come back in between. So whoever shows one of them shows the other one too: an answer holds for
+///   a while (`patience`) after the last thing that came.
+/// - macOS has one window for all banners, so they're hidden together or not at all. While one that macOS shows is on
+///   screen, whatever comes next is macOS's as well. That's why all features share one of these.
+/// - The island that has the card can go away while the banner is still there. Then the banner comes back.
+///
+/// It holds no timer. The bridge asks it on its own thread each time the banners change (`hides`), and a feature asks
+/// before it shows a card (`takesCard`). When the answer for what's on screen may be another one, features hear it
+/// (`onChange`), have the bridge look again and put away the cards that macOS shows now.
+public final class BannerHandover: Sendable {
+    /// How the island shows what a banner says.
+    public enum Form: Sendable {
+        /// As a card, which comes once and goes after its time. It isn't shown again after the island was away.
+        case card
+        /// As an activity, which is on every island for as long as the banner lasts: a ringing call, an alert that
+        /// waits for an answer. It comes back with the island by itself.
+        case activity
+    }
+
+    /// Who shows what comes as a card.
+    private enum Holder: Equatable {
+        /// macOS, with its banner.
+        case macOS
+        /// These islands, with a card.
+        case islands(Set<DisplayID>)
+    }
+
+    /// What there is to remember.
+    private struct State {
+        /// Who shows the banners on screen and the last thing that came.
+        var holder = Holder.macOS
+        /// The banners on screen that would be a card on the island.
+        var onScreen: Set<String> = []
+        /// When the last card or banner came.
+        var last: ContinuousClock.Instant?
+    }
+
+    /// How long an answer holds after the last thing that came: as long as macOS shows a banner. The card and the
+    /// banner of one message are never that far apart.
+    static let patience: Duration = .seconds(5)
+
+    /// Where cards can be seen.
+    private let reach: IslandReach
+    /// The time; tests bring their own.
+    private let now: @Sendable () -> ContinuousClock.Instant
+    /// Shared by the main thread and the bridge's.
+    private let state = OSAllocatedUnfairLock(initialState: State())
+    /// Who hears when the answer for what's on screen may be another one.
+    @MainActor private var handlers: [UUID: @MainActor () -> Void] = [:]
+
+    /// Creates a handover with nothing on screen.
+    /// - Parameters:
+    ///   - reach: Where cards can be seen.
+    ///   - now: The time.
+    public init(reach: IslandReach, now: @escaping @Sendable () -> ContinuousClock.Instant = { .now }) {
+        // Kept.
+        self.reach = reach
+        // Kept.
+        self.now = now
+    }
+
+    /// Whether the island has everything that's on screen, so macOS's window with the banners can go. The bridge asks
+    /// each time the banners change, also when none is left.
+    /// - Parameters:
+    ///   - banners: All of them.
+    ///   - form: How the island shows a banner; nil for one it doesn't show.
+    public func hides(_ banners: [ScreenBanner], as form: (ScreenBanner) -> Form?) -> Bool {
+        // How each would be shown.
+        let forms = banners.map(form)
+        // The ones that would be a card.
+        let cards = Set(zip(banners, forms).filter { $0.1 == .card }.map(\.0.id))
+        // Where those can be seen.
+        let (here, anywhere) = reach.cardIslands
+        // The time.
+        let now = now()
+        // Who has the cards.
+        let holder = state.withLock { state in
+            // What left is forgotten.
+            state.onScreen.formIntersection(banners.map(\.id))
+            // Something new.
+            if !cards.isSubset(of: state.onScreen) {
+                // Whoever has it from now on.
+                Self.decide(&state, here: here, anywhere: anywhere, at: now)
+                // The other half may still come.
+                state.last = now
+                // On screen.
+                state.onScreen.formUnion(cards)
+            } else if Self.lostItsIsland(state, anywhere: anywhere, at: now) {
+                // The cards went away with their island, and the banners are still there.
+                state.holder = .macOS
+            }
+            // Handed back.
+            return state.holder
+        }
+        // One banner that has to stay keeps the whole window there.
+        return !banners.isEmpty
+            && forms.allSatisfy { form in
+                // By how it's shown.
+                switch form {
+                // Not on the island at all.
+                case nil: false
+                // On the island that has the cards.
+                case .card: holder != .macOS
+                // On every island there is.
+                case .activity: !anywhere.isEmpty
+                }
+            }
+    }
+
+    /// Runs `handler` when the answer for what's on screen may be another one: the islands changed, or a card that
+    /// didn't find one gave the banners back to macOS.
+    /// - Parameter handler: Has the bridge look again.
+    /// - Returns: The subscription; cancel it to stop.
+    @MainActor public func onChange(perform handler: @escaping @MainActor () -> Void) -> ChangeSubscription {
+        // Its name.
+        let id = UUID()
+        // For cards without an island.
+        handlers[id] = handler
+        // For the islands themselves.
+        let islands = reach.onCardChange(perform: handler)
+        // Both end together.
+        return ChangeSubscription { [weak self] in
+            // No more news about the islands.
+            islands.cancel()
+            // Nor from here.
+            self?.handlers[id] = nil
+        }
+    }
+
+    /// Asks for an island right before a card is shown. When the answer is no, macOS shows the news, so don't show the
+    /// card. A banner that was hidden already comes back.
+    /// - Returns: Whether the card would be seen, and macOS doesn't show the same thing.
+    @MainActor public func takesCard() -> Bool {
+        // Where it would go, and where others are.
+        let (here, anywhere) = reach.cardIslands
+        // The time.
+        let now = now()
+        // Under the lock, for the bridge's thread.
+        let (isTaken, givesBack) = state.withLock { state in
+            // Whether the banners on screen are hidden so far.
+            let hid = state.holder != .macOS && !state.onScreen.isEmpty
+            // Its banner may have come first.
+            Self.decide(&state, here: here, anywhere: anywhere, at: now)
+            // Its banner may still come.
+            state.last = now
+            // macOS shows this one, or nobody would see the card: the pointer is on a display whose island is hidden.
+            guard state.holder != .macOS, !here.isEmpty else {
+                // Together with everything that's on screen.
+                state.holder = .macOS
+                // No card.
+                return (false, hid)
+            }
+            // That's where it goes.
+            state.holder = .islands(here)
+            // Show it.
+            return (true, false)
+        }
+        // Every feature has the window move and puts its cards away.
+        if givesBack { for handler in Array(handlers.values) { handler() } }
+        // The answer.
+        return isTaken
+    }
+
+    /// Whether macOS shows a banner that would be a card on the island. A card that's up for it has to go.
+    /// - Parameter bannerID: The banner.
+    public func isLeftToMacOS(_ bannerID: String) -> Bool {
+        // On screen, and not the island's.
+        state.withLock { $0.onScreen.contains(bannerID) && $0.holder == .macOS }
+    }
+
+    /// Finds out who shows what comes now.
+    /// - Parameters:
+    ///   - state: What's remembered; its holder changes.
+    ///   - here: The islands a card would go to now.
+    ///   - anywhere: Every island that shows cards.
+    ///   - now: The time.
+    private static func decide(
+        _ state: inout State, here: Set<DisplayID>, anywhere: Set<DisplayID>, at now: ContinuousClock.Instant
+    ) {
+        // The cards that just came went away with their island.
+        if lostItsIsland(state, anywhere: anywhere, at: now) { state.holder = .macOS }
+        // This may be the other half of something that just came, so it goes the same way.
+        guard !isFresh(state, at: now) else { return }
+        // A banner that macOS shows keeps the window there, so another one can't be hidden.
+        guard state.holder != .macOS || state.onScreen.isEmpty else { return }
+        // Nothing holds it: an island if there's one, else macOS.
+        state.holder = here.isEmpty ? .macOS : .islands(here)
+    }
+
+    /// Whether something came so recently that its other half may be missing or its banner is still on screen.
+    private static func isFresh(_ state: State, at now: ContinuousClock.Instant) -> Bool {
+        // Nothing came yet, or a while ago.
+        state.last.map { now - $0 < patience } ?? false
+    }
+
+    /// Whether the islands with the cards that just came show none any more. After a while it doesn't matter: a card
+    /// had its time then, and a banner set to stay until it's closed doesn't come up over a video for it.
+    private static func lostItsIsland(
+        _ state: State, anywhere: Set<DisplayID>, at now: ContinuousClock.Instant
+    ) -> Bool {
+        // Only the islands' own cards.
+        guard case .islands(let islands) = state.holder else { return false }
+        // Recent, and seen nowhere.
+        return isFresh(state, at: now) && islands.isDisjoint(with: anywhere)
+    }
+}

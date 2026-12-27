@@ -113,6 +113,12 @@ final class MessageCardModel {
         message.id != answered
     }
 
+    /// Whether somebody has begun an answer, so the card mustn't go by itself.
+    var isBeingAnswered: Bool {
+        // Typed, on its way, or refused.
+        !reply.isEmpty || sending != .idle
+    }
+
     /// Whether there's something to send and nothing on its way.
     var canSend: Bool {
         // More than spaces.

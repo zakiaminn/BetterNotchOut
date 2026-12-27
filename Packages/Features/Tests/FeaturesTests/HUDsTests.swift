@@ -219,7 +219,7 @@ struct HUDsTests {
         // Hidden.
         island.setHideReasons([reason])
         // Noted, as the displays do it.
-        activities.levelReach.update([.init(frame: .zero, showsLevels: island.showsLevels)])
+        activities.islandReach.update([.init(frame: .zero, showsLevels: island.showsLevels, cardIslands: [])])
         // Every key.
         for key in Self.levelKeys {
             // Only full screen leaves it to the island; the release goes the same way.
@@ -280,19 +280,19 @@ struct HUDsTests {
         // Pressed: ours.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .swallow)
         // The user hides the island.
-        rig.context.levelReach.update([.init(frame: .zero, showsLevels: false)])
+        rig.context.islandReach.update([.init(frame: .zero, showsLevels: false, cardIslands: [])])
         // Let go: ours too.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isDown: false).tapEvent) == .swallow)
         // Pressed again: macOS's.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .pass)
         // The island is back.
-        rig.context.levelReach.update([.init(frame: .zero, showsLevels: true)])
+        rig.context.islandReach.update([.init(frame: .zero, showsLevels: true, cardIslands: [1])])
         // Let go: macOS's too.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isDown: false).tapEvent) == .pass)
         // Held down while the island goes.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp).tapEvent) == .swallow)
         // Gone.
-        rig.context.levelReach.update([.init(frame: .zero, showsLevels: false)])
+        rig.context.islandReach.update([.init(frame: .zero, showsLevels: false, cardIslands: [])])
         // From here on macOS repeats it.
         #expect(rig.tap.deliver(SystemKeyPress(key: .volumeUp, isRepeat: true).tapEvent) == .pass)
         // And hears that it was let go.

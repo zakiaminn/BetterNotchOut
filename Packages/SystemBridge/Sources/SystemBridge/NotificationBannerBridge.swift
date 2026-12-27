@@ -89,18 +89,35 @@ public struct BannerRule: Sendable {
 
     /// What to do.
     public let action: Action
-    /// Which banners. All banners share one window, so it applies only when it fits every one on screen.
-    public let applies: @Sendable (ScreenBanner) -> Bool
+    /// Whether it applies to the banners on screen. All of them share one window, so it's asked about all at once. It's
+    /// asked each time they change, also with none when the last one has left, on the bridge's own thread.
+    public let fits: @Sendable ([ScreenBanner]) -> Bool
 
-    /// Creates a rule.
+    /// Creates a rule for the whole window.
+    /// - Parameters:
+    ///   - action: What to do.
+    ///   - fits: Whether it applies to the banners on screen.
+    public init(_ action: Action, fits: @escaping @Sendable ([ScreenBanner]) -> Bool) {
+        // Kept.
+        self.action = action
+        // Kept.
+        self.fits = fits
+    }
+
+    /// Creates a rule for some banners. It applies only when it fits every one on screen.
     /// - Parameters:
     ///   - action: What to do.
     ///   - applies: Which banners.
     public init(_ action: Action, applies: @escaping @Sendable (ScreenBanner) -> Bool = { _ in true }) {
-        // Kept.
-        self.action = action
-        // Kept.
-        self.applies = applies
+        // Every one, and at least one.
+        self.init(action, fits: { banners in !banners.isEmpty && banners.allSatisfy(applies) })
+    }
+
+    /// Whether it applies while a banner is the only one on screen.
+    /// - Parameter banner: The banner.
+    public func applies(_ banner: ScreenBanner) -> Bool {
+        // Alone.
+        fits([banner])
     }
 }
 
@@ -113,7 +130,8 @@ public protocol NotificationBannerWatching: Sendable {
     func watch(_ onChange: @escaping @MainActor @Sendable ([ScreenBanner]) -> Void) async -> UUID
     /// Stops the calls.
     func unwatch(_ id: UUID) async
-    /// Hides or moves banners from now on; nil stops. Hiding wins over moving.
+    /// Hides or moves banners from now on; nil stops. Hiding wins over moving. What's on screen follows at once, so a
+    /// feature whose rule has changed its mind sets it again.
     /// - Parameters:
     ///   - rule: The rule.
     ///   - owner: Whose it is, so features don't replace each other's.
@@ -384,6 +402,8 @@ public actor NotificationBannerBridge: NotificationBannerWatching {
         // Nothing to watch.
         detach()
         // Its banners went with it.
+        tellRulesNothingShows()
+        // The watchers, too.
         publish([], [:])
         // Its successor.
         attachLater()
@@ -431,6 +451,8 @@ public actor NotificationBannerBridge: NotificationBannerWatching {
             followChanges(false)
             // The next window starts afresh.
             placement = nil
+            // The rules hear that the last one left.
+            tellRulesNothingShows()
             // Nothing.
             publish([], [:])
             // Done.
@@ -446,6 +468,12 @@ public actor NotificationBannerBridge: NotificationBannerWatching {
         place(window, for: read.map(\.0))
         // Tell the watchers.
         publish(read.map(\.0), Dictionary(read.map { ($0.0.id, $0.1) }, uniquingKeysWith: { first, _ in first }))
+    }
+
+    /// Has the rules know that no banner is on screen. While there's a window, placing it asks them.
+    private func tellRulesNothingShows() {
+        // Nothing to move, whatever they say.
+        for rule in rules.values { _ = rule.fits([]) }
     }
 
     /// Watches changes inside the window, or stops.
@@ -818,8 +846,10 @@ enum BannerReading {
     ///   - banners: What it shows; empty means it goes home.
     ///   - window: Where it is now.
     static func position(home: CGPoint, rules: [BannerRule], banners: [ScreenBanner], window: CGRect) -> CGPoint {
-        // Only rules that fit everything on screen.
-        let fitting = banners.isEmpty ? [] : rules.filter { rule in banners.allSatisfy(rule.applies) }
+        // Only rules that fit everything on screen. Each is asked, also when there's nothing.
+        let fitting = rules.filter { $0.fits(banners) }
+        // Nothing to move.
+        guard !banners.isEmpty else { return home }
         // Hidden: below everything.
         if fitting.contains(where: { $0.action == .hide }) { return CGPoint(x: home.x, y: home.y + hiddenOffset) }
         // Moved, or home.
@@ -876,12 +906,18 @@ enum BannerReading {
     }
 }
 
-/// Banners a test shows.
+/// Banners a test shows. Like the bridge, it asks the rules at each change and moves the window.
 public actor MemoryNotificationBanners: NotificationBannerWatching {
+    /// The window, as large as its display.
+    private static let window = CGRect(x: 0, y: 0, width: 1512, height: 982)
     /// The rules set, by owner.
     public private(set) var rules: [String: BannerRule] = [:]
     /// What was done, like "perform accept on 1".
     public private(set) var done: [String] = []
+    /// The banners on screen.
+    private var banners: [ScreenBanner] = []
+    /// Where the rules put the window; it starts where macOS puts it.
+    public private(set) var origin = CGPoint.zero
     /// Who watches.
     private var watchers: [UUID: @MainActor @Sendable ([ScreenBanner]) -> Void] = [:]
     /// Whether the kill switch is on.
@@ -892,6 +928,12 @@ public actor MemoryNotificationBanners: NotificationBannerWatching {
     public init(isKilled: Bool = false) {
         // Kept.
         self.isKilled = isKilled
+    }
+
+    /// Whether the banners on screen are hidden.
+    public var isHidden: Bool {
+        // Below every display.
+        origin.y >= BannerReading.hiddenOffset
     }
 
     /// How many watch.
@@ -922,10 +964,19 @@ public actor MemoryNotificationBanners: NotificationBannerWatching {
         watchers[id] = nil
     }
 
-    /// Remembers a rule.
+    /// Remembers a rule, and has what's on screen follow it.
     public func setRule(_ rule: BannerRule?, for owner: String) {
         // Kept or forgotten.
         rules[owner] = rule
+        // At once.
+        place()
+    }
+
+    /// Moves the window by the rules.
+    private func place() {
+        // As the bridge does it.
+        origin = BannerReading.position(
+            home: .zero, rules: Array(rules.values), banners: banners, window: Self.window)
     }
 
     /// Records an action.
@@ -955,6 +1006,10 @@ public actor MemoryNotificationBanners: NotificationBannerWatching {
     /// Pretends these banners are on screen.
     /// - Parameter banners: The banners.
     public func show(_ banners: [ScreenBanner]) async {
+        // On screen.
+        self.banners = banners
+        // First the rules, as in the bridge.
+        place()
         // Told one by one.
         for watcher in Array(watchers.values) { await watcher(banners) }
     }

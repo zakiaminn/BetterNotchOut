@@ -241,7 +241,7 @@ final class HUDsFeature: Feature {
         // The policy, shared with the tap's thread.
         let policy = policy
         // Whether an island would show the level, asked for every press.
-        let reach = context.levelReach
+        let reach = context.islandReach
         // The keys whose last press was swallowed.
         let held = OSAllocatedUnfairLock(initialState: Set<SystemKeyPress.Key>())
         // Filter system-defined events.

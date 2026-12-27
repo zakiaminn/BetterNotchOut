@@ -229,14 +229,23 @@ public final class ActivityCenter {
     @ObservationIgnored public var settingsHandler: (@MainActor (String) -> Void)?
     /// Where files dragged onto the island go (FILE-01), or nil when no feature takes them.
     public internal(set) var fileDropTarget: IslandFileDropTarget?
-    /// Whether the level after a volume or brightness key would be seen; the displays keep it current.
-    @ObservationIgnored public let levelReach: LevelReach
+    /// Whether a level or a card would be seen right now; the displays keep it current.
+    @ObservationIgnored public let islandReach: IslandReach
+    /// Decides who shows the news of a macOS banner: an island or macOS. One for all features, because macOS has one
+    /// window for all banners.
+    @ObservationIgnored public let bannerHandover: BannerHandover
 
     /// Creates an empty center.
-    /// - Parameter levelReach: Whether a level would be seen; tests bring one with a pointer of their own.
-    public init(levelReach: LevelReach = LevelReach()) {
+    /// - Parameters:
+    ///   - islandReach: What would be seen on an island; tests bring one with a pointer of their own.
+    ///   - now: The time for the banners; tests bring their own.
+    public init(
+        islandReach: IslandReach = IslandReach(), now: @escaping @Sendable () -> ContinuousClock.Instant = { .now }
+    ) {
         // Kept.
-        self.levelReach = levelReach
+        self.islandReach = islandReach
+        // It asks the same note.
+        bannerHandover = BannerHandover(reach: islandReach, now: now)
     }
 
     /// Posts an activity, or updates the one with the same ID in place (keeping its rank among

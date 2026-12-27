@@ -13,8 +13,8 @@ final class PopupRecorder {
         let center = ActivityCenter()
         // Record each popup.
         center.popupHandler = { [weak self] popup in self?.popups.append(popup) }
-        // It stands in for an island on screen, so levels are seen, wherever the pointer is.
-        center.levelReach.update([.init(frame: .zero, showsLevels: true)])
+        // It stands in for an island on screen, so levels and cards are seen, wherever the pointer is.
+        center.islandReach.update([.init(frame: .zero, showsLevels: true, cardIslands: [1])])
         // Ready.
         return center
     }

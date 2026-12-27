@@ -70,7 +70,7 @@ struct LookupTests {
         // Free.
         #expect(!claims.isClaimed(banner))
         // Claimed.
-        claims.claim(for: "calls") { $0.appName == "FaceTime" }
+        claims.claim(for: "calls", as: .activity) { $0.appName == "FaceTime" }
         // Known.
         #expect(claims.isClaimed(banner) && !claims.isClaimed(ScreenBanner(id: "2", appName: "Mail", title: "")))
         // Given back.

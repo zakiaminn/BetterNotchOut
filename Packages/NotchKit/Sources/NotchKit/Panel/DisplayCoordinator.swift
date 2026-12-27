@@ -244,8 +244,8 @@ public final class DisplayCoordinator {
         }
         // Forget them all.
         panels.removeAll()
-        // No island shows a level now.
-        services.activities.levelReach.update([])
+        // No island shows a level or a card now.
+        services.activities.islandReach.update([])
     }
 
     // MARK: Actions
@@ -273,8 +273,17 @@ public final class DisplayCoordinator {
     /// The island a popup goes to while the pointer is on a screen.
     /// - Parameter screen: The screen.
     private func island(for screen: NSScreen?) -> IslandController? {
-        // That screen's island, or any island if that display doesn't show one.
-        screen?.displayID.flatMap { panels[$0]?.island } ?? islands.first
+        // By the display's number.
+        Self.island(on: screen?.displayID, of: islands)
+    }
+
+    /// The island a popup goes to while the pointer is on a display.
+    /// - Parameters:
+    ///   - displayID: The display, if it has a number.
+    ///   - islands: Every island, in display order.
+    private static func island(on displayID: DisplayID?, of islands: [IslandController]) -> IslandController? {
+        // That display's island, or any island if that display doesn't show one.
+        islands.first { $0.displayID == displayID } ?? islands.first
     }
 
     /// Gives the island under the pointer the keyboard, if it's open, so a tab that is a text field
@@ -625,27 +634,44 @@ public final class DisplayCoordinator {
                 capturePrivacy: settings[BehaviorSettings.capturePrivacy],
                 hideInMissionControl: settings[BehaviorSettings.hideInMissionControl])
         }
-        // Volume and brightness keys go to macOS where no island would show the level.
-        updateLevelReach()
+        // Volume and brightness keys go to macOS where no island would show the level, and so does news where no
+        // island would show its card.
+        updateReach()
     }
 
-    /// Notes for every display whether a level would be seen while the pointer is on it. It follows the same rules as
-    /// `showPopup`, so both always agree.
-    private func updateLevelReach() {
-        // On one display or on all of them.
-        let followsPointer = services.settings[DisplaySettings.popupsFollowPointer]
-        // With popups everywhere, one island that shows them is enough.
-        let anyShows = islands.contains(where: \.showsLevels)
+    /// Notes for every display what would be seen while the pointer is on it.
+    private func updateReach() {
         // Events measure from the top left of the main display.
         let height = ScreenMap.primaryHeight
         // AppKit lists the main display first.
-        services.activities.levelReach.update(
-            NSScreen.screens.map { screen in
-                // This display's answer.
-                LevelReach.Display(
-                    frame: ScreenMap.flip(screen.frame, primaryHeight: height),
-                    showsLevels: followsPointer ? island(for: screen)?.showsLevels ?? false : anyShows)
-            })
+        let screens = NSScreen.screens.map { screen in
+            // Its number and its area.
+            (id: screen.displayID, frame: ScreenMap.flip(screen.frame, primaryHeight: height))
+        }
+        // As the islands are now.
+        services.activities.islandReach.update(
+            Self.reach(
+                of: screens, islands: islands, followsPointer: services.settings[DisplaySettings.popupsFollowPointer]))
+    }
+
+    /// What would be seen while the pointer is on each display. It follows the same rules as `showPopup`, so both
+    /// always agree.
+    /// - Parameters:
+    ///   - screens: Every display's number and area, main one first.
+    ///   - islands: Every island, in display order.
+    ///   - followsPointer: Whether popups go to the display with the pointer, or to all of them.
+    static func reach(
+        of screens: [(id: DisplayID?, frame: CGRect)], islands: [IslandController], followsPointer: Bool
+    ) -> [IslandReach.Display] {
+        // Each display.
+        screens.map { screen in
+            // Where a popup would go: to one island, or to all of them.
+            let targets = followsPointer ? [island(on: screen.id, of: islands)].compactMap { $0 } : islands
+            // This display's answers. With popups everywhere, one island that shows a level is enough.
+            return IslandReach.Display(
+                frame: screen.frame, showsLevels: targets.contains(where: \.showsLevels),
+                cardIslands: Set(targets.filter(\.showsCards).map(\.displayID)))
+        }
     }
 
     // MARK: Lock screen
