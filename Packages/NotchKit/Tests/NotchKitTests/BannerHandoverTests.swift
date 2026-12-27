@@ -309,6 +309,10 @@ struct BannerHandoverTests {
         #expect(rig.handover.hides([mail]) { _ in .card("notifications") })
         // With its card.
         #expect(rig.handover.takesCard(of: "notifications"))
+        // Another message has no card that would be there for a moment, until a banner comes for either of the two.
+        #expect(!rig.handover.takesCard(of: messages))
+        // Mail's banner isn't touched by that.
+        #expect(rig.handover.hides([mail]) { _ in .card("notifications") })
         // The message's banner comes after all.
         let both = [mail, ScreenBanner(id: "1", appName: "Messages", title: "")]
         // macOS has one window for both.
