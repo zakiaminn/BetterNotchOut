@@ -343,9 +343,9 @@ public final class FeatureContext {
 
     /// Whether the level after a volume or brightness key would be seen on an island, for a feature that keeps such
     /// keys from macOS: ask it for every key, on whichever thread the key arrives, and pass the key on if not.
-    public var levelReach: LevelReach {
+    public var islandReach: IslandReach {
         // The displays keep it current.
-        activities.levelReach
+        activities.islandReach
     }
 
     /// Takes a popup down before its time, e.g. after a button on its card was used.

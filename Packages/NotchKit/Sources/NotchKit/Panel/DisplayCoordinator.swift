@@ -245,7 +245,7 @@ public final class DisplayCoordinator {
         // Forget them all.
         panels.removeAll()
         // No island shows a level now.
-        services.activities.levelReach.update([])
+        services.activities.islandReach.update([])
     }
 
     // MARK: Actions
@@ -626,12 +626,12 @@ public final class DisplayCoordinator {
                 hideInMissionControl: settings[BehaviorSettings.hideInMissionControl])
         }
         // Volume and brightness keys go to macOS where no island would show the level.
-        updateLevelReach()
+        updateReach()
     }
 
     /// Notes for every display whether a level would be seen while the pointer is on it. It follows the same rules as
     /// `showPopup`, so both always agree.
-    private func updateLevelReach() {
+    private func updateReach() {
         // On one display or on all of them.
         let followsPointer = services.settings[DisplaySettings.popupsFollowPointer]
         // With popups everywhere, one island that shows them is enough.
@@ -639,10 +639,10 @@ public final class DisplayCoordinator {
         // Events measure from the top left of the main display.
         let height = ScreenMap.primaryHeight
         // AppKit lists the main display first.
-        services.activities.levelReach.update(
+        services.activities.islandReach.update(
             NSScreen.screens.map { screen in
                 // This display's answer.
-                LevelReach.Display(
+                IslandReach.Display(
                     frame: ScreenMap.flip(screen.frame, primaryHeight: height),
                     showsLevels: followsPointer ? island(for: screen)?.showsLevels ?? false : anyShows)
             })

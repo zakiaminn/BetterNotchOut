@@ -9,7 +9,7 @@ import os
 /// neither the islands nor AppKit can be asked. So the display coordinator notes the answer here for every display
 /// each time islands come, go, hide or show, and only the pointer is looked up when the key comes. A key whose level
 /// nobody would see belongs to macOS, which then changes the level and shows it itself.
-public final class LevelReach: Sendable {
+public final class IslandReach: Sendable {
     /// One display, and what a key pressed while the pointer is on it would do.
     public struct Display: Equatable, Sendable {
         /// Its area in global points with the origin at the top left of the main display, like an event's.

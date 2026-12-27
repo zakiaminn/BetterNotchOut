@@ -9,8 +9,8 @@ import os
 @testable import NotchKit
 
 /// Whether the level after a volume or brightness key would be seen, asked on the event tap's thread.
-@Suite("Level reach")
-struct LevelReachTests {
+@Suite("Island reach")
+struct IslandReachTests {
     /// The built-in display.
     static let builtIn = CGRect(x: 0, y: 0, width: 1512, height: 982)
     /// A monitor to its right, reaching further up.
@@ -21,7 +21,7 @@ struct LevelReachTests {
         // A pointer the test moves.
         let pointer = OSAllocatedUnfairLock<CGPoint?>(initialState: CGPoint(x: 100, y: 100))
         // The note.
-        let reach = LevelReach(pointer: { pointer.withLock { $0 } })
+        let reach = IslandReach(pointer: { pointer.withLock { $0 } })
         // Before the islands are up, nobody would see a level.
         #expect(!reach.showsLevels)
         // Only the monitor shows levels.
@@ -63,7 +63,7 @@ struct LevelReachTests {
         // Everywhere there could be a pointer.
         let everywhere = CGRect(x: -100_000, y: -100_000, width: 200_000, height: 200_000)
         // The note as the app makes it.
-        let reach = LevelReach()
+        let reach = IslandReach()
         // The main display says no, but it's nowhere near.
         reach.update([
             .init(frame: CGRect(x: 200_000, y: 0, width: 10, height: 10), showsLevels: false),
