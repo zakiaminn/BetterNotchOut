@@ -100,12 +100,18 @@ final class MessageReplyFeature: Feature {
     private let context: FeatureContext
     /// The outside world.
     private let environment: MessageReplyEnvironment
-    /// Reads, and turns the bridge on and off, in order.
-    private let work = WorkQueue()
+    /// Reads, and turns the bridge on and off, in order; tests wait for it.
+    let work = WorkQueue()
     /// The newest message already seen; nil until the first look.
     private var newest: Int64?
     /// The cards by conversation. The islands keep them alive: one that's gone there is gone here too.
     private let cards = NSMapTable<NSString, MessageCardModel>.strongToWeakObjects()
+    /// What hides Messages' banners; nil while macOS shows them all.
+    private var rule: BannerRule?
+    /// To stop following the banners.
+    private var watch: UUID?
+    /// Messages' banners on screen, by ID.
+    private var bannerIDs: [String] = []
 
     /// Creates the feature with the real world.
     /// - Parameter context: The feature's services.
@@ -151,6 +157,8 @@ final class MessageReplyFeature: Feature {
         newest = nil
         // Nor who wrote.
         cards.removeAllObjects()
+        // Nor their banners.
+        bannerIDs = []
         // Noted.
         context.logger.info("message replies stopped")
     }
@@ -166,39 +174,105 @@ final class MessageReplyFeature: Feature {
         return [
             // Changed.
             context.onSettingChange(MessageReplySettings.hidesBanner) { [weak self] _ in self?.updateHiding() },
+            // An island went away or came back: the bridge looks again.
+            context.onBannerHandoverChange { [weak self] in self?.lookAgain() },
             // The claim and the rule.
-            context.resources.track(.registration) { [work, environment] in
-                // Mirroring may have them.
-                environment.claims.release(Self.id)
-                // They show again.
-                work.add { await environment.banners.setRule(nil, for: Self.id.rawValue) }
-            },
+            context.resources.track(.registration) { [weak self] in self?.endHiding() },
         ]
     }
 
     /// Claims and hides Messages' banners, or leaves them alone.
     private func updateHiding() {
-        // Shorthand.
-        let (claims, banners) = (environment.claims, environment.banners)
         // Not wanted, or the messages can't be read: then macOS's banner is all there is.
-        guard context.settings[MessageReplySettings.hidesBanner], newest != nil else {
-            // Left alone.
-            claims.release(Self.id)
-            // Shown.
-            work.add { await banners.setRule(nil, for: Self.id.rawValue) }
-            // Done.
-            return
-        }
+        guard context.settings[MessageReplySettings.hidesBanner], newest != nil else { return endHiding() }
         // What Messages is called here.
         let name = (environment.apps.name(of: Self.messagesApp) ?? "Messages").lowercased()
+        // Its banners.
+        let isMessage: @Sendable (ScreenBanner) -> Bool = { $0.appName.lowercased() == name }
         // Mirroring leaves them to us.
-        claims.claim(for: Self.id, as: .card) { $0.appName.lowercased() == name }
-        // Off screen.
-        work.add {
-            // Only Messages'.
-            await banners.setRule(
-                BannerRule(.hide) { $0.appName.lowercased() == name }, for: Self.id.rawValue)
+        environment.claims.claim(for: Self.id, as: .card, isMessage)
+        // Off screen while an island has the card.
+        rule = BannerRule(
+            .hide,
+            fits: { [handover = context.bannerHandover] banners in
+                // Only Messages'.
+                handover.hides(banners) { isMessage($0) ? .card : nil }
+            })
+        // In order with what comes later.
+        work.add { [weak self, banners = environment.banners] in
+            // Followed once.
+            guard let self, watch == nil else { return }
+            // To put a card away when macOS shows its banner.
+            watch = await banners.watch { [weak self] in self?.follow($0.filter(isMessage)) }
         }
+        // Then the rule.
+        lookAgain()
+    }
+
+    /// Leaves Messages' banners to macOS and to mirroring.
+    private func endHiding() {
+        // Mirroring may have them.
+        environment.claims.release(Self.id)
+        // Cards don't depend on them any more.
+        rule = nil
+        // Nobody asks about them.
+        bannerIDs = []
+        // In order, also after the feature is gone.
+        work.add { [self, banners = environment.banners] in
+            // No longer followed.
+            if let watch { await banners.unwatch(watch) }
+            // Forgotten.
+            watch = nil
+            // They show again.
+            await banners.setRule(nil, for: Self.id.rawValue)
+        }
+    }
+
+    /// Has the bridge look at what's on screen once more, because an island went away or came back.
+    private func lookAgain() {
+        // In order.
+        work.add { [weak self] in
+            // Not hidden any more.
+            guard let self, let rule else { return }
+            // Moves the banners off screen or back.
+            await environment.banners.setRule(rule, for: Self.id.rawValue)
+            // What macOS shows now isn't shown here as well.
+            putCardsAway()
+        }
+    }
+
+    /// Follows Messages' banners.
+    /// - Parameter banners: The ones on screen.
+    private func follow(_ banners: [ScreenBanner]) {
+        // Not hidden any more: both show, as the user wants.
+        guard rule != nil else { return }
+        // Only their names.
+        bannerIDs = banners.map(\.id)
+        // One may have come after its card's island was hidden.
+        putCardsAway()
+    }
+
+    /// Takes the cards down when macOS shows its banners, because their island was hidden. They'd come back with it.
+    private func putCardsAway() {
+        // Hidden, or none there.
+        guard bannerIDs.contains(where: context.bannerHandover.isLeftToMacOS) else { return }
+        // Banners don't say which message they're for, and what came before has had its time. An answer stays.
+        for case let card as MessageCardModel in cards.objectEnumerator() ?? NSEnumerator()
+        where !card.isBeingAnswered {
+            // Wherever it is.
+            context.dismissPopup(id: card.id)
+        }
+    }
+
+    /// Asks for an island right before a card is shown. If there's none, macOS keeps its banner.
+    /// - Returns: Whether the card is for the island.
+    private func findsIsland() -> Bool {
+        // A banner that isn't hidden shows in any case, as the user wants. Otherwise it's one or the other.
+        guard rule != nil, !context.bannerHandover.takesCard() else { return true }
+        // Noted, without who or what.
+        context.logger.info("message left to macOS")
+        // No card.
+        return false
     }
 
     // MARK: New messages
@@ -229,8 +303,12 @@ final class MessageReplyFeature: Feature {
         }
         // Oldest first.
         for message in shown.reversed() where wants(message) {
+            // Asked right away: its banner is on its way, or there already.
+            guard findsIsland() else { continue }
             // Who.
             let person = await environment.people.person(for: message.handle)
+            // The island may have gone in the meantime.
+            guard findsIsland() else { continue }
             // On the island.
             show(message, from: person)
         }
