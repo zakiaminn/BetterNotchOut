@@ -140,6 +140,13 @@ private final class MemoryFaceVault: FaceVault {
     }
 }
 
+/// Remembers which setups were opened. No test shows a window.
+@MainActor
+private final class MadeUpDesktop {
+    /// What each of them was for.
+    var setups: [FaceSetupModel.Purpose] = []
+}
+
 /// Remembers where the light was wanted. No test lights up a real screen.
 @MainActor
 private final class MadeUpLight {
@@ -265,6 +272,8 @@ struct FaceUnlockTests {
         let pointer = MemoryLockScreenPointer()
         /// The light, which never comes on screen.
         let light = MadeUpLight()
+        /// Where the setup's window would be.
+        let desktop = MadeUpDesktop()
         /// The feature.
         let feature: FaceUnlockFeature
 
@@ -312,7 +321,8 @@ struct FaceUnlockTests {
             let parts = FaceUnlockParts(
                 vault: vault, passwords: MadeUpPasswords(), owner: owner, camera: camera, keys: keys,
                 pointer: pointer, session: session, printing: { .available },
-                lighting: { [light] _, place in light.places.append(place) }
+                lighting: { [light] _, place in light.places.append(place) },
+                opening: { [desktop] _, purpose in desktop.setups.append(purpose) }
             )
             // The feature.
             feature = FaceUnlockFeature(context: harness.context, parts: parts, timing: timing)
@@ -342,7 +352,14 @@ struct FaceUnlockTests {
         }
 
         /// The view of the last popup, with its two buttons.
-        var card: FaceUnlockConfirmCard? { harness.popups.popups.last.map { feature.confirmCard($0.id) } }
+        var card: FaceUnlockCard? { harness.popups.popups.last.flatMap { card(of: $0) } }
+
+        /// The view of a popup, with its two buttons.
+        /// - Parameter popup: The popup.
+        func card(of popup: IslandPopup) -> FaceUnlockCard? {
+            // What it asks for is in its words.
+            FaceUnlockNeed.allCases.first { $0.title == popup.title }.map { feature.card(popup.id, for: $0) }
+        }
 
         /// Locks or unlocks the made-up Mac.
         /// - Parameters:
@@ -1118,7 +1135,7 @@ struct FaceUnlockTests {
         // Unlocked by hand.
         bench.set(locked: false)
         // Said, after the message at the start.
-        #expect(bench.harness.said == [FaceUnlockConfirmCard.title, "Face Unlock has to be set up again"])
+        #expect(bench.harness.said == [FaceUnlockNeed.touchID.title, "Face Unlock has to be set up again"])
         // Touch ID doesn't make it good again.
         await bench.feature.confirm()
         // Neither does a restart, because this is in the settings.
@@ -1479,7 +1496,7 @@ struct FaceUnlockTests {
         // Everything stored, and the app was just opened.
         let bench = try await Bench()
         // Said.
-        #expect(bench.harness.said == [FaceUnlockConfirmCard.title])
+        #expect(bench.harness.said == [FaceUnlockNeed.touchID.title])
         // The message.
         let popup = try #require(bench.harness.popups.popups.first)
         // With buttons, never lost to another card, and not held during a Focus.
@@ -1495,9 +1512,9 @@ struct FaceUnlockTests {
         // What's on the card.
         let card = try #require(bench.card)
         // Clicked twice, as people do.
-        card.confirm()
+        card.act()
         // The second.
-        card.confirm()
+        card.act()
         // It works from now on.
         #expect(await bench.harness.eventually { bench.feature.model.state == .ready })
         // Asked once.
@@ -1548,7 +1565,7 @@ struct FaceUnlockTests {
         // The user says no to macOS.
         bench.owner.answer = false
         // Clicked.
-        bench.card?.confirm()
+        bench.card?.act()
         // Asked.
         #expect(await bench.harness.eventually { bench.owner.asked == 1 })
         // Locked.
@@ -1574,7 +1591,7 @@ struct FaceUnlockTests {
         // Unlocked.
         locked.set(locked: false)
         // Said.
-        #expect(locked.harness.said == [FaceUnlockConfirmCard.title])
+        #expect(locked.harness.said == [FaceUnlockNeed.touchID.title])
         // Read.
         locked.card?.shown()
         // A display that comes back isn't another start.
@@ -1628,7 +1645,7 @@ struct FaceUnlockTests {
         // The video ends.
         island.setHideReasons([])
         // There it is, and only this one.
-        #expect(island.popup?.title == FaceUnlockConfirmCard.title)
+        #expect(island.popup?.title == FaceUnlockNeed.touchID.title)
         // Read.
         bench.card?.shown()
         // Its time is up.
@@ -1663,8 +1680,8 @@ struct FaceUnlockTests {
         bench.set(locked: true)
         // Unlocked.
         bench.set(locked: false)
-        // Said as before, in a line of text.
-        #expect(bench.harness.said.count == 1 && bench.harness.popups.popups.last?.card == nil)
+        // Said what does.
+        #expect(bench.harness.said == [FaceUnlockNeed.password.title])
         // Stopped.
         await bench.feature.stop()
     }
@@ -1679,7 +1696,7 @@ struct FaceUnlockTests {
         let bench = try await Bench(island: island)
         // Up, with room for the card.
         #expect(
-            island.popup?.title == FaceUnlockConfirmCard.title && island.layout.popupCard == FaceUnlockConfirmCard.size)
+            island.popup?.title == FaceUnlockNeed.touchID.title && island.layout.popupCard == FaceUnlockCard.size)
         // The user says no to macOS.
         bench.owner.answer = false
         // Asked in Settings.
@@ -1705,7 +1722,7 @@ struct FaceUnlockTests {
         // The island is back.
         island.setLocked(false)
         // Now it's there.
-        #expect(island.popup?.title == FaceUnlockConfirmCard.title)
+        #expect(island.popup?.title == FaceUnlockNeed.touchID.title)
         // Read.
         bench.card?.shown()
         // Locked again right away.
@@ -1761,9 +1778,9 @@ struct FaceUnlockTests {
         // Its time is up.
         island.dismissPopup()
         // The message is still there.
-        #expect(island.popup?.title == FaceUnlockConfirmCard.title)
+        #expect(island.popup?.title == FaceUnlockNeed.touchID.title)
         // Its button works.
-        bench.feature.confirmCard(try #require(island.popup?.id)).confirm()
+        bench.card(of: try #require(island.popup))?.act()
         // Ready.
         #expect(await bench.harness.eventually { bench.feature.model.state == .ready })
         // Gone.
@@ -1774,13 +1791,13 @@ struct FaceUnlockTests {
 
     /// The card's buttons have names for VoiceOver and do what they say, pressed the way VoiceOver does it. The card
     /// also says when it's there.
-    @Test func cardButtonsWork() async throws {
+    @Test(arguments: FaceUnlockNeed.allCases) func cardButtonsWork(need: FaceUnlockNeed) async throws {
         // What was pressed.
         var pressed: [String] = []
         // Whether it was there.
         var isShown = false
         // Its size on the island.
-        let size = FaceUnlockConfirmCard.size
+        let size = FaceUnlockCard.size
         // Never shown.
         let window = NSWindow(
             contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
@@ -1800,8 +1817,9 @@ struct FaceUnlockTests {
         defer { _ = app.perform(setValue, with: was ?? false as NSNumber, with: key) }
         // The card.
         window.contentView = NSHostingView(
-            rootView: FaceUnlockConfirmCard(
-                confirm: { pressed.append("confirm") }, close: { pressed.append("close") }, shown: { isShown = true }
+            rootView: FaceUnlockCard(
+                need: need, act: { pressed.append("act") }, close: { pressed.append("close") },
+                shown: { isShown = true }
             )
             // As large as on the island.
             .frame(width: size.width, height: size.height))
@@ -1822,7 +1840,7 @@ struct FaceUnlockTests {
             }
         }
         // Both buttons.
-        for name in ["Confirm…", "Close"] {
+        for name in [need.action, "Close"] {
             // By their names.
             let button = try #require(
                 found.first {
@@ -1834,7 +1852,7 @@ struct FaceUnlockTests {
             _ = button.perform(NSSelectorFromString("accessibilityPerformPress"))
         }
         // Each once.
-        #expect(pressed == ["confirm", "close"])
+        #expect(pressed == ["act", "close"])
         // SwiftUI says so a moment later.
         for _ in 0..<500 where !isShown { try await Task.sleep(for: .milliseconds(10)) }
         // It did.

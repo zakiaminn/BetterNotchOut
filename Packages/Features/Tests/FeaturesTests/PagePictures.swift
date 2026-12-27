@@ -15,7 +15,7 @@ import Testing
 @testable import Displays
 // What Extra Brightness says when a display holds it back.
 @testable import ExtraBrightness
-// Face Unlock's card.
+// Face Unlock's cards.
 @testable import FaceUnlock
 // The umbrella, which knows every feature.
 @testable import Features
@@ -132,10 +132,13 @@ struct PagePictures {
         // The greeting's first word.
         try await draw(
             GreetingView(words: GreetingWords.all).background(.black), as: "greeting", size: GreetingView.size)
-        // Face Unlock's question for Touch ID, as large as on the island.
-        try await draw(
-            FaceUnlockConfirmCard(confirm: {}, close: {}, shown: {}).background(.black), as: "face-unlock-confirm",
-            size: FaceUnlockConfirmCard.size)
+        // What Face Unlock asks for, as large as on the island.
+        for need in FaceUnlockNeed.allCases {
+            // Each in its own file.
+            try await draw(
+                FaceUnlockCard(need: need, act: {}, close: {}, shown: {}).background(.black),
+                as: "face-unlock-\(need)", size: FaceUnlockCard.size)
+        }
     }
 
     /// What Extra Brightness says about a display: the card on the island, and each sentence on its page.
