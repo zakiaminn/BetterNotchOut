@@ -352,8 +352,8 @@ struct PermissionRow: View {
                     // Label.
                     Text("Open System Settings", bundle: .texts)
                 }
-                // Some grants only apply after a relaunch.
-                if descriptor.suggestsRestartAfterGrant {
+                // Some grants, or some refusals that were taken back, only apply after a relaunch.
+                if descriptor.offersRestart(in: state) {
                     // Relaunches the app.
                     Button {
                         // Quit and reopen.
@@ -365,7 +365,7 @@ struct PermissionRow: View {
                 }
             }
             // What to do in System Settings, while it's missing.
-            if state != .granted { PermissionStepsView(guide: PermissionGuide(descriptor)) }
+            if state != .granted { PermissionStepsView(guide: PermissionGuide(descriptor, state: state)) }
         }
         // Breathing room inside the form row.
         .padding(.vertical, 4)

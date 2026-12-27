@@ -49,7 +49,11 @@ struct CallsTests {
     /// - Parameters:
     ///   - works: Whether apps have a button to hang up.
     ///   - connecting: How long an answered call may take.
-    private func makeRig(works: Bool = true, connecting: Duration = .seconds(60)) async throws -> Rig {
+    ///   - people: The contacts; Anna unless a test says otherwise.
+    private func makeRig(
+        works: Bool = true, connecting: Duration = .seconds(60),
+        people: any PersonFinding = MemoryPersonFinder(["+1 555 010 0199": Person(name: "Anna Example")])
+    ) async throws -> Rig {
         // Allowed.
         let permissions = await TestPermissions(granted: [.accessibility]).center(knowing: [.accessibility])
         // Services.
@@ -77,8 +81,7 @@ struct CallsTests {
             context: harness.context,
             environment: CallsEnvironment(
                 banners: banners, microphones: microphones, control: control, audio: audio,
-                people: MemoryPersonFinder(["+1 555 010 0199": Person(name: "Anna Example")]), apps: apps,
-                claims: claims, connecting: connecting, hangingUp: .milliseconds(30)))
+                people: people, apps: apps, claims: claims, connecting: connecting, hangingUp: .milliseconds(30)))
         // Started.
         try await feature.start()
         // Ready.
@@ -196,6 +199,35 @@ struct CallsTests {
         try await Task.sleep(for: .milliseconds(400))
         // Nothing.
         #expect(rig.shown.isEmpty && rig.feature.ongoing == nil)
+        // Stopped.
+        await rig.feature.stop()
+    }
+
+    /// Without Contacts a call works with the number, and once Contacts is allowed the next one has the name. The
+    /// feature runs all the time.
+    @Test func namesComeWithContacts() async throws {
+        // Not allowed yet.
+        let people = MadeUpContacts(["+1 555 010 0199": Person(name: "Anna Example")])
+        // Started.
+        let rig = try await makeRig(people: people)
+        // Watching.
+        #expect(await rig.harness.eventually { await rig.banners.rules.count == 1 })
+        // It rings.
+        await rig.banners.show([Self.ringing])
+        // Answered.
+        rig.feature.answer(try #require(rig.feature.ringing), accepting: true)
+        // The number.
+        #expect(rig.feature.ongoing?.title == "+1 555 010 0199")
+        // Hung up.
+        rig.feature.ongoing?.onHangUp()
+        // Its banner is gone, too.
+        await rig.banners.show([])
+        // The user allows it.
+        await people.allow()
+        // They call again.
+        await rig.banners.show([Self.ringing])
+        // Now with the name.
+        #expect(await rig.harness.eventually { rig.feature.callerName == "Anna Example" })
         // Stopped.
         await rig.feature.stop()
     }

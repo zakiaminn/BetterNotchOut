@@ -13,22 +13,28 @@ struct PermissionGuide {
     let permission: Permission
     /// Its name in System Settings.
     let title: String
-    /// Whether macOS applies it only after a restart of the app.
+    /// Whether it may take a restart of the app.
     let needsRestart: Bool
 
     /// Explains one permission.
-    /// - Parameter descriptor: The permission.
-    init(_ descriptor: PermissionDescriptor) {
+    /// - Parameters:
+    ///   - descriptor: The permission.
+    ///   - state: What the app knows about it right now.
+    init(_ descriptor: PermissionDescriptor, state: PermissionState) {
         // Which one.
         permission = descriptor.permission
         // Its name.
         title = descriptor.title
         // For the last step.
-        needsRestart = descriptor.suggestsRestartAfterGrant
+        needsRestart = descriptor.offersRestart(in: state)
     }
 
     /// The steps, in order.
     var steps: [String] {
+        // The last step, for some.
+        let restart =
+            needsRestart
+            ? [String(localized: "Come back here and click Restart App, so that it takes effect.", bundle: .texts)] : []
         // One click is enough for these.
         guard Self.listed.contains(permission) else {
             // And what to do after a "Don't Allow".
@@ -38,7 +44,7 @@ struct PermissionGuide {
                     localized:
                         "No question comes up? macOS asks only once. Open System Settings and turn on BetterNotchOut under Privacy & Security → \(title).",
                     bundle: .texts),
-            ]
+            ] + restart
         }
         // Full Disk Access is never asked for.
         var steps =
@@ -70,14 +76,8 @@ struct PermissionGuide {
                 localized:
                     "The switch is on, but it still says “Not allowed” here? Select BetterNotchOut, remove it with −, and add it again with +. macOS keeps a switch for the old copy when the app was replaced by one with another signature.",
                 bundle: .texts))
-        // Only for some.
-        if needsRestart {
-            // The app can do it.
-            steps.append(
-                String(localized: "Come back here and click Restart App, so that it takes effect.", bundle: .texts))
-        }
-        // Done.
-        return steps
+        // The app can do it.
+        return steps + restart
     }
 }
 

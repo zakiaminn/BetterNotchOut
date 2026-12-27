@@ -66,8 +66,10 @@ struct MessageReplyTests {
     ///   - messages: What was there before.
     ///   - runner: Sends.
     ///   - frontmost: The app in front.
+    ///   - people: The contacts; Anna unless a test says otherwise.
     private func makeRig(
-        messages: [IncomingMessage]? = [], runner: ScriptRecorder = ScriptRecorder(), frontmost: String? = nil
+        messages: [IncomingMessage]? = [], runner: ScriptRecorder = ScriptRecorder(), frontmost: String? = nil,
+        people: any PersonFinding = MemoryPersonFinder(["+15550100": Person(name: "Anna Example")])
     ) async throws -> Rig {
         // Everything allowed.
         let permissions = await TestPermissions(granted: [.accessibility, .fullDiskAccess]).center(
@@ -89,8 +91,8 @@ struct MessageReplyTests {
             context: harness.context,
             environment: MessageReplyEnvironment(
                 store: store, banners: banners, claims: claims,
-                people: MemoryPersonFinder(["+15550100": Person(name: "Anna Example")]), apps: apps, runner: runner,
-                focus: focus, focusDirectory: URL(fileURLWithPath: "/nonexistent"), frontmost: { frontmost },
+                people: people, apps: apps, runner: runner, focus: focus,
+                focusDirectory: URL(fileURLWithPath: "/nonexistent"), frontmost: { frontmost },
                 copy: { _ in }, now: { Self.now }))
         // Started.
         try await feature.start()
@@ -156,6 +158,31 @@ struct MessageReplyTests {
         #expect(rig.harness.context.resources.isEmpty)
         // Nor hidden.
         #expect(await rig.banners.rules.isEmpty)
+    }
+
+    /// Without Contacts a message shows the number, and once Contacts is allowed the next one has the name. The
+    /// feature runs all the time.
+    @Test func namesComeWithContacts() async throws {
+        // Not allowed yet.
+        let people = MadeUpContacts(["+15550100": Person(name: "Anna Example")])
+        // Started.
+        let rig = try await makeRig(people: people)
+        // One came.
+        await rig.store.set([message(1, "One")])
+        // The database changed.
+        rig.feature.look()
+        // The number.
+        #expect(await rig.harness.eventually { rig.harness.said == ["+15550100: One"] })
+        // The user allows it.
+        await people.allow()
+        // Another one.
+        await rig.store.set([message(1, "One"), message(2, "Two")])
+        // Changed again.
+        rig.feature.look()
+        // Now with the name.
+        #expect(await rig.harness.eventually { rig.harness.said == ["+15550100: One", "Anna Example: Two"] })
+        // Stopped.
+        await rig.feature.stop()
     }
 
     /// Messages' banner is hidden and claimed, but not when the messages can't be read.

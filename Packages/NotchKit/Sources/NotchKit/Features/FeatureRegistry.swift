@@ -181,7 +181,7 @@ public final class FeatureRegistry {
         await reconcile()
     }
 
-    /// Tells the permissions center how to check what the features that are on can't run without, as far as it
+    /// Tells the permissions center how to check what the features that are on need or can use, as far as it
     /// doesn't know that yet. Nobody is asked for anything. The app calls this before the first check, and every
     /// reconcile pass does, for features that are switched on later.
     /// - Returns: Whether something was added, which is still unchecked.

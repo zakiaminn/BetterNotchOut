@@ -55,6 +55,9 @@ public struct PermissionDescriptor: Sendable, Identifiable {
     public let settingsURL: URL
     /// Whether macOS only applies a new grant after the app restarts.
     public let suggestsRestartAfterGrant: Bool
+    /// Whether macOS keeps telling a running app about an earlier refusal, also after the user turned the
+    /// switch on in System Settings. Then only a restart helps.
+    public let keepsRefusalUntilRestart: Bool
     /// Checks the current state; runs off the main thread.
     public let check: @Sendable () async -> PermissionState
     /// Shows macOS's own prompt, where one exists.
@@ -73,6 +76,7 @@ public struct PermissionDescriptor: Sendable, Identifiable {
     ///   - reason: Why the app needs it.
     ///   - settingsURL: The System Settings deep link.
     ///   - suggestsRestartAfterGrant: Whether to offer "Restart app" after granting.
+    ///   - keepsRefusalUntilRestart: Whether a refusal lasts as long as the app runs, whatever the user changes.
     ///   - check: Reads the current state.
     ///   - request: Shows the system prompt.
     public init(
@@ -81,6 +85,7 @@ public struct PermissionDescriptor: Sendable, Identifiable {
         reason: String,
         settingsURL: URL,
         suggestsRestartAfterGrant: Bool,
+        keepsRefusalUntilRestart: Bool = false,
         check: @escaping @Sendable () async -> PermissionState,
         request: @escaping @Sendable () async -> Void
     ) {
@@ -94,9 +99,18 @@ public struct PermissionDescriptor: Sendable, Identifiable {
         self.settingsURL = settingsURL
         // Store the restart hint.
         self.suggestsRestartAfterGrant = suggestsRestartAfterGrant
+        // Store how long a refusal lasts.
+        self.keepsRefusalUntilRestart = keepsRefusalUntilRestart
         // Store the checker.
         self.check = check
         // Store the prompt.
         self.request = request
+    }
+
+    /// Whether a restart of the app can be what's missing.
+    /// - Parameter state: What the app knows about the permission right now.
+    func offersRestart(in state: PermissionState) -> Bool {
+        // Always for some, and for others only after a refusal.
+        suggestsRestartAfterGrant || (keepsRefusalUntilRestart && state == .denied)
     }
 }

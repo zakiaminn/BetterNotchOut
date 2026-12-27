@@ -174,12 +174,29 @@ struct DiagnosticsTests {
     /// Lists with a + get more steps than questions macOS asks itself.
     @Test @MainActor func explainsPermissions() {
         // The hard kind, which doesn't need a restart.
-        let hard = PermissionGuide(PermissionsCenter.accessibilityDescriptor).steps
+        let hard = PermissionGuide(PermissionsCenter.accessibilityDescriptor, state: .denied).steps
         // Ask, switch, add, remove and add again.
         #expect(hard.count >= 4)
         // The kind with a restart ends with it.
-        #expect(PermissionGuide(PermissionsCenter.inputMonitoringDescriptor).steps.count == 5)
+        #expect(PermissionGuide(PermissionsCenter.inputMonitoringDescriptor, state: .denied).steps.count == 5)
         // The easy kind.
-        #expect(PermissionGuide(PermissionDescriptor.camera).steps.count == 2)
+        #expect(PermissionGuide(PermissionDescriptor.camera, state: .denied).steps.count == 2)
+    }
+
+    /// Contacts count at once when they're allowed in macOS's question. After a "no" macOS goes on saying no until
+    /// the app is started again, so only then the row says so.
+    @Test @MainActor func contactsNeedARestartAfterARefusal() {
+        // The permission.
+        let contacts = PermissionDescriptor.contacts
+        // Never asked: ask, or look in System Settings.
+        #expect(!contacts.offersRestart(in: .unknown) && PermissionGuide(contacts, state: .unknown).steps.count == 2)
+        // Refused: the same two, and the restart as the last step, for which the row has the button.
+        #expect(contacts.offersRestart(in: .denied) && PermissionGuide(contacts, state: .denied).steps.count == 3)
+        // Allowed: nothing is left to do.
+        #expect(!contacts.offersRestart(in: .granted))
+        // Others stay as they were: always, or never.
+        #expect(PermissionsCenter.accessibilityDescriptor.offersRestart(in: .granted))
+        // Never, whatever the user said.
+        #expect(!PermissionDescriptor.camera.offersRestart(in: .denied))
     }
 }

@@ -15,8 +15,9 @@ extension Permission {
     public static let contacts = Permission("contacts")
 }
 
-/// Descriptors for the personal-data permissions. Features register the ones they use when they
-/// start (registering twice is harmless), so the Permissions page lists only what's in use.
+/// Descriptors for the personal-data permissions. A feature whose page has a row for one names it in
+/// `Feature.permissionDescriptors`; the others register theirs when they start (registering twice is
+/// harmless). So the Permissions page lists only what's in use.
 extension PermissionDescriptor {
     /// The fallback when a System Settings link can't be built.
     private static let systemSettings = URL(fileURLWithPath: "/System/Applications/System Settings.app")
@@ -72,7 +73,11 @@ extension PermissionDescriptor {
             bundle: .texts),
         settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")
             ?? systemSettings,
+        // Allowing it in macOS's question counts at once.
         suggestsRestartAfterGrant: false,
+        // But the Contacts framework remembers a "no" as long as the app runs, and asking again returns the same
+        // (macOS 26.3). It doesn't remember "never asked".
+        keepsRefusalUntilRestart: true,
         check: {
             // Authorized is enough to search; not asked yet stays unknown.
             contactsState(CNContactStore.authorizationStatus(for: .contacts))
