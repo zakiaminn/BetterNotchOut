@@ -361,6 +361,86 @@ struct PagePictures {
         }
     }
 
+    /// The closed island with more and more new notifications, on a notch and on a display without one, at the usual
+    /// size, in the minimal layout and with the largest text. The camera's housing is drawn over it in grey.
+    @Test func closedIsland() async throws {
+        // A 14-inch MacBook Pro.
+        let notched = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+            notchRect: CGRect(x: 663, y: 950, width: 186, height: 32), hasHardwareNotch: true)
+        // An external display.
+        let external = NotchGeometry(
+            screenFrame: CGRect(x: 0, y: 0, width: 2560, height: 1440),
+            notchRect: CGRect(x: 1182, y: 1415, width: 196, height: 25), hasHardwareNotch: false)
+        // Each size: its name, whether the layout is the minimal one, and the text's size.
+        let sizes: [(String, Bool, IslandTextSize)] = [
+            ("standard", false, .standard), ("minimal", true, .standard), ("large-text", false, .extraLarge),
+        ]
+        // One picture for each.
+        for (name, isMinimal, text) in sizes {
+            // The islands, one below the other.
+            var rows: [AnyView] = []
+            // Both kinds of display.
+            for geometry in [notched, external] {
+                // A symbol alone, one digit, two and the longest text.
+                for badge in [nil, "9", "10", "88", "99+"] {
+                    // Throwaway settings.
+                    let settings = SettingsStore(defaults: MemoryDefaults())
+                    // On or off.
+                    settings[AppearanceSettings.minimalEnabled] = isMinimal
+                    // The letters.
+                    settings[AppearanceSettings.textSize] = text
+                    // The island's services.
+                    let services = IslandServices(
+                        settings: settings, motion: MotionSystem(), tabs: TabRegistry(),
+                        buttons: HeaderButtonRegistry(),
+                        status: StatusRegistry(), actions: IslandActions(openSettings: { _ in }))
+                    // The bell as Notifications posts it.
+                    services.status.set(
+                        IslandStatusItem(
+                            id: "bell", systemImage: "bell.fill", tint: RGBAColor(red: 1, green: 0.33, blue: 0.3),
+                            badge: badge, accessibilityLabel: "new"))
+                    // A city's time on the other side.
+                    if badge == "88" {
+                        // As World Clock posts it.
+                        services.status.set(
+                            IslandStatusItem(id: "city", badge: "23:58", side: .leading, accessibilityLabel: "Tokyo"))
+                    }
+                    // As the app lays it out; nothing is started, so nothing shows.
+                    let layout = DisplayCoordinator(services: services).layout(
+                        geometry: geometry, displayKey: "picture", island: nil)
+                    // The island.
+                    rows.append(
+                        AnyView(
+                            ClosedIslandContent(
+                                layout: layout, bodySize: layout.bodySize(for: .closed),
+                                flare: layout.style == .notch ? layout.topRadius(for: .closed) : 0, services: services
+                            )
+                            // As the island sets it.
+                            .environment(\.islandTheme, services.theme)
+                            // The island.
+                            .background(.black).clipShape(layout.shape(for: .closed))
+                            // The housing.
+                            .overlay(alignment: .top) {
+                                // As wide and high as the notch.
+                                if geometry.hasHardwareNotch {
+                                    // Grey, to tell it from the island.
+                                    Rectangle().fill(Color(white: 0.35))
+                                        .frame(width: geometry.notchRect.width, height: geometry.notchRect.height)
+                                }
+                            }))
+                }
+            }
+            // All of them.
+            try await draw(
+                VStack(spacing: 8) { ForEach(rows.indices, id: \.self) { rows[$0] } }
+                    // On something that isn't black.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(
+                        Color(red: 0.4, green: 0.55, blue: 0.7)),
+                as: "closed-\(name)", size: CGSize(width: 360, height: 400))
+        }
+    }
+
     /// The Contacts row before macOS's question, after a "no" and after a "yes".
     @Test func contactsRow() async throws {
         // What macOS can say.

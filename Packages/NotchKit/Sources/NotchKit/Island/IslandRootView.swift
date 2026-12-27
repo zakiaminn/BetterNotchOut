@@ -291,6 +291,8 @@ struct ClosedIslandContent: View {
         } else {
             // The side's status item, if any.
             StatusWingView(item: services.status.shown(on: side))
+                // Beside the camera housing, not behind it, on an island set smaller than the notch.
+                .padding(side == .leading ? .trailing : .leading, layout.coveredWingWidth)
         }
     }
 
@@ -345,6 +347,8 @@ struct StatusWingView: View {
                         .lineLimit(1)
                 }
             }
+            // All of it, also in the moment before the wing has grown for a longer number: never "…".
+            .fixedSize()
             // White unless tinted.
             .foregroundStyle(theme.primary)
             // Read as one element.
@@ -364,6 +368,38 @@ struct StatusWingView: View {
         guard !theme.monochrome, let tint = item.tint else { return theme.primary }
         // The item's own color.
         return tint.color
+    }
+}
+
+/// Measures status items the way they're drawn, so a wing can be as wide as its item needs.
+///
+/// SwiftUI measures the real view. A sum of letters and symbols would have to follow every typeface, text size
+/// and language, and would be wrong as soon as the view changes.
+@MainActor
+final class StatusWingRuler {
+    /// The last answer and what it was for: layouts are made more often than the items or the look change.
+    private var last: (items: [IslandStatusItem], theme: IslandTheme, width: CGFloat)?
+
+    /// The width of the widest item, without any space around it; 0 without items.
+    /// - Parameters:
+    ///   - items: What the wings show.
+    ///   - theme: The look, with the typeface and the text size.
+    func width(of items: [IslandStatusItem], theme: IslandTheme) -> CGFloat {
+        // Measured already.
+        if let last, last.items == items, last.theme == theme { return last.width }
+        // Each one on its own.
+        let widths = items.map { item in
+            // The view of the wing, in the island's look.
+            NSHostingController(rootView: StatusWingView(item: item).environment(\.islandTheme, theme))
+                // It takes the size it needs, whatever it's offered.
+                .sizeThatFits(in: .zero).width
+        }
+        // The widest one.
+        let width = widths.max() ?? 0
+        // For the next layout.
+        last = (items, theme, width)
+        // The answer.
+        return width
     }
 }
 

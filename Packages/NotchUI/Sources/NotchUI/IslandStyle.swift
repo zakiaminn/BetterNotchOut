@@ -28,8 +28,11 @@ public struct IslandMetrics: Equatable, Sendable {
     public var virtualNotchWidth: CGFloat
     /// Gap between the screen's top edge and a floating pill (LOOK-01).
     public var pillTopMargin: CGFloat
-    /// Width added on each side of the closed island when status items show beside it (CORE-10).
+    /// The least width added on each side of the closed island when status items show beside it (CORE-10); a
+    /// wide one, such as a long number, gets what it needs.
     public var statusWingWidth: CGFloat
+    /// Space a status item keeps on either side of it, to the island's edge and to the camera housing.
+    public var statusWingPadding: CGFloat
 
     /// Creates a metrics set; every parameter has the app's default.
     public init(
@@ -44,7 +47,8 @@ public struct IslandMetrics: Equatable, Sendable {
         popupStripHeight: CGFloat = 34,
         virtualNotchWidth: CGFloat = 196,
         pillTopMargin: CGFloat = 4,
-        statusWingWidth: CGFloat = 30
+        statusWingWidth: CGFloat = 30,
+        statusWingPadding: CGFloat = 2.5
     ) {
         // Closed-state flare radius.
         self.closedTopRadius = closedTopRadius
@@ -70,6 +74,8 @@ public struct IslandMetrics: Equatable, Sendable {
         self.pillTopMargin = pillTopMargin
         // Status wing width.
         self.statusWingWidth = statusWingWidth
+        // Space around a status item.
+        self.statusWingPadding = statusWingPadding
     }
 
     /// The app's default proportions.

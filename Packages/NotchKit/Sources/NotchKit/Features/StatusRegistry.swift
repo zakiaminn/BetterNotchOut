@@ -113,6 +113,12 @@ public final class StatusRegistry {
         }
     }
 
+    /// What the closed island shows, left then right. Its wings are as wide as these need.
+    public var shownItems: [IslandStatusItem] {
+        // The most important one of each side that has any.
+        StatusSide.allCases.compactMap { shown(on: $0) }
+    }
+
     /// Whether anything is posted that may be shown; the closed island grows wings only then.
     public var hasItems: Bool {
         // Any item counts, except on the lock screen.

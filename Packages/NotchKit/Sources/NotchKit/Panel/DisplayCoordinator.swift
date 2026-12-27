@@ -73,6 +73,8 @@ public final class DisplayCoordinator {
     private var tabsSubscription: ChangeSubscription?
     /// Follows status items.
     private var statusWatcher: ObservationWatcher?
+    /// Measures status items.
+    private let statusRuler = StatusWingRuler()
     /// Follows the live activities' sizes.
     private var activityWatcher: ObservationWatcher?
     /// Follows the lock screen and the screen saver (LOCK-01).
@@ -137,10 +139,7 @@ public final class DisplayCoordinator {
             self?.refreshLayouts(animated: true)
         }
         // Status items add wings to the closed island.
-        statusWatcher = ObservationWatcher { [services] in
-            // Watch whether there are any.
-            _ = services.status.hasItems
-        } onChange: { [weak self] in
+        statusWatcher = followStatus { [weak self] in
             // Re-lay out.
             self?.refreshLayouts(animated: true)
         }
@@ -397,12 +396,26 @@ public final class DisplayCoordinator {
         refreshVisibility()
     }
 
+    /// Follows what the wings show: a longer number needs a wider wing. A layout that comes out the same changes
+    /// nothing, so most new numbers don't move the island.
+    /// - Parameter onChange: Runs after a change.
+    func followStatus(onChange: @escaping @MainActor () -> Void) -> ObservationWatcher {
+        // Until it's cancelled.
+        ObservationWatcher { [services] in
+            // The items on both sides, with their numbers.
+            _ = services.status.shownItems
+        } onChange: {
+            // Something else shows now.
+            onChange()
+        }
+    }
+
     /// Gives a new island the callbacks it uses to ask for layouts and tabs.
     /// - Parameters:
     ///   - island: The new island.
     ///   - geometry: Its display's geometry (refreshed from the screen on each layout).
     ///   - displayKey: Its display's stable key.
-    private func connect(_ island: IslandController, geometry: NotchGeometry, displayKey: String) {
+    func connect(_ island: IslandController, geometry: NotchGeometry, displayKey: String) {
         // The services, captured without self.
         let services = services
         // Recompute this island's layout on request (tab switch, corner drag).
@@ -536,7 +549,7 @@ public final class DisplayCoordinator {
             case .dock: (34 * scale).rounded()
             }
         // Status wings only when something is posted (CORE-10).
-        let statusWing = services.status.hasItems ? metrics.statusWingWidth * scale : 0
+        let statusWing = statusWingWidth(beside: resting)
         // What the live activities need (CORE-09).
         let activities = services.activities.layoutKey
         // Wide enough for the widest of the two.
@@ -553,6 +566,26 @@ public final class DisplayCoordinator {
                 CGSize(width: ($0.width * scale).rounded(), height: ($0.height * scale).rounded())
             },
             activityBelowHeight: (activities.belowHeight * scale).rounded())
+    }
+
+    /// The width the status items need on each side of the closed island (CORE-10): the usual one, or more for a
+    /// long number, large text, or an island whose wings start behind the camera housing.
+    /// - Parameter resting: The closed island without wings.
+    private func statusWingWidth(beside resting: IslandLayout) -> CGFloat {
+        // What's shown.
+        let items = services.status.shownItems
+        // Nothing: no wings.
+        guard !items.isEmpty else { return 0 }
+        // Smaller in the minimal layout.
+        let usual = metrics.statusWingWidth * services.minimalScale
+        // An activity takes the wings and has a width of its own; the items aren't drawn then.
+        guard services.activities.arrangement.primary == nil else { return usual }
+        // The widest item with space on both sides, and what the housing hides.
+        let needed =
+            statusRuler.width(of: items, theme: services.theme)
+            + 2 * metrics.statusWingPadding * services.minimalScale + resting.coveredWingWidth
+        // Never less than usual, so a symbol and a small number look the same.
+        return max(usual, needed)
     }
 
     /// Recomputes every island's layout.
