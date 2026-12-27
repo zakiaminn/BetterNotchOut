@@ -744,10 +744,15 @@ public final class IslandController {
         return nil
     }
 
-    /// Shows the first card that waits, now that it can be seen.
+    /// Shows the first card that waits, now that it can be seen. One that's in the slot already goes first, and its
+    /// time starts now.
     private func presentWaitingCard() {
-        // Not on the lock screen, on a hidden island or behind the open panel, and not over another popup.
-        guard !isLocked, state == .closed || state == .peek, popup == nil, !waitingCards.isEmpty else { return }
+        // Not on the lock screen, on a hidden island or behind the open panel.
+        guard !isLocked, state == .closed || state == .peek else { return }
+        // It was behind the panel, where no time runs. Under the pointer it still doesn't.
+        if popup?.card != nil, popupWork == nil { return scheduleDismissal() }
+        // Not over another popup.
+        guard popup == nil, !waitingCards.isEmpty else { return }
         // Its turn.
         present(waitingCards.removeFirst())
     }
@@ -972,7 +977,7 @@ public final class IslandController {
             // Hide again if the reason still holds.
             applyVisibility()
         }
-        // What waited behind the panel comes out.
+        // What waited behind the panel comes out, for its whole time.
         if previous == .open && next == .closed { presentWaitingCard() }
     }
 
