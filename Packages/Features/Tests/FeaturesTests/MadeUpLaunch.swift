@@ -36,6 +36,7 @@ final class MadeUpMac: @unchecked Sendable {
                 PermissionDescriptor(
                     permission: permission, title: known.title, reason: known.reason, settingsURL: known.settingsURL,
                     suggestsRestartAfterGrant: known.suggestsRestartAfterGrant,
+                    keepsRefusalUntilRestart: known.keepsRefusalUntilRestart,
                     check: { [self] in state.withLock { $0.allowed.contains(permission) ? .granted : .unknown } },
                     request: { [self] in
                         // The user says yes.
