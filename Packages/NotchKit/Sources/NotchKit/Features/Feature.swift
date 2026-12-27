@@ -51,9 +51,10 @@ public protocol Feature: AnyObject {
     static var id: FeatureID { get }
     /// Permissions the feature can't run without; the registry won't start it until they're granted.
     static var requiredPermissions: Set<Permission> { get }
-    /// How to check and ask for the required permissions that `PermissionsCenter.registerCoreDescriptors()`
-    /// doesn't know. Without it the feature would wait for them forever. They belong here and not in
-    /// `start()`, which only runs once everything is granted.
+    /// How to check and ask for the permissions that `PermissionsCenter.registerCoreDescriptors()` doesn't
+    /// know: the required ones, and every other one that the settings page has a row for. They belong here and
+    /// not in `start()`. That only runs once everything required is granted, so the feature would wait forever,
+    /// and the pages are built before it, so the row would never show. Naming one asks for nothing.
     static var permissionDescriptors: [PermissionDescriptor] { get }
     /// The name shown in Settings.
     static var displayName: String { get }
