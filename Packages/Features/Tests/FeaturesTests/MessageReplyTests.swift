@@ -95,7 +95,7 @@ struct MessageReplyTests {
                 store: store, banners: banners, claims: claims,
                 people: people, apps: apps, runner: runner, focus: focus,
                 focusDirectory: URL(fileURLWithPath: "/nonexistent"), frontmost: { frontmost },
-                copy: { _ in }, now: { Self.now }))
+                copy: { _ in }, now: { Self.now }, scheduler: TaskIslandScheduler()))
         // Started.
         try await feature.start()
         // Ready.

@@ -43,6 +43,8 @@ struct MessageReplyEnvironment {
     var copy: @MainActor (String) -> Void
     /// The time.
     var now: @MainActor () -> Date
+    /// Runs something a little later.
+    var scheduler: any IslandScheduler
 
     /// The real world.
     @MainActor static var live: MessageReplyEnvironment {
@@ -61,7 +63,7 @@ struct MessageReplyEnvironment {
                 pasteboard.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.TransientType"))
                 // The digits.
                 pasteboard.setString(code, forType: .string)
-            }, now: { Date() })
+            }, now: { Date() }, scheduler: TaskIslandScheduler())
     }
 }
 
@@ -108,6 +110,8 @@ final class MessageReplyFeature: Feature {
     let work = WorkQueue()
     /// The newest message already seen; nil until the first look.
     private var newest: Int64?
+    /// The newest reaction or other notice already seen. It doesn't count as a message: what has no text yet may get one.
+    private var newestNotice: Int64 = 0
     /// The cards by conversation. The islands keep them alive: one that's gone there is gone here too.
     private let cards = NSMapTable<NSString, MessageCardModel>.strongToWeakObjects()
     /// What hides Messages' banners; nil while macOS shows them all.
@@ -116,6 +120,10 @@ final class MessageReplyFeature: Feature {
     private var watch: UUID?
     /// Messages' banners on screen, by ID, and when each came.
     private var bannerTimes: [String: Date] = [:]
+    /// Which of them have a message.
+    private var matching = BannerMatching()
+    /// The next look at the ones without; nil while none waits.
+    private var nextLook: ResourceLedger.Token?
 
     /// Creates the feature with the real world.
     /// - Parameter context: The feature's services.
@@ -159,6 +167,8 @@ final class MessageReplyFeature: Feature {
         await work.finish()
         // Nothing is remembered.
         newest = nil
+        // Nor here.
+        newestNotice = 0
         // Nor who wrote.
         cards.removeAllObjects()
         // Nor their banners.
@@ -221,6 +231,10 @@ final class MessageReplyFeature: Feature {
         rule = nil
         // Nobody asks about them.
         bannerTimes = [:]
+        // Nor what they're for.
+        matching = BannerMatching()
+        // Nor later.
+        forgetNextLook()
         // In order, also after the feature is gone.
         work.add { [self, banners = environment.banners] in
             // No longer followed.
@@ -254,10 +268,60 @@ final class MessageReplyFeature: Feature {
         let isNew = banners.contains { bannerTimes[$0.id] == nil }
         // Only their names and times.
         bannerTimes = banners.reduce(into: [:]) { $0[$1.id] = bannerTimes[$1.id] ?? environment.now() }
+        // To find the ones without a message.
+        matching.follow(banners, at: environment.now())
         // Its message wouldn't be on the island, so the banner comes back right away, not once the message is read.
         if isNew, isQuiet || isHeld { context.bannerHandover.leaveToMacOS(by: Self.id) }
         // One may have come after its card's island was hidden.
         putCardsAway()
+        // Or it has no message at all.
+        giveBackStrangers()
+    }
+
+    /// Gives macOS the banners back that no message was read for: they're all there is about it. Then waits for the
+    /// next one.
+    private func giveBackStrangers() {
+        // One look at a time.
+        forgetNextLook()
+        // The time.
+        let now = environment.now()
+        // One that isn't on screen already.
+        if matching.strangers(at: now).contains(where: { !context.bannerHandover.isLeftToMacOS($0) }) {
+            // Back.
+            context.bannerHandover.leaveToMacOS(by: Self.id)
+            // Noted, without what it says.
+            context.logger.info("banner without a message left to macOS")
+        }
+        // Whether another one still waits for its message.
+        guard let delay = matching.nextLook(after: now) else { return }
+        // Until its time is up.
+        let look = environment.scheduler.schedule(after: delay) { [weak self] in self?.giveBackStrangers() }
+        // Ends with the feature.
+        nextLook = context.resources.track(.timer) { look.cancel() }
+    }
+
+    /// Doesn't look at the banners again later.
+    private func forgetNextLook() {
+        // Its timer, if there's one.
+        if let nextLook { context.resources.release(nextLook) }
+        // Gone.
+        nextLook = nil
+    }
+
+    /// Has macOS keep its banner for something that isn't a message, such as a reaction.
+    private func leaveNotice() {
+        // It isn't hidden anyway.
+        guard rule != nil else { return }
+        // Its banner may be there already, and hidden.
+        if matching.doubtful(at: environment.now()).contains(where: { !context.bannerHandover.isLeftToMacOS($0) }) {
+            // Back.
+            context.bannerHandover.leaveToMacOS(by: Self.id)
+        } else {
+            // It still comes, or there's none.
+            context.bannerHandover.leaveNextToMacOS(by: Self.id)
+        }
+        // Noted, without who or what.
+        context.logger.info("notice left to macOS")
     }
 
     /// Takes the cards down whose banner macOS shows, because their island was hidden or they're kept for later.
@@ -321,8 +385,23 @@ final class MessageReplyFeature: Feature {
             // Nothing to show.
             return
         }
+        // What came.
+        guard let news = await environment.store.news(after: last) else { return }
+        // Shorthand.
+        let messages = news.messages
+        // Their banners aren't for something else.
+        matching.read(messages.map(\.text), at: environment.now())
+        // A reaction or the like, once.
+        if let notice = news.notices.last, notice > newestNotice {
+            // Seen.
+            newestNotice = notice
+            // It has no card.
+            leaveNotice()
+        }
+        // What's left may be for something else after all.
+        giveBackStrangers()
         // The new ones.
-        guard let messages = await environment.store.messages(after: last), let latest = messages.last else { return }
+        guard let latest = messages.last else { return }
         // Seen.
         newest = max(last, latest.id)
         // The last one of each conversation: three quick ones are one island.

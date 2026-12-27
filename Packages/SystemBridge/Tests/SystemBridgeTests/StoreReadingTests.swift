@@ -133,7 +133,8 @@ struct StoreReadingTests {
         #expect(old.requestID.isEmpty && old.wantsBanner)
     }
 
-    /// Messages from others come back oldest first; own ones and reactions don't.
+    /// Messages from others come back oldest first, and own ones don't. A reaction, or something that can't be shown, is
+    /// only a number; what nobody is told about is left out.
     @Test func readsMessages() async throws {
         // A text only in the archive, as macOS 14 and later write it.
         let archive =
@@ -164,17 +165,30 @@ struct StoreReadingTests {
             INSERT INTO message VALUES (15, 'Muted', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
             INSERT INTO message VALUES (16, 'Read', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 1);
             INSERT INTO message VALUES (17, 'Junk', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0);
+            INSERT INTO message VALUES (18, 'Sticker', NULL, 1, 1, 'iMessage', 5000000000000, 0, 0, 1000, 0),
+                (19, 'Not loved', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 3000, 0),
+                (20, 'New name', NULL, 1, 0, 'iMessage', 5000000000000, 0, 2, 0, 0),
+                (21, char(65532), NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 0, 0),
+                (22, 'Nobody', NULL, 0, 0, 'iMessage', 5000000000000, 0, 0, 0, 0),
+                (23, 'My heart', NULL, 1, 0, 'iMessage', 5000000000000, 1, 0, 2000, 0),
+                (24, 'Muted heart', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 2000, 0),
+                (25, 'Read heart', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 2000, 1),
+                (26, 'Junk heart', NULL, 1, 0, 'iMessage', 5000000000000, 0, 0, 2000, 0);
             INSERT INTO chat_message_join VALUES (1, 10), (1, 11), (1, 12), (1, 13), (2, 14), (3, 15), (1, 16),
-                (4, 17);
+                (4, 17), (1, 18), (1, 19), (2, 20), (1, 21), (1, 22), (1, 23), (3, 24), (1, 25), (4, 26);
             """)
         // Removed afterwards.
         defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
         // The bridge on it.
         let store = MessagesStoreBridge(database: file, defaultsSuiteName: "test.\(UUID().uuidString)")
         // The newest.
-        #expect(await store.latestID() == 17)
+        #expect(await store.latestID() == 26)
         // After the first.
-        let list = try #require(await store.messages(after: 10))
+        let news = try #require(await store.news(after: 10))
+        // A heart, a sticker on a message, one with nothing in it, and one from nobody.
+        #expect(news.notices == [13, 18, 21, 22])
+        // The messages.
+        let list = news.messages
         // The archived text, then the picture.
         #expect(list.map(\.text) == ["Hello", ""] && list.map(\.id) == [11, 14])
         // One person.
@@ -183,6 +197,10 @@ struct StoreReadingTests {
         #expect(list.last?.groupName == "Team" && list.last?.hasAttachment == true && list.last?.service == "SMS")
         // Nanoseconds.
         #expect(list.first?.date == Date(timeIntervalSinceReferenceDate: 5_000))
+        // Nothing but a sticker.
+        #expect(await store.news(after: 17) == MessageNews(messages: [], notices: [18, 21, 22]))
+        // Only what nobody is told about.
+        #expect(await store.news(after: 22) == MessageNews(messages: []))
     }
 
     /// Long texts carry a longer length, and broken archives read as nothing.

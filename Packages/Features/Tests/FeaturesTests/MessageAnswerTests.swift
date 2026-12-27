@@ -211,7 +211,7 @@ struct MessageAnswerTests {
                     "+15550100": Person(name: "Anna Example"), "+15550101": Person(name: "Ben Example"),
                 ]), apps: MemoryAppDirectory([:]), runner: runner, focus: SystemFocus(),
                 focusDirectory: URL(fileURLWithPath: "/nonexistent"), frontmost: { nil }, copy: { _ in },
-                now: { Self.now }))
+                now: { Self.now }, scheduler: clock))
         // Started.
         try await feature.start()
         // Ready.
