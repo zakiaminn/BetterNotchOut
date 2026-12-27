@@ -342,10 +342,26 @@ public final class FeatureContext {
     }
 
     /// Whether the level after a volume or brightness key would be seen on an island, for a feature that keeps such
-    /// keys from macOS: ask it for every key, on whichever thread the key arrives, and pass the key on if not.
+    /// keys from macOS: ask it for every key, on whichever thread the key arrives, and pass the key on if not. For a
+    /// feature that hides banners there's `bannerHandover`.
     public var islandReach: IslandReach {
         // The displays keep it current.
         activities.islandReach
+    }
+
+    /// Decides who shows the news of a macOS banner, an island or macOS, for a feature that hides such banners.
+    public var bannerHandover: BannerHandover {
+        // One for all features.
+        activities.bannerHandover
+    }
+
+    /// Runs `handler` when a banner on screen may have to be hidden or shown again, until the feature stops.
+    /// - Parameter handler: Has the bridge look again, by setting the feature's rule once more.
+    /// - Returns: A ledger token, to stop early.
+    @discardableResult
+    public func onBannerHandoverChange(perform handler: @escaping @MainActor () -> Void) -> ResourceLedger.Token {
+        // Subscribe, and let the ledger cancel it on stop.
+        resources.own(activities.bannerHandover.onChange(perform: handler))
     }
 
     /// Takes a popup down before its time, e.g. after a button on its card was used.
