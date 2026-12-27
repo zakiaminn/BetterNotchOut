@@ -20,12 +20,14 @@ struct PopupCardTests {
     ///   - expandsOnHover: Whether it starts small.
     ///   - takesTyping: Whether it has a text field.
     ///   - waitsItsTurn: Whether it waits for others instead of getting lost.
+    ///   - group: The conversation it belongs to.
     private func card(
-        _ title: String = "Card", expandsOnHover: Bool = false, takesTyping: Bool = false, waitsItsTurn: Bool = false
+        _ title: String = "Card", expandsOnHover: Bool = false, takesTyping: Bool = false, waitsItsTurn: Bool = false,
+        group: String? = nil
     ) -> IslandPopup {
         // 5 s on screen, 90 points below the notch row.
         IslandPopup(
-            systemImage: "bell", title: title, duration: 5,
+            systemImage: "bell", title: title, duration: 5, group: group,
             card: IslandPopupCard(
                 size: CGSize(width: 440, height: 90), expandsOnHover: expandsOnHover, takesTyping: takesTyping
             ) { Text(verbatim: title) }, waitsItsTurn: waitsItsTurn)
@@ -436,6 +438,33 @@ struct PopupCardTests {
         fixture.scheduler.fire(5)
         // The resting island.
         #expect(fixture.island.presentation == .closed && fixture.scheduler.pendingDelays.isEmpty)
+    }
+
+    /// After a long time behind the panel, a conversation has one card and only the newest others come out.
+    @Test func onlySomeCardsComeOutFromBehindThePanel() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The panel.
+        fixture.island.send(.toggle)
+        // A message.
+        fixture.island.showPopup(card("Old message", group: "conversation"))
+        // Another one from the same person.
+        fixture.island.showPopup(card("New message", group: "conversation"))
+        // Many more cards, more than can wait.
+        for number in 1...8 { fixture.island.showPopup(card("Card \(number)")) }
+        // The panel closes.
+        fixture.island.send(.close)
+        // What came up, in this order.
+        var titles: [String] = []
+        // One after another.
+        while let popup = fixture.island.popup, titles.count < 20 {
+            // Noted.
+            titles.append(popup.title)
+            // Its time is up.
+            fixture.scheduler.fire(5)
+        }
+        // The first card, as it was in the end, and the five newest.
+        #expect(titles == ["New message", "Card 4", "Card 5", "Card 6", "Card 7", "Card 8"])
     }
 
     /// A card the panel opens over is back when the panel closes, whether it was being read or counting down.
