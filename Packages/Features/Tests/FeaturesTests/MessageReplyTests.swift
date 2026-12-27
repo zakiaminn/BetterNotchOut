@@ -42,6 +42,8 @@ actor ScriptRecorder: AppleScriptRunning {
 struct MessageReplyTests {
     /// Now, for every test.
     private static let now = Date(timeIntervalSinceReferenceDate: 1_000_000)
+    /// Anna's conversation.
+    private static let anna = "any;-;+15550100"
 
     /// Everything a test looks at.
     @MainActor private struct Rig {
@@ -110,7 +112,7 @@ struct MessageReplyTests {
     ///   - group: The group's name.
     ///   - age: How old it is.
     private func message(
-        _ id: Int64, _ text: String, chat: String = "any;-;+15550100", group: String? = nil, age: TimeInterval = 1
+        _ id: Int64, _ text: String, chat: String = anna, group: String? = nil, age: TimeInterval = 1
     ) -> IncomingMessage {
         // From Anna.
         IncomingMessage(
@@ -260,9 +262,9 @@ struct MessageReplyTests {
         // Changed.
         rig.feature.look()
         // Shown.
-        #expect(await rig.harness.eventually { rig.feature.newestCard != nil })
+        #expect(await rig.harness.eventually { rig.feature.card(for: Self.anna) != nil })
         // The card.
-        let card = try #require(rig.feature.newestCard)
+        let card = try #require(rig.feature.card(for: Self.anna))
         // Nothing typed.
         card.send()
         // Nothing sent.

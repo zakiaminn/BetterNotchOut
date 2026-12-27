@@ -104,8 +104,8 @@ final class MessageReplyFeature: Feature {
     private let work = WorkQueue()
     /// The newest message already seen; nil until the first look.
     private var newest: Int64?
-    /// The card shown last; the island keeps it alive while it's up.
-    private(set) weak var newestCard: MessageCardModel?
+    /// The cards by conversation. The islands keep them alive: one that's gone there is gone here too.
+    private let cards = NSMapTable<NSString, MessageCardModel>.strongToWeakObjects()
 
     /// Creates the feature with the real world.
     /// - Parameter context: The feature's services.
@@ -149,6 +149,8 @@ final class MessageReplyFeature: Feature {
         await work.finish()
         // Nothing is remembered.
         newest = nil
+        // Nor who wrote.
+        cards.removeAllObjects()
         // Noted.
         context.logger.info("message replies stopped")
     }
@@ -243,24 +245,53 @@ final class MessageReplyFeature: Feature {
             && (context.settings[MessageReplySettings.duringFocus] || !environment.focus.wantsQuiet)
     }
 
+    /// The card of a conversation, while it's on an island or waits for one.
+    /// - Parameter chatID: The conversation.
+    func card(for chatID: String) -> MessageCardModel? {
+        // Nil once the islands let go of it.
+        cards.object(forKey: chatID as NSString)
+    }
+
     /// Shows a message.
     /// - Parameters:
     ///   - message: The message.
     ///   - person: Who wrote it, if they're in Contacts.
-    private func show(_ message: IncomingMessage, from person: Person?) {
-        // A key of its own.
-        let id = UUID()
+    ///   - isNews: Whether it just came, so it has a sound.
+    private func show(_ message: IncomingMessage, from person: Person?, isNews: Bool = true) {
+        // The conversation's card, if there is one. One whose answer went out is done and about to leave.
+        let current = card(for: message.chatID).flatMap { $0.sending == .sent ? nil : $0 }
+        // The message goes into it, so an answer that's being typed there stays.
+        current?.show(message, from: person)
+        // Otherwise it gets a card of its own, with an empty field.
+        let model = current ?? makeCard(for: message, from: person)
+        // One popup per conversation. With the ID it had, a card that's up stays the same view, keyboard and all.
+        context.showPopup(
+            IslandPopup(
+                systemImage: "message.fill", title: "\(model.heading): \(model.text)",
+                duration: context.settings[MessageReplySettings.seconds], group: "messageReply.\(message.chatID)",
+                alert: isNews ? .messages : nil, importance: .notice,
+                card: IslandPopupCard(size: MessageCard.size, takesTyping: true) { MessageCard(model: model) },
+                id: model.id))
+        // Noted, without who or what.
+        context.logger.info("message shown")
+    }
+
+    /// Makes a conversation's card.
+    /// - Parameters:
+    ///   - message: The message.
+    ///   - person: Who wrote it, if they're in Contacts.
+    private func makeCard(for message: IncomingMessage, from person: Person?) -> MessageCardModel {
         // What the card shows.
         let model = MessageCardModel(message: message, person: person)
-        // The last one.
-        newestCard = model
+        // Found again by the next message.
+        cards.setObject(model, forKey: message.chatID as NSString)
         // Its buttons.
         model.onSend = { [weak self, weak model] text in
             // Still there.
-            if let self, let model { send(text, from: model, popup: id) }
+            if let self, let model { send(text, from: model) }
         }
         // The conversation.
-        model.onOpen = { [weak self] in
+        model.onOpen = { [weak self, id = model.id] in
             // The card is done.
             self?.context.dismissPopup(id: id)
             // Messages.
@@ -268,37 +299,39 @@ final class MessageReplyFeature: Feature {
         }
         // The code.
         model.onCopy = environment.copy
-        // One popup per conversation: a newer message takes the place of the one before.
-        context.showPopup(
-            IslandPopup(
-                systemImage: "message.fill", title: "\(model.heading): \(model.text)",
-                duration: context.settings[MessageReplySettings.seconds], group: "messageReply.\(message.chatID)",
-                alert: .messages,
-                card: IslandPopupCard(size: MessageCard.size, takesTyping: true) { MessageCard(model: model) }, id: id))
-        // Noted, without who or what.
-        context.logger.info("message shown")
+        // Ready.
+        return model
     }
 
     /// Sends an answer.
     /// - Parameters:
     ///   - text: The answer.
     ///   - model: The card.
-    ///   - popup: The card's popup.
-    private func send(_ text: String, from model: MessageCardModel, popup: UUID) {
-        // In the background.
-        context.resources.task { [weak self, runner = environment.runner] in
+    private func send(_ text: String, from model: MessageCardModel) {
+        // What's answered; a newer message may come while the answer is on its way.
+        let answered = model.message
+        // In the background. A card that was put away meanwhile isn't kept for this.
+        context.resources.task { [weak self, weak model, runner = environment.runner] in
             // Either way.
-            let failure = await Self.send(text, answering: model.message, with: runner)
+            let failure = await Self.send(text, answering: answered, with: runner)
             // Said on the card.
-            model.sending = failure.map(MessageCardModel.Sending.failed) ?? .sent
+            model?.sending = failure.map(MessageCardModel.Sending.failed) ?? .sent
             // Noted, without what.
             self?.context.logger.info("message reply sent: \(failure == nil)")
             // Failed: the text stays, to try again.
             guard failure == nil else { return }
             // Long enough to see.
             try? await Task.sleep(for: .seconds(1))
+            // Nothing to put away any more.
+            guard let self, let model else { return }
+            // A message that came in the meantime hasn't had its time: it gets it now, on a card of its own. Not when
+            // the feature was turned off.
+            if model.isNewerThanAnswer, !Task.isCancelled {
+                // Its sound was heard already.
+                show(model.message, from: model.person, isNews: false)
+            }
             // Done.
-            self?.context.dismissPopup(id: popup)
+            context.dismissPopup(id: model.id)
         }
     }
 

@@ -27,18 +27,22 @@ final class MessageCardModel {
         case failed(String)
     }
 
-    /// The message.
-    let message: IncomingMessage
-    /// Who wrote it.
-    let sender: String
+    /// Names the card's popup, so a newer message goes into the card that's up instead of replacing it.
+    let id = UUID()
+    /// The message: the newest one of its conversation.
+    private(set) var message: IncomingMessage
+    /// Who wrote it, if they're in Contacts.
+    private(set) var person: Person?
     /// Their picture, if there is one.
-    let picture: NSImage?
+    private(set) var picture: NSImage?
     /// The code in it, if there is one.
-    let code: String?
+    private(set) var code: String?
     /// The answer.
     var reply = ""
     /// How it's doing.
     var sending = Sending.idle
+    /// The number of the message it was sent for, once it was.
+    private var answered: Int64?
     /// Whether the code was copied.
     var didCopy = false
 
@@ -56,12 +60,31 @@ final class MessageCardModel {
     init(message: IncomingMessage, person: Person?) {
         // Kept.
         self.message = message
-        // Their name, or their number.
-        sender = person?.name ?? message.handle
+        // With everything that follows from it.
+        show(message, from: person)
+    }
+
+    /// Shows a newer message of the same conversation. The answer, and how sending it goes, stay as they are.
+    /// - Parameters:
+    ///   - message: The message.
+    ///   - person: Who wrote it, if they're in Contacts.
+    func show(_ message: IncomingMessage, from person: Person?) {
+        // Kept.
+        self.message = message
+        // Kept; in a group it may be somebody else than before.
+        self.person = person
         // Their picture.
         picture = person?.picture.flatMap(NSImage.init(data:))
-        // Its code.
+        // Its code. The one before goes with its message.
         code = OneTimeCode.find(in: message.text)
+        // Nobody has copied this one.
+        didCopy = false
+    }
+
+    /// Who wrote it: their name, or their number.
+    var sender: String {
+        // Contacts knows the name.
+        person?.name ?? message.handle
     }
 
     /// The first line: who, and in which group.
@@ -78,6 +101,12 @@ final class MessageCardModel {
         message.text.isEmpty ? String(localized: "Sent an attachment", bundle: .texts) : message.text
     }
 
+    /// Whether this message came after the answer was sent, so it hasn't been answered.
+    var isNewerThanAnswer: Bool {
+        // The one that was answered was read.
+        message.id != answered
+    }
+
     /// Whether there's something to send and nothing on its way.
     var canSend: Bool {
         // More than spaces.
@@ -88,6 +117,8 @@ final class MessageCardModel {
     func send() {
         // Something to send.
         guard canSend else { return }
+        // To this message.
+        answered = message.id
         // On its way.
         sending = .sending
         // As typed.
