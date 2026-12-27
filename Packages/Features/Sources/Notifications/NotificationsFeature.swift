@@ -77,6 +77,8 @@ final class NotificationsFeature: Feature {
     private var shown: Set<String> = []
     /// Banners brought back on screen, because one of their buttons asks for more.
     private var revealed: Set<String> = []
+    /// The popups for the banners on screen, by the banner's ID.
+    private var cards: [String: UUID] = [:]
     /// The number beside the notch, while shown.
     private var badge: ResourceLedger.Token?
 
@@ -149,6 +151,8 @@ final class NotificationsFeature: Feature {
         shown = []
         // Nor here.
         revealed = []
+        // Nor here.
+        cards = [:]
         // Taken down with the rest.
         badge = nil
         // Noted.
@@ -170,6 +174,8 @@ final class NotificationsFeature: Feature {
         updateRule()
         // Both end together.
         return [
+            // An island went away or came back: the bridge looks again.
+            context.onBannerHandoverChange { [weak self] in self?.updateRule() },
             context.resources.track(.observer) { [work] in
                 // After whatever is under way.
                 work.add {
@@ -178,7 +184,7 @@ final class NotificationsFeature: Feature {
                     // macOS shows its banners again.
                     await bridge.setRule(nil, for: Self.id.rawValue)
                 }
-            }
+            },
         ]
     }
 
@@ -201,10 +207,40 @@ final class NotificationsFeature: Feature {
         )
         // Brought back for an answer.
         let revealed = revealed
-        // All but those.
-        let rule = BannerRule(.hide) { !muted.contains($0.appName.lowercased()) && !revealed.contains($0.id) }
+        // What an island has, macOS doesn't have to show.
+        let rule = BannerRule(
+            .hide,
+            fits: { [handover = context.bannerHandover, claims = environment.claims] banners in
+                // How each is shown.
+                handover.hides(banners) { banner in
+                    // As the feature does it that claims it.
+                    if let form = claims.form(of: banner) { return form }
+                    // Not at all: muted, or brought back.
+                    if muted.contains(banner.appName.lowercased()) || revealed.contains(banner.id) { return nil }
+                    // Under the notch until it's answered, or as a popup.
+                    return banner.staysUntilAnswered ? .activity : .card
+                }
+            })
         // Set.
-        work.add { await bridge.setRule(rule, for: Self.id.rawValue) }
+        work.add { [weak self] in
+            // Also moves what's on screen.
+            await bridge.setRule(rule, for: Self.id.rawValue)
+            // What macOS shows now isn't shown here as well.
+            self?.putCardsAway()
+        }
+    }
+
+    /// Takes down the popups of banners that macOS shows, because their island was hidden. They'd come back with it.
+    private func putCardsAway() {
+        // Banners that aren't hidden show in any case, as the user wants.
+        guard context.settings[NotificationsSettings.hidesBanners] else { return }
+        // Each that's the banner's now.
+        for (bannerID, popupID) in cards where context.bannerHandover.isLeftToMacOS(bannerID) {
+            // Once.
+            cards[bannerID] = nil
+            // Wherever it is.
+            context.dismissPopup(id: popupID)
+        }
     }
 
     /// Follows the banners on screen.
@@ -214,6 +250,8 @@ final class NotificationsFeature: Feature {
         self.banners = banners
         // Their buttons work now.
         model.onScreen = Set(banners.map(\.id))
+        // A popup whose banner has left just runs out.
+        cards = cards.filter { model.onScreen.contains($0.key) }
         // Ones brought back that have left.
         if !revealed.isSubset(of: model.onScreen) {
             // Forgotten.
@@ -228,10 +266,12 @@ final class NotificationsFeature: Feature {
             // Added, or filled in.
             model.add(item)
             // Alerts stay under the notch instead; everything else pops up once.
-            if !banner.staysUntilAnswered { pop(item) }
+            if !banner.staysUntilAnswered { cards[banner.id] = pop(item, hasBanner: true) ?? cards[banner.id] }
         }
         // The newest alert, if any.
         updateAlert()
+        // A banner that came after the island was hidden brings the ones before it back.
+        putCardsAway()
     }
 
     /// Whether a banner is shown here: not for muted apps, nor when another feature shows it.
@@ -257,11 +297,20 @@ final class NotificationsFeature: Feature {
             title: banner.title, subtitle: banner.subtitle, body: banner.body, date: Date(), actions: banner.actions)
     }
 
-    /// Shows a notification as a popup, once.
-    /// - Parameter item: The notification.
-    private func pop(_ item: MirroredNotification) {
+    /// Shows a notification as a popup, once, unless macOS shows it because no island can.
+    /// - Parameters:
+    ///   - item: The notification.
+    ///   - hasBanner: Whether macOS has a banner for it.
+    /// - Returns: The popup, if there is one.
+    @discardableResult
+    private func pop(_ item: MirroredNotification, hasBanner: Bool) -> UUID? {
         // Once, also when it comes from both sides.
-        guard shown.insert(item.id).inserted else { return }
+        guard shown.insert(item.id).inserted else { return nil }
+        // Hidden there or shown there, never both. Banners that aren't hidden show in any case, as the user wants.
+        if hasBanner, context.settings[NotificationsSettings.hidesBanners], !context.bannerHandover.takesCard() {
+            // macOS's banner is enough. It's in the list, and it counts.
+            return nil
+        }
         // To take it down.
         let id = UUID()
         // Its view.
@@ -278,6 +327,8 @@ final class NotificationsFeature: Feature {
             IslandPopup(
                 systemImage: "bell.badge.fill", title: item.title.isEmpty ? item.appName : item.title,
                 duration: context.settings[NotificationsSettings.seconds], importance: .urgent, card: card, id: id))
+        // To take it down when macOS shows it after all.
+        return id
     }
 
     /// Shows the newest alert that waits for an answer, or none.
@@ -373,7 +424,10 @@ final class NotificationsFeature: Feature {
             // Known ones only learn what the list knows, and one that wanted no banner wasn't silenced.
             guard model.add(item, isOld: isOld), !isOld, !item.isQuiet else { continue }
             // Quiet because of a Focus, and wanted anyway.
-            if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet { pop(item) }
+            if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet {
+                // macOS shows nothing for it.
+                pop(item, hasBanner: false)
+            }
         }
         // What macOS took out can't come back.
         model.tidyRemoved(entries)
