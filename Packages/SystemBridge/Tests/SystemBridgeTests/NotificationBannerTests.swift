@@ -4,6 +4,8 @@ import CoreGraphics
 import Foundation
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
+// os provides a lock for what a rule notes.
+import os
 
 // The module under test.
 @testable import SystemBridge
@@ -93,6 +95,44 @@ struct NotificationBannerTests {
         let calls = BannerRule(.hide) { $0.appName == "FaceTime" }
         // Mail stays.
         #expect(BannerReading.position(home: .zero, rules: [calls], banners: [banner()], window: window) == .zero)
+    }
+
+    /// A rule can judge the whole window, and hears when the last banner leaves. When a feature sets its rule again, a
+    /// hidden banner comes back, to where another feature wants it.
+    @Test func asksAboutTheWholeWindow() async {
+        // How many banners it was asked about.
+        let asked = OSAllocatedUnfairLock<[Int]>(initialState: [])
+        // Whether something shows them instead.
+        let isShown = OSAllocatedUnfairLock(initialState: true)
+        // Hides them as long as that's so.
+        let rule = BannerRule(
+            .hide,
+            fits: { banners in
+                // Noted.
+                asked.withLock { $0.append(banners.count) }
+                // For now.
+                return isShown.withLock { $0 }
+            })
+        // Banners by hand.
+        let banners = MemoryNotificationBanners()
+        // One feature moves them.
+        await banners.setRule(BannerRule(.move(to: .topLeft, bottomInset: 0)), for: "position")
+        // Another one hides them.
+        await banners.setRule(rule, for: "island")
+        // Two at once.
+        await banners.show([banner(), banner("2")])
+        // Off screen.
+        #expect(await banners.isHidden)
+        // Nothing shows them any more.
+        isShown.withLock { $0 = false }
+        // So it's set again.
+        await banners.setRule(rule, for: "island")
+        // Back, in their corner.
+        #expect(await banners.origin == CGPoint(x: -1136, y: 0))
+        // They leave.
+        await banners.show([])
+        // Asked each time, also about none.
+        #expect(asked.withLock { $0 } == [0, 2, 2, 0])
     }
 
     /// Every corner and edge has the same gap, wherever the window is now.
