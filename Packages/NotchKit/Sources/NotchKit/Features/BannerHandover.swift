@@ -8,22 +8,25 @@ import os
 /// Who shows the news of a macOS banner right now: an island, with a card of its own, or macOS, with the banner.
 /// Never both, and never neither.
 ///
-/// Three things make that more than one question:
+/// Four things make that more than one question:
 /// - The card and the banner of the same message come within about two seconds of each other, in either order, and the
 ///   island can go or come back in between. So whoever shows one of them shows the other one too: an answer holds for
 ///   a while (`patience`) after the last thing that came.
 /// - macOS has one window for all banners, so they're hidden together or not at all. While one that macOS shows is on
 ///   screen, whatever comes next is macOS's as well. That's why all features share one of these.
 /// - The island that has the card can go away while the banner is still there. Then the banner comes back.
+/// - A feature that hides an app's banners can have a reason not to show something: the app is in front, or a Focus is
+///   on. Then the banner is all there is, and it stays or comes back.
 ///
 /// It holds no timer. The bridge asks it on its own thread each time the banners change (`hides`), and a feature asks
-/// before it shows a card (`takesCard`). When the answer for what's on screen may be another one, features hear it
+/// before it shows a card (`takesCard`) or says that it leaves something out (`leaveToMacOS`). When the answer for what's on screen may be another one, features hear it
 /// (`onChange`), have the bridge look again and put away the cards that macOS shows now.
 public final class BannerHandover: Sendable {
     /// How the island shows what a banner says.
     public enum Form: Sendable {
-        /// As a card, which comes once and goes after its time. It isn't shown again after the island was away.
-        case card
+        /// As a card of this feature, which comes once and goes after its time. It isn't shown again after the island was
+        /// away.
+        case card(FeatureID)
         /// As an activity, which is on every island for as long as the banner lasts: a ringing call, an alert that
         /// waits for an answer. It comes back with the island by itself.
         case activity
@@ -37,19 +40,29 @@ public final class BannerHandover: Sendable {
         case islands(Set<DisplayID>)
     }
 
+    /// A banner that would be a card.
+    private struct Shown {
+        /// Whose card.
+        let feature: FeatureID
+        /// Since when it's on screen.
+        let since: ContinuousClock.Instant
+    }
+
     /// What there is to remember.
     private struct State {
         /// Who shows the banners on screen and the last thing that came.
         var holder = Holder.macOS
-        /// The banners on screen that would be a card on the island.
-        var onScreen: Set<String> = []
+        /// The banners on screen that would be a card on the island, by ID.
+        var onScreen: [String: Shown] = [:]
         /// When the last card or banner came.
         var last: ContinuousClock.Instant?
+        /// When a feature last left something out.
+        var leftOut: [FeatureID: ContinuousClock.Instant] = [:]
     }
 
     /// How long an answer holds after the last thing that came: as long as macOS shows a banner. The card and the
     /// banner of one message are never that far apart.
-    static let patience: Duration = .seconds(5)
+    public static let patience: Duration = .seconds(5)
 
     /// Where cards can be seen.
     private let reach: IslandReach
@@ -79,8 +92,11 @@ public final class BannerHandover: Sendable {
     public func hides(_ banners: [ScreenBanner], as form: (ScreenBanner) -> Form?) -> Bool {
         // How each would be shown.
         let forms = banners.map(form)
-        // The ones that would be a card.
-        let cards = Set(zip(banners, forms).filter { $0.1 == .card }.map(\.0.id))
+        // The ones that would be a card, and whose.
+        let cards = zip(banners, forms).reduce(into: [String: FeatureID]()) { list, pair in
+            // Only those.
+            if case .card(let feature) = pair.1 { list[pair.0.id] = feature }
+        }
         // Where those can be seen.
         let (here, anywhere) = reach.cardIslands
         // The time.
@@ -88,15 +104,19 @@ public final class BannerHandover: Sendable {
         // Who has the cards.
         let holder = state.withLock { state in
             // What left is forgotten.
-            state.onScreen.formIntersection(banners.map(\.id))
-            // Something new.
-            if !cards.isSubset(of: state.onScreen) {
+            state.onScreen = state.onScreen.filter { shown in banners.contains { $0.id == shown.key } }
+            // What came.
+            let new = cards.filter { state.onScreen[$0.key] == nil }
+            // Something did.
+            if !new.isEmpty {
                 // Whoever has it from now on.
                 Self.decide(&state, here: here, anywhere: anywhere, at: now)
+                // Its feature has just left it out, so nobody else shows it.
+                if new.values.contains(where: { Self.isLeftOut(by: $0, state, at: now) }) { state.holder = .macOS }
                 // The other half may still come.
                 state.last = now
                 // On screen.
-                state.onScreen.formUnion(cards)
+                for (id, feature) in new { state.onScreen[id] = Shown(feature: feature, since: now) }
             } else if Self.lostItsIsland(state, anywhere: anywhere, at: now) {
                 // The cards went away with their island, and the banners are still there.
                 state.holder = .macOS
@@ -141,12 +161,21 @@ public final class BannerHandover: Sendable {
 
     /// Asks for an island right before a card is shown. When the answer is no, macOS shows the news, so don't show the
     /// card. A banner that was hidden already comes back.
+    /// - Parameter feature: Whose card.
     /// - Returns: Whether the card would be seen, and macOS doesn't show the same thing.
-    @MainActor public func takesCard() -> Bool {
+    @MainActor public func takesCard(of feature: FeatureID) -> Bool {
         // Where it would go, and where others are.
         let (here, anywhere) = reach.cardIslands
         // The time.
         let now = now()
+        // Something of this feature was left out a moment ago. The next banner may be for that or for this, and banners
+        // don't say which, so macOS has both.
+        if state.withLock({ Self.isLeftOut(by: feature, $0, at: now) }) {
+            // This one, too.
+            leaveToMacOS(by: feature)
+            // No card.
+            return false
+        }
         // Under the lock, for the bridge's thread.
         let (isTaken, givesBack) = state.withLock { state in
             // Whether the banners on screen are hidden so far.
@@ -168,16 +197,48 @@ public final class BannerHandover: Sendable {
             return (true, false)
         }
         // Every feature has the window move and puts its cards away.
-        if givesBack { for handler in Array(handlers.values) { handler() } }
+        if givesBack { tellHandlers() }
         // The answer.
         return isTaken
+    }
+
+    /// Notes that a feature doesn't show something that just came, for a reason of its own. Its banner is all there is
+    /// then: it stays when it comes, and it comes back if it was hidden already. If macOS has no banner for it, nothing
+    /// changes for what other features show.
+    /// - Parameter feature: The feature, as in `Form.card`.
+    @MainActor public func leaveToMacOS(by feature: FeatureID) {
+        // The time.
+        let now = now()
+        // Under the lock, for the bridge's thread.
+        let givesBack = state.withLock { state in
+            // Its banner may still come.
+            state.leftOut[feature] = now
+            // Its banner may be there already, and hidden. One that came long ago is for something else.
+            guard state.holder != .macOS,
+                state.onScreen.values.contains(where: { $0.feature == feature && now - $0.since < Self.patience })
+            else { return false }
+            // Together with everything that's on screen.
+            state.holder = .macOS
+            // Until it has left.
+            state.last = now
+            // Bring it back.
+            return true
+        }
+        // Every feature has the window move and puts its cards away.
+        if givesBack { tellHandlers() }
+    }
+
+    /// Tells everyone that the answer for what's on screen is another one.
+    @MainActor private func tellHandlers() {
+        // Everyone; one may stop listening meanwhile.
+        for handler in Array(handlers.values) { handler() }
     }
 
     /// Whether macOS shows a banner that would be a card on the island. A card that's up for it has to go.
     /// - Parameter bannerID: The banner.
     public func isLeftToMacOS(_ bannerID: String) -> Bool {
         // On screen, and not the island's.
-        state.withLock { $0.onScreen.contains(bannerID) && $0.holder == .macOS }
+        state.withLock { $0.onScreen[bannerID] != nil && $0.holder == .macOS }
     }
 
     /// Finds out who shows what comes now.
@@ -197,6 +258,12 @@ public final class BannerHandover: Sendable {
         guard state.holder != .macOS || state.onScreen.isEmpty else { return }
         // Nothing holds it: an island if there's one, else macOS.
         state.holder = here.isEmpty ? .macOS : .islands(here)
+    }
+
+    /// Whether a feature left something out so recently that its banner may still come.
+    private static func isLeftOut(by feature: FeatureID, _ state: State, at now: ContinuousClock.Instant) -> Bool {
+        // Nothing yet, or a while ago.
+        state.leftOut[feature].map { now - $0 < patience } ?? false
     }
 
     /// Whether something came so recently that its other half may be missing or its banner is still on screen.

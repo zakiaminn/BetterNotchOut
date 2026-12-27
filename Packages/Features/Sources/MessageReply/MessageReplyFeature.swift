@@ -190,13 +190,13 @@ final class MessageReplyFeature: Feature {
         // Its banners.
         let isMessage: @Sendable (ScreenBanner) -> Bool = { $0.appName.lowercased() == name }
         // Mirroring leaves them to us.
-        environment.claims.claim(for: Self.id, as: .card, isMessage)
+        environment.claims.claim(for: Self.id, as: .card(Self.id), isMessage)
         // Off screen while an island has the card.
         rule = BannerRule(
             .hide,
-            fits: { [handover = context.bannerHandover] banners in
+            fits: { [handover = context.bannerHandover, id = Self.id] banners in
                 // Only Messages'.
-                handover.hides(banners) { isMessage($0) ? .card : nil }
+                handover.hides(banners) { isMessage($0) ? .card(id) : nil }
             })
         // In order with what comes later.
         work.add { [weak self, banners = environment.banners] in
@@ -268,7 +268,7 @@ final class MessageReplyFeature: Feature {
     /// - Returns: Whether the card is for the island.
     private func findsIsland() -> Bool {
         // A banner that isn't hidden shows in any case, as the user wants. Otherwise it's one or the other.
-        guard rule != nil, !context.bannerHandover.takesCard() else { return true }
+        guard rule != nil, !context.bannerHandover.takesCard(of: Self.id) else { return true }
         // Noted, without who or what.
         context.logger.info("message left to macOS")
         // No card.

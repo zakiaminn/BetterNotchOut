@@ -210,7 +210,7 @@ final class NotificationsFeature: Feature {
         // What an island has, macOS doesn't have to show.
         let rule = BannerRule(
             .hide,
-            fits: { [handover = context.bannerHandover, claims = environment.claims] banners in
+            fits: { [handover = context.bannerHandover, claims = environment.claims, id = Self.id] banners in
                 // How each is shown.
                 handover.hides(banners) { banner in
                     // As the feature does it that claims it.
@@ -218,7 +218,7 @@ final class NotificationsFeature: Feature {
                     // Not at all: muted, or brought back.
                     if muted.contains(banner.appName.lowercased()) || revealed.contains(banner.id) { return nil }
                     // Under the notch until it's answered, or as a popup.
-                    return banner.staysUntilAnswered ? .activity : .card
+                    return banner.staysUntilAnswered ? .activity : .card(id)
                 }
             })
         // Set.
@@ -307,7 +307,9 @@ final class NotificationsFeature: Feature {
         // Once, also when it comes from both sides.
         guard shown.insert(item.id).inserted else { return nil }
         // Hidden there or shown there, never both. Banners that aren't hidden show in any case, as the user wants.
-        if hasBanner, context.settings[NotificationsSettings.hidesBanners], !context.bannerHandover.takesCard() {
+        if hasBanner, context.settings[NotificationsSettings.hidesBanners],
+            !context.bannerHandover.takesCard(of: Self.id)
+        {
             // macOS's banner is enough. It's in the list, and it counts.
             return nil
         }
