@@ -360,8 +360,8 @@ struct BannerHandoverTests {
         #expect(rig.hides("1") && !rig.handover.isLeftToMacOS("1") && !isTold)
         // Another message has its card.
         #expect(rig.handover.takesCard(of: messages))
-        // Two seconds later.
-        rig.wait(BannerHandover.delay)
+        // Three seconds later; that's how long a banner can take.
+        rig.wait(.seconds(3))
         // Mail's banner is something else.
         let mail = [ScreenBanner(id: "mail", appName: "Mail", title: "")]
         // On the island.
@@ -380,8 +380,8 @@ struct BannerHandoverTests {
         rig.wait(BannerHandover.patience)
         // Another one, which has no banner.
         rig.handover.leaveNextToMacOS(by: messages)
-        // A little longer than a banner takes.
-        rig.wait(BannerHandover.delay + .milliseconds(100))
+        // Longer than a banner takes.
+        rig.wait(BannerHandover.patience)
         // The next banner is for something else.
         #expect(rig.hides("3") && rig.handover.takesCard(of: messages))
         // Done.
@@ -492,10 +492,11 @@ struct BannerHandoverTests {
         }
     }
 
-    /// The orders for `everyOrder`: the halves come within two seconds, and the island changes in the first six.
+    /// The orders for `everyOrder`: the banner comes up to three seconds after the message was read or up to two before
+    /// it, and the island changes in the first six.
     private static var orders: [(read: Int, slid: Int, first: Int, second: Int)] {
-        // One half comes at once, the other one up to two seconds later.
-        let halves = (0...4).flatMap { [(0, $0), ($0, 0)] }
+        // One half comes at once, the other one later.
+        let halves = (0...6).map { (0, $0) } + (1...4).map { ($0, 0) }
         // Each with every pair of changes.
         return halves.flatMap { read, slid in
             // The first one.
