@@ -361,6 +361,31 @@ struct PagePictures {
         }
     }
 
+    /// The Contacts row before macOS's question, after a "no" and after a "yes".
+    @Test func contactsRow() async throws {
+        // What macOS can say.
+        for state in [PermissionState.unknown, .denied, .granted] {
+            // Knows only this permission.
+            let permissions = PermissionsCenter()
+            // The real words.
+            let real = PermissionDescriptor.contacts
+            // With this answer; the button does nothing.
+            permissions.register(
+                PermissionDescriptor(
+                    permission: real.permission, title: real.title, reason: real.reason, settingsURL: real.settingsURL,
+                    suggestsRestartAfterGrant: real.suggestsRestartAfterGrant,
+                    keepsRefusalUntilRestart: real.keepsRefusalUntilRestart, check: { state }, request: {}))
+            // Known.
+            await permissions.refresh()
+            // The row.
+            let row = PermissionRow(descriptor: try #require(permissions.descriptors.first), center: permissions)
+            // As on a settings page.
+            try await draw(
+                Form { row }.formStyle(.grouped), as: "contacts-\(state.rawValue)",
+                size: CGSize(width: 560, height: 300))
+        }
+    }
+
     /// Every settings page, or the ones asked for.
     @Test func settings() async throws {
         // The services.
