@@ -101,6 +101,12 @@ final class MessageCardModel {
         message.text.isEmpty ? String(localized: "Sent an attachment", bundle: .texts) : message.text
     }
 
+    /// Why the answer didn't go out, if it didn't.
+    var failure: String? {
+        // Only then.
+        if case .failed(let reason) = sending { reason } else { nil }
+    }
+
     /// Whether this message came after the answer was sent, so it hasn't been answered.
     var isNewerThanAnswer: Bool {
         // The one that was answered was read.
@@ -155,15 +161,17 @@ struct MessageCard: View {
                     VStack(alignment: .leading, spacing: 1) {
                         // Who.
                         Text(verbatim: model.heading).font(theme.font(.body).weight(.semibold)).lineLimit(1)
-                        // What, or why the answer didn't go out.
-                        if case .failed(let reason) = model.sending {
+                        // What. When the answer didn't go out there's only room for a line of it, if it's news at all.
+                        if model.failure == nil || model.isNewerThanAnswer {
+                            // The message.
+                            Text(verbatim: model.text).font(theme.font(.body)).lineLimit(model.failure == nil ? 3 : 1)
+                        }
+                        // Why it didn't.
+                        if let reason = model.failure {
                             // In red; the answer is still in the field.
                             Text(verbatim: reason).font(theme.font(.caption)).lineLimit(3)
                                 // Like a warning.
                                 .foregroundStyle(CallColors.hangUp)
-                        } else {
-                            // The message.
-                            Text(verbatim: model.text).font(theme.font(.body)).lineLimit(3)
                         }
                     }
                     // As wide as there is room.
