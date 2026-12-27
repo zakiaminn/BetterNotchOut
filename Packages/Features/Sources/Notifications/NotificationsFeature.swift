@@ -427,8 +427,9 @@ final class NotificationsFeature: Feature {
             guard model.add(item, isOld: isOld), !isOld, !item.isQuiet else { continue }
             // Quiet because of a Focus, and wanted anyway.
             if context.settings[NotificationsSettings.duringFocus], environment.focus.wantsQuiet {
-                // macOS shows nothing for it.
-                pop(item, hasBanner: false)
+                // macOS shows nothing for it, unless the Focus lets it through. Its banner may be there already, or it
+                // comes and the popup goes: a message that Message Replies leaves out stays in macOS's banner.
+                cards[item.id] = pop(item, hasBanner: model.onScreen.contains(item.id)) ?? cards[item.id]
             }
         }
         // What macOS took out can't come back.
