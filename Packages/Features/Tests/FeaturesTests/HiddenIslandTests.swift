@@ -1104,6 +1104,58 @@ struct HiddenIslandTests {
         await mac.stop()
     }
 
+    /// macOS takes up to three seconds to show a banner for something that's in the database already. A message is only
+    /// on the island all the same, also when its banner doesn't have its words, and a reaction's banner is never taken
+    /// away.
+    @Test(arguments: [2.5, 3], [true, false]) func bannersComeLate(after delay: Double, hidesWords: Bool) async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // A message.
+        await mac.receive("One", with: feature)
+        // Its banner takes its time.
+        mac.wait(.seconds(delay))
+        // There it is.
+        await mac.banners.show([
+            ScreenBanner(id: "1", appName: "Messages", title: "", body: hidesWords ? "iMessage" : "One")
+        ])
+        // Until it leaves.
+        for _ in 0..<10 {
+            // Whatever that did.
+            await feature.work.finish()
+            // Only on the island.
+            #expect(await !mac.showsBanners && mac.card() == "+15550100: One")
+            // Half a second.
+            mac.wait(.milliseconds(500))
+        }
+        // It has left.
+        await mac.banners.show([])
+        // Read.
+        mac.islands[0].dismissPopup()
+        // A while later.
+        mac.wait()
+        // A reaction.
+        await mac.react(with: feature)
+        // Its banner takes its time.
+        mac.wait(.seconds(delay))
+        // There it is.
+        await mac.banners.show([
+            ScreenBanner(id: "2", appName: "Messages", title: "", body: hidesWords ? "iMessage" : "Loved")
+        ])
+        // Until it leaves.
+        for _ in 0..<10 {
+            // From the start.
+            #expect(await mac.showsBanners && mac.card() == nil)
+            // Half a second.
+            mac.wait(.milliseconds(500))
+            // Whatever that did.
+            await feature.work.finish()
+        }
+        // Stopped.
+        await mac.stop()
+    }
+
     /// Nobody has a banner when banners are off for Messages in macOS. A message right after a reaction is on the island
     /// all the same.
     @Test func reactionWithoutABanner() async throws {
@@ -1237,8 +1289,8 @@ struct HiddenIslandTests {
         Beside(isInDatabase: false, hidesWords: false), Beside(isInDatabase: false, hidesWords: true),
     ])
     func besideAMessage(_ kind: Beside) async throws {
-        // In half seconds: a row and its banner, up to two seconds apart in either order.
-        let halves = [(0, 0), (0, 1), (0, 4), (1, 0), (4, 0)]
+        // In half seconds: a row and its banner, which comes up to three seconds later or up to two seconds before it.
+        let halves = [(0, 0), (0, 1), (0, 4), (0, 5), (0, 6), (1, 0), (4, 0)]
         // The message comes after three seconds.
         for (row, slid) in halves.map({ ($0.0 + 6, $0.1 + 6) }) {
             // The other thing from three seconds before to four seconds after it. Without a row only its banner counts.
@@ -1317,13 +1369,16 @@ struct HiddenIslandTests {
             let expected = Array(max(otherRow, otherSlid)..<otherSlid + 10)
             // It can be there before, because of the message.
             #expect(seen.other.suffix(expected.count) == expected[...], "\(name): the other at \(seen.other)")
-        } else if !kind.hidesWords {
-            // Known by its words: for a second and a half at least, when the message's banner comes late.
-            #expect(seen.other.count >= 3, "\(name): the other at \(seen.other)")
-        } else if abs(row - otherSlid) > 4 {
-            // Nobody knows which banner a message is for that's read at about the same time, and most are for messages.
-            // At any other time it's there for three seconds.
-            #expect(seen.other.count >= 6, "\(name): the other at \(seen.other)")
+        } else {
+            // The message can be taken for this banner's: it has none yet and was read at about that time.
+            let isTaken = slid > otherSlid && (otherSlid - 10...otherSlid + 4).contains(row)
+            // Without words nobody can tell the two banners apart, and most are for messages. With words this one is known
+            // once the message's own banner is there. At any other time it waits two seconds.
+            let start = isTaken ? (kind.hidesWords ? otherSlid + 10 : max(otherSlid + 4, slid)) : otherSlid + 4
+            // Until macOS takes it away.
+            let expected = Array(start..<max(start, otherSlid + 10))
+            // It can be there before.
+            #expect(seen.other.suffix(expected.count) == expected[...], "\(name): the other at \(seen.other)")
         }
         // Stopped.
         await mac.stop()
