@@ -402,6 +402,158 @@ struct PopupCardTests {
         #expect(fixture.island.popup?.title == "Question")
     }
 
+    /// A card that comes while the panel is open has its whole time once the panel closes, and leaves by itself.
+    /// - Parameter pointerInside: Whether the pointer was on the panel when it came, or the shortcut opened it.
+    @Test(arguments: [true, false])
+    func cardsComeOutFromBehindThePanel(pointerInside: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The pointer, on the island or elsewhere.
+        fixture.island.pointerMoved(inside: pointerInside)
+        // The panel.
+        fixture.island.send(.toggle)
+        // A message comes.
+        fixture.island.showPopup(card("Message"))
+        // Another one.
+        fixture.island.showPopup(card("Another"))
+        // Nobody sees them, so no time runs.
+        #expect(fixture.island.state == .open && !fixture.scheduler.pendingDelays.contains(5))
+        // The pointer leaves, if it was there.
+        fixture.island.pointerMoved(inside: false)
+        // Still nothing.
+        #expect(!fixture.scheduler.pendingDelays.contains(5))
+        // The panel closes a moment later.
+        fixture.island.send(.exitDelayElapsed)
+        // The message can be seen, for its whole time.
+        #expect(fixture.island.presentation == .popup && fixture.island.popup?.title == "Message")
+        // Counting down.
+        #expect(fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // The other one's turn, for its whole time too.
+        #expect(fixture.island.popup?.title == "Another" && fixture.scheduler.pendingDelays == [5])
+        // Over.
+        fixture.scheduler.fire(5)
+        // The resting island.
+        #expect(fixture.island.presentation == .closed && fixture.scheduler.pendingDelays.isEmpty)
+    }
+
+    /// A card the panel opens over is back when the panel closes, whether it was being read or counting down.
+    /// - Parameter isRead: Whether the pointer was on the card.
+    @Test(arguments: [true, false])
+    func cardsOutlastThePanelOverThem(isRead: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A message.
+        fixture.island.showPopup(card("Message"))
+        // Read, or not.
+        fixture.island.pointerMoved(inside: isRead)
+        // The shortcut opens the panel over it.
+        fixture.island.send(.toggle)
+        // Its time doesn't run there.
+        #expect(fixture.island.state == .open && !fixture.scheduler.pendingDelays.contains(5))
+        // The pointer leaves, if it was there.
+        fixture.island.pointerMoved(inside: false)
+        // The panel closes.
+        fixture.island.send(.exitDelayElapsed)
+        // The message is back, for its whole time.
+        #expect(fixture.island.presentation == .popup && fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // The resting island.
+        #expect(fixture.island.presentation == .closed)
+    }
+
+    /// A card that comes out right under the pointer is held as usual, and counts down when the pointer leaves.
+    @Test func pointerHoldsACardFromBehindThePanel() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The pointer.
+        fixture.island.pointerMoved(inside: true)
+        // The panel.
+        fixture.island.send(.toggle)
+        // A message comes.
+        fixture.island.showPopup(card("Message"))
+        // Esc, with the pointer still there.
+        fixture.island.send(.escape)
+        // It's up and being read.
+        #expect(fixture.island.presentation == .popup && fixture.scheduler.pendingDelays.isEmpty)
+        // The pointer leaves.
+        fixture.island.pointerMoved(inside: false)
+        // Counting down.
+        #expect(fixture.scheduler.pendingDelays == [5])
+    }
+
+    /// A volume key while the panel is open is over by the time the panel closes, and a card it covers there isn't.
+    @Test func plainPopupsAreNotLateAfterThePanel() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The panel, with the pointer elsewhere.
+        fixture.island.send(.toggle)
+        // A volume key.
+        fixture.island.showPopup(IslandPopup(systemImage: "speaker", title: "Volume"))
+        // Its time runs, seen or not.
+        fixture.scheduler.fire(2)
+        // The panel closes.
+        fixture.island.send(.close)
+        // No bar.
+        #expect(fixture.island.presentation == .closed && fixture.scheduler.pendingDelays.isEmpty)
+        // The panel again.
+        fixture.island.send(.toggle)
+        // A message comes.
+        fixture.island.showPopup(card("Message"))
+        // A volume key covers it.
+        fixture.island.showPopup(IslandPopup(systemImage: "speaker", title: "Volume"))
+        // Released.
+        fixture.scheduler.fire(2)
+        // The message is there again, but its time doesn't run yet.
+        #expect(fixture.island.popup?.title == "Message" && !fixture.scheduler.pendingDelays.contains(5))
+        // The panel closes.
+        fixture.island.send(.close)
+        // Now it does.
+        #expect(fixture.island.presentation == .popup && fixture.scheduler.pendingDelays == [5])
+    }
+
+    /// A card from behind the panel waits for the island when that goes straight into hiding.
+    /// - Parameter isRevealed: Whether the island was hidden before, and only shown for a moment by the shortcut.
+    @Test(arguments: [true, false])
+    func cardsFromBehindThePanelWaitForTheIsland(isRevealed: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A video fills the screen already.
+        if isRevealed { fixture.island.setHideReasons([.fullScreen]) }
+        // The shortcut shows the panel.
+        fixture.island.send(.toggle)
+        // A message comes.
+        fixture.island.showPopup(card("Message"))
+        // The panel closes, or a video starts while it's open.
+        if isRevealed { fixture.island.send(.toggle) } else { fixture.island.setHideReasons([.fullScreen]) }
+        // Hidden, and no time runs.
+        #expect(fixture.island.presentation == .hidden && fixture.scheduler.pendingDelays.isEmpty)
+        // The video ends.
+        fixture.island.setHideReasons([])
+        // There it is, for its whole time.
+        #expect(fixture.island.presentation == .popup && fixture.scheduler.pendingDelays == [5])
+    }
+
+    /// A card behind the panel isn't used up on the lock screen, and is there after the unlock.
+    @Test func cardsFromBehindThePanelWaitForTheUnlock() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The panel.
+        fixture.island.send(.toggle)
+        // A message comes.
+        fixture.island.showPopup(card("Message"))
+        // The Mac is locked.
+        fixture.island.setLocked(true)
+        // Nothing to be seen, and no time runs.
+        #expect(fixture.island.presentation == .closed && fixture.scheduler.pendingDelays.isEmpty)
+        // Unlocked.
+        fixture.island.setLocked(false)
+        // There it is, for its whole time.
+        #expect(fixture.island.popup?.title == "Message" && fixture.scheduler.pendingDelays == [5])
+    }
+
     /// An activity with buttons gets the clicks, and hovering doesn't open the panel over it.
     @Test func activityButtonsTakeClicks() throws {
         // A closed island.
