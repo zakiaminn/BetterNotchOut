@@ -1886,8 +1886,22 @@ struct FaceUnlockTests {
         bench.set(locked: false)
         // Said again.
         #expect(island.popup?.title == need.title)
-        // Read.
+        // Read this time.
         bench.card?.shown()
+        // The user does something about it once more.
+        #expect(
+            await bench.feature.store(
+                password: SecretBytes(typed: MadeUpPasswords.right), template: MadeUpFaces.template))
+        // With Touch ID.
+        bench.feature.openWindow()
+        // The card goes from the screen as well.
+        #expect(bench.feature.model.state == .ready && island.popup == nil)
+        // The same thing once more.
+        #expect(await bench.lose(need))
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Although it was read before, this is news.
+        #expect(island.popup?.title == need.title)
         // Removed in Settings.
         await bench.feature.remove()
         // Then nothing is missing.
