@@ -852,6 +852,13 @@ public final class IslandController {
         state == .open || (presentation == .popup && popup?.card?.takesTyping == true)
     }
 
+    /// Whether the island keeps the keyboard it has. A card's text field only does once somebody types in it: when the
+    /// panel closes and a message comes out from behind it, typing goes back to the front app.
+    public var keepsKeyboard: Bool {
+        // The panel, or a card that's being answered.
+        allowsTyping && (state == .open || isTypingInCard)
+    }
+
     /// The pointer reached a card: stop its countdown and show all of it.
     private func holdCard() {
         // No countdown while it's read.

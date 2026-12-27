@@ -214,11 +214,9 @@ final class NotchPanelController {
     /// typing back to the front app afterwards.
     private func syncKeyFocus() {
         // Open islands and cards with a text field may hold a focused one.
-        let allowsTyping = island.allowsTyping
-        // Allow or forbid.
-        panel.allowsKeyFocus = allowsTyping
-        // Closed but still key (the search field had focus): give typing back.
-        guard !allowsTyping, panel.isKeyWindow else { return }
+        panel.allowsKeyFocus = island.allowsTyping
+        // Closed but still key (the search field had focus): give typing back, also when a card with a field came out.
+        guard !island.keepsKeyboard, panel.isKeyWindow else { return }
         // Ordering out drops key status; the window server returns typing to the active app.
         panel.orderOut(nil)
         // Back on screen unless the island is hidden.

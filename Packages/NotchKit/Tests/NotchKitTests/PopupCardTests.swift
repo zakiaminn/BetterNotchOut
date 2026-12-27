@@ -554,6 +554,30 @@ struct PopupCardTests {
         #expect(fixture.island.popup?.title == "Message" && fixture.scheduler.pendingDelays == [5])
     }
 
+    /// Closing the panel gives the keyboard back, also when a message with a text field comes out from behind it.
+    @Test func cardsFromBehindThePanelDontKeepTheKeyboard() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The panel.
+        fixture.island.send(.toggle)
+        // Its search field may have the keyboard.
+        #expect(fixture.island.keepsKeyboard)
+        // A message with a field comes.
+        fixture.island.showPopup(card("Message", takesTyping: true))
+        // Esc.
+        fixture.island.send(.escape)
+        // The message's field may take the keyboard, but nobody clicked it, so the front app gets it back.
+        #expect(fixture.island.allowsTyping && !fixture.island.keepsKeyboard)
+        // Clicked.
+        fixture.island.setTypingInCard(true)
+        // Now the card has it.
+        #expect(fixture.island.keepsKeyboard)
+        // Answered.
+        fixture.island.dismissPopup()
+        // Given back.
+        #expect(!fixture.island.keepsKeyboard)
+    }
+
     /// An activity with buttons gets the clicks, and hovering doesn't open the panel over it.
     @Test func activityButtonsTakeClicks() throws {
         // A closed island.
