@@ -287,6 +287,9 @@
     "The Keychain didn't store it" : {
 
     },
+    "The stored one may be out of date. Your face is scanned again as well." : {
+
+    },
     "This version of macOS describes faces in another way." : {
 
     },
