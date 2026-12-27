@@ -18,9 +18,10 @@ import os
 // The islands, and where popups go.
 @testable import NotchKit
 @testable import Notifications
+@testable import QuietPopups
 
 /// While no island can show something, macOS shows its own banner for it; and when one can, macOS doesn't (NOTI-01,
-/// NOTI-03, NOTI-04).
+/// NOTI-03, NOTI-04). What a feature leaves out has its banner too.
 @MainActor
 @Suite("Banners while the island is hidden")
 struct HiddenIslandTests {
@@ -55,6 +56,14 @@ struct HiddenIslandTests {
         private let pointer = OSAllocatedUnfairLock<Int>(initialState: 1)
         /// The time for the banners, which only the test moves.
         private let clock = OSAllocatedUnfairLock(initialState: ContinuousClock.now)
+        /// When the test began, by the clock and by the calendar.
+        private let began = (clock: ContinuousClock.now, date: Date())
+        /// Whether a Focus is on.
+        let focus = SystemFocus()
+        /// macOS's own list.
+        private let list = MemoryNotificationStore([])
+        /// The app in front, by bundle ID.
+        var frontApp: String?
         /// What runs.
         private var features: [any Feature] = []
 
@@ -130,19 +139,33 @@ struct HiddenIslandTests {
                     context: context(MessageReplyFeature.id),
                     environment: MessageReplyEnvironment(
                         store: store, banners: banners, claims: claims, people: MemoryPersonFinder([:]), apps: apps,
-                        runner: ScriptRecorder(), focus: SystemFocus(),
-                        focusDirectory: URL(fileURLWithPath: "/nonexistent"), frontmost: { nil }, copy: { _ in },
-                        now: { Date() })))
+                        runner: ScriptRecorder(), focus: focus,
+                        focusDirectory: URL(fileURLWithPath: "/nonexistent"),
+                        frontmost: { [weak self] in self?.frontApp }, copy: { _ in },
+                        now: { [weak self] in self?.now ?? Date() })))
         }
 
-        /// Notifications, without macOS's list.
+        /// Quiet Popups, which has no rule for the banners.
+        func startQuiet() async throws -> QuietPopupsFeature {
+            // With the Focus of the test.
+            let feature = QuietPopupsFeature(
+                context: context(QuietPopupsFeature.id), focus: focus, directory: URL(fileURLWithPath: "/nonexistent"))
+            // Started.
+            try await feature.start()
+            // Stopped later.
+            features.append(feature)
+            // Running.
+            return feature
+        }
+
+        /// Notifications, with an empty list from macOS.
         func startNotifications() async throws -> NotificationsFeature {
-            // Only banners.
+            // On the same Mac.
             try await start(
                 NotificationsFeature(
                     context: context(NotificationsFeature.id),
                     environment: NotificationsEnvironment(
-                        banners: banners, store: MemoryNotificationStore([]), apps: apps, focus: SystemFocus(),
+                        banners: banners, store: list, apps: apps, focus: focus,
                         focusDirectory: URL(fileURLWithPath: "/nonexistent"), claims: claims,
                         answerDelay: .milliseconds(5))))
         }
@@ -189,21 +212,40 @@ struct HiddenIslandTests {
         /// Lets time pass for the banners; everything that came before has settled then.
         func wait(_ time: Duration = .seconds(10)) { clock.withLock { $0 += time } }
 
+        /// The date by the test's clock.
+        var now: Date { began.date + (clock.withLock { $0 } - began.clock) / .seconds(1) }
+
         /// Has a message come into the database.
         /// - Parameters:
         ///   - text: What it says; its conversation has the same name.
         ///   - feature: Who reads it.
-        func receive(_ text: String, with feature: MessageReplyFeature) async {
+        ///   - age: How long it was on its way, in seconds.
+        func receive(_ text: String, with feature: MessageReplyFeature, age: TimeInterval = 0) async {
             // One more.
             messages.append(
                 IncomingMessage(
-                    id: Int64(messages.count + 1), handle: "+15550100", text: text, chatID: text, date: Date()))
+                    id: Int64(messages.count + 1), handle: "+15550100", text: text, chatID: text, date: now - age))
             // In the database.
             await store.set(messages)
             // It changed.
             feature.look()
             // Read, and shown or not.
             await feature.work.finish()
+        }
+
+        /// Has macOS's own list name a message.
+        /// - Parameters:
+        ///   - text: What it says.
+        ///   - id: The banner it has, if macOS shows one.
+        ///   - feature: Who reads the list.
+        func list(_ text: String, as id: String, with feature: NotificationsFeature) {
+            // The only entry.
+            feature.take(
+                [
+                    StoredNotification(
+                        id: Int64(messages.count), bannerID: id, bundleID: MessageReplyFeature.messagesApp,
+                        title: "+15550100", body: text, date: now)
+                ], readAt: now)
         }
 
         /// The banners on screen, all from Messages.
@@ -637,6 +679,239 @@ struct HiddenIslandTests {
         mac.hide([.fullScreen])
         // In its corner.
         #expect(await mac.harness.eventually { await mac.banners.origin == CGPoint(x: -1136, y: 844) })
+        // Stopped.
+        await mac.stop()
+    }
+
+    // MARK: What Message Replies leaves out
+
+    /// Why Message Replies leaves a message out.
+    enum LeftOut: CaseIterable {
+        /// Messages is in front, with another conversation open.
+        case inFront
+        /// A Focus is on that lets this person through, and messages aren't shown during a Focus.
+        case focus
+        /// The same, but messages are shown then, and Quiet Popups holds the card.
+        case held
+        /// It was on its way for too long.
+        case old
+    }
+
+    /// A message that Message Replies leaves out is in macOS's banner, and only there, whichever half of it comes first.
+    /// Nothing of it comes later, and the next one that isn't left out is only on the island.
+    @Test(arguments: LeftOut.allCases, [true, false]) func leftOut(_ reason: LeftOut, isReadFirst: Bool) async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // The feature that holds cards, and messages that show during a Focus.
+        let quiet = reason == .held ? try await mac.startQuiet() : nil
+        // As the user wants.
+        mac.harness.settings[MessageReplySettings.duringFocus] = reason == .held
+        // Writing to somebody else.
+        if reason == .inFront { mac.frontApp = MessageReplyFeature.messagesApp }
+        // At work.
+        if reason == .focus || reason == .held { mac.focus.isOn = true }
+        // Ten minutes, or none.
+        let age: TimeInterval = reason == .old ? 600 : 0
+        // One half.
+        if isReadFirst { await mac.receive("One", with: feature, age: age) } else { await mac.slideIn("1") }
+        // The banner doesn't wait for the message to be read, except for one that turns out to be old.
+        if !isReadFirst, reason != .old { #expect(await mac.harness.eventually { await mac.showsBanners }) }
+        // A second and a half later.
+        mac.wait(.milliseconds(1500))
+        // The other half.
+        if isReadFirst { await mac.slideIn("1") } else { await mac.receive("One", with: feature, age: age) }
+        // Seen there.
+        #expect(await mac.harness.eventually { await mac.showsBanners } && mac.card() == nil)
+        // Not kept for later either.
+        #expect(quiet?.held.isEmpty ?? true)
+        // It has left.
+        await mac.banners.show([])
+        // A while later.
+        mac.wait()
+        // Another app is in front.
+        mac.frontApp = nil
+        // After work.
+        mac.focus.isOn = false
+        // Nothing comes late.
+        #expect(mac.card() == nil)
+        // The next one.
+        await mac.receive("Two", with: feature)
+        // Its banner.
+        await mac.slideIn("2")
+        // Only on the island.
+        #expect(await !mac.showsBanners && mac.card() == "+15550100: Two")
+        // Stopped.
+        await mac.stop()
+    }
+
+    /// The user goes to Messages or leaves it between a message's two halves: it's seen once all the same.
+    @Test(arguments: [true, false], [true, false])
+    func changesInBetween(startsInFront: Bool, isReadFirst: Bool) async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // In Messages, or not.
+        mac.frontApp = startsInFront ? MessageReplyFeature.messagesApp : nil
+        // One half.
+        if isReadFirst { await mac.receive("One", with: feature) } else { await mac.slideIn("1") }
+        // A second later.
+        mac.wait(.seconds(1))
+        // The other way.
+        mac.frontApp = startsInFront ? nil : MessageReplyFeature.messagesApp
+        // The other half.
+        if isReadFirst { await mac.slideIn("1") } else { await mac.receive("One", with: feature) }
+        // Left out by either half: it's in the banner.
+        #expect(await mac.harness.eventually { await mac.showsBanners })
+        // The card goes right after that.
+        await feature.work.finish()
+        // Not both.
+        #expect(await mac.showsBanners && mac.card() == nil)
+        // Stopped.
+        await mac.stop()
+    }
+
+    /// During a Focus, somebody it doesn't let through has no banner, so Quiet Popups keeps that card for afterwards.
+    /// Somebody it lets through is in macOS's banner, and isn't said once more.
+    @Test func heldWithoutABanner() async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // Quiet Popups.
+        let quiet = try await mac.startQuiet()
+        // Messages show during a Focus.
+        mac.harness.settings[MessageReplySettings.duringFocus] = true
+        // At work.
+        mac.focus.isOn = true
+        // One that macOS keeps quiet.
+        await mac.receive("Quiet", with: feature)
+        // Kept.
+        #expect(quiet.held.map(\.title) == ["+15550100: Quiet"] && mac.card() == nil)
+        // A few minutes later.
+        mac.wait(.seconds(300))
+        // One that's let through.
+        await mac.receive("Urgent", with: feature)
+        // Its banner.
+        await mac.slideIn("1")
+        // Seen there, and the first one is still kept.
+        #expect(await mac.showsBanners && quiet.held.map(\.title) == ["+15550100: Quiet"])
+        // It has left.
+        await mac.banners.show([])
+        // After work.
+        mac.focus.isOn = false
+        // Only what nobody has seen.
+        #expect(mac.card() == "+15550100: Quiet")
+        // Stopped.
+        await mac.stop()
+    }
+
+    /// While the user writes in Messages, its messages have no banner. What another app says right after one is on the
+    /// island as always, and only there.
+    @Test func othersAreNotLeftOut() async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Notifications.
+        _ = try await mac.startNotifications()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // In the conversation.
+        mac.frontApp = MessageReplyFeature.messagesApp
+        // An answer comes.
+        await mac.receive("One", with: feature)
+        // One from Mail, a second later.
+        mac.wait(.seconds(1))
+        // Its banner.
+        await mac.banners.show([ScreenBanner(id: "M1", appName: "Mail", title: "M1")])
+        // Only on the island.
+        #expect(await !mac.showsBanners && mac.card() == "M1")
+        // A message from another conversation, which has a banner.
+        await mac.receive("Two", with: feature)
+        // Both.
+        await mac.banners.show([
+            ScreenBanner(id: "M1", appName: "Mail", title: "M1"), ScreenBanner(id: "2", appName: "Messages", title: ""),
+        ])
+        // macOS has one window for both, so Mail's card goes.
+        #expect(await mac.showsBanners && mac.card() == nil)
+        // Stopped.
+        await mac.stop()
+    }
+
+    /// A card that waits for the Mac to be unlocked isn't given up for a later message that's left out.
+    @Test func waitingCardStays() async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Message Replies.
+        let feature = try await mac.startMessages()
+        // On the lock screen.
+        for island in mac.islands { island.setLocked(true) }
+        // A message.
+        await mac.receive("One", with: feature)
+        // Its banner.
+        await mac.slideIn("1")
+        // It waits.
+        #expect(await !mac.showsBanners && mac.card() == nil)
+        // The banner has left.
+        await mac.banners.show([])
+        // Half an hour later.
+        mac.wait(.seconds(1800))
+        // A Focus came on by itself.
+        mac.focus.isOn = true
+        // Somebody it lets through.
+        await mac.receive("Two", with: feature)
+        // The banner.
+        await mac.slideIn("2")
+        // macOS has that one.
+        #expect(await mac.showsBanners)
+        // Unlocked.
+        for island in mac.islands { island.setLocked(false) }
+        // The first one is still there.
+        #expect(mac.card() == "+15550100: One")
+        // Stopped.
+        await mac.stop()
+    }
+
+    /// Notifications can show what a Focus keeps quiet. A message the Focus lets through is in macOS's banner already,
+    /// so it isn't on the island as well, whether macOS's list or the banner comes first.
+    @Test(arguments: [true, false]) func notificationsDuringAFocus(isListedFirst: Bool) async throws {
+        // Two displays, both with an island.
+        let mac = await Mac()
+        // Notifications.
+        let notifications = try await mac.startNotifications()
+        // Also what a Focus keeps quiet.
+        mac.harness.settings[NotificationsSettings.duringFocus] = true
+        // Message Replies, which leaves messages out then.
+        let feature = try await mac.startMessages()
+        // What was there before.
+        notifications.take([], readAt: mac.now)
+        // A while later.
+        mac.wait()
+        // At work.
+        mac.focus.isOn = true
+        // The message is read.
+        await mac.receive("One", with: feature)
+        // macOS's list says so too.
+        if isListedFirst { mac.list("One", as: "1", with: notifications) }
+        // Its banner.
+        await mac.slideIn("1")
+        // Afterwards.
+        if !isListedFirst { mac.list("One", as: "1", with: notifications) }
+        // Only the banner, at once: a card would run out by itself after a while.
+        #expect(await mac.showsBanners && mac.card() == nil)
+        // Listed once.
+        #expect(notifications.model.items.map(\.body) == ["One"])
+        // A while later.
+        await mac.banners.show([])
+        // Settled.
+        mac.wait()
+        // One that the Focus keeps quiet.
+        await mac.receive("Two", with: feature)
+        // Only in macOS's list.
+        mac.list("Two", as: "2", with: notifications)
+        // On the island, as the user wants.
+        #expect(mac.card() == "+15550100")
         // Stopped.
         await mac.stop()
     }
