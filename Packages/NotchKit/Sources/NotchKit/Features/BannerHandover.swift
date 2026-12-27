@@ -16,11 +16,12 @@ import os
 ///   screen, whatever comes next is macOS's as well. That's why all features share one of these.
 /// - The island that has the card can go away while the banner is still there. Then the banner comes back.
 /// - A feature that hides an app's banners can have a reason not to show something: the app is in front, or a Focus is
-///   on. Then the banner is all there is, and it stays or comes back.
+///   on, or it's nothing the feature has a card for. Then the banner is all there is, and it stays or comes back.
 ///
 /// It holds no timer. The bridge asks it on its own thread each time the banners change (`hides`), and a feature asks
-/// before it shows a card (`takesCard`) or says that it leaves something out (`leaveToMacOS`). When the answer for what's on screen may be another one, features hear it
-/// (`onChange`), have the bridge look again and put away the cards that macOS shows now.
+/// before it shows a card (`takesCard`) or says that it leaves something out (`leaveToMacOS`, `leaveNextToMacOS`). When
+/// the answer for what's on screen may be another one, features hear it (`onChange`), have the bridge look again and put
+/// away the cards that macOS shows now.
 public final class BannerHandover: Sendable {
     /// How the island shows what a banner says.
     public enum Form: Sendable {
@@ -58,11 +59,15 @@ public final class BannerHandover: Sendable {
         var last: ContinuousClock.Instant?
         /// When a feature last left something out.
         var leftOut: [FeatureID: ContinuousClock.Instant] = [:]
+        /// When something last came that a feature has no card for, and whose banner is still to come.
+        var expected: [FeatureID: ContinuousClock.Instant] = [:]
     }
 
     /// How long an answer holds after the last thing that came: as long as macOS shows a banner. The card and the
     /// banner of one message are never that far apart.
     public static let patience: Duration = .seconds(5)
+    /// How long the second half of something takes at most, its banner or its row in the app's database.
+    public static let delay: Duration = .seconds(2)
 
     /// Where cards can be seen.
     private let reach: IslandReach
@@ -112,7 +117,12 @@ public final class BannerHandover: Sendable {
                 // Whoever has it from now on.
                 Self.decide(&state, here: here, anywhere: anywhere, at: now)
                 // Its feature has just left it out, so nobody else shows it.
-                if new.values.contains(where: { Self.isLeftOut(by: $0, state, at: now) }) { state.holder = .macOS }
+                if new.values.contains(where: {
+                    // Whether it may have a card at other times or never has one.
+                    Self.isLeftOut(by: $0, state, at: now) || Self.isExpected(by: $0, state, at: now)
+                }) {
+                    state.holder = .macOS
+                }
                 // The other half may still come.
                 state.last = now
                 // On screen.
@@ -228,6 +238,18 @@ public final class BannerHandover: Sendable {
         if givesBack { tellHandlers() }
     }
 
+    /// Notes that something came that a feature has no card for, such as a reaction to a message. The feature's banners
+    /// that come in the next moments may be for that, so they stay. Unlike `leaveToMacOS`, this doesn't touch what's on
+    /// screen already, and it holds back no card: macOS may have no banner for it, or none at all, and then a message that
+    /// comes right after it would be seen nowhere.
+    /// - Parameter feature: The feature, as in `Form.card`.
+    @MainActor public func leaveNextToMacOS(by feature: FeatureID) {
+        // The time.
+        let now = now()
+        // Under the lock, for the bridge's thread.
+        state.withLock { $0.expected[feature] = now }
+    }
+
     /// Tells everyone that the answer for what's on screen is another one.
     @MainActor private func tellHandlers() {
         // Everyone; one may stop listening meanwhile.
@@ -264,6 +286,12 @@ public final class BannerHandover: Sendable {
     private static func isLeftOut(by feature: FeatureID, _ state: State, at now: ContinuousClock.Instant) -> Bool {
         // Nothing yet, or a while ago.
         state.leftOut[feature].map { now - $0 < patience } ?? false
+    }
+
+    /// Whether something came so recently that a feature has no card for that its banner may still come.
+    private static func isExpected(by feature: FeatureID, _ state: State, at now: ContinuousClock.Instant) -> Bool {
+        // Nothing yet, or its banner would be there by now.
+        state.expected[feature].map { now - $0 <= delay } ?? false
     }
 
     /// Whether something came so recently that its other half may be missing or its banner is still on screen.
