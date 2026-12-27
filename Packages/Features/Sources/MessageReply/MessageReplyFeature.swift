@@ -76,6 +76,11 @@ final class MessageReplyFeature: Feature {
         // Reading ~/Library/Messages needs it.
         [.fullDiskAccess]
     }
+    /// Names and pictures come from Contacts, where that's allowed.
+    static var permissionDescriptors: [PermissionDescriptor] {
+        // Known before the feature runs, or its page couldn't show the row. This asks for nothing.
+        [.contacts]
+    }
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.
@@ -122,8 +127,6 @@ final class MessageReplyFeature: Feature {
 
     /// Follows Messages' database.
     func start() async throws {
-        // Names and pictures come from Contacts, where that's allowed; registering never prompts.
-        context.permissions.register(.contacts)
         // Everything there is now was seen.
         newest = await environment.store.latestID()
         // New ones.
