@@ -115,6 +115,8 @@ struct FaceUnlockParts {
         case .desktop: window.showPreview()
         }
     }
+    /// Brings the setup window on screen.
+    var opening: @MainActor (FaceSetupWindow, FaceSetupModel.Purpose) -> Void = { window, _ in window.show() }
 
     /// Whether this Mac can keep a password safely and this macOS can describe faces.
     var isSupported: Bool {
@@ -237,11 +239,12 @@ final class FaceUnlockFeature: Feature {
     private var keySlack: UInt32 = 0
     /// Whether the running scan compared a face.
     private var hasSeenSomebody = false
-    /// Whether the user was told after an unlock that something is missing. Once is enough.
-    private var hasReminded = false
-    /// The message that asks for Touch ID, until it's answered or not needed any more, and whether it's the one
-    /// after an unlock.
-    private var ask: (id: UUID, isReminder: Bool)?
+    /// What the user was told after an unlock that's missing. Once is enough, until something else is missing or
+    /// nothing was.
+    private var reminded: FaceUnlockNeed?
+    /// The message with the button, until it's answered or not needed any more: what it asks for, and whether it's
+    /// the one after an unlock.
+    private var ask: (id: UUID, need: FaceUnlockNeed, isReminder: Bool)?
     /// The running scan.
     private var scanToken: ResourceLedger.Token?
     /// Watches for a key press.
@@ -402,8 +405,10 @@ final class FaceUnlockFeature: Feature {
             }
         // Only changes are published.
         if model.state != state { model.state = state }
-        // Touch ID isn't what's missing, or not any more.
-        if state != .needsConfirmation { stopAsking() }
+        // What the message asks for isn't what's missing, or not any more.
+        if let ask, ask.need != FaceUnlockNeed(state) { stopAsking() }
+        // Nothing is missing, so whatever is next is news again.
+        if state == .ready { reminded = nil }
     }
 
     /// Asks for Touch ID and opens the window.
@@ -412,8 +417,8 @@ final class FaceUnlockFeature: Feature {
     func confirm() async -> Bool {
         // Something to open it for, and somebody who's there.
         guard context.settings[FaceUnlockSettings.isSetUp], !context.screenLock.isLocked else { return false }
-        // The message on the island is answered, wherever this was asked for.
-        stopAsking()
+        // The message on the island is answered, wherever this was asked for. One that asks for something else isn't.
+        if ask?.need == .touchID { stopAsking() }
         // Nor does it have to come any more, whatever the user says to macOS.
         parts.startNote.settle()
         // Asked by the system.
@@ -443,9 +448,7 @@ final class FaceUnlockFeature: Feature {
     func openWindow() {
         // As long as the settings say.
         authorization.open(days: context.settings[FaceUnlockSettings.authorizationDays], at: .now)
-        // The next time it closes is news again.
-        hasReminded = false
-        // The start of the app isn't.
+        // Nothing has to be said about the start of the app any more.
         parts.startNote.settle()
         // What couldn't be read is tried again.
         if trouble == .everything { trouble = nil }
@@ -525,7 +528,7 @@ final class FaceUnlockFeature: Feature {
             hideActivity()
             // The setup has no business on a locked Mac.
             closeSetup()
-            // Nor has the question for Touch ID. It comes back after the unlock.
+            // Nor has the message with the button. It comes back after the unlock.
             stopAsking()
             // Ready for a key press.
             watchKeys()
@@ -1046,43 +1049,50 @@ final class FaceUnlockFeature: Feature {
             !lock.isDisplayAsleep
         else { return }
         // On the island.
-        askForTouchID(isReminder: false)
+        askAbout(.touchID, isReminder: false)
     }
 
-    /// Shows the message with the button that asks for Touch ID. The message itself never opens macOS's dialog.
-    /// - Parameter isReminder: Whether it's the one after an unlock.
-    private func askForTouchID(isReminder: Bool) {
+    /// Shows the message with the button for what's missing. The message itself never opens macOS's dialog, the setup
+    /// or the camera.
+    /// - Parameters:
+    ///   - need: What's missing.
+    ///   - isReminder: Whether it's the one after an unlock.
+    private func askAbout(_ need: FaceUnlockNeed, isReminder: Bool) {
         // One at a time.
         stopAsking()
         // To know its clicks, and to take it down.
         let id = UUID()
         // Until it's answered.
-        ask = (id, isReminder)
+        ask = (id, need, isReminder)
         // The words and the buttons.
-        let card = IslandPopupCard(size: FaceUnlockConfirmCard.size) { [weak self] in
+        let card = IslandPopupCard(size: FaceUnlockCard.size) { [weak self] in
             // Nothing without the feature.
-            self?.confirmCard(id)
+            self?.card(id, for: need)
         }
-        // It waits for the greeting and other cards, and for the island if something hides it. A Focus doesn't
-        // hold it: afterwards it could be one line of many, without its button, or not true any more.
+        // It waits for the greeting and other cards, for the padlock's last movement after an unlock, and for the
+        // island if something hides it. A Focus doesn't hold it: afterwards it could be one line of many, without its
+        // button, or not true any more.
         context.showPopup(
             IslandPopup(
-                systemImage: "person.fill.viewfinder", title: FaceUnlockConfirmCard.title, duration: Self.askLength,
+                systemImage: "person.fill.viewfinder", title: need.title, duration: Self.askLength,
                 alert: .other, importance: .urgent, card: card, waitsItsTurn: true, id: id))
     }
 
-    /// The view of the message that asks for Touch ID.
-    /// - Parameter id: The message.
-    func confirmCard(_ id: UUID) -> FaceUnlockConfirmCard {
+    /// The view of a message.
+    /// - Parameters:
+    ///   - id: The message.
+    ///   - need: What it asks for.
+    func card(_ id: UUID, for need: FaceUnlockNeed) -> FaceUnlockCard {
         // Both buttons end it.
-        FaceUnlockConfirmCard(
-            confirm: { [weak self] in
+        FaceUnlockCard(
+            need: need,
+            act: { [weak self] in
                 // The first click counts. Another one while the card fades would open a second dialog.
                 guard let self, ask?.id == id else { return }
-                // The card is done, whatever the user says to macOS.
+                // The card is done, whatever the user does next.
                 stopAsking()
                 // The same as the button in Settings.
-                Task { await self.confirm() }
+                act(on: need)
             },
             close: { [weak self] in
                 // Only this message.
@@ -1094,13 +1104,29 @@ final class FaceUnlockFeature: Feature {
                 // Only this message.
                 guard let self, let ask, ask.id == id else { return }
                 // Said, for this start of the app.
-                parts.startNote.settle()
+                if need == .touchID { parts.startNote.settle() }
                 // Once after an unlock is enough. If the Mac is locked before anybody saw it, it comes again.
-                if ask.isReminder { hasReminded = true }
+                if ask.isReminder { reminded = need }
             })
     }
 
-    /// Takes the message that asks for Touch ID down, wherever it is or waits.
+    /// Does what the button in Settings does about something that's missing.
+    /// - Parameter need: What's missing.
+    private func act(on need: FaceUnlockNeed) {
+        // One each.
+        switch need {
+        // macOS's dialog.
+        case .touchID: Task { await confirm() }
+        // The setup, without the beginning.
+        case .password: openSetup(.password)
+        // Only the face.
+        case .face: openSetup(.face)
+        // From the beginning.
+        case .setup: openSetup(.everything)
+        }
+    }
+
+    /// Takes the message with the button down, wherever it is or waits.
     private func stopAsking() {
         // None.
         guard let ask else { return }
@@ -1110,30 +1136,12 @@ final class FaceUnlockFeature: Feature {
         context.dismissPopup(id: ask.id)
     }
 
-    /// Says after an unlock that Touch ID or a new password is needed.
+    /// Says after an unlock what's missing. It counts as said once the card is on screen.
     private func remind() {
-        // It was said before.
-        guard !hasReminded else { return }
-        // Touch ID is a click away. It counts as said once the card is on screen.
-        if model.state == .needsConfirmation { return askForTouchID(isReminder: true) }
-        // What else the user has to do.
-        let title: String? =
-            switch model.state {
-            // The password didn't work.
-            case .needsPassword: String(localized: "Face Unlock needs your password again", bundle: .texts)
-            // The face is of no use.
-            case .needsFace: String(localized: "Face Unlock has to scan your face again", bundle: .texts)
-            // Nothing can be read.
-            case .needsSetup: String(localized: "Face Unlock has to be set up again", bundle: .texts)
-            // Nothing to say.
-            case .notSetUp, .unsupported, .needsConfirmation, .needsPermission, .ready: nil
-            }
-        // Nothing.
-        guard let title else { return }
-        // Once.
-        hasReminded = true
-        // In the island. Settings has the button.
-        context.showPopup(IslandPopup(systemImage: "person.fill.viewfinder", title: title, duration: 4, alert: .other))
+        // Something the user can do, and that wasn't said before.
+        guard let need = FaceUnlockNeed(model.state), need != reminded else { return }
+        // On the island, with the button.
+        askAbout(need, isReminder: true)
     }
 
     // MARK: The setup
@@ -1143,6 +1151,8 @@ final class FaceUnlockFeature: Feature {
     func openSetup(_ purpose: FaceSetupModel.Purpose) {
         // One at a time, and not on a locked Mac.
         guard setupToken == nil, !context.screenLock.isLocked else { return }
+        // The message on the island is answered, wherever this was opened. Its button would do nothing now.
+        stopAsking()
         // A model of its own, which forgets the password when it goes.
         let model = FaceSetupModel(purpose: purpose, feature: self)
         // The window.
@@ -1155,7 +1165,7 @@ final class FaceUnlockFeature: Feature {
             window.close()
         }
         // To the front.
-        window.show()
+        parts.opening(window, purpose)
     }
 
     /// Closes the setup window.

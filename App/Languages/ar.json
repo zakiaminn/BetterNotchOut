@@ -2686,6 +2686,7 @@
     "The shortcuts command isn't available on this Mac.": "أمر shortcuts غير متاح على هذا الـ Mac.",
     "The speed button changes video in these browsers by running a line of JavaScript in their tabs. Each needs \"Allow JavaScript from Apple Events\" turned on (Safari: Develop menu; Chrome-based browsers: View → Developer), and macOS asks once to let BetterNotchOut control it.": "يغيّر زر السرعة الفيديو في هذه المتصفحات بتشغيل سطر JavaScript في علامات تبويبها. يحتاج كل منها إلى تشغيل \"Allow JavaScript from Apple Events\" (Safari: قائمة Develop؛ المتصفحات المبنية على Chrome: View ← Developer)، ويطلب macOS مرة واحدة السماح لـ BetterNotchOut بالتحكم فيه.",
     "The store asked to slow down. Trying again later.": "طلب المتجر الإبطاء. ستتم المحاولة لاحقًا.",
+    "The stored one may be out of date. Your face is scanned again as well.": "قد تكون المحفوظة قديمة. وسيُمسح وجهك من جديد أيضًا.",
     "The sum isn't finished.": "العملية غير مكتملة.",
     "The switch is on, but it still says “Not allowed” here? Select BetterNotchOut, remove it with −, and add it again with +. macOS keeps a switch for the old copy when the app was replaced by one with another signature.": "المفتاح مشغّل، لكنه لا يزال يقول “غير مسموح” هنا؟ حدد BetterNotchOut، وأزِله بـ −، وأضفه من جديد بـ +. يحتفظ macOS بمفتاح للنسخة القديمة عند استبدال التطبيق بآخر له توقيع مختلف.",
     "The text couldn't be read: %@": "تعذرت قراءة النص: %@",

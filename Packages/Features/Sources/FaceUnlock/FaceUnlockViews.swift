@@ -183,18 +183,93 @@ struct FaceUnlockHint: View {
     }
 }
 
-/// The message that Face Unlock waits for Touch ID, with a button for it (FACE-02). It never shows on the lock screen.
-struct FaceUnlockConfirmCard: View {
-    /// The card's size.
-    static let size = CGSize(width: 440, height: 76)
-    /// The strong line, also the popup's title.
-    static var title: String {
-        // Localized.
-        String(localized: "Face Unlock is waiting for Touch ID", bundle: .texts)
+/// What Face Unlock can't go on without, and asks the user for on the island.
+enum FaceUnlockNeed: CaseIterable {
+    /// Touch ID, because the window is closed.
+    case touchID
+    /// The right password.
+    case password
+    /// A new scan of the face.
+    case face
+    /// Everything, because nothing that's stored can be used.
+    case setup
+
+    /// What's missing in a state; nil when there's nothing the user could do on the island.
+    /// - Parameter state: The state.
+    init?(_ state: FaceUnlockState) {
+        // One each.
+        switch state {
+        // The window is closed.
+        case .needsConfirmation: self = .touchID
+        // The password didn't work.
+        case .needsPassword: self = .password
+        // The face is of no use.
+        case .needsFace: self = .face
+        // Nothing can be read.
+        case .needsSetup: self = .setup
+        // Nothing is missing, or Settings says it.
+        case .notSetUp, .unsupported, .needsPermission, .ready: return nil
+        }
     }
 
-    /// Asks for Touch ID, as in Settings.
-    let confirm: @MainActor () -> Void
+    /// The message's strong line, also the popup's title.
+    var title: String {
+        // Localized, one each.
+        switch self {
+        // Touch ID.
+        case .touchID: String(localized: "Face Unlock is waiting for Touch ID", bundle: .texts)
+        // The password.
+        case .password: String(localized: "Face Unlock needs your password again", bundle: .texts)
+        // The face.
+        case .face: String(localized: "Face Unlock has to scan your face again", bundle: .texts)
+        // Everything.
+        case .setup: String(localized: "Face Unlock has to be set up again", bundle: .texts)
+        }
+    }
+
+    /// The quiet lines below it. Settings has the same sentences, except for the password: that one is too long here.
+    var detail: String {
+        // Localized, one each.
+        switch self {
+        // What it's good for.
+        case .touchID:
+            String(localized: "Confirm that it's you, and Face Unlock works at the next lock.", bundle: .texts)
+        // Why, and what else the setup wants.
+        case .password:
+            String(localized: "The stored one may be out of date. Your face is scanned again as well.", bundle: .texts)
+        // Why.
+        case .face: String(localized: "This version of macOS describes faces in another way.", bundle: .texts)
+        // Why.
+        case .setup:
+            String(localized: "What's stored in the Keychain can't be read, or something changed it.", bundle: .texts)
+        }
+    }
+
+    /// The button's word, the same as in Settings.
+    var action: String {
+        // Localized, one each.
+        switch self {
+        // macOS's dialog.
+        case .touchID: String(localized: "Confirm…", bundle: .texts)
+        // The setup, without the beginning.
+        case .password: String(localized: "New Password…", bundle: .texts)
+        // Only the face.
+        case .face: String(localized: "Scan Again…", bundle: .texts)
+        // The whole setup.
+        case .setup: String(localized: "Set Up…", bundle: .texts)
+        }
+    }
+}
+
+/// The message that something is missing, with a button for it (FACE-02). It never shows on the lock screen.
+struct FaceUnlockCard: View {
+    /// The card's size.
+    static let size = CGSize(width: 440, height: 76)
+
+    /// What's missing.
+    let need: FaceUnlockNeed
+    /// Does what the button in Settings does.
+    let act: @MainActor () -> Void
     /// Puts the card away.
     let close: @MainActor () -> Void
     /// Runs once the card is on screen. It may have waited until then.
@@ -209,11 +284,11 @@ struct FaceUnlockConfirmCard: View {
             // The words.
             VStack(alignment: .leading, spacing: 2) {
                 // Strong.
-                Text(verbatim: Self.title).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1)
+                Text(verbatim: need.title).font(theme.font(.body)).foregroundStyle(theme.primary).lineLimit(1)
                     // Longer in some languages.
                     .minimumScaleFactor(0.8)
-                // Quiet: the sentence that Settings has, too.
-                Text("Confirm that it's you, and Face Unlock works at the next lock.", bundle: .texts)
+                // Quiet: why, or what for.
+                Text(verbatim: need.detail)
                     // Small.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary).lineLimit(2)
                     // Both lines.
@@ -221,8 +296,8 @@ struct FaceUnlockConfirmCard: View {
             }
             // Between them.
             Spacer(minLength: 0)
-            // To Touch ID.
-            Button(action: confirm) { Text("Confirm…", bundle: .texts) }
+            // To what's missing.
+            Button(action: act) { Text(verbatim: need.action) }
                 // The one thing to do.
                 .buttonStyle(IslandPillButtonStyle(isProminent: true))
                 // Its word is never cut.
