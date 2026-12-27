@@ -13,8 +13,12 @@ import SystemBridge
 /// - The words can differ: macOS can hide them or write them in its own way, and a picture has none. So each message
 ///   that's left answers for one other banner that came at about the same time, the first one first.
 ///
-/// What's still left after `delay` has no message. A normal message that's read later than that is in macOS's banner
-/// then, and isn't shown on the island as well. Nothing of the words is kept, only a number to tell them apart.
+/// "About the same time" isn't the same in both directions. A message is read first, as far as anybody has seen, and
+/// its banner took up to 2.8 seconds, so a message waits for `time`, with room for a slower Mac. A banner only waits for
+/// `delay`: it's on screen for no longer than `time`, and if it has no message it's still to be read.
+///
+/// What's left after `delay` has no message. A normal message that's read later than that is in macOS's banner then, and
+/// isn't shown on the island as well. Nothing of the words is kept, only a number to tell them apart.
 struct BannerMatching {
     /// Which message a banner is for.
     private enum Match {
@@ -34,21 +38,26 @@ struct BannerMatching {
         var words: Int?
         /// When it came first. One that's back, because the user had Notification Center open, isn't news.
         let cameAt: Date
-        /// Its message.
+        /// How sure its message is.
         var match = Match.none
+        /// Its message, by number; several when they say the same. They stay its own when it has left.
+        var messages: Set<Int> = []
     }
 
     /// A message that was read.
     private struct Message {
+        /// Counted from the first one.
+        let number: Int
         /// What it says, as a number; nil for a picture alone.
         let words: Int?
         /// When it was read.
         let readAt: Date
     }
 
-    /// How long a banner waits for its message, in seconds. A message waits as long for a banner with other words.
-    static let delay = BannerHandover.delay / .seconds(1)
-    /// How long a banner is on screen, in seconds. After that it's decided what it's for.
+    /// How long a banner waits for its message, in seconds.
+    private static let delay: TimeInterval = 2
+    /// How long a banner is on screen, in seconds. After that it's decided what it's for. A message waits as long for its
+    /// banner.
     private static let time = BannerHandover.patience / .seconds(1)
     /// How far a timer and a date may differ, in seconds.
     private static let tolerance = 0.01
@@ -61,6 +70,8 @@ struct BannerMatching {
     private var onScreen: Set<String> = []
     /// The messages read a moment ago, oldest first.
     private var messages: [Message] = []
+    /// How many messages were read.
+    private var count = 0
 
     /// Notes which banners are on screen.
     /// - Parameters:
@@ -96,7 +107,12 @@ struct BannerMatching {
     ///   - now: The time.
     mutating func read(_ words: [String], at now: Date) {
         // Each.
-        messages += words.map { Message(words: Self.number(of: $0), readAt: now) }
+        for text in words {
+            // One more.
+            count += 1
+            // Kept for a moment.
+            messages.append(Message(number: count, words: Self.number(of: text), readAt: now))
+        }
         // Compared.
         match(at: now)
     }
@@ -142,43 +158,46 @@ struct BannerMatching {
         banners.filter { onScreen.contains($0.id) }
     }
 
-    /// Finds the message for each banner on screen. A banner that has been there for longer keeps what was found.
+    /// Finds the message for each banner. One that has been there for longer keeps what was found.
     /// - Parameter now: The time.
     private mutating func match(at now: Date) {
-        // The ones a message may still be for.
-        let open = banners.indices.filter { index in
-            // On screen, and new.
-            onScreen.contains(banners[index].id) && now.timeIntervalSince(banners[index].cameAt) <= Self.time
-        }
+        // Whether a message may still be for a banner.
+        let isOpen: (Banner) -> Bool = { now.timeIntervalSince($0.cameAt) <= Self.time }
+        // Those, also ones that have left already: their messages aren't for another one.
+        let open = banners.indices.filter { isOpen(banners[$0]) }
         // Messages that none of those can be for are forgotten.
         messages.removeAll { now.timeIntervalSince($0.readAt) > 2 * Self.time }
-        // The ones that no banner has the words of.
-        var others = messages
+        // The messages of the older ones.
+        let taken = banners.filter { !isOpen($0) }.reduce(into: Set<Int>()) { $0.formUnion($1.messages) }
+        // The ones that are nobody's so far.
+        var others = messages.filter { !taken.contains($0.number) }
         // The words first.
         for index in open {
             // Shorthand.
             let banner = banners[index]
-            // Whether a message has them, too.
-            let isSame: (Message) -> Bool = { message in
+            // The messages that have them, too.
+            let same = messages.filter { message in
                 // The same words at about the same time; a picture without words is like any other.
                 banner.words != nil && message.words == banner.words
-                    && Self.isNear(banner, message, within: Self.time)
+                    && Self.isNear(banner, message, before: Self.time)
             }
-            // Its message, or none so far.
-            banners[index].match = messages.contains(where: isSame) ? .sure : .none
-            // Found.
-            others.removeAll(where: isSame)
+            // Its own.
+            banners[index].messages = Set(same.map(\.number))
+            // Or none so far.
+            banners[index].match = same.isEmpty ? .none : .sure
+            // Nobody else's.
+            others.removeAll { banners[index].messages.contains($0.number) }
         }
         // Then the rest, in the order they came.
         for index in open where banners[index].match == .none {
             // The first message that's left.
-            guard let message = others.firstIndex(where: { Self.isNear(banners[index], $0, within: Self.delay) }) else {
+            guard let message = others.firstIndex(where: { Self.isNear(banners[index], $0, before: Self.delay) }) else {
                 // None.
                 continue
             }
-            // It answers for one.
-            others.remove(at: message)
-            // This one.
+            // It answers for this one only.
+            banners[index].messages = [others.remove(at: message).number]
+            // Without its words.
             banners[index].match = .likely
         }
     }
@@ -197,9 +216,9 @@ struct BannerMatching {
     /// - Parameters:
     ///   - banner: The banner.
     ///   - message: The message.
-    ///   - time: How far apart they may be, in seconds.
-    private static func isNear(_ banner: Banner, _ message: Message, within time: TimeInterval) -> Bool {
-        // In either order.
-        abs(banner.cameAt.timeIntervalSince(message.readAt)) <= time
+    ///   - early: How long before the message the banner may have come, in seconds. After it, it has all of `time`.
+    private static func isNear(_ banner: Banner, _ message: Message, before early: TimeInterval) -> Bool {
+        // Later is more, earlier is less than nothing.
+        (-early...time).contains(banner.cameAt.timeIntervalSince(message.readAt))
     }
 }

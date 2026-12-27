@@ -75,16 +75,59 @@ struct BannerMatchingTests {
         #expect(matching.strangers(at: Self.start + 3) == ["2"])
     }
 
-    /// A message from a while ago doesn't answer for a new banner, unless it has the same words.
-    @Test func oldMessagesDoNotCount() {
-        // Two messages.
+    /// A message's banner can take its time: a message answers for one that comes three seconds later, whatever it says.
+    /// A message from a while ago doesn't.
+    @Test func messagesWaitLonger() {
+        // A message.
+        var late = BannerMatching()
+        // Read.
+        late.read(["One"], at: Self.start)
+        // Its banner, without its words, and another one.
+        late.follow([banner("1", "iMessage"), banner("2", "Not delivered")], at: Self.start + 3)
+        // The other one has none.
+        #expect(late.strangers(at: Self.start + 5) == ["2"])
+        // The same message.
+        var old = BannerMatching()
+        // Read.
+        old.read(["One"], at: Self.start)
+        // Something else, when its banner would have been there for long.
+        old.follow([banner("1", "Not delivered")], at: Self.start + 5.5)
+        // Not for that.
+        #expect(old.strangers(at: Self.start + 7.5) == ["1"])
+    }
+
+    /// A message whose banner was there doesn't answer for the next one, neither while that banner is on screen nor after
+    /// it has left, and with or without its words.
+    @Test(arguments: ["One", "iMessage"]) func answersOnce(words: String) {
+        // A message.
         var matching = BannerMatching()
         // Read.
-        matching.read(["One", "Two"], at: Self.start)
-        // Three seconds later a late banner and another one.
-        matching.follow([banner("1", "Two"), banner("2", "Not delivered")], at: Self.start + 3)
-        // The other one has none.
-        #expect(matching.strangers(at: Self.start + 5) == ["2"])
+        matching.read(["One"], at: Self.start)
+        // Its banner.
+        matching.follow([banner("1", words)], at: Self.start)
+        // Something else, four seconds later.
+        matching.follow([banner("1", words), banner("2", "Not delivered")], at: Self.start + 4)
+        // The message's banner has left.
+        matching.follow([banner("2", "Not delivered")], at: Self.start + 5)
+        // The other one still has no message.
+        #expect(matching.strangers(at: Self.start + 6) == ["2"])
+        // Nor when the first one has been gone for a while.
+        matching.follow([banner("2", "Not delivered"), banner("3", "")], at: Self.start + 6)
+        // It has two seconds, too.
+        #expect(matching.strangers(at: Self.start + 8) == ["2", "3"])
+    }
+
+    /// The other way round it's shorter: after two seconds a banner has no message, and one that's read then is for
+    /// another banner, unless it has the same words.
+    @Test func bannersDoNotWaitAsLong() {
+        // Two banners.
+        var matching = BannerMatching()
+        // On screen.
+        matching.follow([banner("1", "Not delivered"), banner("2", "Two")], at: Self.start)
+        // Two messages, half a second too late.
+        matching.read(["One", "Two"], at: Self.start + 2.5)
+        // Only the one with the same words has its banner.
+        #expect(matching.strangers(at: Self.start + 2.5) == ["1"])
     }
 
     /// A banner that stays until it's closed is still known after many others.
