@@ -387,6 +387,43 @@ struct FaceUnlockTests {
             harness.session.set(LoginSessionState(isLocked: true, keyboard: keyboard))
         }
 
+        /// Has something go missing in a lock, and leaves the made-up Mac locked.
+        /// - Parameter need: What.
+        /// - Returns: Whether the feature noticed.
+        func lose(_ need: FaceUnlockNeed) async -> Bool {
+            // It works until then, unless it's the window that closes.
+            if need != .touchID { await feature.confirm() }
+            // One each.
+            switch need {
+            // Nobody has confirmed since the start.
+            case .touchID: break
+            // The password didn't unlock the Mac.
+            case .password: harness.settings[FaceUnlockSettings.needsPassword] = true
+            // The face was computed in another way.
+            case .face:
+                // With the same password.
+                _ = vault.save(
+                    password: SecretBytes(typed: MadeUpPasswords.right), face: MadeUpFaces.template(revision: 2))
+            // Nothing can be read.
+            case .setup: _ = vault.wipe()
+            }
+            // Locked.
+            set(locked: true)
+            // Awake, which starts a scan if it can.
+            wake()
+            // The scan finds out.
+            let isNoticed = await harness.eventually {
+                // The state is worked out again.
+                feature.updateState()
+                // Whether that's what's missing.
+                return FaceUnlockNeed(feature.model.state) == need
+            }
+            // Nothing runs any more.
+            await settle()
+            // Whether it did.
+            return isNoticed
+        }
+
         /// Whether the island shows anything about Face Unlock.
         var isShown: Bool { harness.activities.activity(id: FaceUnlockFeature.activityID) != nil }
 
@@ -1682,6 +1719,262 @@ struct FaceUnlockTests {
         bench.set(locked: false)
         // Said what does.
         #expect(bench.harness.said == [FaceUnlockNeed.password.title])
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Whatever is missing, the island says it after the unlock, once, with a button for it. The padlock keeps the
+    /// island on the lock screen for a moment longer, and that mustn't cost the message. Nobody reads it there.
+    @Test(arguments: FaceUnlockNeed.allCases, [false, true])
+    func saysWhatsMissingAfterTheUnlock(need: FaceUnlockNeed, hasPadlock: Bool) async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // Something goes missing.
+        #expect(await bench.lose(need))
+        // The padlock has the island above the lock screen.
+        if hasPadlock { island.setLocked(true) }
+        // How often the camera and Touch ID were used until now.
+        let before = (bench.camera.starts, bench.owner.asked)
+        // Only the message at the start was said, and it's gone.
+        #expect(bench.harness.said == [FaceUnlockNeed.touchID.title] && island.popup == nil)
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // The padlock opens.
+        if hasPadlock {
+            // The island is still on the lock screen, and nothing can be read there.
+            #expect(island.popup == nil)
+            // It's back in its place.
+            island.setLocked(false)
+        }
+        // There it is, with room for its button.
+        let popup = try #require(island.popup)
+        // The right one.
+        #expect(popup.title == need.title && island.layout.popupCard == FaceUnlockCard.size)
+        // Never lost to another card, not held during a Focus, never on the lock screen, and with time to reach it.
+        #expect(
+            popup.waitsItsTurn && popup.importance == .urgent && !popup.showsWhenLocked && popup.duration >= 15)
+        // After a while.
+        await bench.settle()
+        // Nothing has asked for Touch ID, the camera or the password by itself.
+        #expect((bench.camera.starts, bench.owner.asked) == before && bench.desktop.setups.isEmpty)
+        // Read.
+        bench.card(of: popup)?.shown()
+        // Its time is up.
+        island.dismissPopup()
+        // Locked.
+        bench.set(locked: true)
+        // And unlocked once more.
+        bench.set(locked: false)
+        // It was said.
+        #expect(island.popup == nil && bench.harness.said.count == 2)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Another card that's up when the Mac is unlocked, or comes right after, doesn't cost the message either.
+    @Test(arguments: FaceUnlockNeed.allCases) func missingThingsWaitForOtherCards(need: FaceUnlockNeed) async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // Something goes missing.
+        #expect(await bench.lose(need))
+        // The greeting, on the same island.
+        let greeting = GreetingFeature(context: bench.harness.context)
+        // It's up at the unlock.
+        greeting.greet()
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // The greeting may finish.
+        #expect(island.popup?.systemImage == "hand.wave.fill")
+        // Its time is up.
+        island.dismissPopup()
+        // There it is.
+        #expect(island.popup?.title == need.title)
+        // Another card comes right after it.
+        greeting.greet()
+        // It takes the place.
+        #expect(island.popup?.systemImage == "hand.wave.fill")
+        // Its time is up.
+        island.dismissPopup()
+        // The message is back.
+        #expect(island.popup?.title == need.title)
+        // Stopped.
+        await bench.feature.stop()
+        // Gone with the feature.
+        #expect(island.popup == nil)
+    }
+
+    /// It counts as said once it was on screen: not while a video hides the island, and not if the Mac is locked again
+    /// before that.
+    @Test(arguments: FaceUnlockNeed.allCases) func missingThingsCountOnceSeen(need: FaceUnlockNeed) async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // Something goes missing.
+        #expect(await bench.lose(need))
+        // A video fills the screen.
+        island.setHideReasons([.fullScreen])
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // It waits.
+        #expect(bench.harness.said.count == 2 && island.popup == nil)
+        // Locked again, before anybody saw it.
+        bench.set(locked: true)
+        // The video ends there.
+        island.setHideReasons([])
+        // Nothing comes on a locked Mac.
+        #expect(island.popup == nil)
+        // Unlocked.
+        bench.set(locked: false)
+        // Now it's there.
+        #expect(island.popup?.title == need.title && bench.harness.said.count == 3)
+        // Read.
+        bench.card?.shown()
+        // Put away.
+        bench.card?.close()
+        // Locked.
+        bench.set(locked: true)
+        // Unlocked.
+        bench.set(locked: false)
+        // Once is enough.
+        #expect(island.popup == nil && bench.harness.said.count == 3)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// A card that waits doesn't come any more once the user has done something about it, and the next time something is
+    /// missing is news again.
+    @Test(arguments: [FaceUnlockNeed.password, .face, .setup])
+    func settledThingsAreNotSaid(need: FaceUnlockNeed) async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // Something goes missing.
+        #expect(await bench.lose(need))
+        // The padlock has the island.
+        island.setLocked(true)
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // The card waits.
+        #expect(bench.harness.said.last == need.title && island.popup == nil)
+        // Meanwhile the user is through with the setup in Settings: a new password, and a new scan with it.
+        #expect(
+            await bench.feature.store(
+                password: SecretBytes(typed: MadeUpPasswords.right), template: MadeUpFaces.template))
+        // Touch ID was a moment ago.
+        bench.feature.openWindow()
+        // The island is back.
+        island.setLocked(false)
+        // Nothing to say.
+        #expect(bench.feature.model.state == .ready && island.popup == nil)
+        // The same thing goes missing again.
+        #expect(await bench.lose(need))
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Said again.
+        #expect(island.popup?.title == need.title)
+        // Read.
+        bench.card?.shown()
+        // Removed in Settings.
+        await bench.feature.remove()
+        // Then nothing is missing.
+        #expect(bench.feature.model.state == .notSetUp && island.popup == nil)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Each button opens what the one in Settings opens, once. Before the click nothing does, and opening the same thing
+    /// in Settings takes the card down.
+    @Test(arguments: [
+        (FaceUnlockNeed.password, FaceSetupModel.Purpose.password, "New Password…"), (.face, .face, "Scan Again…"),
+        (.setup, .everything, "Set Up…"),
+    ])
+    func buttonsOpenTheSetup(need: FaceUnlockNeed, purpose: FaceSetupModel.Purpose, word: String) async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // Something goes missing.
+        #expect(await bench.lose(need))
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Nothing opens by itself.
+        #expect(bench.desktop.setups.isEmpty)
+        // How often the camera and Touch ID were used until now.
+        let before = (bench.camera.starts, bench.owner.asked)
+        // The message.
+        let popup = try #require(island.popup)
+        // What's on the card.
+        let card = try #require(bench.card(of: popup))
+        // The word from Settings.
+        #expect(card.need.action == word)
+        // Clicked twice, as people do.
+        card.act()
+        // The second.
+        card.act()
+        // One setup, the right one, and the card is gone.
+        #expect(bench.desktop.setups == [purpose] && island.popup == nil)
+        // After a while.
+        await bench.settle()
+        // The setup itself asks for nothing before the next click.
+        #expect((bench.camera.starts, bench.owner.asked) == before)
+        // Locking closes it.
+        bench.set(locked: true)
+        // Unlocked by hand. Nobody saw the card, as far as the test says, so it comes again.
+        bench.set(locked: false)
+        // There it is.
+        #expect(island.popup?.title == need.title)
+        // This time in Settings.
+        bench.feature.openSetup(purpose)
+        // The card is gone, too.
+        #expect(bench.desktop.setups == [purpose, purpose] && island.popup == nil)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Touch ID, as asked for with the palette's command, only answers the message that's about it.
+    @Test func touchIDDoesNotReplaceThePassword() async throws {
+        // The island.
+        let island = Self.makeIsland()
+        // Its timers end with the test.
+        defer { island.tearDown() }
+        // Everything stored.
+        let bench = try await Bench(island: island)
+        // The password didn't work.
+        #expect(await bench.lose(.password))
+        // Unlocked by hand.
+        bench.set(locked: false)
+        // Said.
+        #expect(island.popup?.title == FaceUnlockNeed.password.title)
+        // Read.
+        bench.card?.shown()
+        // The user confirms with a finger.
+        #expect(await bench.feature.confirm())
+        // The password is still missing, and still said.
+        #expect(bench.feature.model.state == .needsPassword && island.popup?.title == FaceUnlockNeed.password.title)
+        // Put away.
+        bench.card?.close()
+        // Locked.
+        bench.set(locked: true)
+        // Unlocked.
+        bench.set(locked: false)
+        // It was said, and nothing has changed since.
+        #expect(island.popup == nil && bench.harness.said.count == 2)
         // Stopped.
         await bench.feature.stop()
     }
