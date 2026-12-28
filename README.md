@@ -33,11 +33,11 @@ Window snapping, an app mixer, screenshots, a system monitor and [more tools](ht
 
 ## Install
 
-You need macOS 14 or later.
+You need macOS 14 or later, on Apple silicon or Intel.
 
 1. Download `BetterNotchOut.dmg` from the [latest release](https://github.com/zakiaminn/BetterNotchOut/releases/latest), drag the app into Applications and open it.
 2. macOS says it can't check the app, because it isn't notarized by Apple. Press **Done**, not Move to Trash.
-3. Open System Settings → Privacy & Security, scroll down and press **Open Anyway**.
+3. Open System Settings → Privacy & Security, scroll down, press **Open Anyway** and enter your password.
 
 This is a beta. Many features have only been checked by automated tests or on one Mac, so if something breaks, please [report it](https://github.com/zakiaminn/BetterNotchOut/issues).
 
