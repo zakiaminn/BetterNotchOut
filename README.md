@@ -1,50 +1,60 @@
-<img src="App/Assets.xcassets/AppIcon.appiconset/icon-256.png" alt="" width="128" height="128">
+<p align="center">
+  <img src="App/Assets.xcassets/AppIcon.appiconset/icon-256.png" alt="" width="112" height="112">
+</p>
 
-# BetterNotchOut
+<h1 align="center">BetterNotchOut</h1>
 
-A free, open-source Dynamic Island for your Mac's notch.
+<p align="center">A free, open-source Dynamic Island for your Mac's notch.</p>
 
-The closed notch shows what's happening: music, timers, your next meeting, downloads. Hover or click it to open a panel of tools like a music player, clipboard history, file shelf, calendar and system monitor. Macs and displays without a notch get the same island as a floating pill.
+<p align="center">
+  <a href="https://github.com/zakiaminn/BetterNotchOut/releases/latest"><b>Download</b></a> ·
+  <a href="https://zakiaminn.github.io/BetterNotchOut/">Website</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-- **Native**: Swift and SwiftUI, no Electron
-- **Light**: near-zero idle CPU, and switched-off features cost nothing
-- **Private**: no telemetry, no accounts, nothing leaves your Mac unless a feature you turn on needs it
-- **Free**: GPL-3.0, no license keys
+<p align="center">
+  <img src="site/share.png" alt="The island open under a Mac's notch, playing a song" width="900">
+</p>
 
-> **Status:** first beta. Many features have only been checked by automated tests or on one Mac.
+Point at the notch and it opens: your music, calendar, clipboard history, files and timers. On a display without a notch, it's a floating pill.
 
-[Website](https://zakiaminn.github.io/BetterNotchOut/) · [Download](https://github.com/zakiaminn/BetterNotchOut/releases/latest) · [Changelog](CHANGELOG.md)
+<table>
+  <tr>
+    <td width="50%"><img src="site/pictures/calendar.webp" alt="The Calendar tab with a day of meetings and Join buttons"><p align="center"><sub>Your day, with a Join button on video calls</sub></p></td>
+    <td width="50%"><img src="site/pictures/clipboard.webp" alt="The Clipboard tab listing copied text, a link and a color"><p align="center"><sub>What you copied, with a search</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="site/pictures/shelf.webp" alt="The Shelf tab holding two pictures, two documents and a zip file"><p align="center"><sub>Drop files here, drag them out later</sub></p></td>
+    <td width="50%"><img src="site/pictures/timer.webp" alt="The Timer tab counting down from 25 minutes"><p align="center"><sub>Timer, stopwatch and Pomodoro</sub></p></td>
+  </tr>
+</table>
 
-<a href="https://www.buymeacoffee.com/zakiaminn"><img src="site/coffee.svg" alt="Buy me a coffee" width="196" height="50"></a>
-
-## Requirements
-
-- macOS 14 Sonoma or later
-- Apple silicon or Intel
+Window snapping, an app mixer, screenshots, a system monitor and [more tools](https://zakiaminn.github.io/BetterNotchOut/#tools) are in Settings. There's no account and no tracking, and nothing leaves your Mac unless you turn on something that needs it.
 
 ## Install
 
-Download `BetterNotchOut.dmg` from the [latest release](https://github.com/zakiaminn/BetterNotchOut/releases/latest). BetterNotchOut isn't notarized by Apple, because that needs a paid developer account, so macOS blocks it the first time and you allow it once:
+You need macOS 14 or later.
 
-1. Drag BetterNotchOut into Applications and open it from there.
-2. macOS says it can't check the app. Press **Done**, not Move to Trash.
-3. Open System Settings → Privacy & Security and scroll down to Security.
-4. Press **Open Anyway** next to BetterNotchOut and enter your password. The button is there for about an hour after step 2.
+1. Download `BetterNotchOut.dmg` from the [latest release](https://github.com/zakiaminn/BetterNotchOut/releases/latest), drag the app into Applications and open it.
+2. macOS says it can't check the app, because it isn't notarized by Apple. Press **Done**, not Move to Trash.
+3. Open System Settings → Privacy & Security, scroll down and press **Open Anyway**.
 
-On macOS 14, you can right-click the app and choose **Open** instead.
+This is a beta. Many features have only been checked by automated tests or on one Mac, so if something breaks, please [report it](https://github.com/zakiaminn/BetterNotchOut/issues).
 
-0.1.2 can't update itself. To update, replace the app with the new version. Every release is signed with the same certificate, so macOS keeps the permissions you gave it. Each release page has a SHA-256 checksum to compare your download with.
+The [guide](docs/guide.md) has more: updating, messages from your own scripts, and which files of other programs the app changes.
 
-Releases are built from this repository by `Scripts/release.sh`, so they don't include [the helper](CONTRIBUTING.md#the-helper).
+## Build it yourself
 
-## Guide
+With Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
-The [guide](docs/guide.md) has updating, messages from scripts and the changes to other programs' files.
+```bash
+xcodegen generate && open BetterNotchOut.xcodeproj
+```
 
-## Contributing
-
-[CONTRIBUTING.md](CONTRIBUTING.md) says how to build the app yourself and how to correct a translation.
+[CONTRIBUTING.md](CONTRIBUTING.md) has signing, tests, the helper and translations.
 
 ## License
 
-[GPL-3.0](LICENSE). The libraries it uses are listed in [CREDITS.md](CREDITS.md).
+[GPL-3.0](LICENSE). Thanks to the projects in [CREDITS.md](CREDITS.md).
+
+<a href="https://www.buymeacoffee.com/zakiaminn"><img src="site/coffee.svg" alt="Buy me a coffee" width="157" height="40"></a>
