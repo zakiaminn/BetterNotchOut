@@ -44,13 +44,30 @@ public struct IncomingMessage: Identifiable, Equatable, Sendable {
     }
 }
 
+/// What came in after a message.
+public struct MessageNews: Equatable, Sendable {
+    /// Messages from others, oldest first.
+    public let messages: [IncomingMessage]
+    /// The numbers of what else came from others, oldest first: a reaction, or a message with nothing in it that could be
+    /// shown. macOS is expected to have a banner for that.
+    public let notices: [Int64]
+
+    /// Creates the news.
+    public init(messages: [IncomingMessage], notices: [Int64] = []) {
+        // Kept.
+        self.messages = messages
+        // Kept.
+        self.notices = notices
+    }
+}
+
 /// Reads incoming messages.
 public protocol MessagesStoreReading: Sendable {
     /// The number of the newest message, or nil when the messages can't be read.
     func latestID() async -> Int64?
-    /// Messages from others after a number, oldest first; nil when they can't be read.
+    /// What came from others after a number; nil when it can't be read.
     /// - Parameter id: The number.
-    func messages(after id: Int64) async -> [IncomingMessage]?
+    func news(after id: Int64) async -> MessageNews?
     /// The files to watch for new ones.
     var files: [URL] { get }
 }
@@ -64,21 +81,25 @@ public actor MessagesStoreBridge: MessagesStoreReading {
     public static let shared = MessagesStoreBridge()
     /// The bridge's kill switch (`SystemBridge.MessagesStore.disabled`).
     public static let killSwitch = KillSwitch(bridgeName: "MessagesStore")
-    /// How many messages one look returns at most (after a night's sleep there can be many).
+    /// How many rows one look reads at most (after a night's sleep there can be many).
     private static let limit: Int64 = 20
     /// The conversation style Messages gives to groups.
     private static let groupStyle: Int64 = 43
-    /// New messages from others. Reactions, notices like "named the conversation", junk, and what was
-    /// read on another device already are left out.
+    /// The kinds of rows that say something about another message, by `associated_message_type`: from 1000 a sticker on
+    /// it, from 2000 a reaction to it. From 3000 one is taken back, which nobody is told about. Apple doesn't document
+    /// these numbers, so what has another one is no notice; macOS's banner for that is noticed by itself.
+    private static let reactions: Range<Int64> = 1000..<3000
+    /// What came from others. Junk, and what was read on another device already, are left out.
     private static let query = """
         SELECT message.ROWID, handle.id, message.text, message.attributedBody, message.cache_has_attachments,
-            chat.guid, chat.style, chat.display_name, message.service, message.date, chat.properties
+            chat.guid, chat.style, chat.display_name, message.service, message.date, chat.properties,
+            message.item_type, message.associated_message_type
         FROM message
         LEFT JOIN handle ON handle.ROWID = message.handle_id
         LEFT JOIN chat_message_join ON chat_message_join.message_id = message.ROWID
         LEFT JOIN chat ON chat.ROWID = chat_message_join.chat_id
-        WHERE message.ROWID > ? AND message.is_from_me = 0 AND message.item_type = 0
-            AND message.associated_message_type = 0 AND message.is_read = 0 AND IFNULL(chat.is_filtered, 0) < 2
+        WHERE message.ROWID > ? AND message.is_from_me = 0 AND message.is_read = 0
+            AND IFNULL(chat.is_filtered, 0) < 2
         ORDER BY message.ROWID DESC LIMIT ?
         """
 
@@ -114,41 +135,68 @@ public actor MessagesStoreBridge: MessagesStoreReading {
         return SQLiteReader.rows("SELECT MAX(ROWID) FROM message", in: database).map { $0.first?.first?.number ?? 0 }
     }
 
-    /// Messages from others after a number, oldest first.
+    /// What came from others after a number.
     /// - Parameter id: The number.
-    public func messages(after id: Int64) -> [IncomingMessage]? {
+    public func news(after id: Int64) -> MessageNews? {
         // Switched off.
         guard !Self.killSwitch.isEngaged(in: defaults) else { return nil }
-        // The newest few, turned around.
-        return SQLiteReader.rows(Self.query, [.integer(id), .integer(Self.limit)], in: database)?
-            .compactMap(Self.parse).reversed()
+        // The newest few.
+        guard let rows = SQLiteReader.rows(Self.query, [.integer(id), .integer(Self.limit)], in: database)
+        else { return nil }
+        // Turned around, each for what it is.
+        let kinds = rows.reversed().compactMap(Self.parse)
+        // Apart.
+        return MessageNews(
+            messages: kinds.compactMap { kind in
+                // The messages.
+                if case .message(let message) = kind { message } else { nil }
+            },
+            notices: kinds.compactMap { kind in
+                // The rest.
+                if case .notice(let id) = kind { id } else { nil }
+            })
+    }
+
+    /// What a row is.
+    enum Kind: Equatable {
+        /// A message.
+        case message(IncomingMessage)
+        /// Something else that macOS is expected to have a banner for, with its number.
+        case notice(Int64)
     }
 
     /// Makes sense of a row.
     /// - Parameter row: The columns of `query`.
-    static func parse(_ row: [SQLiteValue]) -> IncomingMessage? {
-        // A message has a number, a sender and a conversation.
-        guard row.count == 11, let id = row[0].number, let handle = row[1].string, let chatID = row[5].string
-        else { return nil }
+    /// - Returns: What it is, or nil for what nobody is told about.
+    static func parse(_ row: [SQLiteValue]) -> Kind? {
+        // It has a number.
+        guard row.count == 13, let id = row[0].number else { return nil }
+        // A conversation with "Hide Alerts" stays quiet here too.
+        guard !hidesAlerts(row[10].data) else { return nil }
+        // A notice like "named the conversation".
+        guard row[11].number == 0, let about = row[12].number else { return nil }
+        // About another message: a reaction, or nothing to tell.
+        guard about == 0 else { return reactions.contains(about) ? .notice(id) : nil }
+        // A message has a sender and a conversation. Without them it can't be shown, and macOS's banner is all there is.
+        guard let handle = row[1].string, let chatID = row[5].string else { return .notice(id) }
         // Newer versions of macOS often leave the plain text out.
         let raw = row[2].string ?? row[3].data.flatMap(AttributedBody.text) ?? ""
         // A placeholder character stands for each attachment.
         let text = raw.replacingOccurrences(of: "\u{FFFC}", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
         // Whether there's a file.
         let hasAttachment = (row[4].number ?? 0) != 0
-        // A conversation with "Hide Alerts" stays quiet here too.
-        guard !hidesAlerts(row[10].data) else { return nil }
-        // Nothing to show.
-        guard !text.isEmpty || hasAttachment else { return nil }
+        // Nothing to show here, whatever it is; macOS's banner says something.
+        guard !text.isEmpty || hasAttachment else { return .notice(id) }
         // Nanoseconds since macOS's reference date; seconds in databases from before macOS 10.13.
         let stamp = row[9].double ?? 0
         // As seconds.
         let seconds = stamp > 1_000_000_000_000 ? stamp / 1_000_000_000 : stamp
         // Together.
-        return IncomingMessage(
-            id: id, handle: handle, text: text, hasAttachment: hasAttachment, chatID: chatID,
-            groupName: row[6].number == groupStyle ? row[7].string ?? "" : nil, service: row[8].string ?? "iMessage",
-            date: Date(timeIntervalSinceReferenceDate: seconds))
+        return .message(
+            IncomingMessage(
+                id: id, handle: handle, text: text, hasAttachment: hasAttachment, chatID: chatID,
+                groupName: row[6].number == groupStyle ? row[7].string ?? "" : nil,
+                service: row[8].string ?? "iMessage", date: Date(timeIntervalSinceReferenceDate: seconds)))
     }
 
     /// Whether a conversation has its alerts turned off.
@@ -209,6 +257,8 @@ enum AttributedBody {
 public actor MemoryMessagesStore: MessagesStoreReading {
     /// What came in, oldest first; nil when it can't be read.
     private var list: [IncomingMessage]?
+    /// The numbers of what came in and isn't a message, oldest first.
+    private var notices: [Int64] = []
 
     /// Creates the double.
     /// - Parameter list: What came in.
@@ -224,22 +274,26 @@ public actor MemoryMessagesStore: MessagesStoreReading {
     }
 
     /// Changes what came in.
-    /// - Parameter list: What came in.
-    public func set(_ list: [IncomingMessage]?) {
+    /// - Parameters:
+    ///   - list: What came in.
+    ///   - notices: The numbers of what came in and isn't a message, such as a reaction.
+    public func set(_ list: [IncomingMessage]?, notices: [Int64] = []) {
         // Kept.
         self.list = list
+        // Kept.
+        self.notices = notices
     }
 
     /// The highest number.
     public func latestID() -> Int64? {
         // 0 without messages.
-        list.map { $0.map(\.id).max() ?? 0 }
+        list.map { ($0.map(\.id) + notices).max() ?? 0 }
     }
 
     /// Those after a number.
     /// - Parameter id: The number.
-    public func messages(after id: Int64) -> [IncomingMessage]? {
+    public func news(after id: Int64) -> MessageNews? {
         // Later ones.
-        list?.filter { $0.id > id }
+        list.map { list in MessageNews(messages: list.filter { $0.id > id }, notices: notices.filter { $0 > id }) }
     }
 }

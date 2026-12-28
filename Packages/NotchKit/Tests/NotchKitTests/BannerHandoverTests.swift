@@ -342,6 +342,52 @@ struct BannerHandoverTests {
         #expect(!rig.hides("old", "new"))
     }
 
+    /// Something came that has no card, and its banner is still to come: that banner stays from the start. What's on
+    /// screen isn't touched, and a message that comes right after it still has a card, because macOS may have no banner
+    /// for either of the two.
+    @Test func leavesTheNext() {
+        // On screen.
+        let rig = Rig()
+        // Whether the features were told.
+        var isTold = false
+        // To have the bridge look again.
+        let subscription = rig.handover.onChange { isTold = true }
+        // A message on the island.
+        #expect(rig.handover.takesCard(of: messages) && rig.hides("1"))
+        // A reaction.
+        rig.handover.leaveNextToMacOS(by: messages)
+        // Nothing changes.
+        #expect(rig.hides("1") && !rig.handover.isLeftToMacOS("1") && !isTold)
+        // Another message has its card.
+        #expect(rig.handover.takesCard(of: messages))
+        // Three seconds later; that's how long a banner can take.
+        rig.wait(.seconds(3))
+        // Mail's banner is something else.
+        let mail = [ScreenBanner(id: "mail", appName: "Mail", title: "")]
+        // On the island.
+        #expect(
+            rig.handover.hides([ScreenBanner(id: "1", appName: "Messages", title: "")] + mail) { banner in
+                // Each its own.
+                .card(banner.id == "mail" ? "notifications" : messages)
+            })
+        // The reaction's banner.
+        #expect(!rig.hides("1", "2"))
+        // Both are macOS's: there's one window.
+        #expect(rig.handover.isLeftToMacOS("2") && rig.handover.isLeftToMacOS("1"))
+        // They've left.
+        #expect(!rig.hides())
+        // A while later.
+        rig.wait(BannerHandover.patience)
+        // Another one, which has no banner.
+        rig.handover.leaveNextToMacOS(by: messages)
+        // Longer than a banner takes.
+        rig.wait(BannerHandover.patience)
+        // The next banner is for something else.
+        #expect(rig.hides("3") && rig.handover.takesCard(of: messages))
+        // Done.
+        subscription.cancel()
+    }
+
     /// Every order of a message's two halves and of the island going and coming back: at no time are the card and the
     /// banner both seen, and together they're there for three seconds at least.
     @Test func everyOrder() {
@@ -394,9 +440,9 @@ struct BannerHandoverTests {
         }
     }
 
-    /// The same for a message that its feature leaves out: whatever the island does, the banner is seen for three seconds
-    /// at least, and once it's seen it stays.
-    @Test func everyOrderLeftOut() {
+    /// The same for a message that its feature leaves out, and for something that has no card, such as a reaction:
+    /// whatever the island does, the banner is seen for three seconds at least, and once it's seen it stays.
+    @Test(arguments: [false, true]) func everyOrderLeftOut(isNotice: Bool) {
         // In half seconds, as above.
         for (read, slid, first, second) in Self.orders {
             // It's there at the start, or not.
@@ -418,8 +464,17 @@ struct BannerHandoverTests {
                         // Noted.
                         rig.show(isVisible ? [1] : [])
                     }
-                    // The message is read, and left out.
-                    if time == read { rig.handover.leaveToMacOS(by: messages) }
+                    // It's read, and left out.
+                    if time == read {
+                        // A reaction whose banner isn't there yet only names the next one.
+                        if isNotice, slid >= read {
+                            // Not what's there.
+                            rig.handover.leaveNextToMacOS(by: messages)
+                        } else {
+                            // What's there, too.
+                            rig.handover.leaveToMacOS(by: messages)
+                        }
+                    }
                     // macOS has the banner for five seconds.
                     let hasBanner = time >= slid && time < slid + 10
                     // The bridge looks at each change.
@@ -437,10 +492,11 @@ struct BannerHandoverTests {
         }
     }
 
-    /// The orders for `everyOrder`: the halves come within two seconds, and the island changes in the first six.
+    /// The orders for `everyOrder`: the banner comes up to three seconds after the message was read or up to two before
+    /// it, and the island changes in the first six.
     private static var orders: [(read: Int, slid: Int, first: Int, second: Int)] {
-        // One half comes at once, the other one up to two seconds later.
-        let halves = (0...4).flatMap { [(0, $0), ($0, 0)] }
+        // One half comes at once, the other one later.
+        let halves = (0...6).map { (0, $0) } + (1...4).map { ($0, 0) }
         // Each with every pair of changes.
         return halves.flatMap { read, slid in
             // The first one.
