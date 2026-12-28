@@ -128,8 +128,11 @@ public final class IslandController {
     @ObservationIgnored private var popupWork: (any ScheduledWork)?
     /// Whether a text field on the popup card has the keyboard; the card stays up meanwhile.
     public private(set) var isTypingInCard = false
-    /// A card a plain popup (a volume key) is covering for a moment.
+    /// A card a plain popup (a volume key) is covering for a moment. Only while that one is up.
     @ObservationIgnored private var coveredCard: IslandPopup?
+    /// Whether that card was in use when it was covered: somebody was reading it, or it was behind the open panel. The
+    /// plain popup is smaller, so the pointer may be beside it now without having moved.
+    @ObservationIgnored private var coveredCardWasHeld = false
     /// Cards that can't be shown yet: another is being read or typed in, the Mac is locked, or it isn't their turn
     /// (`IslandPopup.waitsItsTurn`). In the order they come up.
     @ObservationIgnored private var waitingCards: [IslandPopup] = []
@@ -624,7 +627,7 @@ public final class IslandController {
         isTypingInCard = false
         // The pointer doesn't matter any more.
         isPointerInside = false
-        // The card that's up and the one it covers wait.
+        // The card that's up, or the one under a plain popup, waits.
         let cards = [coveredCard, popup].compactMap { $0 }.filter { $0.card != nil }
         // In front of the ones that waited already.
         line(up: cards, inFront: true)
@@ -670,7 +673,8 @@ public final class IslandController {
     ///
     /// A card that's being read (pointer on it) or typed in isn't replaced by another card: that one
     /// waits. The same goes for one behind the open panel, whose time starts when the panel closes. A
-    /// plain popup covers a card only for its own short time. A card that waits its turn never replaces
+    /// plain popup covers a card only for its own short time, and another card does with the covered one what
+    /// it would do with it on screen: it takes its place, or waits. A card that waits its turn never replaces
     /// another one, comes back after one that replaced it, and is only up while it can be seen.
     ///
     /// A newer card of the same group takes the older one's place, wherever that is. With the ID the older one had
@@ -700,6 +704,15 @@ public final class IslandController {
         }
         // Nobody would see it behind the open panel, and a card that's covered for a moment comes first.
         if popup.waitsItsTurn, state == .open || coveredCard != nil { return line(up: [popup]) }
+        // Another card is covered by a plain popup.
+        if popup.card != nil, let coveredCard {
+            // It's in use, or nobody has seen it yet: wait for it.
+            if coveredCardWasHeld || holdsCards { return line(up: [popup]) }
+            // It makes room as it would on screen, and comes back if it mustn't get lost.
+            if coveredCard.waitsItsTurn { line(up: [coveredCard]) }
+            // It's old news now, and must not come up after this one.
+            self.coveredCard = nil
+        }
         // A card is up, and this isn't a newer version of it.
         if let current = self.popup, current.card != nil, popup.group == nil || popup.group != current.group {
             // Another card.
@@ -717,10 +730,10 @@ public final class IslandController {
                 // Never take a text field away for a volume bar.
                 return
             } else {
-                // A card that was covered before this one comes later, if it mustn't get lost.
-                if let coveredCard, coveredCard.waitsItsTurn { line(up: [coveredCard]) }
                 // Back once the plain one is done.
                 coveredCard = current
+                // Other cards may have to wait for it.
+                coveredCardWasHeld = cardIsHeld
             }
         }
         // Show it.
@@ -856,8 +869,14 @@ public final class IslandController {
     /// Whether the card in the slot stays there: the pointer is on it, its text field has the keyboard, or it's behind
     /// the open panel, where nobody has seen it yet.
     private var cardIsHeld: Bool {
-        // A card, being read, typed in or covered.
-        popup?.card != nil && (state == .open || isPointerInside || isTypingInCard)
+        // A card, and one of the reasons.
+        popup?.card != nil && holdsCards
+    }
+
+    /// Whether there's a reason for a card to stay, whether it's in the slot or under a plain popup.
+    private var holdsCards: Bool {
+        // Behind the panel, being read, or typed in.
+        state == .open || isPointerInside || isTypingInCard
     }
 
     /// Whether clicks on the closed island belong to an activity's own buttons.
