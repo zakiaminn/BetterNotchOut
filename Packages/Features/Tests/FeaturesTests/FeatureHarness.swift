@@ -41,14 +41,16 @@ struct FeatureHarness {
     /// - Parameters:
     ///   - id: The feature.
     ///   - permissions: What's granted; nothing unless a test says so.
-    init(_ id: FeatureID, permissions: PermissionsCenter? = nil) {
+    ///   - settleLength: How long windows wait after a lock before they go above the lock screen.
+    init(_ id: FeatureID, permissions: PermissionsCenter? = nil, settleLength: Duration = .zero) {
         // Settings of its own, in memory only.
         settings = SettingsStore(defaults: MemoryDefaults())
         // Its popups are recorded.
         activities = popups.center()
         // Nothing real is heard or shown.
         screenLock = ScreenLock(
-            session: session, space: lockSpace, listensToSystem: false, checkInterval: .milliseconds(5))
+            session: session, space: lockSpace, listensToSystem: false, checkInterval: .milliseconds(5),
+            settleLength: settleLength)
         // Everything wired together.
         context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions ?? PermissionsCenter(), tabs: tabs,

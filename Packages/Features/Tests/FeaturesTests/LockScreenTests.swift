@@ -91,6 +91,31 @@ struct LockScreenTests {
         #expect(harness.context.resources.isEmpty && !harness.screenLock.wantsIsland && player.stops > 0)
     }
 
+    /// The island goes above the lock screen a moment after the lock, so the padlock shuts only then. The sound comes
+    /// at once.
+    @Test func padlockWaitsForTheIsland() async throws {
+        // Windows wait.
+        let harness = FeatureHarness(LockScreenFeature.id, settleLength: .milliseconds(700))
+        // Its sounds.
+        let player = SilentPlayer()
+        // Running.
+        let feature = LockScreenFeature(context: harness.context, player: player)
+        // Started.
+        try await feature.start()
+        // Locked.
+        set(harness, locked: true)
+        // Heard, and still open.
+        #expect(player.played.count == 1 && feature.padlock.isOpen && harness.screenLock.timeToSettle > .zero)
+        // It shuts.
+        #expect(await harness.eventually { !feature.padlock.isOpen })
+        // Not before the island is there.
+        #expect(harness.screenLock.timeToSettle == .zero)
+        // It rests as early as without a wait, so there has to be some time left with the real one.
+        #expect(LockScreenFeature.lockedMoment - ScreenLock.settleLength >= .seconds(1))
+        // Stopped.
+        await feature.stop()
+    }
+
     /// The shut padlock is there, without a sound, when the app starts on a locked Mac.
     @Test func padlockRestsWithoutAMoment() async throws {
         // The feature.
