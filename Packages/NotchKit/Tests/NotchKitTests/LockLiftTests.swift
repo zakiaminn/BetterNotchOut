@@ -109,6 +109,10 @@ private final class MadeUpDesktop: LockSpacing {
     var works = true
     /// How many new windows get stuck, whenever they're moved.
     var stuckWindows = 0
+    /// Whether the Mac's own window server knows a window, for tests with real ones.
+    var isKnown: @MainActor (Int) -> Bool = { _ in true }
+    /// The windows that it was asked about or was to move up before it knew them.
+    private(set) var strangers: Set<Int> = []
 
     /// Creates it.
     /// - Parameter clock: The clock.
@@ -147,6 +151,8 @@ private final class MadeUpDesktop: LockSpacing {
         guard works else { return false }
         // Each one.
         for window in windows where !raised.contains(window) {
+            // It has to know them.
+            if !isKnown(window) { strangers.insert(window) }
             // One of those that get stuck.
             if stuckWindows > 0 {
                 // One fewer.
@@ -176,6 +182,8 @@ private final class MadeUpDesktop: LockSpacing {
     /// Where a window is drawn: with the desktop, or stuck above it.
     /// - Parameter window: Its number.
     func drawnFrame(of window: Int) async -> CGRect? {
+        // It has to know it.
+        if !isKnown(window) { strangers.insert(window) }
         // Where it belongs.
         guard let place = places[window]?() else { return nil }
         // Its own size up there, the desktop's below.
@@ -883,6 +891,50 @@ struct LockLiftTests {
         await bench.clock.run(for: .seconds(3))
         // Never seen.
         #expect(!early.window.isVisible && bench.desktop.raised.isEmpty)
+    }
+
+    /// A window that has just come on screen is known to the Mac's window server before anything is asked about it.
+    /// Otherwise nobody could say whether the desktop is still small, and it would go up at once.
+    @Test func newWindowsAreKnown() async throws {
+        // A lock.
+        let bench = Bench()
+        // The real one is asked.
+        bench.desktop.isKnown = { number in
+            // An empty list is nil or has nothing in it.
+            (CGWindowListCopyWindowInfo([.optionIncludingWindow], CGWindowID(number)) as? [Any])?.isEmpty == false
+        }
+        // A window far off every screen.
+        let window = LockScreenWindow(
+            frame: CGRect(x: -9000, y: -9000, width: 200, height: 50), takesClicks: false, screenLock: bench.lock,
+            settings: SettingsStore(defaults: try makeTestDefaults()), content: AnyView(Color.clear))
+        // The Mac is locked.
+        bench.lockMac(raises: false)
+        // The window is wanted.
+        window.showAboveLock()
+        // Long enough.
+        await bench.clock.run(for: .seconds(3))
+        // Up, and never a stranger.
+        #expect(bench.desktop.raised == [window.window.windowNumber] && bench.desktop.strangers.isEmpty)
+        // Closed.
+        window.close()
+        // At once.
+        await bench.clock.rest()
+        // Nothing is left.
+        #expect(bench.desktop.raised.isEmpty)
+        // Without a wait, as for Face Unlock's light.
+        let late = LockScreenWindow(
+            frame: CGRect(x: -9000, y: -9000, width: 200, height: 50), takesClicks: false, screenLock: bench.lock,
+            settings: SettingsStore(defaults: try makeTestDefaults()), content: AnyView(Color.clear))
+        // Wanted long after the lock.
+        late.showAboveLock()
+        // At once.
+        await bench.clock.rest()
+        // The same.
+        #expect(bench.desktop.raised == [late.window.windowNumber] && bench.desktop.strangers.isEmpty)
+        // Closed.
+        late.close()
+        // Before the test is over.
+        await bench.clock.rest()
     }
 
     /// The island's own panel: private things are put away at once, the window goes up later, and a stuck one is made

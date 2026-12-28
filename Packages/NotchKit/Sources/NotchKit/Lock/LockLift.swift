@@ -140,6 +140,9 @@ final class LockLift {
                 // Nothing to do.
                 return
             }
+            // The window server hears of a new window now, not at the end of this turn. Until then it can't say where
+            // the window is drawn, and that would count as right.
+            CATransaction.flush()
             // A busy Mac takes longer. Without a wait the last lock is long over, and nothing is held up.
             if hasToWait { await waitForDesktop() }
             // Not wanted any more.
