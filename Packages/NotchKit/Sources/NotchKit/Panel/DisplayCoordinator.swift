@@ -364,6 +364,8 @@ public final class DisplayCoordinator {
                 // Give the island its new layout.
                 existing.island.applyLayout(
                     layout(geometry: geometry, displayKey: key, island: existing.island), animated: animated)
+                // Above the lock screen it's worth a look whether the window still is where it belongs.
+                if areRaised { existing.setRaised(true) }
             } else {
                 // A new island for a new display.
                 let island = IslandController(
@@ -703,7 +705,8 @@ public final class DisplayCoordinator {
         }
     }
 
-    /// Moves every island up or down.
+    /// Moves every island up or down. Their windows go up a moment after a lock (`LockLift`); what's private is put
+    /// away at once.
     /// - Parameter raised: Whether they go above the lock screen.
     private func setRaised(_ raised: Bool) {
         // Kept.

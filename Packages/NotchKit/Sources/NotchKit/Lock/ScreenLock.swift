@@ -31,6 +31,9 @@ public enum ScreenLockEvent: Sendable, Equatable, CaseIterable {
 public final class ScreenLock {
     /// How often the window server is asked whether it agrees with an announcement.
     private static let checks = 20
+    /// How long after a lock no window goes above the lock screen. macOS shrinks the desktop to 90 % when the Mac
+    /// locks and lets go after about 0.6 seconds; a window that's taken out of it meanwhile stays small for good.
+    public static let settleLength: Duration = .seconds(1)
 
     /// Whether the screen is locked.
     public private(set) var isLocked = false
@@ -61,6 +64,12 @@ public final class ScreenLock {
     /// The window moves so far; the next one waits for them, so a window never ends up where the move
     /// before the last one put it.
     @ObservationIgnored private var moves: Task<Void, Never>?
+    /// Tells how long ago the Mac was locked.
+    @ObservationIgnored private let clock: any LockClock
+    /// How long no window goes up after a lock.
+    @ObservationIgnored private let settleLength: Duration
+    /// When the desktop is at rest again, on that clock; nil before the first lock.
+    @ObservationIgnored private var settlesAt: Duration?
     /// The time between two checks.
     @ObservationIgnored private let checkInterval: Duration
     /// Hears the system's announcements, while someone follows.
@@ -78,10 +87,13 @@ public final class ScreenLock {
     ///   - space: Shows windows above the lock screen.
     ///   - listensToSystem: Whether the system's announcements are heard.
     ///   - checkInterval: The time between two checks.
+    ///   - settleLength: How long no window goes above the lock screen after a lock.
+    ///   - clock: Tells how long ago that was; nil takes the Mac's.
     ///   - isAsleep: Whether the displays are asleep; nil asks the real ones, if the system is heard at all.
     public init(
         session: any LoginSessionReading = LoginSessionBridge(), space: any LockSpacing = LockSpaceBridge.shared,
         listensToSystem: Bool = true, checkInterval: Duration = .milliseconds(100),
+        settleLength: Duration = ScreenLock.settleLength, clock: (any LockClock)? = nil,
         isAsleep: (@MainActor () -> Bool)? = nil
     ) {
         // The session.
@@ -92,14 +104,19 @@ public final class ScreenLock {
         self.listensToSystem = listensToSystem
         // The pace.
         self.checkInterval = checkInterval
+        // The wait.
+        self.settleLength = settleLength
+        // The time.
+        self.clock = clock ?? SystemLockClock()
         // The displays: the one with the menu bar stands for all of them.
         self.isAsleep = isAsleep ?? { listensToSystem && CGDisplayIsAsleep(CGMainDisplayID()) != 0 }
     }
 
     /// A state that knows nothing of the real screen, for tests and for features that run without the app.
     public static func inert() -> ScreenLock {
-        // An unlocked session, no window server and no announcements.
-        ScreenLock(session: MemoryLoginSession(), space: MemoryLockSpace(), listensToSystem: false)
+        // An unlocked session, no window server, no announcements and nothing to wait for.
+        ScreenLock(
+            session: MemoryLoginSession(), space: MemoryLockSpace(), listensToSystem: false, settleLength: .zero)
     }
 
     /// Hears everything that happens to the screen until the subscription is cancelled.
@@ -146,24 +163,79 @@ public final class ScreenLock {
         await space.availability()
     }
 
-    /// Shows a window above the lock screen, or puts it back. Moves happen in the order they're asked
-    /// for. The caller makes sure the window holds nothing private and takes no clicks it shouldn't.
+    /// How long it takes until windows go above the lock screen; zero when they go at once. What moves in one of
+    /// them waits for as long, or nobody sees it.
+    public var timeToSettle: Duration {
+        // Not locked since the app started, or long ago.
+        max(.zero, (settlesAt ?? .zero) - clock.now)
+    }
+
+    /// Waits until the desktop is at rest. A lock in the meantime starts the wait again.
+    /// - Returns: False when whoever waits was cancelled.
+    func settle() async -> Bool {
+        // As long as there's something to wait for.
+        while timeToSettle > .zero {
+            // The rest of it; a cancelled wait ends at once.
+            do { try await clock.sleep(for: timeToSettle) } catch { return false }
+        }
+        // Nobody changed their mind.
+        return !Task.isCancelled
+    }
+
+    /// Waits a moment, on the same clock.
+    /// - Parameter length: How long.
+    /// - Returns: False when whoever waits was cancelled.
+    func pause(for length: Duration) async -> Bool {
+        // A cancelled wait ends at once.
+        do { try await clock.sleep(for: length) } catch { return false }
+        // Nobody changed their mind.
+        return !Task.isCancelled
+    }
+
+    /// Moves a window above the lock screen now. Only `LockLift` calls this: it knows when a window may go. Moves
+    /// happen in the order they're asked for.
+    /// - Parameter window: The window's number.
+    /// - Returns: False when this macOS can't.
+    func raise(window: Int) async -> Bool {
+        // Behind the ones before.
+        let before = moves
+        // One after another.
+        let move = Task { @MainActor [space] in
+            // The ones before.
+            await before?.value
+            // Up.
+            return await space.raise([window])
+        }
+        // The next one waits for this one.
+        moves = Task { _ = await move.value }
+        // Done.
+        return await move.value
+    }
+
+    /// Puts a window back on the desktop, after every move that was asked for before.
     /// - Parameters:
     ///   - window: The window's number.
-    ///   - raised: Whether it goes above the lock screen.
     ///   - done: Called when it's done.
-    public func move(window: Int, raised: Bool, then done: (@MainActor () -> Void)? = nil) {
+    func lower(window: Int, then done: (@MainActor () -> Void)? = nil) {
         // Behind the ones before.
         let before = moves
         // One after another.
         moves = Task { @MainActor [space] in
             // The ones before.
             await before?.value
-            // Up or down.
-            if raised { await space.raise([window]) } else { await space.lower([window]) }
+            // Down.
+            await space.lower([window])
             // Done.
             done?()
         }
+    }
+
+    /// Where a window is drawn right now, from the top left of the main display.
+    /// - Parameter window: The window's number.
+    /// - Returns: Nil when nobody can say.
+    func drawnFrame(of window: Int) async -> CGRect? {
+        // The window server knows.
+        await space.drawnFrame(of: window)
     }
 
     /// Waits until every window is where it was last asked to go.
@@ -203,6 +275,8 @@ public final class ScreenLock {
             guard isOn != isSaverOn else { return }
             // Kept.
             isSaverOn = isOn
+            // A lock often comes right after it, and with it the shrinking desktop.
+            if isOn { unsettle() }
             // Told.
             tellFollowers(event)
         case .displaysSlept, .displaysWoke:
@@ -226,8 +300,18 @@ public final class ScreenLock {
         guard locked != isLocked else { return }
         // Kept.
         isLocked = locked
+        // The desktop shrinks now. Whoever is told next has to know.
+        if locked { unsettle() }
         // Told.
         tellFollowers(locked ? .locked : .unlocked)
+    }
+
+    /// The desktop moves from now on, so no window may leave it for a while.
+    private func unsettle() {
+        // Counted from now.
+        settlesAt = clock.now + settleLength
+        // Noted, to compare with when the windows went up.
+        Log.displays.notice("lock windows wait for the desktop, locked \(self.isLocked), saver \(self.isSaverOn)")
     }
 
     /// Asks the window server until it agrees with an announcement, for a moment. What it says in the
@@ -277,6 +361,8 @@ public final class ScreenLock {
     private func listen() {
         // How it is.
         isLocked = session.state().isLocked
+        // Nobody knows since when, and it may have been a moment ago.
+        if isLocked { unsettle() }
         // Hear it from now on; tests send their own events.
         if listensToSystem { listener = ScreenLockListener { [weak self] in self?.receive($0) } }
         // The app can start in the dark, after an update for one. Asked last, so the waking up isn't missed.

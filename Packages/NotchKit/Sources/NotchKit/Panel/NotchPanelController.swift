@@ -14,12 +14,14 @@ final class NotchPanelController {
     let island: IslandController
     /// The shared services (for the right-click menu).
     private let services: IslandServices
-    /// The window.
-    let panel: NotchPanel
+    /// The window. It can be another one after it went above the lock screen (`LockLift`).
+    private(set) var panel: NotchPanel
     /// The SwiftUI host and event bridge.
     private let hostingView: IslandHostingView
-    /// Whether the window is above the lock screen.
+    /// Whether the window belongs above the lock screen. It gets there a little later.
     private(set) var isRaised = false
+    /// Takes the window above the lock screen at the right moment.
+    private lazy var lift = LockLift(lock: services.screenLock, owner: self)
 
     /// Creates the panel for an island.
     /// - Parameters:
@@ -36,22 +38,8 @@ final class NotchPanelController {
         hostingView = IslandHostingView(rootView: IslandRootView(island: island, services: services))
         // Put the host in the window.
         panel.contentView = hostingView
-        // Typing in the island takes the arrows back from tab switching.
-        panel.onBecomeKey = { [weak island] in
-            // The open panel's arrows.
-            island?.typingBegan()
-            // Or a popup card's text field, which keeps the card up.
-            island?.setTypingInCard(true)
-        }
-        // The keyboard went elsewhere.
-        panel.onResignKey = { [weak island] in
-            // The island's own keys work again.
-            island?.typingEnded()
-            // A popup card counts down again.
-            island?.setTypingInCard(false)
-        }
-        // Every key pressed keeps the island open for another while.
-        panel.onKeyPress = { [weak island] in island?.keyPressed() }
+        // The island hears about typing.
+        connectPanel()
         // The pose moves on the refreshes of whichever display shows this window.
         island.pose.frameSource = DisplayLinkFrameSource(view: hostingView)
         // Enter/exit events trigger a geometry check rather than being trusted as they are.
@@ -101,6 +89,26 @@ final class NotchPanelController {
         }
     }
 
+    /// Tells the island what happens to the keyboard in the window.
+    private func connectPanel() {
+        // Typing in the island takes the arrows back from tab switching.
+        panel.onBecomeKey = { [weak island] in
+            // The open panel's arrows.
+            island?.typingBegan()
+            // Or a popup card's text field, which keeps the card up.
+            island?.setTypingInCard(true)
+        }
+        // The keyboard went elsewhere.
+        panel.onResignKey = { [weak island] in
+            // The island's own keys work again.
+            island?.typingEnded()
+            // A popup card counts down again.
+            island?.setTypingInCard(false)
+        }
+        // Every key pressed keeps the island open for another while.
+        panel.onKeyPress = { [weak island] in island?.keyPressed() }
+    }
+
     /// Applies the window options that come from settings.
     /// - Parameters:
     ///   - capturePrivacy: Whether captures may include the island (BEH-05).
@@ -117,10 +125,18 @@ final class NotchPanelController {
     }
 
     /// Shows the island above the lock screen or the screen saver, or puts it back on the desktop.
+    ///
+    /// Everything private is put away at once. The window itself goes up when macOS has finished shrinking the
+    /// desktop, about a second after the lock.
     /// - Parameter raised: Whether it goes above the lock screen.
     func setRaised(_ raised: Bool) {
-        // Only on change.
-        guard raised != isRaised else { return }
+        // Said again: another lock, or displays that woke up or changed.
+        guard raised != isRaised else {
+            // Up if it isn't, and in its place.
+            if raised, panel.isVisible { lift.raise() }
+            // Nothing else is new.
+            return
+        }
         // Kept.
         isRaised = raised
         // Nobody clicks it on the lock screen; the login window gets every click.
@@ -136,12 +152,12 @@ final class NotchPanelController {
             // On its way to the window server before the window goes up.
             CATransaction.flush()
             // Up, when it's on screen at all.
-            if panel.isVisible { moveAboveLock() }
+            if panel.isVisible { lift.raise() }
             // Done.
             return
         }
         // Down; then AppKit puts it on every desktop again.
-        services.screenLock.move(window: panel.windowNumber, raised: false) { [weak self] in
+        lift.lower { [weak self] in
             // Still here, and not up again.
             guard let self, !isRaised else { return }
             // What it should have.
@@ -157,12 +173,6 @@ final class NotchPanelController {
         island.setLocked(false)
     }
 
-    /// Moves the window above the lock screen.
-    private func moveAboveLock() {
-        // By its number.
-        services.screenLock.move(window: panel.windowNumber, raised: true)
-    }
-
     /// The window's sharing type, for tests and diagnostics.
     var sharingType: NSWindow.SharingType {
         // Read it from the window.
@@ -174,7 +184,7 @@ final class NotchPanelController {
         // Stop the island's timers and monitors.
         island.tearDown()
         // Nothing stays above the lock screen.
-        if isRaised { services.screenLock.move(window: panel.windowNumber, raised: false) }
+        if isRaised { lift.lower() }
         // Take the window off screen.
         panel.orderOut(nil)
         // Close it.
@@ -192,10 +202,14 @@ final class NotchPanelController {
         if island.allowsTyping { panel.allowsKeyFocus = true }
         // Make sure the window is on screen when something will be visible.
         if willBeVisible {
+            // Whether it's there already.
+            let wasVisible = panel.isVisible
             // Show without activating the app.
             panel.orderFrontRegardless()
-            // A window that comes on screen starts on the desktop.
-            if isRaised { moveAboveLock() }
+            // Nothing to do with the lock screen.
+            guard isRaised else { return }
+            // A window that comes on screen starts on the desktop; one that's there may have lost its place.
+            if wasVisible { lift.raise() } else { lift.cameOnScreen() }
         }
     }
 
@@ -292,5 +306,73 @@ final class NotchPanelController {
             })
         // Pop it up at the pointer.
         NSMenu.popUpContextMenu(menu, with: event, for: hostingView)
+    }
+}
+
+extension NotchPanelController: LockLifting {
+    /// The window's number.
+    var liftNumber: Int {
+        // The one that's there now.
+        panel.windowNumber
+    }
+
+    /// Where the window belongs.
+    var liftFrame: CGRect {
+        // As the window server measures.
+        panel.liftFrame
+    }
+
+    /// Gets the window ready. A hidden island has none on screen, and it isn't brought there for this.
+    /// - Parameter unseen: Whether it's clear until `reveal`.
+    func prepareToRise(unseen: Bool) -> Bool {
+        // Nothing to show.
+        guard panel.isVisible else { return false }
+        // The lock screen covers it, so nobody sees it go.
+        if unseen { panel.conceal() }
+        // Ready.
+        return true
+    }
+
+    /// Lets the window be seen.
+    /// - Parameter softly: Whether it fades in.
+    func reveal(softly: Bool) {
+        // The one that's there now.
+        panel.reveal(softly: softly)
+    }
+
+    /// Moves the island into a new window at the same place.
+    func replaceWindow() -> (number: Int, discard: @MainActor () -> Void) {
+        // The one that's stuck.
+        let old = panel
+        // The same again.
+        let new = NotchPanel()
+        // Nobody sees it yet.
+        new.conceal()
+        // Left out of captures, if the old one was. Before anything is in it.
+        new.sharingType = old.sharingType
+        // In Mission Control as before.
+        new.collectionBehavior = old.collectionBehavior
+        // Clicks go to the login window as before.
+        new.ignoresMouseEvents = old.ignoresMouseEvents
+        // No keyboard on the lock screen, but as before.
+        new.allowsKeyFocus = old.allowsKeyFocus
+        // The island comes out of the old one first.
+        old.contentView = nil
+        // Into the new one, with everything it remembers.
+        new.contentView = hostingView
+        // Exactly there.
+        new.setFrame(old.frame, display: true)
+        // On screen, if the old one was; it needs a number.
+        if old.isVisible { new.orderFrontRegardless() }
+        // The number has to be read before it's gone.
+        let number = old.windowNumber
+        // Empty, and off the screen.
+        old.orderOut(nil)
+        // Kept.
+        panel = new
+        // The island hears about typing.
+        connectPanel()
+        // The old one can go once the window server took it back.
+        return (number, { old.close() })
     }
 }

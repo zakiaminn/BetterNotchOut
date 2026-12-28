@@ -14,7 +14,18 @@ SkyLight, the framework behind the window server's interface, can make another s
 
 **One bridge.** `LockSpaceBridge` in `SystemBridge` makes one space above the lock screen, shows it and moves windows in and out by number. Nothing else in the app calls SkyLight for this. The functions are looked up at run time. If one is missing, or the kill switch is set, the bridge reports "unavailable on this macOS", Settings shows it, and everything else goes on working.
 
-**Windows are raised only while they're needed.** The island moves into the space when the Mac locks or the screen saver starts, and only if a feature asks for it. It moves back on unlock. Widgets and lyrics have windows of their own, which exist only while the Mac is locked.
+**Windows are raised only while they're needed.** The island moves into the space a moment after the Mac locks or the screen saver starts, and only if a feature asks for it. It moves back on unlock. Widgets and lyrics have windows of their own, which exist only while the Mac is locked.
+
+**No window goes up while the desktop moves.** When the Mac locks, macOS shrinks the desktop to 90 % and lets go after about 0.6 seconds. A window that's taken out of the desktop's space in that time keeps the size and the place it had right then. Measured on a real lock on 2026-12-28 (macOS 26.3.1): right at 0.01 seconds, stuck at 96 % at 0.12, at 90 to 92 % from 0.23 to 0.51, right again from 0.64 on. Neither setting its frame again nor taking it down and up repairs it; only another window does. So `LockLift` takes every window up, one lift for each:
+
+1. It waits until a second after the lock (`ScreenLock.settle`). A lock or a screen saver in the meantime starts the second again. Time in which the Mac sleeps doesn't count. If the Mac is unlocked before that, the window stays where it is.
+2. If the desktop is still drawn too small then, as it can be on a busy Mac, it waits up to 1.5 seconds more.
+3. It moves the window up and asks the window server where it's drawn. If that's more than two points off in two looks, it makes a new window with the same content, up to three times.
+4. It looks once more a second later, and whenever the displays wake up, a display comes or goes, or the island gets another size.
+
+Moving at once, before the desktop begins to shrink, was right in the measurements too. But the private things have to be put away first, and on a busy Mac that alone takes longer than the 0.1 seconds there are. The lock can also be announced late.
+
+**What comes late comes in softly.** What's private is put away in the moment of the lock, as before, not when the window goes up. A window that had to wait is clear until it's up and in its place, and then fades in. A widget's window isn't on screen at all before that. When the Mac has been locked for longer than a second, windows go up at once, without a fade: Face Unlock scans after three seconds at the earliest, so its messages and its light don't wait.
 
 **Little can be touched.** The window server gives clicks to the topmost window, so everything on the lock screen lets clicks through, except the buttons for music. The lower part of the screen, where macOS shows the password field, stays free.
 
@@ -27,3 +38,5 @@ SkyLight, the framework behind the window server's interface, can make another s
 - An update of macOS can break it. Then the lock screen looks as macOS made it, and unlocking works as always.
 - Widgets have to be drawn by the app, so they're gone when it isn't running.
 - The same space serves the pill, the widgets, the lyrics and Face Unlock's light, so there's one thing to fix.
+- Whatever shows on the lock screen comes a second after the lock. The padlock shuts then, too; its sound comes at once.
+- A window above the lock screen can be replaced by another one. Whoever keeps a window has to ask its owner for it each time.

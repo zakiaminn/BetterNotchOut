@@ -10,10 +10,14 @@ import SwiftUI
 /// it, so nothing is left above the lock screen.
 @MainActor
 public final class LockScreenWindow {
-    /// The window.
-    public let window: NSPanel
+    /// The window. It can be another one after it went above the lock screen (`LockLift`).
+    public private(set) var window: NSPanel
+    /// Whether it has buttons.
+    private let takesClicks: Bool
     /// The way onto the lock screen.
     private let screenLock: ScreenLock
+    /// Takes the window up at the right moment.
+    private lazy var lift = LockLift(lock: screenLock, owner: self)
     /// Whether it was put above the lock screen.
     private var isRaised = false
     /// Whether it was closed.
@@ -29,6 +33,26 @@ public final class LockScreenWindow {
     public init(
         frame: CGRect, takesClicks: Bool, screenLock: ScreenLock, settings: SettingsStore, content: AnyView
     ) {
+        // Left out of captures when the user wants that for the island.
+        let sharing: NSWindow.SharingType = settings[BehaviorSettings.capturePrivacy] == .visible ? .readOnly : .none
+        // Kept.
+        window = Self.makePanel(frame: frame, takesClicks: takesClicks, sharing: sharing)
+        // Kept.
+        self.takesClicks = takesClicks
+        // Kept.
+        self.screenLock = screenLock
+        // The content, whose buttons work with the first click.
+        window.contentView = FirstClickHostingView(rootView: content)
+        // Exactly there; content can bring a size of its own.
+        window.setFrame(frame, display: false)
+    }
+
+    /// Makes an empty window.
+    /// - Parameters:
+    ///   - frame: Where, in screen coordinates.
+    ///   - takesClicks: Whether it has buttons.
+    ///   - sharing: Whether captures may include it.
+    private static func makePanel(frame: CGRect, takesClicks: Bool, sharing: NSWindow.SharingType) -> NSPanel {
         // Without a title bar, and never activating the app.
         let panel = LockNSPanel(
             contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -50,26 +74,21 @@ public final class LockScreenWindow {
         panel.isExcludedFromWindowsMenu = true
         // Only ever set to true: setting it at all makes clear areas take clicks too.
         if !takesClicks { panel.ignoresMouseEvents = true }
-        // Left out of captures when the user wants that for the island.
-        panel.sharingType = settings[BehaviorSettings.capturePrivacy] == .visible ? .readOnly : .none
-        // The content, whose buttons work with the first click.
-        panel.contentView = FirstClickHostingView(rootView: content)
-        // Kept.
-        window = panel
-        // Kept.
-        self.screenLock = screenLock
-        // Exactly there; making the window can move it below the menu bar.
+        // As asked.
+        panel.sharingType = sharing
+        // Making a window can move it below the menu bar.
         panel.setFrame(frame, display: false)
+        // Ready.
+        return panel
     }
 
-    /// Shows it above the lock screen.
+    /// Shows it above the lock screen, once macOS has finished shrinking the desktop behind that. It isn't on
+    /// screen before.
     public func showAboveLock() {
-        // On screen first: only then has it a number the window server knows.
-        window.orderFrontRegardless()
         // Remembered, to take it down later.
         isRaised = true
         // Up.
-        screenLock.move(window: window.windowNumber, raised: true)
+        lift.raise()
     }
 
     /// Shows it on the desktop, above everything, to try a layout without locking the Mac.
@@ -91,10 +110,72 @@ public final class LockScreenWindow {
         // Never raised.
         guard isRaised else { return window.close() }
         // The window has to live until the window server took it back.
-        screenLock.move(window: window.windowNumber, raised: false) { [window] in
+        lift.lower { [window] in
             // Gone for good.
             window.close()
         }
+    }
+}
+
+extension LockScreenWindow: LockLifting {
+    /// The window's number; the window server knows it once the window is on screen.
+    var liftNumber: Int {
+        // The one that's there now.
+        window.windowNumber
+    }
+
+    /// Where it belongs.
+    var liftFrame: CGRect {
+        // As the window server measures.
+        window.liftFrame
+    }
+
+    /// Brings it on screen, behind the lock screen.
+    /// - Parameter unseen: Whether it's clear until `reveal`.
+    func prepareToRise(unseen: Bool) -> Bool {
+        // Closed for good.
+        guard !isClosed else { return false }
+        // Before anybody can see it.
+        if unseen { window.conceal() }
+        // Only now does it have a number the window server knows.
+        window.orderFrontRegardless()
+        // Ready.
+        return true
+    }
+
+    /// Lets it be seen.
+    /// - Parameter softly: Whether it fades in.
+    func reveal(softly: Bool) {
+        // The one that's there now.
+        window.reveal(softly: softly)
+    }
+
+    /// Moves the content into a new window at the same place.
+    func replaceWindow() -> (number: Int, discard: @MainActor () -> Void) {
+        // The one that's stuck.
+        let old = window
+        // The same again.
+        let new = Self.makePanel(frame: old.frame, takesClicks: takesClicks, sharing: old.sharingType)
+        // Nobody sees it yet.
+        new.conceal()
+        // The content, with everything it remembers.
+        let content = old.contentView
+        // Out of the old one first.
+        old.contentView = nil
+        // Into the new one.
+        new.contentView = content
+        // Exactly there; content can bring a size of its own.
+        new.setFrame(old.frame, display: false)
+        // On screen, for its number.
+        new.orderFrontRegardless()
+        // The number has to be read before it's gone.
+        let number = old.windowNumber
+        // Empty, and off the screen.
+        old.orderOut(nil)
+        // Kept.
+        window = new
+        // The old one can go once the window server took it back.
+        return (number, { old.close() })
     }
 }
 

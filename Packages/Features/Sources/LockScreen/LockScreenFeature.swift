@@ -157,8 +157,10 @@ final class LockScreenFeature: Feature {
         guard context.settings[LockScreenSettings.padlock] else { return }
         // It starts open.
         show(isOpen: true, priority: .faceUnlock)
-        // And shuts, for a moment.
-        turn(isOpen: false, for: Self.lockedMoment) { [weak self] in
+        // The island comes above the lock screen a little later, and nobody sees the padlock before.
+        let wait = context.screenLock.timeToSettle
+        // And shuts, for a moment. That ends when it always did, because Face Unlock may need the island then.
+        turn(isOpen: false, after: wait, for: Self.lockedMoment - wait) { [weak self] in
             // Then music and timers matter more, or it goes when there's no pill.
             self?.rest()
         }
@@ -198,11 +200,14 @@ final class LockScreenFeature: Feature {
     /// Turns the padlock a moment after it appeared, so the turn is seen, and ends the moment later.
     /// - Parameters:
     ///   - isOpen: Open or shut.
+    ///   - wait: How long it takes until the island can be seen.
     ///   - moment: How long it stands out.
     ///   - done: What happens then.
-    private func turn(isOpen: Bool, for moment: Duration, then done: @escaping @MainActor () -> Void) {
+    private func turn(
+        isOpen: Bool, after wait: Duration = .zero, for moment: Duration, then done: @escaping @MainActor () -> Void
+    ) {
         // The island needs a moment to grow.
-        alarm.arm(at: .now + .milliseconds(180)) { [weak self] in
+        alarm.arm(at: .now + wait + .milliseconds(180)) { [weak self] in
             // Turned.
             self?.padlock.isOpen = isOpen
             // Then the rest.

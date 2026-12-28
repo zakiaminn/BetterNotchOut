@@ -1,3 +1,5 @@
+// CoreGraphics lists windows with the places they're drawn at.
+import CoreGraphics
 // Foundation provides arrays the window server takes and user defaults.
 import Foundation
 
@@ -12,6 +14,11 @@ public protocol LockSpacing: Sendable {
     /// Puts raised windows back on the desktop; windows that weren't raised are left alone.
     /// - Parameter windows: The windows' numbers.
     func lower(_ windows: [Int]) async
+    /// Where a window is drawn right now. That isn't always the frame its app gave it: macOS shrinks the
+    /// desktop for a moment when the Mac locks, and a window taken out of it meanwhile stays small.
+    /// - Parameter window: The window's number.
+    /// - Returns: The place, from the top left of the main display; nil when nobody can say.
+    func drawnFrame(of window: Int) async -> CGRect?
 }
 
 /// Shows windows above the lock screen with a window-server Space of our own (SkyLight).
@@ -188,6 +195,19 @@ public actor LockSpaceBridge: LockSpacing {
         self.space = nil
     }
 
+    /// Where the window server draws a window. This is public API and needs no permission for our own windows.
+    /// - Parameter window: The window's number.
+    public func drawnFrame(of window: Int) -> CGRect? {
+        // Only real windows.
+        guard let id = CGWindowID(exactly: window), id > 0 else { return nil }
+        // What the window server knows about this one.
+        let list = CGWindowListCopyWindowInfo([.optionIncludingWindow], id) as? [[String: Any]]
+        // Its bounds, as a dictionary.
+        guard let bounds = list?.first?[kCGWindowBounds as String] as? NSDictionary else { return nil }
+        // As a rectangle.
+        return CGRect(dictionaryRepresentation: bounds)
+    }
+
     /// The Space, made on first use.
     /// - Parameter calls: The window server's calls.
     private func openSpace(_ calls: Calls) -> UInt64? {
@@ -256,5 +276,12 @@ public actor MemoryLockSpace: LockSpacing {
     public func lower(_ windows: [Int]) {
         // Down.
         raised.subtract(windows)
+    }
+
+    /// Nothing is drawn here, so it can't say.
+    /// - Parameter window: The window's number.
+    public func drawnFrame(of window: Int) -> CGRect? {
+        // Nobody knows.
+        nil
     }
 }

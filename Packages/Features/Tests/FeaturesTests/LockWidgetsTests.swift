@@ -59,10 +59,8 @@ struct LockWidgetsTests {
         #expect(feature.isShowing && harness.glances.wantsLyrics && harness.glances.isShown(\.music))
         // The cover's window and the widgets'.
         #expect(feature.lastShowing?.windows == 2)
-        // Both went over the lock screen.
-        await harness.screenLock.finishMoves()
-        // Two.
-        #expect(await harness.lockSpace.raised.count == 2)
+        // Both go over the lock screen.
+        #expect(await harness.eventually { await harness.lockSpace.raised.count == 2 })
         // The display goes dark.
         harness.screenLock.receive(.displaysSlept)
         // Nothing runs.

@@ -29,9 +29,10 @@ struct LockTests {
         /// Creates it.
         @MainActor
         init() {
-            // Quick checks.
+            // Quick checks, and nothing to wait for; `LockLiftTests` has the wait.
             lock = ScreenLock(
-                session: session, space: space, listensToSystem: false, checkInterval: .milliseconds(2))
+                session: session, space: space, listensToSystem: false, checkInterval: .milliseconds(2),
+                settleLength: .zero)
         }
     }
 
@@ -329,6 +330,12 @@ struct LockTests {
     @Test func lockWindowClosesCleanly() async throws {
         // The lock state.
         let fixture = Fixture()
+        // Hears the lock.
+        let follower = fixture.lock.follow { _ in }
+        // Locked for real; a window goes nowhere without that.
+        fixture.session.set(LoginSessionState(isLocked: true))
+        // Announced.
+        fixture.lock.receive(.locked)
         // Private settings.
         let settings = SettingsStore(defaults: try makeTestDefaults())
         // Far off every screen, so nobody sees it.
@@ -339,9 +346,9 @@ struct LockTests {
         #expect(!window.window.canBecomeKey && window.window.ignoresMouseEvents)
         // Up, as far as the double is concerned.
         window.showAboveLock()
-        // Moved.
-        await fixture.lock.finishMoves()
         // There.
+        for _ in 0..<1000 where await fixture.space.raises == 0 { try? await Task.sleep(for: .milliseconds(10)) }
+        // Once.
         #expect(await fixture.space.raises == 1)
         // Closed, twice.
         window.close()
@@ -359,6 +366,8 @@ struct LockTests {
         #expect(!buttons.window.ignoresMouseEvents)
         // Closed without ever being shown.
         buttons.close()
+        // Done.
+        follower.cancel()
     }
 
     /// Features offer data while they run, and hear when somebody starts and stops looking.
