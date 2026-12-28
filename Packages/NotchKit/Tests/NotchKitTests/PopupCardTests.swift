@@ -38,6 +38,12 @@ struct PopupCardTests {
             ) { Text(verbatim: title) }, waitsItsTurn: waitsItsTurn, id: id)
     }
 
+    /// The title of a new song: a line of text that covers a card for a moment.
+    private var songTitle: IslandPopup {
+        // As Now Playing shows it.
+        IslandPopup(systemImage: "music.note", title: "Song", duration: 3, importance: .notice)
+    }
+
     /// A card that remembers what's typed in it, as long as it's the same view.
     private struct TypedCard: View {
         /// Its text.
@@ -173,6 +179,121 @@ struct PopupCardTests {
         #expect(fixture.island.popup?.title == "Message")
         // With its size.
         #expect(fixture.island.layout.popupCard != nil)
+    }
+
+    /// A newer card takes the place of one that a song's title covers, as it does without the title, so the older one
+    /// doesn't come out after it. One that mustn't get lost still does.
+    /// - Parameter waitsItsTurn: Whether the older one mustn't get lost.
+    @Test(arguments: [false, true])
+    func newerCardsReplaceACoveredOne(waitsItsTurn: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A notification.
+        fixture.island.showPopup(card("Older", waitsItsTurn: waitsItsTurn))
+        // The next song starts.
+        fixture.island.showPopup(songTitle)
+        // Its title covers the notification.
+        #expect(fixture.island.popup?.title == "Song")
+        // Another notification.
+        fixture.island.showPopup(card("Newer"))
+        // It shows at once, for its whole time.
+        #expect(fixture.island.popup?.title == "Newer" && fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // The older one only comes back if it mustn't get lost, for its whole time.
+        #expect(fixture.island.popup?.title == (waitsItsTurn ? "Older" : nil))
+        // Its time is up too.
+        if waitsItsTurn { fixture.scheduler.fire(5) }
+        // The resting island.
+        #expect(fixture.island.presentation == .closed && fixture.scheduler.pendingDelays.isEmpty)
+    }
+
+    /// Nor does the older one come out after an unlock, when the Mac is locked while the newer one is up.
+    @Test func replacedCardsDontComeBackAfterTheUnlock() throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A notification.
+        fixture.island.showPopup(card("Older"))
+        // A song's title covers it.
+        fixture.island.showPopup(songTitle)
+        // Another notification.
+        fixture.island.showPopup(card("Newer"))
+        // Locked.
+        fixture.island.setLocked(true)
+        // Unlocked.
+        fixture.island.setLocked(false)
+        // The newer one again.
+        #expect(fixture.island.popup?.title == "Newer")
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // Nothing else comes.
+        #expect(fixture.island.presentation == .closed)
+    }
+
+    /// A card that's being read isn't lost when a song's title covers it and another one comes: that one waits, as it
+    /// does without the title.
+    /// - Parameter staysInside: Whether the pointer is still on the island then. The title is smaller than the card, so
+    ///   a pointer on the card's lower part is beside it without having moved.
+    @Test(arguments: [true, false])
+    func cardsThatAreReadOutlastATitle(staysInside: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A notification.
+        fixture.island.showPopup(card("Read"))
+        // The pointer is on it.
+        fixture.island.pointerMoved(inside: true)
+        // A song's title covers it.
+        fixture.island.showPopup(songTitle)
+        // The pointer is beside that, or still on it.
+        fixture.island.pointerMoved(inside: staysInside)
+        // Another notification.
+        fixture.island.showPopup(card("Newer"))
+        // The title goes.
+        fixture.scheduler.fire(3)
+        // The card is back under the pointer.
+        fixture.island.pointerMoved(inside: true)
+        // The first one can be read on.
+        #expect(fixture.island.popup?.title == "Read" && fixture.scheduler.pendingDelays.isEmpty)
+        // The pointer leaves.
+        fixture.island.pointerMoved(inside: false)
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // The newer one's turn.
+        #expect(fixture.island.popup?.title == "Newer" && fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // Each came once.
+        #expect(fixture.island.presentation == .closed)
+    }
+
+    /// The same when the pointer comes to the island, or the shortcut opens the panel, only once the title is up.
+    /// - Parameter opensPanel: Whether the panel opens, or the pointer comes.
+    @Test(arguments: [true, false])
+    func coveredCardsAreHeldLikeOthers(opensPanel: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // A notification.
+        fixture.island.showPopup(card("Older"))
+        // A song's title covers it.
+        fixture.island.showPopup(songTitle)
+        // The panel, or the pointer.
+        if opensPanel { fixture.island.send(.toggle) } else { fixture.island.pointerMoved(inside: true) }
+        // Another notification.
+        fixture.island.showPopup(card("Newer"))
+        // The title goes.
+        fixture.scheduler.fire(3)
+        // The older one is there, and its time doesn't run.
+        #expect(fixture.island.popup?.title == "Older" && !fixture.scheduler.pendingDelays.contains(5))
+        // The panel closes, or the pointer leaves.
+        if opensPanel { fixture.island.send(.close) } else { fixture.island.pointerMoved(inside: false) }
+        // Now it does.
+        fixture.scheduler.fire(5)
+        // The newer one's turn.
+        #expect(fixture.island.popup?.title == "Newer" && fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // Each came once.
+        #expect(fixture.island.presentation == .closed)
     }
 
     /// Typing in a card keeps it up whatever else happens, until the keyboard goes elsewhere.
@@ -565,6 +686,41 @@ struct PopupCardTests {
         fixture.island.send(.close)
         // Now it does.
         #expect(fixture.island.presentation == .popup && fixture.scheduler.pendingDelays == [5])
+    }
+
+    /// A card that nobody has seen yet isn't lost when a song's title covers it behind the panel and another one comes.
+    /// Both come out, the older one first.
+    /// - Parameter isClosed: Whether the panel closes before the other one comes, with the title still up, or later.
+    @Test(arguments: [true, false])
+    func coveredCardsComeOutFromBehindThePanel(isClosed: Bool) throws {
+        // A closed island.
+        let fixture = try IslandFixture()
+        // The panel, with the pointer elsewhere.
+        fixture.island.send(.toggle)
+        // A notification comes.
+        fixture.island.showPopup(card("Older"))
+        // A song's title covers it there.
+        fixture.island.showPopup(songTitle)
+        // The panel closes.
+        if isClosed { fixture.island.send(.close) }
+        // Another notification.
+        fixture.island.showPopup(card("Newer"))
+        // The title goes.
+        fixture.scheduler.fire(3)
+        // The panel closes now.
+        if !isClosed { fixture.island.send(.close) }
+        // The older one can be seen, for its whole time.
+        #expect(fixture.island.presentation == .popup && fixture.island.popup?.title == "Older")
+        // Counting down.
+        #expect(fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // The newer one's turn.
+        #expect(fixture.island.popup?.title == "Newer" && fixture.scheduler.pendingDelays == [5])
+        // Its time is up.
+        fixture.scheduler.fire(5)
+        // Each came once.
+        #expect(fixture.island.presentation == .closed)
     }
 
     /// A card from behind the panel waits for the island when that goes straight into hiding.
