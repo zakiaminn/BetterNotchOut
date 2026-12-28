@@ -63,12 +63,25 @@ struct LockScreenBridgeTests {
         window.isReleasedWhenClosed = false
         // On screen, as far as the window server is concerned.
         window.orderFrontRegardless()
-        // Where it's drawn.
-        let drawn = try #require(await bridge.drawnFrame(of: window.windowNumber))
+        // The window server hears of it now, not at the end of this turn.
+        CATransaction.flush()
         // The main display's height; AppKit measures from its bottom.
         let height = try #require(NSScreen.screens.first?.frame.height)
         // The same place, measured from the top.
-        #expect(drawn == CGRect(x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height))
+        let wanted = CGRect(x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height)
+        // Where it's drawn, right away.
+        var drawn = await bridge.drawnFrame(of: window.windowNumber)
+        // It's known from now on.
+        #expect(drawn != nil)
+        // A small window can be a point off until the next refresh.
+        for _ in 0..<100 where drawn != wanted {
+            // A moment.
+            try await Task.sleep(for: .milliseconds(20))
+            // Again.
+            drawn = await bridge.drawnFrame(of: window.windowNumber)
+        }
+        // Exactly there.
+        #expect(drawn == wanted)
         // Gone.
         window.close()
         // Numbers that AppKit gives to windows that aren't on screen, and one that no window has.
