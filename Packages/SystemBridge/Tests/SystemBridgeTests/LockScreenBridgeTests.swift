@@ -1,3 +1,5 @@
+// AppKit provides a window of our own to look at.
+import AppKit
 // CoreGraphics provides rectangles.
 import CoreGraphics
 // Foundation provides data and defaults.
@@ -44,6 +46,36 @@ struct LockScreenBridgeTests {
         #expect(await bridge.raise([]) == false)
         // Neither one makes a Space.
         #expect(await bridge.raise([0, -1]) == false)
+    }
+
+    /// The bridge says where the window server draws a window, from the top left of the main display. If a macOS
+    /// version changed that, a window that's drawn too small above the lock screen would go unnoticed.
+    @MainActor
+    @Test func lockSpaceSeesWhereWindowsAre() async throws {
+        // Its own suite.
+        let bridge = LockSpaceBridge(defaultsSuiteName: "lockspace-\(UUID().uuidString)")
+        // Far off every screen, so nobody sees it.
+        let frame = CGRect(x: -9000, y: -9000, width: 120, height: 40)
+        // An empty window.
+        let window = NSPanel(
+            contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        // This test releases it.
+        window.isReleasedWhenClosed = false
+        // On screen, as far as the window server is concerned.
+        window.orderFrontRegardless()
+        // Where it's drawn.
+        let drawn = try #require(await bridge.drawnFrame(of: window.windowNumber))
+        // The main display's height; AppKit measures from its bottom.
+        let height = try #require(NSScreen.screens.first?.frame.height)
+        // The same place, measured from the top.
+        #expect(drawn == CGRect(x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height))
+        // Gone.
+        window.close()
+        // Numbers that AppKit gives to windows that aren't on screen, and one that no window has.
+        for number in [0, -1, Int(UInt32.max)] {
+            // Nobody can say.
+            #expect(await bridge.drawnFrame(of: number) == nil)
+        }
     }
 
     /// The double behaves like the bridge.
