@@ -113,8 +113,9 @@ enum LockWidgetsSettings {
     static let layout = SettingKey<LockWidgetLayout>("lockWidgets.layout", default: .cards)
     /// Left, center or right.
     static let side = SettingKey<LockWidgetSide>("lockWidgets.side", default: .center)
-    /// From right under the clock (0) to right above the password field (1).
-    static let height = SettingKey<Double>("lockWidgets.height", default: 0.7)
+    /// From right under the clock (0) to right above the password field (1), which is where they are until
+    /// somebody moves them.
+    static let height = SettingKey<Double>("lockWidgets.height", default: 1)
     /// Everything, or one line each.
     static let density = SettingKey<LockWidgetDensity>("lockWidgets.density", default: .regular)
     /// What's behind each card.
