@@ -272,6 +272,51 @@ struct MessageAnswerTests {
         await rig.stop()
     }
 
+    /// A song's title doesn't cost an answer that was begun: it stays away while somebody types. After that it covers the
+    /// card, and the next message of the conversation comes up in the same card with the answer in it.
+    @Test func answersOutlastATitle() async throws {
+        // Started.
+        let rig = try await Self.makeRig()
+        // The title of a new song, as Now Playing shows it.
+        let title = IslandPopup(systemImage: "music.note", title: "Song", duration: 3, importance: .notice)
+        // One came.
+        let card = try await rig.receive(Self.message(1, "One"))
+        // The field is clicked.
+        rig.island.setTypingInCard(true)
+        // Half an answer.
+        card.reply = "On my w"
+        // The next song starts.
+        rig.harness.context.showPopup(title)
+        // The card is still up, with the keyboard.
+        #expect(rig.island.popup?.id == card.id && rig.island.keepsKeyboard)
+        // Another conversation.
+        let other = try await rig.receive(Self.message(2, "Other", chat: Self.team))
+        // It waits.
+        #expect(rig.island.popup?.id == card.id && card.reply == "On my w")
+        // A click somewhere else.
+        rig.island.setTypingInCard(false)
+        // The song after that.
+        rig.harness.context.showPopup(title)
+        // Now its title covers the card.
+        #expect(rig.island.popup?.title == "Song")
+        // The next message of the first conversation.
+        let same = try await rig.receive(Self.message(3, "Two"))
+        // It's the same card, up again at once for its whole time.
+        #expect(same === card && rig.island.popup?.id == card.id && rig.clock.countdowns == 1)
+        // With the answer.
+        #expect(card.text == "Two" && card.reply == "On my w")
+        // Its time is up.
+        rig.clock.runOut()
+        // The other conversation's turn.
+        #expect(rig.island.popup?.id == other.id)
+        // Its time is up.
+        rig.clock.runOut()
+        // Each came once.
+        #expect(rig.island.presentation == .closed && rig.clock.countdowns == 0)
+        // Stopped.
+        await rig.stop()
+    }
+
     /// Two conversations at once: the other one waits, each answer goes to the conversation it was typed for, and the
     /// one that waited comes up once, as it is by then.
     /// - Parameters:
