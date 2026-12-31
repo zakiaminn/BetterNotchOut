@@ -108,6 +108,8 @@ struct IslandRootView: View {
         .opacity(opacity(for: pose))
         // Island views and feature tabs read the theme from the environment.
         .environment(\.islandTheme, theme)
+        // And their hints lead to the settings. The stored action itself, which is the same in every frame.
+        .environment(\.openSettingsPlace, services.actions.openSettings)
         // Fill the panel and pin the island to its top-center.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // VoiceOver sees one container named after the app.
