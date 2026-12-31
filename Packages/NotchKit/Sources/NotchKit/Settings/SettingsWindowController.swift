@@ -5,12 +5,12 @@ import Observation
 // SwiftUI provides NSHostingController.
 import SwiftUI
 
-/// Which page is showing and what's typed in the search field.
+/// Which page is showing, the way back from it, and what's typed in the search field.
 @MainActor
 @Observable
 public final class SettingsNavigation {
-    /// The selected sidebar page.
-    public var selectedPageID: String?
+    /// The page that shows, which doesn't have to be one in the sidebar.
+    public private(set) var selectedPageID: String?
     /// The search field's text.
     public var query = "" {
         didSet {
@@ -45,6 +45,10 @@ public final class SettingsNavigation {
     var chosenHitID: String?
     /// The row to scroll to and light up for a moment, on the selected page.
     public var targetRowID: String?
+    /// The pages that clicks on their rows led away from, the latest one last.
+    private(set) var trail: [String] = []
+    /// The page that Back just left. The one it leads to scrolls to its row, so that a long list is where it was.
+    var leftPageID: String?
 
     /// Creates the navigation state.
     /// - Parameter selectedPageID: The page shown first.
@@ -53,9 +57,14 @@ public final class SettingsNavigation {
         self.selectedPageID = selectedPageID
     }
 
-    /// Shows a page, and one of its rows if there's one after a "#".
+    /// Shows a page, and one of its rows if there's one after a "#". From the sidebar, the search or somewhere outside
+    /// the window, so nothing is left to go back to but the page that lists it.
     /// - Parameter place: "general", or "island#hoverOpenDelay".
     public func go(to place: String) {
+        // Another beginning.
+        trail = []
+        // Nothing was left with Back.
+        leftPageID = nil
         // The page and the row.
         let parts = place.split(separator: "#", maxSplits: 1).map(String.init)
         // Leave the search.
@@ -68,6 +77,40 @@ public final class SettingsNavigation {
         selectedPageID = parts.first
         // The row, if any.
         targetRowID = parts.count > 1 ? parts[1] : nil
+    }
+
+    /// Shows a page because a row on this one was clicked. Back leads here again.
+    /// - Parameter place: As for `go(to:)`.
+    func follow(_ place: String) {
+        // How it got here, and here.
+        let steps = trail + [selectedPageID].compactMap { $0 }
+        // There.
+        go(to: place)
+        // The way back.
+        trail = steps
+    }
+
+    /// Where Back leads: to the page that was clicked on, or else to the one that lists this page.
+    /// - Parameter catalog: The pages.
+    /// - Returns: nil on a page of the sidebar that nobody was led to.
+    func backPage(in catalog: SettingsCatalog) -> SettingsPage? {
+        // One step.
+        trail.last.flatMap(catalog.page(id:)) ?? selectedPageID.flatMap(catalog.parent(of:))
+    }
+
+    /// Goes one step back.
+    /// - Parameter catalog: The pages.
+    func goBack(in catalog: SettingsCatalog) {
+        // Nowhere to go.
+        guard let page = backPage(in: catalog) else { return }
+        // Here, and the steps before.
+        let (left, steps) = (selectedPageID, trail.dropLast())
+        // There.
+        go(to: page.id)
+        // The rest of the way.
+        trail = Array(steps)
+        // Its row is what to look for.
+        leftPageID = left
     }
 
     /// The result that Return opens.
@@ -102,6 +145,13 @@ public final class SettingsNavigation {
 /// closed Settings window costs no memory.
 @MainActor
 public final class SettingsWindowController: NSObject, NSWindowDelegate {
+    /// How large the window is until somebody changes that: high enough for the whole sidebar.
+    static let firstSize = NSSize(width: 800, height: 680)
+    /// How large it was at first until 0.1.2, when the sidebar was too long for any window.
+    static let oldFirstSize = NSSize(width: 780, height: 540)
+    /// How small it can get: room for the sidebar plus a form.
+    static let smallestSize = NSSize(width: 640, height: 420)
+
     /// The pages to show.
     private let catalog: SettingsCatalog
     /// The settings, for "Restore Defaults".
@@ -126,7 +176,7 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         // Store the hook.
         self.onOpen = onOpen
         // Start on the first page.
-        self.navigation = SettingsNavigation(selectedPageID: catalog.pages.first?.id)
+        self.navigation = SettingsNavigation(selectedPageID: catalog.sidebar.first?.pages.first?.id)
         // NSObject's initializer.
         super.init()
     }
@@ -144,9 +194,9 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         // Switch page if asked.
         if let pageID { navigation.go(to: pageID) }
         // Fall back to the first page if nothing is selected.
-        if navigation.selectedPageID == nil {
+        if navigation.selectedPageID == nil, let first = catalog.sidebar.first?.pages.first {
             // First page.
-            navigation.selectedPageID = catalog.pages.first?.id
+            navigation.go(to: first.id)
         }
         // Let the app refresh live states.
         onOpen()
@@ -164,6 +214,29 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         window = nil
     }
 
+    /// The frame for a window that opens. One that still has the old first size gets the new one, with its top edge where
+    /// it was, and either has to fit on the display. Any other size was chosen by hand and stays as it is.
+    /// - Parameters:
+    ///   - frame: As macOS remembers it.
+    ///   - space: What the display has between the menu bar and the Dock, if that's known.
+    static func fitted(_ frame: NSRect, on space: NSRect?) -> NSRect {
+        // Somebody's own choice.
+        guard frame.size == oldFirstSize || frame.size == firstSize else { return frame }
+        // The new size, from the same top edge downwards.
+        var fitted = NSRect(
+            x: frame.minX, y: frame.maxY - firstSize.height, width: firstSize.width, height: firstSize.height)
+        // Without a display there's nothing to fit into.
+        guard let space else { return fitted }
+        // No larger than that.
+        fitted.size = NSSize(width: min(fitted.width, space.width), height: min(fitted.height, space.height))
+        // Nothing beyond the left and the right edge.
+        fitted.origin.x = min(max(fitted.minX, space.minX), space.maxX - fitted.width)
+        // Nor above and below.
+        fitted.origin.y = min(max(fitted.minY, space.minY), space.maxY - fitted.height)
+        // Ready.
+        return fitted
+    }
+
     /// Builds the window.
     private func makeWindow() -> NSWindow {
         // The SwiftUI content.
@@ -172,8 +245,10 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         let controller = NSHostingController(rootView: root)
         // A standard titled window.
         let window = NSWindow(contentViewController: controller)
-        // The window title.
-        window.title = String(localized: "BetterNotchOut Settings", bundle: .texts)
+        // The page's name, as in System Settings. The view changes it for every other page, but not for the first one.
+        window.title =
+            navigation.selectedPageID.flatMap(catalog.page(id:))?.title
+            ?? String(localized: "BetterNotchOut Settings", bundle: .texts)
         // Close, minimize and resize, with the sidebar running full height.
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         // A compact unified toolbar suits a sidebar window.
@@ -183,9 +258,9 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         // Get windowWillClose.
         window.delegate = self
         // A comfortable starting size.
-        window.setContentSize(NSSize(width: 780, height: 540))
+        window.setContentSize(Self.firstSize)
         // Don't let it get too small for the sidebar plus a form.
-        window.contentMinSize = NSSize(width: 640, height: 420)
+        window.contentMinSize = Self.smallestSize
         // Remember size and position between openings.
         window.setFrameAutosaveName("BetterNotchOutSettings")
         // First opening: center it.
@@ -193,6 +268,8 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
             // Center on the active screen.
             window.center()
         }
+        // High enough for the sidebar, unless somebody chose another size.
+        window.setFrame(Self.fitted(window.frame, on: window.screen?.visibleFrame), display: false)
         // Hand it back.
         return window
     }

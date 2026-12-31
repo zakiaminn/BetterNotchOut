@@ -39,6 +39,8 @@ struct WindowSnappingEnvironment {
 final class WindowSnappingFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "windowSnapping"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name in Settings.
     static var displayName: String {
         // Localized.

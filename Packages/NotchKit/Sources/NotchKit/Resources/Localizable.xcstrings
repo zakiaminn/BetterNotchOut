@@ -152,6 +152,9 @@
     "Back" : {
 
     },
+    "Back to %@" : {
+
+    },
     "Back to how it was on the first day." : {
 
     },
@@ -162,6 +165,9 @@
 
     },
     "Battery" : {
+
+    },
+    "Battery & Mac" : {
 
     },
     "Behavior" : {
@@ -219,6 +225,9 @@
 
     },
     "Buttons in the minimal layout" : {
+
+    },
+    "Calendar & Time" : {
 
     },
     "Calendars" : {
@@ -309,6 +318,9 @@
 
     },
     "Click the notch" : {
+
+    },
+    "Clipboard, Files & Search" : {
 
     },
     "Clock" : {
@@ -641,6 +653,9 @@
     "Highlighted edge" : {
 
     },
+    "Home & Notes" : {
+
+    },
     "Hover delay" : {
 
     },
@@ -725,6 +740,9 @@
     "Keyboard" : {
 
     },
+    "Keyboard & Mouse" : {
+
+    },
     "Language" : {
 
     },
@@ -771,6 +789,9 @@
 
     },
     "Location" : {
+
+    },
+    "Lock & Unlock" : {
 
     },
     "Look for updates every day" : {
@@ -860,6 +881,9 @@
     "Move up" : {
 
     },
+    "Music & Sound" : {
+
+    },
     "Mute" : {
 
     },
@@ -879,9 +903,6 @@
 
     },
     "No apps yet." : {
-
-    },
-    "No features yet" : {
 
     },
     "No notch" : {
@@ -909,6 +930,12 @@
 
     },
     "Nothing" : {
+
+    },
+    "Nothing is turned on yet. Choose a group in the sidebar to see what there is." : {
+
+    },
+    "Notifications & Calls" : {
 
     },
     "Notifications only" : {
@@ -1197,6 +1224,9 @@
     "Save to" : {
 
     },
+    "Screen & Camera" : {
+
+    },
     "Screen Recording" : {
 
     },
@@ -1231,6 +1261,9 @@
 
     },
     "Serif" : {
+
+    },
+    "Setting it up" : {
 
     },
     "Settings" : {
@@ -1297,6 +1330,9 @@
 
     },
     "Showing things on the lock screen is turned off for BetterNotchOut." : {
+
+    },
+    "Shows its settings" : {
 
     },
     "Shows reminders that are due and lets you add and complete them from the notch." : {
@@ -1488,9 +1524,6 @@
     "Things you added yourself, like links, cities or to-dos, stay. Whatever is turned on stays on." : {
 
     },
-    "This build doesn't include any features yet." : {
-
-    },
     "This copy of BetterNotchOut was built without its helper. It can't change fan speeds, Low Power Mode or staying awake with the lid closed, and sets only the charge limits macOS offers itself." : {
 
     },
@@ -1513,6 +1546,9 @@
 
     },
     "Title" : {
+
+    },
+    "To turn on more, choose a group in the sidebar." : {
 
     },
     "Today" : {
@@ -1567,6 +1603,9 @@
 
     },
     "Turn tools on or off" : {
+
+    },
+    "Turned On" : {
 
     },
     "Two-finger swipes" : {
@@ -1683,10 +1722,16 @@
     "Width" : {
 
     },
+    "Windows & Desktop" : {
+
+    },
     "With none chosen, every favorite shows." : {
 
     },
     "Without Accessibility, the island works, but it can't move windows or act in other apps. You can decide later in Settings → Permissions." : {
+
+    },
+    "Work & Code" : {
 
     },
     "World Clock" : {

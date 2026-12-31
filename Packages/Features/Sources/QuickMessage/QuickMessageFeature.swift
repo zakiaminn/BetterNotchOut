@@ -13,6 +13,8 @@ import SwiftUI
 final class QuickMessageFeature: Feature {
     /// Stable key; also names its on/off setting `feature.quickmessage.enabled`.
     static let id: FeatureID = "quickmessage"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

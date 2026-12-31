@@ -1,3 +1,5 @@
+// AppKit provides the window's title and clicks.
+import AppKit
 // SwiftUI provides the view types.
 import SwiftUI
 
@@ -28,27 +30,134 @@ struct SettingsRootView: View {
     }
 }
 
-/// The list of pages.
+/// The list of pages, short enough to need no scrolling: the general ones, then the groups of features.
 struct SettingsSidebar: View {
     /// The pages.
     let catalog: SettingsCatalog
     /// Knows the selected page.
-    @Bindable var navigation: SettingsNavigation
+    let navigation: SettingsNavigation
 
-    /// One line per page.
+    /// What's marked: the page that shows, or the one that leads to it.
+    private var marked: String? {
+        // Up to the sidebar.
+        navigation.selectedPageID.flatMap(catalog.sidebarPage(for:))?.id
+    }
+
+    /// One line per page, under its heading.
     var body: some View {
+        // Read once.
+        let marked = marked
         // One row per page.
-        List(selection: $navigation.selectedPageID) {
-            // Each page.
-            ForEach(catalog.pages) { page in
-                // Icon and title.
-                Label(page.title, systemImage: page.systemImage)
-                    // Selection key.
-                    .tag(page.id)
+        List(selection: Binding(get: { marked }, set: { select($0, instead: marked) })) {
+            // Each heading.
+            ForEach(Array(catalog.sidebar.enumerated()), id: \.offset) { _, group in
+                // The first pages have none.
+                if let heading = group.heading {
+                    // Small, as macOS has it.
+                    Section(heading) { rows(for: group.pages, marked: marked) }
+                } else {
+                    // At the top.
+                    Section { rows(for: group.pages, marked: marked) }
+                }
             }
         }
-        // Sidebar width.
-        .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
+        // Wide enough for the longest name.
+        .navigationSplitViewColumnWidth(min: 200, ideal: 218, max: 280)
+    }
+
+    /// The rows under one heading.
+    /// - Parameters:
+    ///   - pages: The pages.
+    ///   - marked: The row that's marked.
+    private func rows(for pages: [SettingsPage], marked: String?) -> some View {
+        // Each page.
+        ForEach(pages) { page in
+            // Tile and title.
+            Label {
+                // Its name.
+                Text(page.title)
+            } icon: {
+                // Its symbol on its color.
+                SettingsTile(systemImage: page.systemImage, tint: page.tint, size: 20)
+            }
+            // As wide as the row, for the click below.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // On a page that this one leads to, a click on it goes back up. The list only tells of clicks on other rows.
+            .background {
+                // Only then.
+                if page.id == marked, page.id != navigation.selectedPageID {
+                    // Hears it.
+                    ClickListener { navigation.go(to: page.id) }
+                }
+            }
+            // Selection key.
+            .tag(page.id)
+        }
+    }
+
+    /// Shows another page of the sidebar.
+    /// - Parameters:
+    ///   - id: The page that was clicked, or that the arrow keys went to.
+    ///   - marked: The one that's marked already.
+    private func select(_ id: String?, instead marked: String?) {
+        // The list also says so when nothing changed, or when it drew itself again.
+        guard let id, id != marked else { return }
+        // There, and out of the search.
+        navigation.go(to: id)
+    }
+}
+
+/// Hears clicks on the view it lies behind, without taking them away from anybody.
+struct ClickListener: NSViewRepresentable {
+    /// What a click does.
+    let action: @MainActor () -> Void
+
+    /// Makes the view that listens.
+    func makeNSView(context: Context) -> ClickListenerView {
+        // Draws nothing.
+        ClickListenerView()
+    }
+
+    /// Hands over what a click does now.
+    func updateNSView(_ view: ClickListenerView, context: Context) {
+        // As it is now.
+        view.action = action
+    }
+}
+
+/// An empty view that listens as long as it's in a window.
+final class ClickListenerView: NSView {
+    /// What a click does.
+    var action: @MainActor () -> Void = {}
+    /// The listener, for this app's own clicks only.
+    private var monitor: Any?
+
+    /// Starts listening, or stops when the row goes away.
+    override func viewDidMoveToWindow() {
+        // As usual.
+        super.viewDidMoveToWindow()
+        // From another window, or for good.
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        // Gone.
+        monitor = nil
+        // Not on screen.
+        guard window != nil else { return }
+        // Every click in the app, as soon as the button is down, like the list's own.
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            // Looked at.
+            self?.hear(event)
+            // Passed on in any case.
+            return event
+        }
+    }
+
+    /// Runs the action if the click was on this view.
+    /// - Parameter event: The click.
+    func hear(_ event: NSEvent) {
+        // In this window.
+        guard event.window === window, window != nil else { return }
+        // On this view.
+        if bounds.contains(convert(event.locationInWindow, from: nil)) { action() }
     }
 }
 
@@ -61,23 +170,67 @@ struct SettingsDetailView: View {
     /// The settings, for "Restore Defaults".
     let settings: SettingsStore
 
-    /// One of the two.
+    /// One of the two, below the way back.
     var body: some View {
         // Typing in the search field replaces the page with results.
-        if let text = navigation.searchText {
-            // What was found on all pages.
-            SettingsSearchResultsView(text: text, catalog: catalog, navigation: navigation)
-        } else if let page = navigation.selectedPageID.flatMap(catalog.page(id:)) {
-            // The selected page's form.
-            SettingsPageView(page: page, navigation: navigation, settings: settings)
-                // Every page starts at its top.
-                .id(page.id)
-        } else {
-            // Nothing selected (only if there are no pages at all).
-            Text("Choose a page", bundle: .texts)
-                // Dimmed.
-                .foregroundStyle(.secondary)
+        Group {
+            if let text = navigation.searchText {
+                // What was found on all pages.
+                SettingsSearchResultsView(text: text, catalog: catalog, navigation: navigation)
+            } else if let page = navigation.selectedPageID.flatMap(catalog.page(id:)) {
+                // The selected page's form.
+                SettingsPageView(page: page, navigation: navigation, settings: settings)
+                    // Every page starts at its top.
+                    .id(page.id)
+            } else {
+                // Nothing selected (only if there are no pages at all).
+                Text("Choose a page", bundle: .texts)
+                    // Dimmed.
+                    .foregroundStyle(.secondary)
+            }
         }
+        // Always there, as in System Settings, so nothing jumps when there's somewhere to go.
+        .toolbar {
+            // Left of the title.
+            ToolbarItem(placement: .navigation) { BackButton(catalog: catalog, navigation: navigation) }
+        }
+    }
+}
+
+/// The way back from a page, with the name of where it leads.
+struct BackButton: View {
+    /// The pages.
+    let catalog: SettingsCatalog
+    /// Knows where it leads.
+    let navigation: SettingsNavigation
+
+    /// An arrow and a name, or only a gray arrow when there's nowhere to go.
+    var body: some View {
+        // Results aren't a page; they end with the search field.
+        let page = navigation.searchText == nil ? navigation.backPage(in: catalog) : nil
+        // One click.
+        Button {
+            // Up, or to where the click came from.
+            navigation.goBack(in: catalog)
+        } label: {
+            // Side by side.
+            HStack(spacing: 5) {
+                // Points where the text begins.
+                Image(systemName: "chevron.backward").fontWeight(.semibold)
+                // Where it leads.
+                if let page { Text(page.title) }
+            }
+            // Room inside the button.
+            .padding(.horizontal, page == nil ? 0 : 4)
+        }
+        // Nowhere to go.
+        .disabled(page == nil)
+        // As in System Settings and Safari.
+        .keyboardShortcut("[", modifiers: .command)
+        // Also without the name beside it.
+        .help(Text("Back", bundle: .texts))
+        // What VoiceOver says.
+        .accessibilityLabel(page.map { Text("Back to \($0.title)", bundle: .texts) } ?? Text("Back", bundle: .texts))
     }
 }
 
@@ -98,6 +251,8 @@ struct SettingsPageView: View {
         ScrollViewReader { scroller in
             // A grouped form, like System Settings.
             Form {
+                // Rows that change while the page is open.
+                if let live = page.liveContent { live() }
                 // Each section.
                 ForEach(Array(page.sections.enumerated()), id: \.offset) { _, section in
                     // With its heading, if any.
@@ -127,11 +282,28 @@ struct SettingsPageView: View {
             }
             // Grouped style.
             .formStyle(.grouped)
-            // The page title in the toolbar.
+            // For rows that lead to other pages.
+            .environment(navigation)
+            // The page's name in the title bar.
             .navigationTitle(page.title)
             // Once per jump, also while the page is already open.
             .task(id: navigation.targetRowID) { await point(with: scroller) }
+            // Back from a page that a row leads to.
+            .task { await returnToRow(with: scroller) }
         }
+    }
+
+    /// Scrolls as far as it takes to see the row of the page that Back just left.
+    /// - Parameter scroller: Scrolls the form.
+    private func returnToRow(with scroller: ScrollViewProxy) async {
+        // Not after a click in the sidebar.
+        guard let left = navigation.leftPageID else { return }
+        // Once.
+        navigation.leftPageID = nil
+        // The form needs a moment to lay out its rows.
+        try? await Task.sleep(for: .milliseconds(50))
+        // The row has the page's ID.
+        scroller.scrollTo(left)
     }
 
     /// Scrolls to the row somebody asked for and lights it up for a moment.

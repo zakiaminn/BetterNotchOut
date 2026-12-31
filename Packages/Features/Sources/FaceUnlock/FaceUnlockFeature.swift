@@ -170,6 +170,8 @@ struct FaceUnlockTiming {
 final class FaceUnlockFeature: Feature {
     /// The identifier. `OnlyFeature` stores it too.
     static let id: FeatureID = "faceUnlock"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .lockScreen
     /// The name.
     static var displayName: String {
         // Localized.

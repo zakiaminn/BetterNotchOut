@@ -115,6 +115,8 @@ struct TeleprompterEnvironment {
 final class TeleprompterFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "teleprompter"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// The name in Settings.
     static var displayName: String {
         // Localized.

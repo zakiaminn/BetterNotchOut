@@ -21,6 +21,8 @@ import SystemBridge
 final class NowPlayingFeature: Feature {
     /// Stable key; also names its on/off setting `feature.nowPlaying.enabled`.
     static let id: FeatureID = "nowPlaying"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .music
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

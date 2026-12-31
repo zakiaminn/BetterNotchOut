@@ -48,6 +48,8 @@ final class SalesModel {
 final class SalesFeature: Feature {
     /// Stable key; also names its on/off setting `feature.sales.enabled`.
     static let id: FeatureID = "sales"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .home
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

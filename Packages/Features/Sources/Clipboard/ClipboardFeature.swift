@@ -20,6 +20,8 @@ import SystemBridge
 final class ClipboardFeature: Feature, ClipboardModelDelegate {
     /// Stable key; also names its on/off setting `feature.clipboard.enabled`.
     static let id: FeatureID = "clipboard"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

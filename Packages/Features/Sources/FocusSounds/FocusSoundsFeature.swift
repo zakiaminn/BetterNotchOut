@@ -21,6 +21,8 @@ enum FocusSoundsSettings {
 final class FocusSoundsFeature: Feature {
     /// Stable key; also names its settings (`focusSounds.*`) and its tab.
     static let id: FeatureID = "focusSounds"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .music
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

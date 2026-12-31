@@ -6,6 +6,8 @@ import NotchKit
 final class HomebrewFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "homebrew"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

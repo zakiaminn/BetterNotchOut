@@ -96,18 +96,18 @@ struct SettingsSearchIndex {
         }
     }
 
-    /// In the order of the sidebar and of each page.
+    /// In the order of the pages and of each page's rows.
     private let entries: [Entry]
 
     /// Folds everything the pages can be found by.
-    /// - Parameter pages: The pages, in the sidebar's order.
+    /// - Parameter pages: The pages, in their order.
     init(pages: [SettingsPage]) {
         // Page after page.
         entries = pages.flatMap { page in
             // The same for all of its rows.
             let pageWords = Words([page.title])
-            // Its rows.
-            let rows = page.rows.map { row in
+            // Its rows; one that only leads to another page would be there twice.
+            let rows = page.rows.filter { !$0.isLink }.map { row in
                 // Found by the title, the heading, the keywords and the page.
                 Entry(
                     hit: SettingsSearchHit(

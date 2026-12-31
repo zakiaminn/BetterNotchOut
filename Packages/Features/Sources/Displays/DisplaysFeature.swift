@@ -18,6 +18,8 @@ enum DisplaysSettings {
 final class DisplaysFeature: Feature {
     /// Stable key; also names its settings (`displays.*`).
     static let id: FeatureID = "displays"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

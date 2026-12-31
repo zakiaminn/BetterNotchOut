@@ -73,6 +73,8 @@ struct MessageReplyEnvironment {
 final class MessageReplyFeature: Feature {
     /// Stable key; also names its settings (`messageReply.*`).
     static let id: FeatureID = "messageReply"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// The messages are behind Full Disk Access.
     static var requiredPermissions: Set<Permission> {
         // Reading ~/Library/Messages needs it.

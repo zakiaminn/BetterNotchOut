@@ -85,6 +85,8 @@ final class AIUsageModel {
 final class AIUsageFeature: Feature {
     /// Stable key; also names its on/off setting.
     static let id: FeatureID = "aiUsage"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // The tab's name, too.

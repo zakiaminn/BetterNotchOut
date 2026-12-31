@@ -54,6 +54,8 @@ struct TipEnvironment {
 final class TipsFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "tips"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// Name in Settings.
     static var displayName: String {
         // Localized in this module.

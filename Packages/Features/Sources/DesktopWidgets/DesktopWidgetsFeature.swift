@@ -51,6 +51,8 @@ final class DesktopWidgetsModel {
 final class DesktopWidgetsFeature: Feature, DesktopWidgetActions {
     /// The identifier.
     static let id: FeatureID = "desktopWidgets"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name.
     static var displayName: String {
         // Localized.

@@ -10,6 +10,8 @@ import SwiftUI
 final class HomeFeature: Feature {
     /// Stable key; also names its on/off setting `feature.home.enabled`.
     static let id: FeatureID = "home"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .home
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

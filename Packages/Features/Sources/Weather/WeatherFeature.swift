@@ -17,6 +17,8 @@ import SwiftUI
 final class WeatherFeature: Feature {
     /// Stable key; also names its on/off setting `feature.weather.enabled`.
     static let id: FeatureID = "weather"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -28,6 +28,8 @@ final class LowPowerState {
 final class LowPowerFeature: Feature {
     /// Stable key; also names its settings (`lowPower.*`).
     static let id: FeatureID = "lowPower"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

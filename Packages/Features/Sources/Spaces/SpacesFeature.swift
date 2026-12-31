@@ -38,6 +38,8 @@ struct SpacesEnvironment {
 final class SpacesFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "spaces"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name in Settings.
     static var displayName: String {
         // Localized.

@@ -58,6 +58,8 @@ struct SiriEnvironment {
 final class SiriIslandFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "siriIsland"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// The name in Settings.
     static var displayName: String {
         // Localized.

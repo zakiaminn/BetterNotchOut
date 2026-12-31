@@ -21,6 +21,8 @@ import SwiftUI
 final class CalendarFeature: Feature {
     /// Stable key; also names its on/off setting `feature.calendar.enabled`.
     static let id: FeatureID = "calendar"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

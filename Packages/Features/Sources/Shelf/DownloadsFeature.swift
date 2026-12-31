@@ -63,6 +63,8 @@ final class DownloadsModel {
 final class DownloadsFeature: Feature {
     /// Stable key; also names its on/off setting `feature.downloads.enabled`.
     static let id: FeatureID = "downloads"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

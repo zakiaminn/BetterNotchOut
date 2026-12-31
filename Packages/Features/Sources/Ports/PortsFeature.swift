@@ -37,6 +37,8 @@ final class PortsModel {
 final class PortsFeature: Feature {
     /// Stable key; also names its settings (`ports.*`).
     static let id: FeatureID = "ports"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

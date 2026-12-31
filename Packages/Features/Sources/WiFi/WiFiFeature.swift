@@ -37,6 +37,8 @@ final class WiFiModel {
 final class WiFiFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "wifi"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

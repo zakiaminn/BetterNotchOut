@@ -18,6 +18,8 @@ import SwiftUI
 final class StocksFeature: Feature {
     /// Stable key; also names its on/off setting `feature.stocks.enabled`.
     static let id: FeatureID = "stocks"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .home
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

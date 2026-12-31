@@ -13,6 +13,8 @@ import SwiftUI
 final class TimerFeature: Feature {
     /// Stable key; also names its settings (`timer.*`) and its tab.
     static let id: FeatureID = "timer"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

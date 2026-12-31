@@ -60,6 +60,8 @@ public protocol Feature: AnyObject {
     static var displayName: String { get }
     /// One sentence shown under the name in Settings.
     static var summary: String { get }
+    /// The group it's in, in Settings. There's no default on purpose: a feature that nobody can find isn't finished.
+    static var group: FeatureGroup { get }
     /// Whether a fresh install has it on.
     static var isEnabledByDefault: Bool { get }
     /// The header button that starts the feature, if nothing else on the island shows that it's there.
@@ -110,7 +112,7 @@ extension Feature {
         ""
     }
 
-    /// No Settings page by default; the Features page still lists the switch.
+    /// No Settings page by default; its group still lists the switch.
     public static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // None.
         nil

@@ -119,6 +119,8 @@ struct ScreenTextEnvironment {
 final class ScreenTextFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "screenText"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// The name in Settings.
     static var displayName: String {
         // Localized.

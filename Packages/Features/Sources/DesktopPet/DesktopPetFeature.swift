@@ -34,6 +34,8 @@ final class PetModel {
 final class DesktopPetFeature: Feature, PetStageDelegate {
     /// The identifier.
     static let id: FeatureID = "desktopPet"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name.
     static var displayName: String {
         // Localized.

@@ -44,6 +44,8 @@ final class DrivesModel {
 final class DrivesFeature: Feature {
     /// Stable key; also names its on/off setting `feature.drives.enabled`.
     static let id: FeatureID = "drives"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -21,6 +21,8 @@ enum XcodeBuildsSettings {
 final class XcodeBuildsFeature: Feature {
     /// Stable key; also names its on/off setting.
     static let id: FeatureID = "xcodeBuilds"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.

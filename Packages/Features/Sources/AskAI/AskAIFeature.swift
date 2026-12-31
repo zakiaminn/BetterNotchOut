@@ -13,6 +13,8 @@ import SwiftUI
 final class AskAIFeature: Feature {
     /// Stable key; also names its on/off setting.
     static let id: FeatureID = "askAI"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.

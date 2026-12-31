@@ -52,6 +52,8 @@ struct IconOwner: Equatable, Sendable {
 final class NotchIconsFeature: Feature {
     /// Stable key; also names its settings (`notchIcons.*`).
     static let id: FeatureID = "notchIcons"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

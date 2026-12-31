@@ -36,6 +36,8 @@ final class ExtraBrightnessModel {
 final class ExtraBrightnessFeature: Feature {
     /// Stable key; also names its settings (`extraBrightness.*`).
     static let id: FeatureID = "extraBrightness"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

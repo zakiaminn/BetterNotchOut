@@ -17,6 +17,8 @@ enum ScreenTimeSettings {
 final class ScreenTimeFeature: Feature {
     /// Stable key; also names its settings (`screenTime.*`) and its tab.
     static let id: FeatureID = "screenTime"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -82,6 +82,8 @@ struct BatteryAlerts {
 final class DeviceBatteriesFeature: Feature {
     /// Stable key; also names its settings (`deviceBatteries.*`).
     static let id: FeatureID = "deviceBatteries"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

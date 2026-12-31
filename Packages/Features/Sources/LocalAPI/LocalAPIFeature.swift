@@ -44,6 +44,8 @@ final class LocalAPIStatus {
 final class LocalAPIFeature: Feature {
     /// Stable key; also names its settings (`localAPI.*`).
     static let id: FeatureID = "localAPI"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

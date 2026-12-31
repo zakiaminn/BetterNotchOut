@@ -12,6 +12,8 @@ import SwiftUI
 final class GreetingFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "greeting"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// Name in Settings.
     static var displayName: String {
         // Localized in this module.

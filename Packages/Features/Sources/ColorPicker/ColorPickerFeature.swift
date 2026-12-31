@@ -67,6 +67,8 @@ struct ColorPickerEnvironment {
 final class ColorPickerFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "colorPicker"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// The name in Settings.
     static var displayName: String {
         // Localized.

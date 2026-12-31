@@ -39,7 +39,7 @@ public struct FeatureSettingsContext {
         let words =
             type.startButton == nil
             ? [] : [String(localized: "Button at the top of the open island", bundle: .texts), "start"]
-        // The same switch as on the Features page.
+        // The same switch as on the page of its group.
         return SettingsRow(
             id: "enabled", title: type.displayName, section: section,
             keywords: [type.id.rawValue, type.summary] + words
@@ -68,13 +68,13 @@ public struct FeatureSettingsContext {
     }
 }
 
-/// Registers the Settings pages features declare (`Feature.settingsPage(_:)`).
+/// Registers the Settings pages features declare (`Feature.settingsPage(_:)`), and a page for each group of them.
 @MainActor
 public enum FeatureSettingsPages {
-    /// Sidebar position of feature pages: after Features, before Permissions.
+    /// Position of feature pages among all pages: after the groups, which list them, and before Permissions.
     public static let order = 45
 
-    /// Registers every feature's page.
+    /// Registers every feature's page and the groups' pages.
     /// - Parameters:
     ///   - catalog: Where pages go.
     ///   - services: What the pages read and change.
@@ -83,10 +83,47 @@ public enum FeatureSettingsPages {
         let pages = pages(
             registry: services.features, settings: services.settings, permissions: services.permissions,
             island: services.island)
-        // Add each one.
-        for page in pages {
+        // Add each one, and the pages that list them.
+        for page in pages + groupPages(registry: services.features, featurePages: pages) {
             // Add it.
             catalog.register(page)
+        }
+    }
+
+    /// One page for each group that has features: a row for each, with a switch, and a click opens the feature's page.
+    /// - Parameters:
+    ///   - registry: The feature registry, which lists the features and starts and stops them.
+    ///   - featurePages: The features' own pages.
+    static func groupPages(registry: FeatureRegistry, featurePages: [SettingsPage]) -> [SettingsPage] {
+        // In the sidebar's order.
+        FeatureGroup.allCases.enumerated().compactMap { position, group in
+            // Its features, by name.
+            let types = FeatureListItem.sorted(registry.featureTypes.filter { $0.group == group })
+            // Nothing to show.
+            guard !types.isEmpty else { return nil }
+            // A row for each.
+            let rows = types.map { type in
+                // What the row shows.
+                let item = FeatureListItem(type: type, featurePages: featurePages)
+                // Its switch, found by the same words as on its page.
+                var row = SettingsRow(
+                    id: item.id, title: type.displayName, keywords: [type.id.rawValue, type.summary]
+                ) { FeatureListRow(item: item, registry: registry) }
+                // The search finds its page instead, if it has one.
+                row.isLink = item.hasPage
+                // Ready.
+                return row
+            }
+            // Right after "Turned On".
+            var page = SettingsPage(
+                id: group.pageID, title: group.title, systemImage: group.systemImage,
+                order: CoreSettingsPages.featuresOrder + 1 + position, rows: rows)
+            // With the other groups.
+            page.heading = CoreSettingsPages.featuresHeading
+            // Its color.
+            page.tint = group.tint
+            // Ready.
+            return page
         }
     }
 
@@ -115,6 +152,10 @@ public enum FeatureSettingsPages {
             }
             // Its button.
             page.startButtons = type.startButton.map { [$0.id] } ?? []
+            // Listed on the page of its group, which is also where Back leads.
+            page.parentID = type.group.pageID
+            // In the group's color.
+            page.tint = type.group.tint
             // Ready.
             return page
         }

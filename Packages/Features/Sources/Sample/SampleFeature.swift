@@ -17,6 +17,8 @@ import SwiftUI
 final class SampleFeature: Feature {
     /// Stable key; also names its on/off setting `feature.sample.enabled`.
     static let id: FeatureID = "sample"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
