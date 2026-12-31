@@ -244,7 +244,7 @@ public enum CoreCommands {
         ]
     }
 
-    /// One command per Settings page and one per row, each opening its page.
+    /// One command per Settings page and one per row, each leading there.
     /// - Parameters:
     ///   - catalog: The pages.
     ///   - actions: The app's actions.
@@ -259,12 +259,12 @@ public enum CoreCommands {
             // Its rows; a feature's switch repeats the page's name, and a link the name of the page it leads to, so
             // they're left out.
             let rows = page.rows.filter { $0.title != page.title && !$0.isLink }.map { row in
-                // Opens the page the row is on.
+                // Opens the page at the row, which may wait under "More options".
                 IslandCommand(
                     id: "settings.\(page.id).\(row.id)", title: row.title,
                     subtitle: String(localized: "Settings → \(page.title)", bundle: .texts),
                     systemImage: page.systemImage, keywords: row.keywords, section: .settings
-                ) { actions.openSettings(page.id) }
+                ) { actions.openSettings("\(page.id)#\(row.id)") }
             }
             // Page first.
             return [whole] + rows
