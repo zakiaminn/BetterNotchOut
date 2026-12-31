@@ -84,6 +84,14 @@ final class FaceUnlockStartNote {
     }
 }
 
+/// The time since the lock and between two keys. Tests bring one that only moves when they say so.
+struct FaceUnlockClock {
+    /// For the time since the lock. It goes on while the Mac sleeps.
+    var now: @MainActor () -> ContinuousClock.Instant = { .now }
+    /// For the time between two keys, in seconds. It stands still while the Mac sleeps.
+    var uptime: @MainActor () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+}
+
 /// The parts of Face Unlock that touch the system. Tests bring their own.
 @MainActor
 struct FaceUnlockParts {
@@ -103,6 +111,8 @@ struct FaceUnlockParts {
     var session: any LoginSessionReading
     /// Whether macOS can compute the numbers that describe a face.
     var printing: @MainActor () -> BridgeAvailability
+    /// Tells how long ago the Mac was locked and a key was pressed.
+    var clock = FaceUnlockClock()
     /// Whether the message for this start of the app is still due.
     var startNote = FaceUnlockStartNote()
     /// Brings the light on screen.
@@ -521,7 +531,7 @@ final class FaceUnlockFeature: Feature {
         // Locked: a fresh start.
         case .locked:
             // When.
-            lockedAt = .now
+            lockedAt = parts.clock.now()
             // Nothing tried yet.
             (scans, refusals, hasTyped) = (0, 0, false)
             // What's typed from now on is in the password field.
@@ -570,6 +580,12 @@ final class FaceUnlockFeature: Feature {
         }
     }
 
+    /// Whether the Mac was locked so recently that nothing is scanned yet.
+    private var isQuiet: Bool {
+        // Counted from the lock, if there was one.
+        lockedAt.map { parts.clock.now() - $0 < timing.quietAfterLock } ?? false
+    }
+
     /// Whether a scan may start now.
     private func canScan() -> Bool {
         // The window, the permissions and what this macOS can do, as they are now.
@@ -577,7 +593,7 @@ final class FaceUnlockFeature: Feature {
         // Everything has to be in order.
         guard model.state == .ready, context.screenLock.isLocked, !context.screenLock.isDisplayAsleep,
             !context.screenLock.isSaverOn, !hasTyped, !isUnlocking, scanToken == nil, scans < Self.mostScans,
-            refusals < Self.mostRefusals, let lockedAt, ContinuousClock.now - lockedAt >= timing.quietAfterLock
+            refusals < Self.mostRefusals, lockedAt != nil, !isQuiet
         else { return false }
         // Any program can announce a lock, so the window server is asked as well.
         return parts.session.state().isLocked
@@ -608,16 +624,20 @@ final class FaceUnlockFeature: Feature {
         alarm.cancel()
     }
 
-    /// Looks at the key counters once.
-    private func lookAtKeys() {
+    /// Looks at the key counters once. The timer calls this, and tests with a clock of their own.
+    func lookAtKeys() {
+        // Only while they're watched.
+        guard keyToken != nil else { return }
         // What they say.
         let verdict = keyRule.look(
-            keys: parts.keys.keys(), modifiers: parts.keys.modifiers(),
-            at: ProcessInfo.processInfo.systemUptime)
+            keys: parts.keys.keys(), modifiers: parts.keys.modifiers(), at: parts.clock.uptime(), isQuiet: isQuiet)
         // Each of them.
         switch verdict {
         // One key: look. If it's the first letter of the password, the second one ends it.
         case .scan: scan(slack: 1)
+        // One key right after the lock. The rule keeps it and says so again when a scan may start; noted, so that a wait
+        // isn't a riddle.
+        case .later: context.logger.notice("a key right after the lock, so the face scan waits")
         // The user types the password: get out of the way.
         case .typing: endScan()
         // Nothing.
@@ -647,6 +667,10 @@ final class FaceUnlockFeature: Feature {
         }
         // Counted.
         scans += 1
+        // One look is enough: a key from right after the lock doesn't ask for another one.
+        keyRule.dropKept()
+        // Nor does the display or the password field that came up a moment ago.
+        alarm.cancel()
         // Keys that come after this are somebody typing.
         (keysAtScan, keySlack) = (parts.keys.keys(), slack)
         // Nobody yet.
