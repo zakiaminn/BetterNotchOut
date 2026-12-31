@@ -34,7 +34,7 @@ What the user could lose: the password of their Mac, which often opens everythin
 
 **After the update that brought the keeper**, what an earlier version stored still belongs to that version, and macOS asks for the keychain's password before the app can read it. That happens right after Touch ID, also when only the face is scanned again, and never on the lock screen, where reading is always quiet. If the user says no, the window stays closed and nothing is lost. After a yes the item is the keeper's, and later updates don't ask.
 
-**When it looks.** When the display of a locked Mac wakes up, and after a single key press on the lock screen. Not in the first three seconds after locking. A scan takes seven seconds at most and ends as soon as the user starts typing. After three scans that saw somebody else, a picture or no sign of life it's over for this lock, and scans that were broken off count too if a face was compared in them. For key presses the app reads how many keys were pressed, never which.
+**When it looks.** When the display of a locked Mac wakes up, when the password field comes up over the screen saver, and after a single key press on the lock screen. Not in the first three seconds after locking, and not while the screen saver covers the screen: then the camera is off until somebody presses a key or moves the pointer. If nobody types for half a minute, macOS goes back to the screen saver, and the camera waits again (0010 says how the app knows). A scan that still runs then ends half a second later. A scan takes seven seconds at most and ends as soon as the user starts typing. After three scans that saw somebody else, a picture or no sign of life it's over for this lock, and scans that were broken off count too if a face was compared in them. For key presses the app reads how many keys were pressed, never which.
 
 **With which camera.** The one from the setup, or the Mac's own. Any other that's plugged in is ignored, and so are phones and cameras that say they're made of software, at the setup as well. If the setup used the Mac's own camera, only that one counts, and not another that claims its number.
 
@@ -59,7 +59,7 @@ Other ways were looked at. Waiting alone doesn't help, since the field stays gon
 
 **What the island says.** "Unlocking…" while the Mac is still locked. The green face appears only once it's unlocked and the password was what did it. Otherwise it says "Still locked" and asks for the password.
 
-**No way in from outside.** Links, Shortcuts, the local API and the palette can't start a scan, open the window or type. The palette has one command, which shows macOS's Touch ID dialog. Another program can wake the display or send a false screen saver message, and a scan follows as it would for a person, with the same limits; but only if the window server says that the Mac is locked.
+**No way in from outside.** Links, Shortcuts, the local API and the palette can't start a scan, open the window or type. The palette has one command, which shows macOS's Touch ID dialog. Another program can wake the display, or send a false message about the screen saver or the password field, and a scan follows as it would for a person, with the same limits; but only if the window server says that the Mac is locked.
 
 **When macOS changes.** Prints are compared only if Vision computed them the same way. If an update changes that, Settings asks for a new scan; if it takes the request away, Settings says that it isn't possible. Nothing is typed then. There's no weaker way to fall back to.
 
@@ -84,12 +84,13 @@ Checked against the code, by a second reader who hadn't written it, and by tests
 | The island doesn't claim what isn't true | Success is shown after the unlock, and gone when the Mac is locked again. | `unlocksForTheUser`, `neverTriesAgain`, `clicksWhenTheFieldIsGone`, `messagesGoAway` |
 | Once | One try per lock, and none while the password is unproven. | `neverTriesAgain`, `quickHandsProveNothing` |
 | It doesn't stay in memory | Locked, overwritten memory. The setup forgets it after five minutes. | `secretBytes`, `setupRunsOutOfTime` |
-| Strangers don't get many tries | Three scans per lock in which a face was compared, twelve in all. | `strangersGetThreeScans`, `brokenOffScansCount`, `strangersFail`, `wholeScanCounts` |
+| Strangers don't get many tries | Three scans per lock in which a face was compared, twelve in all. The screen saver coming and going gives no more. | `strangersGetThreeScans`, `brokenOffScansCount`, `forgedFieldsGetNothingMore`, `strangersFail`, `wholeScanCounts` |
+| Locking means locked | No scan in the first three seconds, whatever wakes the lock screen. | `quietAfterLocking` |
 | A flat, still picture doesn't pass, nor do two or three that take turns | Blink or turn, in the same track as the match, in small steps. | `blinkPasses`, `blinkNeedsMoreThanOneFrame`, `closedEyesAreNoBlink`, `turnNeedsDepth`, `twoPhotosAreNoTurn`, `severalPhotosAreNoTurn`, `lifeDoesNotCarryOver`, `picturesFail` |
 | Not every camera is believed | The one from the setup or the Mac's own, wired, by its number and kind. | `cameras`, `unlocksForTheUser` |
 | Changing the face needs the owner | Touch ID comes before the camera when only the face is new, and counts for 90 seconds. With a password, the password comes first and Touch ID last, before anything is stored. | `newFaceNeedsTheOwner`, `setupRunsOutOfTime` |
-| No link or message unlocks | No link, Shortcut or API call leads to it, and a false lock message starts nothing. | `noCommandUnlocks`, `forgedLockStartsNothing`; reading the code |
-| The camera goes off | At the end of a scan, on unlock, sleep, screen saver, stop and quit. The island shows a scan, where it can be shown on the lock screen; the camera's own light is on in any case. | `cameraGoesOff` |
+| No link or message unlocks | No link, Shortcut or API call leads to it. A false message about the lock or the password field starts nothing on a Mac that isn't locked. | `noCommandUnlocks`, `forgedLockStartsNothing`, `forgedFieldsGetNothingMore`, `falseFieldsDontCount`; reading the code |
+| The camera goes off | At the end of a scan, on unlock, sleep, screen saver, stop and quit. Behind the screen saver it stays off until somebody wakes the lock screen. The island shows a scan, where it can be shown on the lock screen; the camera's own light is on in any case. | `cameraGoesOff`, `looksAfterTheScreenSaver`, `screenSaverComesBack` |
 | Removing removes | The item goes, also while Face Unlock is off or a permission is missing. If the app's settings were deleted, Settings still finds the item. | `setup`, `removesWhileOff`, `unusableFaceAndLeftovers` |
 | Nothing secret in the log | It names the result of a scan, the click, the result of typing and why it stopped, and how much time passed; not how similar a face was, how long the password is, or which other app was in the way. | Reading the code |
 

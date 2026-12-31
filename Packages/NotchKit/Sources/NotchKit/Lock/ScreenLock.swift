@@ -34,10 +34,14 @@ public final class ScreenLock {
     /// How long after a lock no window goes above the lock screen. macOS shrinks the desktop to 90 % when the Mac
     /// locks and lets go after about 0.6 seconds; a window that's taken out of it meanwhile stays small for good.
     public static let settleLength: Duration = .seconds(1)
+    /// How long after the password field went the screen saver counts as back. The field goes first at an unlock, too,
+    /// and in 72 of them macOS said 0.03 to 0.38 seconds later that the Mac is unlocked.
+    public static let returnLength: Duration = .milliseconds(500)
 
     /// Whether the screen is locked.
     public private(set) var isLocked = false
-    /// Whether the screen saver is on.
+    /// Whether the screen saver covers the screen. Behind the password field it doesn't, though macOS 26 counts it as
+    /// running until the Mac is unlocked.
     public private(set) var isSaverOn = false
     /// Whether the displays are asleep.
     public private(set) var isDisplayAsleep = false
@@ -70,6 +74,12 @@ public final class ScreenLock {
     @ObservationIgnored private let settleLength: Duration
     /// When the desktop is at rest again, on that clock; nil before the first lock.
     @ObservationIgnored private var settlesAt: Duration?
+    /// Whether macOS counts the screen saver as running, behind the password field as well.
+    @ObservationIgnored private var isSaverRunning = false
+    /// Waits, once the password field went, whether that was an unlock or the screen saver is back.
+    @ObservationIgnored private var saverReturn: Task<Void, Never>?
+    /// How long it waits.
+    @ObservationIgnored private let returnLength: Duration
     /// The time between two checks.
     @ObservationIgnored private let checkInterval: Duration
     /// Hears the system's announcements, while someone follows.
@@ -88,13 +98,14 @@ public final class ScreenLock {
     ///   - listensToSystem: Whether the system's announcements are heard.
     ///   - checkInterval: The time between two checks.
     ///   - settleLength: How long no window goes above the lock screen after a lock.
+    ///   - returnLength: How long after the password field went the screen saver counts as back.
     ///   - clock: Tells how long ago that was; nil takes the Mac's.
     ///   - isAsleep: Whether the displays are asleep; nil asks the real ones, if the system is heard at all.
     public init(
         session: any LoginSessionReading = LoginSessionBridge(), space: any LockSpacing = LockSpaceBridge.shared,
         listensToSystem: Bool = true, checkInterval: Duration = .milliseconds(100),
-        settleLength: Duration = ScreenLock.settleLength, clock: (any LockClock)? = nil,
-        isAsleep: (@MainActor () -> Bool)? = nil
+        settleLength: Duration = ScreenLock.settleLength, returnLength: Duration = ScreenLock.returnLength,
+        clock: (any LockClock)? = nil, isAsleep: (@MainActor () -> Bool)? = nil
     ) {
         // The session.
         self.session = session
@@ -106,6 +117,8 @@ public final class ScreenLock {
         self.checkInterval = checkInterval
         // The wait.
         self.settleLength = settleLength
+        // The other wait.
+        self.returnLength = returnLength
         // The time.
         self.clock = clock ?? SystemLockClock()
         // The displays: the one with the menu bar stands for all of them.
@@ -271,14 +284,12 @@ public final class ScreenLock {
         case .saverStarted, .saverStopped:
             // On or off.
             let isOn = event == .saverStarted
-            // Said twice.
-            guard isOn != isSaverOn else { return }
-            // Kept.
-            isSaverOn = isOn
-            // A lock often comes right after it, and with it the shrinking desktop.
-            if isOn { unsettle() }
-            // Told.
-            tellFollowers(event)
+            // What the password field's coming and going is measured by.
+            isSaverRunning = isOn
+            // Nothing to wait for: this says it.
+            saverReturn?.cancel()
+            // A lock often comes right after its start, and with it the shrinking desktop.
+            setSaver(isOn, movesDesktop: isOn)
         case .displaysSlept, .displaysWoke:
             // Asleep or awake.
             let isAsleep = event == .displaysSlept
@@ -291,11 +302,62 @@ public final class ScreenLock {
         }
     }
 
+    /// Takes in that the lock screen's password field came or went.
+    ///
+    /// On macOS 26 that's the only sign that somebody woke a locked Mac from its screen saver, because the saver is
+    /// said to end only at the unlock. If nobody types for half a minute, the field goes and the saver covers the
+    /// screen again; macOS's log shows nothing else that says so. Without a saver, as after ⌃⌘Q, the field changes
+    /// nothing here.
+    /// - Parameter isShown: Whether it's there.
+    public func receive(fieldShown isShown: Bool) {
+        // Only the newest word counts.
+        saverReturn?.cancel()
+        // It's about a saver on a locked Mac. Any program can send this, so the window server has to say so too.
+        guard isSaverRunning, isLocked, session.state().isLocked else { return }
+        // Somebody is there.
+        if isShown {
+            // Noted, for the next test on a real lock.
+            if isSaverOn { Log.displays.notice("the password field is over the screen saver") }
+            // It covers nothing any more.
+            return setSaver(false)
+        }
+        // It was never away.
+        guard !isSaverOn else { return }
+        // An unlock is announced in a moment. If it isn't, the saver is back.
+        saverReturn = Task { @MainActor [weak self, clock, returnLength] in
+            // Until then, unless something newer happens.
+            do { try await clock.sleep(for: returnLength) } catch { return }
+            // Still the same saver, on a Mac that's still locked.
+            guard let self, !Task.isCancelled, isSaverRunning, isLocked, session.state().isLocked else { return }
+            // Noted, as well.
+            Log.displays.notice("the screen saver is back")
+            // No lock follows, so no window has to wait for one.
+            setSaver(true)
+        }
+    }
+
+    /// Changes the screen saver and tells everybody.
+    /// - Parameters:
+    ///   - isOn: Whether it covers the screen.
+    ///   - movesDesktop: Whether the desktop may move from now on.
+    private func setSaver(_ isOn: Bool, movesDesktop: Bool = false) {
+        // Said twice, or known from the password field.
+        guard isOn != isSaverOn else { return }
+        // Kept.
+        isSaverOn = isOn
+        // Whoever is told next has to know.
+        if movesDesktop { unsettle() }
+        // Told.
+        tellFollowers(isOn ? .saverStarted : .saverStopped)
+    }
+
     /// Changes the lock and tells everybody.
     /// - Parameter locked: Whether the screen is locked.
     private func setLocked(_ locked: Bool) {
         // No open question.
         check?.cancel()
+        // Nor about the saver: that one was asked before this lock or unlock.
+        saverReturn?.cancel()
         // Said twice.
         guard locked != isLocked else { return }
         // Kept.
@@ -364,7 +426,12 @@ public final class ScreenLock {
         // Nobody knows since when, and it may have been a moment ago.
         if isLocked { unsettle() }
         // Hear it from now on; tests send their own events.
-        if listensToSystem { listener = ScreenLockListener { [weak self] in self?.receive($0) } }
+        if listensToSystem {
+            // Both kinds.
+            listener = ScreenLockListener(
+                onEvent: { [weak self] in self?.receive($0) },
+                onField: { [weak self] in self?.receive(fieldShown: $0) })
+        }
         // The app can start in the dark, after an update for one. Asked last, so the waking up isn't missed.
         if isAsleep() { isDisplayAsleep = true }
     }
@@ -379,8 +446,12 @@ public final class ScreenLock {
         listener?.stop()
         // Forget it.
         listener = nil
+        // The same for the saver.
+        saverReturn?.cancel()
+        // Forget it.
+        saverReturn = nil
         // Nobody would hear the ends of these.
-        isSaverOn = false
+        (isSaverOn, isSaverRunning) = (false, false)
         // Awake as far as we know.
         isDisplayAsleep = false
     }
@@ -400,6 +471,11 @@ private final class ScreenLockListener: NSObject {
         // The screen saver.
         "com.apple.screensaver.didstart": .saverStarted, "com.apple.screensaver.didstop": .saverStopped,
     ]
+    /// The lock screen's password field, and whether it's there.
+    private static let field: [String: Bool] = [
+        // It came, or it went. With a screen saver it comes only once somebody presses a key or moves the pointer.
+        "com.apple.screenLockUIIsShown": true, "com.apple.screenLockUIIsHidden": false,
+    ]
     /// The displays' sleep, and what it means.
     private static let displays: [Notification.Name: ScreenLockEvent] = [
         // Down and up.
@@ -408,16 +484,24 @@ private final class ScreenLockListener: NSObject {
     ]
     /// Takes what was heard.
     private let onEvent: @MainActor (ScreenLockEvent) -> Void
+    /// Takes whether the password field is there.
+    private let onField: @MainActor (Bool) -> Void
 
     /// Starts hearing.
-    /// - Parameter onEvent: Takes what was heard.
-    init(onEvent: @escaping @MainActor (ScreenLockEvent) -> Void) {
+    /// - Parameters:
+    ///   - onEvent: Takes what was heard.
+    ///   - onField: Takes whether the password field is there.
+    init(
+        onEvent: @escaping @MainActor (ScreenLockEvent) -> Void, onField: @escaping @MainActor (Bool) -> Void
+    ) {
         // Kept.
         self.onEvent = onEvent
+        // Kept.
+        self.onField = onField
         // Ready to be an observer.
         super.init()
         // Every announcement.
-        for name in Self.announcements.keys {
+        for name in Array(Self.announcements.keys) + Array(Self.field.keys) {
             // Even while the app isn't in front.
             DistributedNotificationCenter.default().addObserver(
                 self, selector: #selector(heard(_:)), name: Notification.Name(name), object: nil,
@@ -442,6 +526,8 @@ private final class ScreenLockListener: NSObject {
     /// Hears one; both centers call on the main thread.
     /// - Parameter notification: The announcement.
     @objc private func heard(_ notification: Notification) {
+        // The password field.
+        if let isShown = Self.field[notification.name.rawValue] { return onField(isShown) }
         // What it means.
         guard let event = Self.announcements[notification.name.rawValue] ?? Self.displays[notification.name] else {
             // Not ours.

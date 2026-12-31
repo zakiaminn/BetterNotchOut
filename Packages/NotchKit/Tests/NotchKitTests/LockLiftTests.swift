@@ -14,7 +14,7 @@ import Testing
 
 /// A clock that only moves when a test says so.
 @MainActor
-private final class MadeUpClock: LockClock {
+final class MadeUpClock: LockClock {
     /// Somebody who waits.
     private struct Sleeper {
         /// Until when.

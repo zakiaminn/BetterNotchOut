@@ -548,7 +548,7 @@ final class FaceUnlockFeature: Feature {
             updateState()
             // Said once per unlock.
             remind()
-        // Somebody woke the Mac.
+        // Somebody woke the Mac: the display, or the password field came up over the screen saver.
         case .displaysWoke, .saverStopped:
             // A key press may follow.
             watchKeys()
@@ -637,7 +637,7 @@ final class FaceUnlockFeature: Feature {
             if scanToken == nil, !isUnlocking {
                 // What it depends on.
                 context.logger.notice(
-                    "face scan not started: \(String(describing: self.model.state), privacy: .public), \(self.scans) scans and \(self.refusals) refusals before, typed \(self.hasTyped)"
+                    "face scan not started: \(String(describing: self.model.state), privacy: .public), \(self.scans) scans and \(self.refusals) refusals before, typed \(self.hasTyped), saver \(self.context.screenLock.isSaverOn)"
                 )
             }
             // No scan.

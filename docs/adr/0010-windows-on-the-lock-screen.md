@@ -31,7 +31,15 @@ Moving at once, before the desktop begins to shrink, was right in the measuremen
 
 **Content is chosen for an audience.** Whoever walks past a locked Mac can read it. So every widget is off until the user picks it, events and reminders can be shown without their titles, and a popup or activity appears there only if it says it may (`showsWhenLocked`).
 
-**Being locked isn't trusted to one message.** The lock and unlock announcements can be sent by any program. An unlock is believed only once the session's state agrees. A lock is believed at once, to be careful, and taken back within seconds if the state doesn't agree. The screen saver's announcements can't be checked; a false one can show or hide what's meant for the lock screen, and on a locked Mac it can start or end a scan of Face Unlock, which counts like any other. Whatever needs certainty asks for the session's state itself, as Face Unlock does before it looks and before it types.
+**The password field ends the screen saver.** On macOS 26 a screen saver that locked the Mac counts as running until the Mac is unlocked: `com.apple.screensaver.didstop` comes only then, also when somebody pressed a key long before and the password field is there. An app that waits for it takes the lock screen for a screen saver. What macOS does announce is its password field, with `com.apple.screenLockUIIsShown` and `com.apple.screenLockUIIsHidden`. Seen in macOS's log on 26.3.1, over six days:
+
+- With a screen saver, the field comes 0.1 to 0.3 seconds after a key press or a movement of the pointer, and also when a dark display wakes up. After ⌃⌘Q it's there about 0.2 seconds after the lock.
+- If nobody types for 30 seconds, the field goes and the screen saver covers the screen again. The log shows no other announcement then.
+- At an unlock the field goes first. In 72 unlocks the Mac was unlocked 0.03 to 0.38 seconds later.
+
+So `ScreenLock` takes the screen saver for gone once the field is there, and for back when the field went and the Mac is still locked half a second later. Without that wait the cards would blink at every unlock. The field counts only while a screen saver runs on a locked Mac, so after ⌃⌘Q it changes nothing, and neither does it on a macOS that ends the screen saver earlier or says nothing about the field. No lock follows when the screen saver comes back, so no window waits for one. Whether the desktop moves then hasn't been measured; `LockLift` looks where each window is drawn in any case.
+
+**Being locked isn't trusted to one message.** The lock and unlock announcements can be sent by any program. An unlock is believed only once the session's state agrees. A lock is believed at once, to be careful, and taken back within seconds if the state doesn't agree. The screen saver's announcements can't be checked, and those about the password field only as far as the session has to be locked; a false one can show or hide what's meant for the lock screen, and on a locked Mac it can start or end a scan of Face Unlock, which counts like any other. Whatever needs certainty asks for the session's state itself, as Face Unlock does before it looks and before it types.
 
 ## Consequences
 

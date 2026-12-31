@@ -282,11 +282,13 @@ struct FaceUnlockTests {
         ///   - isSetUp: Whether a face and a password are stored.
         ///   - island: An island that shows the popups; without one they're only recorded.
         ///   - passLength: How long a scan that passed counts.
+        ///   - quietAfterLock: How long nothing is scanned after a lock.
         ///   - onKey: Runs after each typed key.
         ///   - onRead: Runs before the password is handed out.
         ///   - before: Runs right before the feature starts.
         init(
             isSetUp: Bool = true, island: IslandController? = nil, passLength: Duration = .milliseconds(40),
+            quietAfterLock: Duration = .zero,
             onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in },
             onRead: @escaping @Sendable (MemoryLoginSession) -> Void = { _ in },
             before: @MainActor (FeatureHarness) -> Void = { _ in }
@@ -304,7 +306,7 @@ struct FaceUnlockTests {
             // Fast.
             var timing = FaceUnlockTiming()
             // At once.
-            (timing.wakeDelay, timing.quietAfterLock) = (.milliseconds(5), .zero)
+            (timing.wakeDelay, timing.quietAfterLock) = (.milliseconds(5), quietAfterLock)
             // Soon.
             (timing.unlockLength, timing.messageLength) = (.milliseconds(150), .milliseconds(20))
             // The typed keys count at once.
@@ -378,6 +380,14 @@ struct FaceUnlockTests {
             harness.screenLock.receive(.displaysSlept)
             // Then bright.
             harness.screenLock.receive(.displaysWoke)
+        }
+
+        /// The screen saver starts and locks the made-up Mac.
+        func lockBySaver() {
+            // It covers everything from now on. On macOS 26 it ends only at the unlock.
+            harness.screenLock.receive(.saverStarted)
+            // The lock comes a moment later.
+            set(locked: true)
         }
 
         /// Gives the keyboard to somebody while the made-up Mac is locked, as a click on the lock screen does.
@@ -1408,6 +1418,162 @@ struct FaceUnlockTests {
         #expect(await bench.harness.eventually { !bench.harness.screenLock.isLocked })
         // The camera stayed off.
         #expect(bench.camera.starts == 0)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The screen saver locked the Mac, somebody presses a key, and the password field comes up: Face Unlock looks, as
+    /// after ⌃⌘Q. macOS 26 says only after the unlock that the saver has ended.
+    @Test(arguments: [true, false]) func looksAfterTheScreenSaver(onWake: Bool) async throws {
+        // Everything stored. Return unlocks the made-up Mac.
+        let bench = try await Bench { session, key in
+            // Like the real one.
+            if key == .enter { session.set(LoginSessionState(isLocked: false)) }
+        }
+        // Either because the lock screen woke up.
+        bench.harness.settings[FaceUnlockSettings.scansOnWake] = onWake
+        // Or because of the key.
+        bench.harness.settings[FaceUnlockSettings.scansOnKey] = !onWake
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked by the saver.
+        bench.lockBySaver()
+        // It runs for a while, longer than from one look at the keys to the next.
+        try await Task.sleep(for: .seconds(FaceUnlockFeature.keyInterval * 2))
+        // Nobody has woken it, so the camera stayed off.
+        #expect(bench.camera.starts == 0)
+        // A key.
+        bench.keys.press(keys: 1)
+        // The field comes up.
+        bench.harness.screenLock.receive(fieldShown: true)
+        // The user is recognized, and the password typed.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // One scan was enough.
+        #expect(bench.camera.starts == 1 && bench.text == MadeUpPasswords.right)
+        // The field goes.
+        bench.harness.screenLock.receive(fieldShown: false)
+        // The island still says that it's unlocking.
+        #expect(bench.isShown && bench.feature.model.phase == .unlocking)
+        // Unlocked.
+        bench.set(locked: false)
+        // Only now does the saver end.
+        bench.harness.screenLock.receive(.saverStopped)
+        // It worked, and the island says so.
+        #expect(bench.isShown && bench.feature.model.phase == .unlocked)
+        // After a while.
+        await bench.settle()
+        // Nothing is wrong with the password, and nothing more happened.
+        #expect(!bench.harness.settings[FaceUnlockSettings.needsPassword] && bench.camera.starts == 1)
+        // Stopped.
+        await bench.feature.stop()
+        // Clean.
+        #expect(bench.harness.context.resources.isEmpty)
+    }
+
+    /// Nobody types, so macOS goes back to the screen saver. The camera goes off and stays off until somebody wakes the
+    /// lock screen again.
+    @Test func screenSaverComesBack() async throws {
+        // Everything stored.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // Nobody there, for as long as it takes.
+        (bench.camera.frames, bench.camera.staysOn) = (MadeUpFaces.frames([nil, nil]), true)
+        // Locked by the saver.
+        bench.lockBySaver()
+        // Twice.
+        for turn in 1...2 {
+            // The field comes up.
+            bench.harness.screenLock.receive(fieldShown: true)
+            // The camera looks.
+            #expect(await bench.harness.eventually { bench.camera.isOn && bench.isShown })
+            // The field goes, and the Mac stays locked.
+            bench.harness.screenLock.receive(fieldShown: false)
+            // The camera goes off, and the island says nothing any more.
+            #expect(await bench.harness.eventually { !bench.camera.isOn && !bench.isShown })
+            // The display wakes up behind the saver.
+            bench.wake()
+            // After a while.
+            await bench.settle()
+            // Nobody looked.
+            #expect(bench.camera.starts == turn && bench.harness.screenLock.isSaverOn)
+        }
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Any program can say that the password field is there. It gets a scan on a locked Mac, as often as somebody at
+    /// the keyboard would, and nothing on one that isn't locked.
+    @Test func forgedFieldsGetNothingMore() async throws {
+        // Everything stored, on an unlocked Mac.
+        let bench = try await Bench()
+        // Touch ID.
+        await bench.feature.confirm()
+        // The saver runs without a lock.
+        bench.harness.screenLock.receive(.saverStarted)
+        // Some program says so, again and again.
+        for _ in 0..<5 {
+            // Locked, it says.
+            bench.harness.screenLock.receive(.locked)
+            // With a password field.
+            bench.harness.screenLock.receive(fieldShown: true)
+            // In between.
+            try await Task.sleep(for: .milliseconds(20))
+            // And without.
+            bench.harness.screenLock.receive(fieldShown: false)
+        }
+        // Not believed for long.
+        #expect(await bench.harness.eventually { !bench.harness.screenLock.isLocked })
+        // The camera stayed off.
+        #expect(bench.camera.starts == 0)
+        // Somebody else, who stays.
+        bench.camera.frames = MadeUpFaces.frames(Array(repeating: MadeUpFaces.face(similarity: 0.6), count: 20))
+        // Now it's really locked.
+        bench.set(locked: true)
+        // More often than there are tries.
+        for _ in 0..<(FaceUnlockFeature.mostRefusals + 3) {
+            // The field.
+            bench.harness.screenLock.receive(fieldShown: true)
+            // The scan ends, if there is one.
+            await bench.settle()
+            // The field goes.
+            bench.harness.screenLock.receive(fieldShown: false)
+            // The saver is back.
+            #expect(await bench.harness.eventually { bench.harness.screenLock.isSaverOn })
+        }
+        // No more than that, and nothing was typed.
+        #expect(bench.camera.starts == FaceUnlockFeature.mostRefusals && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+        // An app that was opened behind the saver, on a Mac that isn't locked.
+        let other = try await Bench(before: { $0.screenLock.receive(.saverStarted) })
+        // The field, it says.
+        other.harness.screenLock.receive(fieldShown: true)
+        // Nobody is there to read that Touch ID is needed, so it isn't said.
+        #expect(other.harness.said.isEmpty)
+        // Stopped.
+        await other.feature.stop()
+    }
+
+    /// Whoever locks the Mac doesn't want it to unlock, so nothing is scanned in the first seconds, however the lock
+    /// screen comes up.
+    @Test func quietAfterLocking() async throws {
+        // Three seconds.
+        #expect(FaceUnlockTiming().quietAfterLock == .seconds(3))
+        // Everything stored, and a time that's never over in this test.
+        let bench = try await Bench(quietAfterLock: .seconds(600))
+        // Touch ID.
+        await bench.feature.confirm()
+        // Locked by the saver.
+        bench.lockBySaver()
+        // The field comes up right away.
+        bench.harness.screenLock.receive(fieldShown: true)
+        // And the display wakes up.
+        bench.wake()
+        // After a while.
+        await bench.settle()
+        // Nobody looked.
+        #expect(bench.camera.starts == 0 && bench.keys.typed.isEmpty)
         // Stopped.
         await bench.feature.stop()
     }

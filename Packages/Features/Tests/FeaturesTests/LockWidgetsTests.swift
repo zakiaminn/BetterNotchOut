@@ -91,6 +91,62 @@ struct LockWidgetsTests {
         #expect(harness.context.resources.isEmpty)
     }
 
+    /// The screen saver locked the Mac. The cards are there as long as the password field is, and stay until the Mac is
+    /// unlocked. macOS 26 says only then that the saver has ended.
+    @Test func windowsFollowThePasswordField() async throws {
+        // The feature.
+        let harness = FeatureHarness(LockWidgetsFeature.id)
+        // Running.
+        let feature = LockWidgetsFeature(context: harness.context)
+        // Started.
+        try await feature.start()
+        // The saver.
+        harness.screenLock.receive(.saverStarted)
+        // Some program says that the field is there, but the Mac isn't locked.
+        harness.screenLock.receive(fieldShown: true)
+        // Nothing on the desktop.
+        #expect(!feature.isShowing)
+        // Locked.
+        set(harness, locked: true)
+        // The saver has the screen to itself.
+        #expect(!feature.isShowing)
+        // Twice.
+        for _ in 0..<2 {
+            // Somebody presses a key.
+            harness.screenLock.receive(fieldShown: true)
+            // The cards are there, above the lock screen.
+            #expect(feature.isShowing)
+            // Really.
+            #expect(await harness.eventually { await harness.lockSpace.raised.count == 1 })
+            // Nobody types, and the field goes.
+            harness.screenLock.receive(fieldShown: false)
+            // So do they, with the saver coming back.
+            #expect(await harness.eventually { !feature.isShowing })
+        }
+        // Another key.
+        harness.screenLock.receive(fieldShown: true)
+        // The Mac is being unlocked: the field goes first.
+        harness.screenLock.receive(fieldShown: false)
+        // They stay until it is.
+        #expect(feature.isShowing)
+        // Unlocked.
+        set(harness, locked: false)
+        // Gone.
+        #expect(!feature.isShowing)
+        // The saver ends last.
+        harness.screenLock.receive(.saverStopped)
+        // Nothing comes back.
+        #expect(!feature.isShowing)
+        // Out of the lock screen's Space too.
+        await harness.screenLock.finishMoves()
+        // None.
+        #expect(await harness.lockSpace.raised.isEmpty)
+        // Stopped.
+        await feature.stop()
+        // Clean.
+        #expect(harness.context.resources.isEmpty)
+    }
+
     /// Stopping while the Mac is locked closes everything.
     @Test func stopWhileLocked() async throws {
         // The feature.
