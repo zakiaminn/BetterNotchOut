@@ -123,6 +123,10 @@ struct PagePictures {
     private func drawWindow(
         _ view: some View, title: String, as name: String, size: CGSize, isDark: Bool
     ) async throws {
+        // Light or dark; before anything is made, because the search field chooses its color then.
+        NSApplication.shared.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        // As the Mac is set, for the other pictures.
+        defer { NSApplication.shared.appearance = nil }
         // As the settings window is made; the toolbar and the title come from the view.
         let window = HiddenWindow(
             contentViewController: NSHostingController(
@@ -138,10 +142,6 @@ struct PagePictures {
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         // The same toolbar.
         window.toolbarStyle = .unified
-        // Light or dark; the search field asks the app, not the window.
-        NSApplication.shared.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
-        // As the Mac is set, for the other pictures.
-        defer { NSApplication.shared.appearance = nil }
         // As large as asked.
         window.setContentSize(size)
         // Behind the wallpaper.
@@ -558,6 +558,14 @@ struct PagePictures {
     /// The whole settings window, sidebar and all, in light and dark, at its first size and at its smallest: on General,
     /// or on the places in `BNO_PICTURES_PAGES`, where `?battery` is a search. Some features are switched on, but none of them runs.
     @Test func settingsWindow() async throws {
+        // From right to left, macOS turns the title bar around as well, as soon as the app speaks such a language. Said
+        // to this process only, before it has an application; nothing is saved.
+        if isRightToLeft {
+            // As if it had been started with these arguments.
+            UserDefaults.standard.setVolatileDomain(
+                ["AppleTextDirection": true, "NSForceRightToLeftWritingDirection": true],
+                forName: UserDefaults.argumentDomain)
+        }
         // The services.
         let services = SettingsPagesTests.makeServices()
         // What the app knows about permissions.
