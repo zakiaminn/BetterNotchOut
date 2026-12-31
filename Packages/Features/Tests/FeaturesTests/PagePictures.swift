@@ -120,8 +120,9 @@ struct PagePictures {
     ///   - name: The file's name.
     ///   - size: The window's size.
     ///   - isDark: Whether it's dark.
+    ///   - looks: How often it's drawn before the picture is taken.
     private func drawWindow(
-        _ view: some View, title: String, as name: String, size: CGSize, isDark: Bool
+        _ view: some View, title: String, as name: String, size: CGSize, isDark: Bool, looks: Int = 12
     ) async throws {
         // Light or dark; before anything is made, because the search field chooses its color then.
         NSApplication.shared.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
@@ -155,7 +156,7 @@ struct PagePictures {
         // Done with it at the end.
         defer { window.close() }
         // The sidebar and the toolbar come in after the first layout.
-        for _ in 0..<12 {
+        for _ in 0..<looks {
             // Now.
             window.contentView?.superview?.layoutSubtreeIfNeeded()
             // And what follows from it.
@@ -599,7 +600,9 @@ struct PagePictures {
                 try await drawWindow(
                     root, title: catalog.page(id: navigation.selectedPageID ?? "")?.title ?? "",
                     as: "window-\(place.replacing(/[#?]/, with: "-"))-\(look)", size: size,
-                    isDark: look.hasPrefix("dark"))
+                    isDark: look.hasPrefix("dark"),
+                    // A link opens "More options", scrolls and lights the row up first.
+                    looks: place.contains("#") ? 24 : 12)
             }
         }
     }
