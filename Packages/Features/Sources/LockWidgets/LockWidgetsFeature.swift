@@ -14,6 +14,8 @@ import SwiftUI
 final class LockWidgetsFeature: Feature {
     /// The identifier.
     static let id: FeatureID = "lockWidgets"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .lockScreen
     /// The name.
     static var displayName: String {
         // Localized.

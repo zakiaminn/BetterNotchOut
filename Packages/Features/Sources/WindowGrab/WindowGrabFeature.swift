@@ -88,6 +88,8 @@ struct WindowGrabEnvironment {
 final class WindowGrabFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "windowGrab"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name in Settings.
     static var displayName: String {
         // Localized.

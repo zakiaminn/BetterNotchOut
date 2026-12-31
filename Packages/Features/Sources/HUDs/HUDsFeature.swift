@@ -47,6 +47,8 @@ final class SystemFeedbackSound: HUDSoundPlaying {
 final class HUDsFeature: Feature {
     /// Stable key; also names its settings (`huds.*`).
     static let id: FeatureID = "huds"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .music
     /// Swallowing keys needs an active tap, which needs Accessibility.
     static var requiredPermissions: Set<Permission> {
         // Accessibility only (it also lets the tap see Caps Lock).

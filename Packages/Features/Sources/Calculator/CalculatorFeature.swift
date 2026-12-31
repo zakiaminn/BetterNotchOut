@@ -10,6 +10,8 @@ import SwiftUI
 final class CalculatorFeature: Feature {
     /// Stable key; also names its on/off setting `feature.calculator.enabled`.
     static let id: FeatureID = "calculator"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

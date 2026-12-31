@@ -25,6 +25,8 @@ enum MenuBarIconsSettings {
 final class MenuBarIconsFeature: Feature {
     /// Stable key; also names its settings (`menuBarIcons.*`).
     static let id: FeatureID = "menuBarIcons"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -18,6 +18,8 @@ enum BannerPositionSettings {
 final class BannerPositionFeature: Feature {
     /// Stable key; also names its settings (`bannerPosition.*`).
     static let id: FeatureID = "bannerPosition"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

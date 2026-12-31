@@ -11,6 +11,8 @@ import SwiftUI
 final class QuickSearchFeature: Feature {
     /// Stable key; also names its on/off setting `feature.quicksearch.enabled`.
     static let id: FeatureID = "quicksearch"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -12,6 +12,8 @@ import SwiftUI
 final class ShortcutsFeature: Feature {
     /// Stable key; also names its on/off setting `feature.shortcuts.enabled`.
     static let id: FeatureID = "shortcuts"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

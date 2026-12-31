@@ -13,6 +13,8 @@ import SwiftUI
 final class QuickNotesFeature: Feature {
     /// Stable key; also names its on/off setting `feature.quicknotes.enabled`.
     static let id: FeatureID = "quicknotes"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .home
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

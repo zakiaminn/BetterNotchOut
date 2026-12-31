@@ -138,6 +138,8 @@ final class MadeUpMac {
 final class HookingTestFeature: Feature {
     /// Its ID.
     static let id: FeatureID = "test.hooking"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// Its name.
     static let displayName = "Hooking"
     /// What it can't take back; one made-up home folder's path is the key, so tests don't disturb each other.

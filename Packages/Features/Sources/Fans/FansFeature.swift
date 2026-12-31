@@ -14,6 +14,8 @@ import SystemBridge
 final class FansFeature: Feature {
     /// Stable key; also names its settings (`fans.*`).
     static let id: FeatureID = "fans"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

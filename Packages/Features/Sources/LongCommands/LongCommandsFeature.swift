@@ -69,6 +69,8 @@ enum LongCommandsError: Error, Equatable, LocalizedError {
 final class LongCommandsFeature: Feature {
     /// Stable key; also names its on/off setting and the script's folder.
     static let id: FeatureID = "longCommands"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// Shown in Settings → Features.
     static var displayName: String {
         // What it's for.

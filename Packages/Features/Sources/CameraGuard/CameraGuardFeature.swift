@@ -45,6 +45,8 @@ struct CameraGuardEnvironment {
 final class CameraGuardFeature: Feature {
     /// Stable key; also names its settings (`cameraGuard.*`).
     static let id: FeatureID = "cameraGuard"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

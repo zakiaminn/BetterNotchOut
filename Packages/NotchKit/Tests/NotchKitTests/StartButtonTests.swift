@@ -15,6 +15,8 @@ import Testing
 private final class WaitingTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.waiting"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// Display name.
     static let displayName = "Waiting"
     /// Started with its button.

@@ -46,6 +46,8 @@ enum FocusProblem: Equatable, Sendable {
 final class FocusModesFeature: Feature {
     /// Stable key; also names its settings (`focusModes.*`) and its tab.
     static let id: FeatureID = "focusModes"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// The Focus database is behind Full Disk Access.
     static var requiredPermissions: Set<Permission> {
         // Reading ~/Library/DoNotDisturb needs it.

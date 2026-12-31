@@ -51,6 +51,8 @@ struct CallsEnvironment {
 final class CallsFeature: Feature {
     /// Stable key; also names its settings (`calls.*`).
     static let id: FeatureID = "calls"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

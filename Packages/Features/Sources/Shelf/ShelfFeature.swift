@@ -15,6 +15,8 @@ import SwiftUI
 final class ShelfFeature: Feature, ShelfModelDelegate {
     /// Stable key; also names its on/off setting `feature.shelf.enabled`.
     static let id: FeatureID = "shelf"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// Shown in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

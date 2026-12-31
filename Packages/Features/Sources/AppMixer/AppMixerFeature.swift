@@ -57,6 +57,8 @@ final class AppMixerModel {
 final class AppMixerFeature: Feature {
     /// Stable key; also names its tab.
     static let id: FeatureID = "appMixer"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .music
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

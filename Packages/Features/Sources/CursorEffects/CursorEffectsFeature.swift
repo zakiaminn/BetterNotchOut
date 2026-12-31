@@ -80,6 +80,8 @@ struct CursorEffectsEnvironment {
 final class CursorEffectsFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "cursorEffects"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// The name in Settings.
     static var displayName: String {
         // Localized.

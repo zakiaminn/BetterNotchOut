@@ -76,6 +76,8 @@ struct KnockEnvironment {
 final class KnockFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "knock"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// The name in Settings.
     static var displayName: String {
         // Localized.

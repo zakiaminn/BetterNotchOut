@@ -37,6 +37,8 @@ final class SongIDModel {
 final class SongIDFeature: Feature {
     /// Stable key; also names its settings (`songID.*`).
     static let id: FeatureID = "songID"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .music
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

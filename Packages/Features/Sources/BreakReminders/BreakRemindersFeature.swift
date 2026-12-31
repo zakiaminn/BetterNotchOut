@@ -37,6 +37,8 @@ enum BreakSettings {
 final class BreakRemindersFeature: Feature {
     /// Stable key; also names its settings (`breaks.*`).
     static let id: FeatureID = "breakReminders"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

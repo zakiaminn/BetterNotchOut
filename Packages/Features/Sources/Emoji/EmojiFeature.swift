@@ -39,6 +39,8 @@ struct EmojiEnvironment {
 final class EmojiFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "emoji"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// The name in Settings.
     static var displayName: String {
         // Localized.

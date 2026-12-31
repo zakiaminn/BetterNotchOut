@@ -9,6 +9,8 @@ import SwiftUI
 final class QuickActionsFeature: Feature {
     /// Stable key; also names its on/off setting `feature.quickactions.enabled`.
     static let id: FeatureID = "quickactions"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .home
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

@@ -19,6 +19,8 @@ enum QuietPopupsSettings {
 final class QuietPopupsFeature: Feature {
     /// Stable key; also names its settings (`quietPopups.*`).
     static let id: FeatureID = "quietPopups"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .notifications
     /// The Focus state is behind Full Disk Access.
     static var requiredPermissions: Set<Permission> {
         // Reading ~/Library/DoNotDisturb needs it.

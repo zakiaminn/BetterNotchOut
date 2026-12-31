@@ -49,6 +49,8 @@ struct PaletteEnvironment {
 final class PaletteFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "palette"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .files
     /// The name in Settings.
     static var displayName: String {
         // Localized.

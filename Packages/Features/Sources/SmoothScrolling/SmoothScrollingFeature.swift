@@ -72,6 +72,8 @@ struct SmoothScrollingEnvironment {
 final class SmoothScrollingFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "smoothScrolling"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// Replacing wheel events needs Accessibility.
     static var requiredPermissions: Set<Permission> {
         // An active tap.

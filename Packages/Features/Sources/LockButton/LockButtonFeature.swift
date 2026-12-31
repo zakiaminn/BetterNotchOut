@@ -8,6 +8,8 @@ import SystemBridge
 final class LockButtonFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "lockButton"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .lockScreen
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

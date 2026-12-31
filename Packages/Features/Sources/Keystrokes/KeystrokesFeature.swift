@@ -114,6 +114,8 @@ struct KeystrokesEnvironment {
 final class KeystrokesFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "keystrokes"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// Seeing key presses needs Input Monitoring.
     static var requiredPermissions: Set<Permission> {
         // The listen-only tap needs it.

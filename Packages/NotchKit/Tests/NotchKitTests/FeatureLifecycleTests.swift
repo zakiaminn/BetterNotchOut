@@ -40,6 +40,8 @@ actor FakePermissionState {
 final class CleanTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.clean"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// A one-row Settings page, to check feature pages get registered.
     static func settingsPage(_ context: FeatureSettingsContext) -> SettingsPage? {
         // The switch and nothing else.
@@ -85,6 +87,8 @@ final class CleanTestFeature: Feature {
 final class LeakyTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.leaky"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// Display name.
     static let displayName = "Leaky"
     /// The context the registry gave us.
@@ -111,6 +115,8 @@ final class LeakyTestFeature: Feature {
 final class GatedTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.gated"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// Display name.
     static let displayName = "Gated"
     /// Needs the test-only permission.
@@ -131,6 +137,8 @@ final class GatedTestFeature: Feature {
 final class SelfReliantTestFeature: Feature {
     /// Stable key.
     static let id: FeatureID = "test.selfReliant"
+    /// Anywhere.
+    static let group: FeatureGroup = .code
     /// Display name.
     static let displayName = "Self-reliant"
     /// Its permission.

@@ -45,6 +45,8 @@ struct WindowSwitcherEnvironment {
 final class WindowSwitcherFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "windowSwitcher"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .windows
     /// The name in Settings.
     static var displayName: String {
         // Localized.

@@ -40,6 +40,8 @@ final class YearModel {
 final class YearInReviewFeature: Feature {
     /// Stable key; also names its settings and its file.
     static let id: FeatureID = "yearInReview"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

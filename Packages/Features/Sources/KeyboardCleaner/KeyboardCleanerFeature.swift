@@ -21,6 +21,8 @@ enum KeyboardCleanerSettings {
 final class KeyboardCleanerFeature: Feature {
     /// Stable key; also names its settings (`keyboardCleaner.*`).
     static let id: FeatureID = "keyboardCleaner"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// Swallowing keys needs an active tap, which needs Accessibility.
     static var requiredPermissions: Set<Permission> {
         // The filtering tap needs it.

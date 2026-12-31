@@ -48,6 +48,8 @@ final class BatteryModel {
 final class BatteryFeature: Feature {
     /// Stable key; also names its settings (`battery.*`).
     static let id: FeatureID = "battery"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

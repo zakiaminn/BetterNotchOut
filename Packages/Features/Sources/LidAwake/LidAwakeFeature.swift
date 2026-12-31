@@ -33,6 +33,8 @@ final class LidAwakeState {
 final class LidAwakeFeature: Feature {
     /// Stable key; also names its settings (`lidAwake.*`).
     static let id: FeatureID = "lidAwake"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

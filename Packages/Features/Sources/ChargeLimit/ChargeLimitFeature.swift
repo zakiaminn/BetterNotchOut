@@ -12,6 +12,8 @@ import SystemBridge
 final class ChargeLimitFeature: Feature {
     /// Stable key; also names its settings (`chargeLimit.*`).
     static let id: FeatureID = "chargeLimit"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .battery
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.

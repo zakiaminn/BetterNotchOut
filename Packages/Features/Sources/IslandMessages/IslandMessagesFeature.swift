@@ -11,6 +11,8 @@ import SwiftUI
 final class IslandMessagesFeature: Feature {
     /// Stable key; also names its settings (`islandMessages.*`).
     static let id: FeatureID = "islandMessages"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .code
     /// The name in Settings.
     static var displayName: String {
         // Localized from this feature's own catalog.

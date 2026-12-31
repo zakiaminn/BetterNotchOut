@@ -28,6 +28,8 @@ enum TypingSoundsSettings {
 final class TypingSoundsFeature: Feature {
     /// Stable key; also names its settings (`typingSounds.*`).
     static let id: FeatureID = "typingSounds"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .keyboard
     /// Reading key presses needs Input Monitoring.
     static var requiredPermissions: Set<Permission> {
         // The listen-only tap needs it.

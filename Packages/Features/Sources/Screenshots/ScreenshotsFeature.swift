@@ -151,6 +151,8 @@ struct ScreenshotsEnvironment {
 final class ScreenshotsFeature: Feature {
     /// The feature's identifier.
     static let id: FeatureID = "screenshots"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .screen
     /// The name in Settings.
     static var displayName: String {
         // Localized.

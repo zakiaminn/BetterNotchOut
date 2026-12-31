@@ -25,6 +25,8 @@ enum ActivitySettings {
 final class ActivityFeature: Feature {
     /// Stable key; also names its settings (`activity.*`) and its tab.
     static let id: FeatureID = "activity"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Counting keys needs Input Monitoring.
     static var requiredPermissions: Set<Permission> {
         // The listen-only tap needs it for keys.

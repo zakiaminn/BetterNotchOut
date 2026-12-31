@@ -15,6 +15,8 @@ import SwiftUI
 final class WorldClockFeature: Feature {
     /// Stable key; also names its on/off setting `feature.worldclock.enabled`.
     static let id: FeatureID = "worldclock"
+    /// Its place in Settings.
+    static let group: FeatureGroup = .calendar
     /// Shown in Settings → Features.
     static var displayName: String {
         // Localized from this feature's own catalog.
