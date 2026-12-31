@@ -71,6 +71,9 @@ struct WindowSnappingTabView: View {
                 .foregroundStyle(theme.secondary)
                 // One line.
                 .lineLimit(1)
+                // To the permission, while it's missing.
+                .opensSettings(
+                    at: model.isAllowed ? nil : WindowSnappingFeature.settingsPlace("permission.accessibility"))
         }
     }
 
@@ -80,7 +83,7 @@ struct WindowSnappingTabView: View {
         guard model.isAllowed else {
             // Where to fix it.
             return String(
-                localized: "Allow Accessibility in Settings → Window Snapping to snap windows.", bundle: .texts)
+                localized: "Click to allow Accessibility in Settings, to snap windows.", bundle: .texts)
         }
         // Mid-drag.
         if model.isDragging { return String(localized: "Drop the window on a tile.", bundle: .texts) }

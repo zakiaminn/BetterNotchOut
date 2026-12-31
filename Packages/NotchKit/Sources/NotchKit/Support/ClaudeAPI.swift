@@ -66,7 +66,7 @@ public enum ClaudeError: Error, Equatable {
     case unreadable
 
     /// What to say about it.
-    /// - Parameter page: The settings page where the key is.
+    /// - Parameter page: The way to the settings page where the key is: `Feature.settingsPath`.
     public func message(page: String) -> String {
         // Each case.
         switch self {

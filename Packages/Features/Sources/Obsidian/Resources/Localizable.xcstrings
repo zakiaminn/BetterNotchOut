@@ -17,9 +17,6 @@
     "Choose a Markdown (.md) note." : {
 
     },
-    "Choose a vault and a note in Settings → Obsidian." : {
-
-    },
     "Choose a vault first." : {
 
     },
@@ -30,6 +27,9 @@
 
     },
     "Choose…" : {
+
+    },
+    "Click to choose a vault and a note in Settings." : {
 
     },
     "Done" : {

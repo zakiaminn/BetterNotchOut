@@ -345,7 +345,10 @@ struct HomeControlsCardView: View {
             // Point to Settings.
             ShortcutsMessage(
                 systemImage: "house",
-                text: String(localized: "Choose shortcuts in Settings → Home Controls.", bundle: .texts))
+                text: String(localized: "Click to choose shortcuts in Settings.", bundle: .texts)
+            )
+            // There.
+            .opensSettings(at: HomeControlsFeature.settingsPlace("controls"))
         } else {
             // Taller lists scroll.
             ScrollView(.vertical, showsIndicators: false) {

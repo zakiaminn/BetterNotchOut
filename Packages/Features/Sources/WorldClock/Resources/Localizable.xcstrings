@@ -43,6 +43,9 @@
         }
       }
     },
+    "Click to add cities in Settings." : {
+
+    },
     "−%lld days" : {
       "localizations" : {
         "en" : {
@@ -69,9 +72,6 @@
 
     },
     "Add a city" : {
-
-    },
-    "Add cities in Settings → World Clock." : {
 
     },
     "Added" : {

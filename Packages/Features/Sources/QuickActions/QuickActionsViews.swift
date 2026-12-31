@@ -17,7 +17,10 @@ struct QuickActionsCardView: View {
             // Point to Settings.
             QuickCardMessage(
                 systemImage: "bolt",
-                text: String(localized: "Add links, apps and shortcuts in Settings → Quick Actions.", bundle: .texts))
+                text: String(localized: "Click to add links, apps and shortcuts in Settings.", bundle: .texts)
+            )
+            // There.
+            .opensSettings(at: QuickActionsFeature.settingsPlace("actions"))
         } else {
             // Taller lists scroll.
             ScrollView(.vertical, showsIndicators: false) {
@@ -98,7 +101,10 @@ struct SavedLinksCardView: View {
         if links.isEmpty {
             // Point to Settings.
             QuickCardMessage(
-                systemImage: "link", text: String(localized: "Save links in Settings → Saved Links.", bundle: .texts))
+                systemImage: "link", text: String(localized: "Click to save links in Settings.", bundle: .texts)
+            )
+            // There.
+            .opensSettings(at: SavedLinksFeature.settingsPlace("links"))
         } else {
             // Longer lists scroll.
             ScrollView(.vertical, showsIndicators: false) {

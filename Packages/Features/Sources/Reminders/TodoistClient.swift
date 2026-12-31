@@ -92,7 +92,8 @@ enum TodoistError: Error, Equatable, LocalizedError {
         // Wrong or revoked token.
         case .unauthorized:
             String(
-                localized: "Todoist didn't accept the API token. Check it in Settings → Reminders.", bundle: .texts)
+                localized: "Todoist didn't accept the API token. Check it in Settings → Calendar & Time → Reminders.",
+                bundle: .texts)
         // Odd ID.
         case .badTaskID: String(localized: "That Todoist task can't be changed from here.", bundle: .texts)
         // Shouldn't happen.

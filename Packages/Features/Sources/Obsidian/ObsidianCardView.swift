@@ -82,6 +82,8 @@ struct ObsidianCardView: View {
         case .notConfigured:
             // Where to choose.
             message(ObsidianError.notConfigured.message)
+                // There.
+                .opensSettings(at: ObsidianFeature.settingsPlace("vault"))
         // Not read yet.
         case .loading:
             // A small spinner.

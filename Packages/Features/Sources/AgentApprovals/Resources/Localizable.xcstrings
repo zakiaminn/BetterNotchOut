@@ -163,7 +163,7 @@
     "Nothing yet. “Always Allow” in the Agents tab adds exactly one command or file, for one folder." : {
 
     },
-    "Only exactly this, only in this folder. You can take it back in Settings → Agent Approvals." : {
+    "Only exactly this, only in this folder. You can take it back in Settings → Work & Code → Agent Approvals." : {
 
     },
     "Questions of Claude Code and Codex in the island: allow or deny without looking for the terminal, and see when a reply is done." : {

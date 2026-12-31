@@ -59,10 +59,7 @@
     "Add a ticker" : {
 
     },
-    "Add tickers in Settings → Stocks." : {
-
-    },
-    "Add your Finnhub key in Settings → Stocks." : {
+    "Add your Finnhub key in Settings → Home & Notes → Stocks." : {
 
     },
     "An alert pops up once each time the price crosses it. Prices are checked while the Stocks card is on screen or the ticker is showing." : {
@@ -72,6 +69,9 @@
 
     },
     "Beside the notch" : {
+
+    },
+    "Click to add tickers in Settings." : {
 
     },
     "Company logos" : {

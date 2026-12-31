@@ -144,9 +144,11 @@ struct RemindersContent: View {
         case .needsToken:
             // Where to add one.
             RemindersMessage(
-                text: String(
-                    localized: "Add your Todoist API token in Settings → Reminders to see your tasks.", bundle: .texts),
-                buttonTitle: nil, action: nil)
+                text: String(localized: "Click to add your Todoist API token in Settings.", bundle: .texts),
+                buttonTitle: nil, action: nil
+            )
+            // There.
+            .opensSettings(at: RemindersFeature.settingsPlace("todoistToken"))
         // Loading failed.
         case .failed(let message):
             // The reason and a retry.

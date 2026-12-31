@@ -129,9 +129,13 @@ struct ScreenTextView: View {
                 .font(theme.font(.caption)).foregroundStyle(theme.secondary)
         } else {
             // How to turn it on.
-            Text("Add an Anthropic API key in Settings → Screen Text to ask Claude about this area.", bundle: .texts)
-                // Small and dim.
-                .font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            Text(
+                "Click to add an Anthropic API key in Settings, so you can ask Claude about this area.", bundle: .texts
+            )
+            // Small and dim.
+            .font(theme.font(.caption)).foregroundStyle(theme.secondary)
+            // There.
+            .opensSettings(at: ScreenTextFeature.settingsPlace("anthropicKey"))
         }
         // The answer.
         if let answer = model.answer {

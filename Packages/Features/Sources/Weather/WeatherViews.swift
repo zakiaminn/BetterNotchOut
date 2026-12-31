@@ -91,7 +91,10 @@ struct WeatherCardView: View {
             // No place yet.
             WeatherHintView(
                 systemImage: "location.magnifyingglass",
-                text: String(localized: "Choose a city in Settings → Weather.", bundle: .texts))
+                text: String(localized: "Click to choose a city in Settings.", bundle: .texts)
+            )
+            // There.
+            .opensSettings(at: WeatherFeature.settingsPlace("place"))
         }
     }
 }

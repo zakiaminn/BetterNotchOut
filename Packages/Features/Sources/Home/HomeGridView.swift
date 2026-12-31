@@ -553,7 +553,7 @@ struct HomeEmptyView: View {
                 .font(theme.font(.body).weight(.semibold))
             // How to add cards.
             Text(
-                "Cards appear here when you turn on features such as Calendar, Weather or World Clock. Choose them in Settings → Home.",
+                "Cards appear here when you turn on features such as Calendar, Weather or World Clock. Click to choose them in Settings.",
                 bundle: .texts
             )
             // Caption size.
@@ -567,5 +567,7 @@ struct HomeEmptyView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Keep long lines off the edges.
         .padding(.horizontal, 24)
+        // There.
+        .opensSettings(at: HomeFeature.settingsPlace("cards"))
     }
 }

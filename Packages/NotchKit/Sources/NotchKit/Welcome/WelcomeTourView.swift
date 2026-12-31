@@ -178,7 +178,7 @@ struct WelcomeTourView: View {
         WelcomeFormPage(
             title: Text("What macOS asks you to allow", bundle: .texts),
             detail: Text(
-                "Without Accessibility, the island works, but it can't move windows or act in other apps. You can decide later in Settings → Permissions.",
+                "Without Accessibility, the island works, but it can't move windows or act in other apps. You can decide later in Settings → General → Permissions.",
                 bundle: .texts)
         ) {
             // Only when nothing else helps.

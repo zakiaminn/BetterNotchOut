@@ -554,7 +554,7 @@ enum SalesFailure: Error, Equatable, Sendable {
         // Shouldn't happen in practice.
         case .notSupported: String(localized: "This store isn't supported.", bundle: .texts)
         // Point to Settings.
-        case .noKey: String(localized: "No API key saved. Add one in Settings → Sales.", bundle: .texts)
+        case .noKey: String(localized: "No API key saved. Add one in Settings → Home & Notes → Sales.", bundle: .texts)
         // Already in words.
         case .request(let message): message
         }
@@ -569,7 +569,8 @@ enum SalesFailure: Error, Equatable, Sendable {
             switch error {
             // A wrong, revoked or under-permissioned key.
             case .status(401), .status(403):
-                return String(localized: "The API key was refused. Check it in Settings → Sales.", bundle: .texts)
+                return String(
+                    localized: "The API key was refused. Check it in Settings → Home & Notes → Sales.", bundle: .texts)
             // Rate limited.
             case .status(429):
                 return String(localized: "The store asked to slow down. Trying again later.", bundle: .texts)

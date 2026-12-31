@@ -98,8 +98,11 @@ struct WiFiTab: View {
             // Where to allow it.
             IslandNote(
                 Text(
-                    "Allow Location in Settings → Wi-Fi to see the network's name and look up its password.",
-                    bundle: .texts))
+                    "Click to allow Location in Settings, to see the network's name and look up its password.",
+                    bundle: .texts)
+            )
+            // There.
+            .opensSettings(at: WiFiFeature.settingsPlace("permission.location"))
         } else {
             // One line.
             HStack(spacing: 8) {

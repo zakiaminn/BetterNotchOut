@@ -4,12 +4,6 @@
     "Accurate recognition" : {
 
     },
-    "Add an Anthropic API key in Settings → Screen Text to ask Claude about this area." : {
-
-    },
-    "Add your Anthropic API key in Settings → Screen Text to ask Claude." : {
-
-    },
     "Allow" : {
 
     },
@@ -35,6 +29,9 @@
 
     },
     "Asking sends this picture and your question to Anthropic." : {
+
+    },
+    "Click to add an Anthropic API key in Settings, so you can ask Claude about this area." : {
 
     },
     "Code copied" : {

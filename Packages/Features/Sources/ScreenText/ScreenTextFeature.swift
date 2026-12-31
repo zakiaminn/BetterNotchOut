@@ -405,8 +405,7 @@ final class ScreenTextFeature: Feature {
             // None.
             model.hasKey = false
             // Said.
-            model.problem = String(
-                localized: "Add your Anthropic API key in Settings → Screen Text to ask Claude.", bundle: .texts)
+            model.problem = ClaudeError.noKey.message(page: Self.settingsPath)
             // Done.
             return
         }
@@ -496,7 +495,7 @@ final class ScreenTextFeature: Feature {
             return String(localized: "The text couldn't be read: \(reason)", bundle: .texts)
         }
         // Claude errors.
-        if let error = error as? ClaudeError { return error.message(page: Self.displayName) }
+        if let error = error as? ClaudeError { return error.message(page: Self.settingsPath) }
         // Anything else.
         return error.localizedDescription
     }
