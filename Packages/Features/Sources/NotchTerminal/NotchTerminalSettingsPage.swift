@@ -35,7 +35,7 @@ extension NotchTerminalFeature {
                 // The font.
                 SettingsRow(
                     id: "font", title: String(localized: "Font", bundle: .texts), section: looks,
-                    keywords: ["nerd font", "powerline", "powerlevel10k", "icons", "family"]
+                    keywords: ["nerd font", "powerline", "powerlevel10k", "icons", "family"], isMore: true
                 ) {
                     // One of the installed ones.
                     FontRow(settings: settings)
@@ -55,7 +55,7 @@ extension NotchTerminalFeature {
                 SettingsRow(
                     id: "optionIsMeta", title: String(localized: "Use ⌥ as the Meta key", bundle: .texts),
                     section: use,
-                    keywords: ["option", "alt", "meta", "emacs", "keyboard"]
+                    keywords: ["option", "alt", "meta", "emacs", "keyboard"], isMore: true
                 ) {
                     // Its switch.
                     SettingToggleRow(
@@ -77,7 +77,7 @@ extension NotchTerminalFeature {
                 // The keys.
                 SettingsRow(
                     id: "keys", title: String(localized: "Keys", bundle: .texts), section: use,
-                    keywords: ["shortcut", "clear", "copy", "paste", "find", "zoom", "esc"]
+                    keywords: ["shortcut", "clear", "copy", "paste", "find", "zoom", "esc"], isMore: true
                 ) {
                     // In words.
                     Text(

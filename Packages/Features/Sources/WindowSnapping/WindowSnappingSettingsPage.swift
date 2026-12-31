@@ -60,21 +60,25 @@ extension WindowSnappingFeature {
                             bundle: .texts))
                 },
                 // Columns.
-                SettingsRow(id: "perRow", title: perRow, section: notch, keywords: ["columns", "grid"]) {
+                SettingsRow(id: "perRow", title: perRow, section: notch, keywords: ["columns", "grid"], isMore: true) {
                     // 2 to 8.
                     NumberSliderRow(
                         settings: settings, key: WindowSnappingSettings.tilesPerRow, title: perRow, range: 2...8,
                         step: 1, format: { $0.formatted(.number.precision(.fractionLength(0))) })
                 },
                 // Gaps.
-                SettingsRow(id: "gap", title: gap, section: notch, keywords: ["gap", "margin", "padding"]) {
+                SettingsRow(
+                    id: "gap", title: gap, section: notch, keywords: ["gap", "margin", "padding"], isMore: true
+                ) {
                     // None to 24 points.
                     NumberSliderRow(
                         settings: settings, key: WindowSnappingSettings.gap, title: gap, range: 0...24, step: 2,
                         format: NumberSliderRow.points)
                 },
                 // The zones.
-                SettingsRow(id: "zones", title: zones, section: zones, keywords: ["halves", "thirds", "quarters"]) {
+                SettingsRow(
+                    id: "zones", title: zones, section: zones, keywords: ["halves", "thirds", "quarters"], isMore: true
+                ) {
                     // The editor.
                     SnapZoneEditor(settings: settings)
                 },

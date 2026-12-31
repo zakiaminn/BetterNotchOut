@@ -22,11 +22,13 @@ enum BatterySettingsPage {
         ///   - detail: What it does.
         ///   - section: Where it goes.
         ///   - keywords: Words it's found by.
+        ///   - isMore: Whether it waits under "More options".
         func toggle(
-            _ key: SettingKey<Bool>, _ title: String, detail: String? = nil, section: String, keywords: [String]
+            _ key: SettingKey<Bool>, _ title: String, detail: String? = nil, section: String, keywords: [String],
+            isMore: Bool = false
         ) -> SettingsRow {
             // The key names the row.
-            SettingsRow(id: key.name, title: title, section: section, keywords: keywords) {
+            SettingsRow(id: key.name, title: title, section: section, keywords: keywords, isMore: isMore) {
                 // The switch.
                 SettingToggleRow(settings: settings, key: key, title: title, detail: detail)
             }
@@ -58,7 +60,7 @@ enum BatterySettingsPage {
                 toggle(
                     BatterySettings.alertsPlugged,
                     String(localized: "Say when it's plugged in or unplugged", bundle: .texts), section: alerts,
-                    keywords: ["charger", "power", "cable"]),
+                    keywords: ["charger", "power", "cable"], isMore: true),
                 // Charged.
                 toggle(
                     BatterySettings.alertsCharged, String(localized: "Say when it's charged", bundle: .texts),
@@ -79,15 +81,16 @@ enum BatterySettingsPage {
                     BatterySettings.alertsDrain, String(localized: "Warn about apps that drain it", bundle: .texts),
                     detail: String(
                         localized: "When an app keeps the processor busy for 5 minutes while you're on battery.",
-                        bundle: .texts), section: alerts, keywords: ["drain", "energy", "processor", "cpu"]),
+                        bundle: .texts), section: alerts, keywords: ["drain", "energy", "processor", "cpu"],
+                    isMore: true),
                 // Light.
                 toggle(
                     BatterySettings.glows, String(localized: "Light up the screen's edges", bundle: .texts),
-                    section: style, keywords: ["glow", "flash"]),
+                    section: style, keywords: ["glow", "flash"], isMore: true),
                 // Sound.
                 toggle(
                     BatterySettings.playsSound, String(localized: "Play a sound", bundle: .texts), section: style,
-                    keywords: ["sound", "audio"]),
+                    keywords: ["sound", "audio"], isMore: true),
                 // The menu bar battery.
                 toggle(
                     BatterySettings.showsInMenuBar,

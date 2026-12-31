@@ -50,7 +50,7 @@ extension ScreenRecorderFeature {
                 // The pointer.
                 SettingsRow(
                     id: "cursor", title: String(localized: "Show the pointer", bundle: .texts), section: recording,
-                    keywords: ["cursor", "pointer"]
+                    keywords: ["cursor", "pointer"], isMore: true
                 ) {
                     // A switch.
                     SettingToggleRow(
@@ -60,7 +60,7 @@ extension ScreenRecorderFeature {
                 // Clicks.
                 SettingsRow(
                     id: "clicks", title: String(localized: "Show clicks", bundle: .texts), section: recording,
-                    keywords: ["clicks", "mouse"]
+                    keywords: ["clicks", "mouse"], isMore: true
                 ) {
                     // A switch.
                     SettingToggleRow(
@@ -71,7 +71,7 @@ extension ScreenRecorderFeature {
                 // Frame rate.
                 SettingsRow(
                     id: "frameRate", title: String(localized: "Frame rate", bundle: .texts), section: recording,
-                    keywords: ["fps", "frames"]
+                    keywords: ["fps", "frames"], isMore: true
                 ) {
                     // 30 or 60.
                     ChoicePickerRow(
@@ -108,7 +108,7 @@ extension ScreenRecorderFeature {
                 // The file name.
                 SettingsRow(
                     id: "pattern", title: String(localized: "File name", bundle: .texts), section: files,
-                    keywords: ["name", "pattern"]
+                    keywords: ["name", "pattern"], isMore: true
                 ) {
                     // The recording pattern.
                     CapturePatternRow(

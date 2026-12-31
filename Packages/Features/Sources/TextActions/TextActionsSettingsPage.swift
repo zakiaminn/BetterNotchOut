@@ -49,8 +49,8 @@ extension TextActionsFeature {
             ]
                 // One switch per action.
                 + TextAction.allCases.map { action in
-                    // On unless turned off.
-                    SettingsRow(id: action.rawValue, title: action.title, section: actions) {
+                    // On unless turned off, so it can wait under "More options".
+                    SettingsRow(id: action.rawValue, title: action.title, section: actions, isMore: true) {
                         // Its switch.
                         TextActionToggle(settings: settings, action: action)
                     }

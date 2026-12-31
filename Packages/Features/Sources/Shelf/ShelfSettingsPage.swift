@@ -78,7 +78,7 @@ extension ShelfFeature {
                 SettingsRow(
                     id: "compressTarget", title: String(localized: "Compress images to", bundle: .texts),
                     section: tools,
-                    keywords: ["compress", "size", "smaller", "jpeg"]
+                    keywords: ["compress", "size", "smaller", "jpeg"], isMore: true
                 ) {
                     // Sizes.
                     ChoicePickerRow(
@@ -92,7 +92,7 @@ extension ShelfFeature {
                 // GIF width.
                 SettingsRow(
                     id: "gifWidth", title: String(localized: "GIF width", bundle: .texts), section: tools,
-                    keywords: ["gif", "video", "width"]
+                    keywords: ["gif", "video", "width"], isMore: true
                 ) {
                     // Widths.
                     ChoicePickerRow(
@@ -121,7 +121,7 @@ extension ShelfFeature {
                 // LocalSend name.
                 SettingsRow(
                     id: "localSendName", title: String(localized: "Name others see", bundle: .texts), section: nearby,
-                    keywords: ["localsend", "name", "alias"]
+                    keywords: ["localsend", "name", "alias"], isMore: true
                 ) {
                     // A text field.
                     LabeledContent(String(localized: "Name others see", bundle: .texts)) {

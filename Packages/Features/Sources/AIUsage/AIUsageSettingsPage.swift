@@ -23,12 +23,14 @@ extension AIUsageFeature {
     private static func agentRows(_ settings: SettingsStore) -> [SettingsRow] {
         // The section.
         let section = String(localized: "Agents", bundle: .texts)
+        // Those most people use; the others wait under "More options".
+        let common: Set<AgentTool> = [.claudeCode, .codex, .cursor]
         // A switch for each agent.
         var rows = AgentTool.allCases.map { tool in
             // Found by name.
             SettingsRow(
                 id: "reads.\(tool.rawValue)", title: tool.displayName, section: section,
-                keywords: ["log", "agent", "cost", "tokens", tool.rawValue]
+                keywords: ["log", "agent", "cost", "tokens", tool.rawValue], isMore: !common.contains(tool)
             ) {
                 // Its switch.
                 SettingToggleRow(
@@ -39,7 +41,7 @@ extension AIUsageFeature {
         rows.append(
             SettingsRow(
                 id: "hidesProjects", title: String(localized: "Hide project names", bundle: .texts), section: section,
-                keywords: ["privacy", "personal", "screen sharing", "folder"]
+                keywords: ["privacy", "personal", "screen sharing", "folder"], isMore: true
             ) {
                 // Its switch.
                 SettingToggleRow(
@@ -53,7 +55,7 @@ extension AIUsageFeature {
         rows.append(
             SettingsRow(
                 id: "privacy", title: String(localized: "Where the numbers come from", bundle: .texts),
-                section: section, keywords: ["privacy", "price", "estimate", "log"]
+                section: section, keywords: ["privacy", "price", "estimate", "log"], isMore: true
             ) {
                 // In words.
                 note(
@@ -115,7 +117,7 @@ extension AIUsageFeature {
             // When it's low.
             SettingsRow(
                 id: "lowPercent", title: String(localized: "Running low", bundle: .texts), section: section,
-                keywords: words
+                keywords: words, isMore: true
             ) {
                 // A few choices.
                 Picker(selection: settings.binding(AIUsageSettings.lowPercent)) {
@@ -132,7 +134,7 @@ extension AIUsageFeature {
             // The user's own limit.
             SettingsRow(
                 id: "dailyBudget", title: String(localized: "Daily budget", bundle: .texts), section: section,
-                keywords: words + ["cost", "dollar"]
+                keywords: words + ["cost", "dollar"], isMore: true
             ) {
                 // An amount.
                 DollarRow(
@@ -145,7 +147,7 @@ extension AIUsageFeature {
             // Credit.
             SettingsRow(
                 id: "lowCredit", title: String(localized: "Low credit", bundle: .texts), section: section,
-                keywords: words + ["credit", "balance", "account"]
+                keywords: words + ["credit", "balance", "account"], isMore: true
             ) {
                 // An amount.
                 DollarRow(
@@ -177,7 +179,7 @@ extension AIUsageFeature {
             // Found by name.
             SettingsRow(
                 id: "account.\(provider.rawValue)", title: provider.displayName, section: section,
-                keywords: ["api", "key", "account", "spend", "credit", provider.rawValue]
+                keywords: ["api", "key", "account", "spend", "credit", provider.rawValue], isMore: true
             ) {
                 // Its key.
                 ProviderKeyRow(
@@ -189,7 +191,7 @@ extension AIUsageFeature {
         rows.append(
             SettingsRow(
                 id: "accountPrivacy", title: String(localized: "When accounts are checked", bundle: .texts),
-                section: section, keywords: ["privacy", "network", "keychain"]
+                section: section, keywords: ["privacy", "network", "keychain"], isMore: true
             ) {
                 // In words.
                 note(

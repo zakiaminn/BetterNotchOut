@@ -52,7 +52,7 @@ extension DesktopPetFeature {
                     ], segmented: true)
             },
             // How deep.
-            SettingsRow(id: "behind", title: behind, section: section, keywords: ["desktop", "front"]) {
+            SettingsRow(id: "behind", title: behind, section: section, keywords: ["desktop", "front"], isMore: true) {
                 // A switch.
                 SettingToggleRow(
                     settings: settings, key: PetSettings.isBehind, title: behind,
@@ -112,8 +112,8 @@ extension DesktopPetFeature {
         // Then the switches.
         return [first]
             + switches.map { row in
-                // One line each.
-                SettingsRow(id: row.id, title: row.title, section: section, keywords: row.keywords) {
+                // One line each, under "More options".
+                SettingsRow(id: row.id, title: row.title, section: section, keywords: row.keywords, isMore: true) {
                     // A switch.
                     SettingToggleRow(settings: settings, key: row.key, title: row.title, detail: row.detail)
                 }
@@ -127,7 +127,8 @@ extension DesktopPetFeature {
         // One row.
         return [
             SettingsRow(
-                id: "backup", title: backup, section: backup, keywords: ["save", "restore", "export", "import"]
+                id: "backup", title: backup, section: backup, keywords: ["save", "restore", "export", "import"],
+                isMore: true
             ) { PetBackupRow() }
         ]
     }

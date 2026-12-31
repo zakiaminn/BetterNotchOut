@@ -23,7 +23,7 @@ extension ScreenTextFeature {
                 // Accuracy.
                 SettingsRow(
                     id: "accurate", title: String(localized: "Accurate recognition", bundle: .texts), section: reading,
-                    keywords: ["ocr", "text"]
+                    keywords: ["ocr", "text"], isMore: true
                 ) {
                     // A switch.
                     SettingToggleRow(
@@ -36,7 +36,7 @@ extension ScreenTextFeature {
                 // Codes.
                 SettingsRow(
                     id: "copyCodes", title: String(localized: "Copy scanned codes", bundle: .texts), section: reading,
-                    keywords: ["qr", "barcode"]
+                    keywords: ["qr", "barcode"], isMore: true
                 ) {
                     // A switch.
                     SettingToggleRow(
@@ -80,7 +80,7 @@ extension ScreenTextFeature {
                 // The model.
                 SettingsRow(
                     id: "model", title: String(localized: "Model", bundle: .texts), section: claude,
-                    keywords: ["claude", "opus", "sonnet", "haiku"]
+                    keywords: ["claude", "opus", "sonnet", "haiku"], isMore: true
                 ) {
                     // A picker.
                     ChoicePickerRow(

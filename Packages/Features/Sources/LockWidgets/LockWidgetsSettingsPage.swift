@@ -83,7 +83,9 @@ extension LockWidgetsFeature {
                         ], segmented: true)
                 },
                 // Left to right.
-                SettingsRow(id: "side", title: side, section: look, keywords: ["left", "center", "right"]) {
+                SettingsRow(
+                    id: "side", title: side, section: look, keywords: ["left", "center", "right"], isMore: true
+                ) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.side, title: side,
                         choices: [
@@ -93,13 +95,16 @@ extension LockWidgetsFeature {
                         ], segmented: true)
                 },
                 // Up and down.
-                SettingsRow(id: "height", title: height, section: look, keywords: ["position", "up", "down"]) {
+                SettingsRow(
+                    id: "height", title: height, section: look, keywords: ["position", "up", "down"], isMore: true
+                ) {
                     NumberSliderRow(
                         settings: settings, key: LockWidgetsSettings.height, title: height, range: 0...1, step: 0.05
                     ) { $0.formatted(.percent.precision(.fractionLength(0))) }
                 },
                 // How much a card says.
-                SettingsRow(id: "density", title: density, section: look, keywords: ["compact", "small"]) {
+                SettingsRow(id: "density", title: density, section: look, keywords: ["compact", "small"], isMore: true)
+                {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.density, title: density,
                         choices: [
@@ -108,7 +113,7 @@ extension LockWidgetsFeature {
                         ], segmented: true)
                 },
                 // Behind a card.
-                SettingsRow(id: "plate", title: plate, section: look, keywords: ["glass", "dark"]) {
+                SettingsRow(id: "plate", title: plate, section: look, keywords: ["glass", "dark"], isMore: true) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.plate, title: plate,
                         choices: [
@@ -118,7 +123,9 @@ extension LockWidgetsFeature {
                         ], segmented: true)
                 },
                 // Behind everything.
-                SettingsRow(id: "artwork", title: artwork, section: look, keywords: ["album", "art", "music"]) {
+                SettingsRow(
+                    id: "artwork", title: artwork, section: look, keywords: ["album", "art", "music"], isMore: true
+                ) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.artwork, title: artwork,
                         choices: [
@@ -128,15 +135,17 @@ extension LockWidgetsFeature {
                         ])
                 },
                 // The weather.
-                SettingsRow(id: "glanceWeather", title: weather, section: clock, keywords: ["temperature"]) {
+                SettingsRow(
+                    id: "glanceWeather", title: weather, section: clock, keywords: ["temperature"], isMore: true
+                ) {
                     SettingToggleRow(settings: settings, key: LockWidgetsSettings.glanceWeather, title: weather)
                 },
                 // The sun.
-                SettingsRow(id: "glanceSun", title: sun, section: clock, keywords: ["sun"]) {
+                SettingsRow(id: "glanceSun", title: sun, section: clock, keywords: ["sun"], isMore: true) {
                     SettingToggleRow(settings: settings, key: LockWidgetsSettings.glanceSun, title: sun)
                 },
                 // The event.
-                SettingsRow(id: "glanceEvent", title: event, section: clock, keywords: ["calendar"]) {
+                SettingsRow(id: "glanceEvent", title: event, section: clock, keywords: ["calendar"], isMore: true) {
                     SettingToggleRow(settings: settings, key: LockWidgetsSettings.glanceEvent, title: event)
                 },
                 // The words.
@@ -149,7 +158,9 @@ extension LockWidgetsFeature {
                             bundle: .texts))
                 },
                 // How large.
-                SettingsRow(id: "lyricsSize", title: size, section: lyrics, keywords: ["lyrics", "large"]) {
+                SettingsRow(
+                    id: "lyricsSize", title: size, section: lyrics, keywords: ["lyrics", "large"], isMore: true
+                ) {
                     ChoicePickerRow(
                         settings: settings, key: LockWidgetsSettings.lyricsSize, title: size,
                         choices: [
@@ -159,7 +170,9 @@ extension LockWidgetsFeature {
                         ], segmented: true)
                 },
                 // In another language.
-                SettingsRow(id: "lyricsTranslation", title: translation, section: lyrics, keywords: ["language"]) {
+                SettingsRow(
+                    id: "lyricsTranslation", title: translation, section: lyrics, keywords: ["language"], isMore: true
+                ) {
                     SettingToggleRow(
                         settings: settings, key: LockWidgetsSettings.lyricsTranslation, title: translation)
                 },

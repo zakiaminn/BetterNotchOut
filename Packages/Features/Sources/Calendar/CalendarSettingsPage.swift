@@ -57,7 +57,7 @@ extension CalendarFeature {
                 // .ics links.
                 SettingsRow(
                     id: "subscriptions", title: String(localized: "Calendar links (.ics)", bundle: .texts),
-                    section: sources, keywords: ["ics", "webcal", "subscribe", "link", "url"]
+                    section: sources, keywords: ["ics", "webcal", "subscribe", "link", "url"], isMore: true
                 ) {
                     // List and add form.
                     SubscriptionSettingsRow(settings: settings)
@@ -65,7 +65,7 @@ extension CalendarFeature {
                 // CalDAV.
                 SettingsRow(
                     id: "caldav", title: String(localized: "CalDAV accounts", bundle: .texts), section: sources,
-                    keywords: ["caldav", "fastmail", "nextcloud", "server", "account"]
+                    keywords: ["caldav", "fastmail", "nextcloud", "server", "account"], isMore: true
                 ) {
                     // List and add form.
                     CalDAVSettingsRow(settings: settings)
@@ -73,7 +73,7 @@ extension CalendarFeature {
                 // Agenda length.
                 SettingsRow(
                     id: "agendaDays", title: String(localized: "Days in the agenda", bundle: .texts), section: agenda,
-                    keywords: ["week", "days", "agenda"]
+                    keywords: ["week", "days", "agenda"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -86,7 +86,7 @@ extension CalendarFeature {
                 // Reminders inline.
                 SettingsRow(
                     id: "showReminders", title: String(localized: "Show due reminders", bundle: .texts),
-                    section: agenda, keywords: ["reminders", "todo", "due"]
+                    section: agenda, keywords: ["reminders", "todo", "due"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(
@@ -97,7 +97,7 @@ extension CalendarFeature {
                 // Declined events.
                 SettingsRow(
                     id: "showDeclined", title: String(localized: "Show declined events", bundle: .texts),
-                    section: agenda, keywords: ["declined", "rsvp"]
+                    section: agenda, keywords: ["declined", "rsvp"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(
@@ -108,7 +108,7 @@ extension CalendarFeature {
                 // Default calendar.
                 SettingsRow(
                     id: "defaultCalendar", title: String(localized: "New events go to", bundle: .texts),
-                    section: agenda, keywords: ["default", "calendar", "new event"]
+                    section: agenda, keywords: ["default", "calendar", "new event"], isMore: true
                 ) {
                     // The writable calendars.
                     DefaultCalendarSettingsRow(settings: settings)
@@ -116,7 +116,7 @@ extension CalendarFeature {
                 // Default length.
                 SettingsRow(
                     id: "defaultDuration", title: String(localized: "New event length", bundle: .texts),
-                    section: agenda, keywords: ["duration", "length"]
+                    section: agenda, keywords: ["duration", "length"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -142,7 +142,7 @@ extension CalendarFeature {
                 // Lead time.
                 SettingsRow(
                     id: "islandLead", title: String(localized: "Start the countdown", bundle: .texts),
-                    section: island, keywords: ["lead", "minutes", "before"]
+                    section: island, keywords: ["lead", "minutes", "before"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -153,7 +153,7 @@ extension CalendarFeature {
                 // When it goes.
                 SettingsRow(
                     id: "islandEnd", title: String(localized: "Take it off the island", bundle: .texts),
-                    section: island, keywords: ["dismiss", "end", "stay"]
+                    section: island, keywords: ["dismiss", "end", "stay"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -185,7 +185,7 @@ extension CalendarFeature {
                 // Only with a link.
                 SettingsRow(
                     id: "alertOnlyWithLink", title: String(localized: "Only for online meetings", bundle: .texts),
-                    section: alert, keywords: ["link", "zoom", "meet", "teams"]
+                    section: alert, keywords: ["link", "zoom", "meet", "teams"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(
@@ -196,7 +196,7 @@ extension CalendarFeature {
                 // Timing.
                 SettingsRow(
                     id: "alertTiming", title: String(localized: "Show the alert", bundle: .texts), section: alert,
-                    keywords: ["timing", "minutes", "before"]
+                    keywords: ["timing", "minutes", "before"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -207,7 +207,7 @@ extension CalendarFeature {
                 // Preview.
                 SettingsRow(
                     id: "alertPreview", title: String(localized: "Preview the alert", bundle: .texts), section: alert,
-                    keywords: ["preview", "test"]
+                    keywords: ["preview", "test"], isMore: true
                 ) {
                     // A button.
                     LabeledContent(String(localized: "Preview the alert", bundle: .texts)) {
@@ -233,7 +233,7 @@ extension CalendarFeature {
                 // Its style.
                 SettingsRow(
                     id: "menuBarStyle", title: String(localized: "Menu bar shows", bundle: .texts), section: menuBar,
-                    keywords: ["date", "icon", "style"]
+                    keywords: ["date", "icon", "style"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -251,7 +251,7 @@ extension CalendarFeature {
                 // Days in its menu.
                 SettingsRow(
                     id: "menuBarDays", title: String(localized: "Days in the menu", bundle: .texts),
-                    section: menuBar, keywords: ["days", "menu"]
+                    section: menuBar, keywords: ["days", "menu"], isMore: true
                 ) {
                     // A menu.
                     ChoicePickerRow(
@@ -264,7 +264,7 @@ extension CalendarFeature {
                 // Shortcuts.
                 SettingsRow(
                     id: "shortcuts", title: String(localized: "Shortcuts", bundle: .texts), section: menuBar,
-                    keywords: ["shortcut", "hotkey", "join", "open"]
+                    keywords: ["shortcut", "hotkey", "join", "open"], isMore: true
                 ) {
                     // Two recorders.
                     VStack(alignment: .leading) {

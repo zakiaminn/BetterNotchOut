@@ -37,7 +37,7 @@ extension TimerFeature {
                 // How often it rings.
                 SettingsRow(
                     id: "alarmRepeat", title: String(localized: "Ring", bundle: .texts), section: alarm,
-                    keywords: ["alarm", "repeat", "ring"]
+                    keywords: ["alarm", "repeat", "ring"], isMore: true
                 ) {
                     // Once, three times or until stopped.
                     ChoicePickerRow(
@@ -78,7 +78,7 @@ extension TimerFeature {
                 // Sessions before a long break.
                 SettingsRow(
                     id: "sessions", title: String(localized: "Sessions before a long break", bundle: .texts),
-                    section: pomodoro, keywords: ["pomodoro", "sessions", "long break"]
+                    section: pomodoro, keywords: ["pomodoro", "sessions", "long break"], isMore: true
                 ) {
                     // 2 to 6.
                     ChoicePickerRow(
@@ -105,7 +105,7 @@ extension TimerFeature {
                 // The shortcut.
                 SettingsRow(
                     id: "pomodoroShortcut", title: String(localized: "Start or pause Pomodoro", bundle: .texts),
-                    section: pomodoro, keywords: ["shortcut", "hotkey", "keyboard", "pomodoro"]
+                    section: pomodoro, keywords: ["shortcut", "hotkey", "keyboard", "pomodoro"], isMore: true
                 ) {
                     // Record keys.
                     FeatureShortcutRow(
@@ -114,7 +114,7 @@ extension TimerFeature {
                 // Blocking on or off.
                 SettingsRow(
                     id: "blocking", title: String(localized: "Hide distracting apps during focus", bundle: .texts),
-                    section: blocking, keywords: ["block", "distraction", "hide", "focus"]
+                    section: blocking, keywords: ["block", "distraction", "hide", "focus"], isMore: true
                 ) {
                     // The toggle.
                     SettingToggleRow(
@@ -128,7 +128,7 @@ extension TimerFeature {
                 // The list.
                 SettingsRow(
                     id: "blockedApps", title: String(localized: "Apps to hide", bundle: .texts), section: blocking,
-                    keywords: ["block", "apps", "list"]
+                    keywords: ["block", "apps", "list"], isMore: true
                 ) {
                     // Add and remove apps.
                     AppListRow(
@@ -159,7 +159,7 @@ extension TimerFeature {
         }
     }
 
-    /// A toggle row.
+    /// A toggle row, under "More options".
     /// - Parameters:
     ///   - settings: The settings store.
     ///   - key: The setting.
@@ -170,7 +170,7 @@ extension TimerFeature {
         _ settings: SettingsStore, _ key: SettingKey<Bool>, _ id: String, _ title: String, _ section: String
     ) -> SettingsRow {
         // The row.
-        SettingsRow(id: id, title: title, section: section, keywords: ["pomodoro"]) {
+        SettingsRow(id: id, title: title, section: section, keywords: ["pomodoro"], isMore: true) {
             // The toggle.
             SettingToggleRow(settings: settings, key: key, title: title)
         }
