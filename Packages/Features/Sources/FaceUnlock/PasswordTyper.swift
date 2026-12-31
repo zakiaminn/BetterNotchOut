@@ -102,6 +102,8 @@ struct KeyPressRule {
         case nothing
         /// Somebody pressed one key and waits.
         case scan
+        /// The same, but so soon after the lock that nobody may look yet. It's kept, and `scan` follows.
+        case later
         /// Somebody is typing.
         case typing
     }
@@ -117,13 +119,22 @@ struct KeyPressRule {
     private var pressed: Double?
     /// When somebody last typed.
     private var typed: Double?
+    /// Whether one key was pressed right after the lock and nobody has looked since.
+    private var isKept = false
+
+    /// Forgets a key from right after the lock, because somebody looks already.
+    mutating func dropKept() {
+        // One look is enough.
+        isKept = false
+    }
 
     /// Looks at the counts.
     /// - Parameters:
     ///   - keys: How many keys were pressed so far.
     ///   - modifiers: How often modifiers changed so far.
     ///   - time: When, in seconds.
-    mutating func look(keys: UInt32, modifiers: UInt32, at time: Double) -> Verdict {
+    ///   - isQuiet: Whether the Mac was locked so recently that nobody may look yet.
+    mutating func look(keys: UInt32, modifiers: UInt32, at time: Double, isQuiet: Bool = false) -> Verdict {
         // The first look has nothing to compare with.
         guard let before = last else {
             // Remembered.
@@ -143,8 +154,18 @@ struct KeyPressRule {
             typed = time
             // Not a single press.
             pressed = nil
+            // Nor was the one before.
+            isKept = false
             // Said.
             return .typing
+        }
+        // Control and Command are let go right after ⌃⌘Q, which counts as much as a press of Shift, and a Q that was held
+        // down may have come once more. So here a modifier asks for nothing, and takes back what came before it.
+        if isQuiet, hasModifier {
+            // Neither the key that waits nor the one that's kept.
+            (pressed, isKept) = (nil, false)
+            // Still typing, or nothing.
+            return isTyping(at: time) ? .typing : .nothing
         }
         // The first one.
         if newKeys == 1 || (hasModifier && pressed == nil && !isTyping(at: time)) {
@@ -157,6 +178,15 @@ struct KeyPressRule {
         if let pressed, time - pressed >= Self.pause {
             // Used up.
             self.pressed = nil
+            // Unless it's too early.
+            isKept = isQuiet
+            // Go, now or later.
+            return isQuiet ? .later : .scan
+        }
+        // One key right after the lock, nothing since, and now somebody may look.
+        if isKept, pressed == nil, !isQuiet {
+            // Used up.
+            isKept = false
             // Go.
             return .scan
         }

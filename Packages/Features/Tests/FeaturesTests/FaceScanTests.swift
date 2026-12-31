@@ -660,4 +660,71 @@ struct FaceScanTests {
         // One key.
         #expect(rule.look(keys: 0, modifiers: 54, at: 40.5) == .scan)
     }
+
+    /// Right after a lock one key is kept until somebody may look, and asks once.
+    @Test func keyPressIsKept() {
+        // From nothing.
+        var rule = KeyPressRule()
+        // The first look only learns the counts.
+        #expect(rule.look(keys: 10, modifiers: 4, at: 0.2, isQuiet: true) == .nothing)
+        // One key.
+        #expect(rule.look(keys: 11, modifiers: 4, at: 0.4, isQuiet: true) == .nothing)
+        // None followed.
+        #expect(rule.look(keys: 11, modifiers: 4, at: 0.8, isQuiet: true) == .later)
+        // Said once.
+        #expect(rule.look(keys: 11, modifiers: 4, at: 1, isQuiet: true) == .nothing)
+        // Another one, just before the end.
+        #expect(rule.look(keys: 12, modifiers: 4, at: 2.8, isQuiet: true) == .nothing)
+        // Maybe more follow, so the first one waits as well.
+        #expect(rule.look(keys: 12, modifiers: 4, at: 3) == .nothing)
+        // None did.
+        #expect(rule.look(keys: 12, modifiers: 4, at: 3.2) == .scan)
+        // Both are used up.
+        #expect(rule.look(keys: 12, modifiers: 4, at: 3.4) == .nothing)
+    }
+
+    /// A key that's kept is forgotten when somebody types, lets go of a modifier, or looks for another reason.
+    @Test func keptKeyIsForgotten() {
+        // A rule that keeps a key.
+        func keeping() -> KeyPressRule {
+            // From nothing.
+            var rule = KeyPressRule()
+            // The counts.
+            _ = rule.look(keys: 10, modifiers: 4, at: 0.2, isQuiet: true)
+            // One key.
+            _ = rule.look(keys: 11, modifiers: 4, at: 0.4, isQuiet: true)
+            // Kept.
+            #expect(rule.look(keys: 11, modifiers: 4, at: 0.8, isQuiet: true) == .later)
+            // For the test.
+            return rule
+        }
+        // It would ask.
+        var rule = keeping()
+        // Now.
+        #expect(rule.look(keys: 11, modifiers: 4, at: 3) == .scan)
+        // Two keys at once.
+        rule = keeping()
+        // Somebody types.
+        #expect(rule.look(keys: 13, modifiers: 4, at: 2.8, isQuiet: true) == .typing)
+        // Still.
+        #expect(rule.look(keys: 13, modifiers: 4, at: 3) == .typing)
+        // Long after.
+        #expect(rule.look(keys: 13, modifiers: 4, at: 20) == .nothing)
+        // A modifier.
+        rule = keeping()
+        // It asks for nothing.
+        #expect(rule.look(keys: 11, modifiers: 5, at: 1, isQuiet: true) == .nothing)
+        // Nor does the key any more.
+        #expect(rule.look(keys: 11, modifiers: 5, at: 3) == .nothing)
+        // Somebody looks already.
+        rule = keeping()
+        // So it isn't needed.
+        rule.dropKept()
+        // Nothing.
+        #expect(rule.look(keys: 11, modifiers: 4, at: 3) == .nothing)
+        // Shift works again as soon as somebody may look.
+        #expect(rule.look(keys: 11, modifiers: 6, at: 3.2) == .nothing)
+        // After the pause.
+        #expect(rule.look(keys: 11, modifiers: 6, at: 3.6) == .scan)
+    }
 }
