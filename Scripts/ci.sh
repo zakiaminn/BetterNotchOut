@@ -58,7 +58,7 @@ Scripts/test-appcast.py
 
 # A translation with a missing placeholder could crash the app.
 step "translations"
-# Placeholders, plurals, and texts that are gone from the code.
+# Placeholders, plurals, and texts that are gone from the code. Also in the languages that don't ship.
 /usr/bin/python3 Scripts/languages.py check
 
 # The program that holds the app's secrets. Another file would cost everybody who updates a question from macOS.
@@ -160,6 +160,8 @@ fi
 Scripts/check-updater.sh "$APP"
 # The keeper came through the build unchanged.
 Scripts/check-keeper.sh "$APP"
+# Only the languages in App/Languages/shipped.txt are in it, also in the libraries.
+/usr/bin/python3 Scripts/languages.py verify "$APP"
 # Nothing inside was changed after signing.
 codesign --verify --deep --strict "$APP"
 

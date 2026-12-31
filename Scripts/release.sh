@@ -242,6 +242,8 @@ build() {
     Scripts/check-updater.sh "$app"
     # The keeper came through unchanged, and it answers this app.
     Scripts/check-keeper.sh "$app"
+    # No language gets out that isn't on the list (docs/adr/0013).
+    /usr/bin/python3 Scripts/languages.py verify "$app"
     # The helper's source isn't public, so it must not be in a public release.
     [[ ! -e "$app/Contents/Library/LaunchServices" ]] || fail "the helper is in the app"
     # Every feature has to be in it.
