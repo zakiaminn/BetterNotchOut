@@ -33,7 +33,7 @@ This is in the source, but not in a download yet. Everything new is off until yo
 - **What's beside the notch isn't cut off**: in 0.1.2, with "Show a city's time beside the notch" on in World Clock, a time with four digits, such as 10:45, showed as "…". Now the island gets as wide as the text needs. With a closed island smaller than the notch, the symbols beside it no longer end up behind the camera.
 - **Extra Brightness says when it can't do anything**: in 0.1.2 its button could be on without making the screen any brighter. That happened at full brightness when the display was set to a preset that ends there, such as "Apple Display (P3-500 nits)" on a MacBook Pro. Now it goes off again, names the preset to choose and opens the right page in System Settings. If macOS allows no extra brightness for another reason, it says so too.
 - **Backup & Reset**: save your settings to a file, keep them the same on several Macs through iCloud Drive, clear the caches, start over, or uninstall the app with everything it ever wrote.
-- **Languages**: German and Arabic, translated by a machine and not checked by anybody yet. Corrections are welcome: each language is one text file. Times can be shown with 12 or 24 hours.
+- **12 or 24 hours**: choose how BetterNotchOut shows times, whatever your Mac is set to, in Settings → General → 12 or 24 Hours. The app itself is in English only.
 - **Year in Review**: your time, keys, clicks and focus of a month or a year, as a picture to share if you like. The app counts on your Mac and sends nothing.
 - **Send feedback** opens a GitHub issue that's filled in with your versions. You read and change it before you post it. Crash reports stay on your Mac.
 
