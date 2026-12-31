@@ -180,7 +180,7 @@ struct SettingsGuide {
                 }
             }
         }
-        // Right after General.
+        // Before the other pages.
         return SettingsPage(
             id: CorePageID.guide, title: String(localized: "Guide", bundle: .texts), systemImage: "signpost.right",
             order: 1, rows: rows)
@@ -191,13 +191,18 @@ struct SettingsGuide {
 private struct GuideRow: View {
     /// The goal.
     let goal: SettingsGuide.Goal
-    /// Goes there.
+    /// Goes there from outside the settings window.
     let open: @MainActor () -> Void
+    /// Goes there inside of it, so that Back leads to the guide again.
+    @Environment(SettingsNavigation.self) private var navigation: SettingsNavigation?
 
     /// The words and an arrow; all of it can be clicked.
     var body: some View {
         // The whole row.
-        Button(action: open) {
+        Button {
+            // In the window it's in.
+            if let navigation { navigation.follow(goal.place) } else { open() }
+        } label: {
             // The arrow is at the end.
             HStack {
                 // What they want.

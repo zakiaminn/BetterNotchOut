@@ -256,8 +256,9 @@ public enum CoreCommands {
                 id: "settings.\(page.id)", title: page.title, subtitle: String(localized: "Settings", bundle: .texts),
                 systemImage: page.systemImage, section: .settings
             ) { actions.openSettings(page.id) }
-            // Its rows; a feature's switch repeats the page's name, so it's left out.
-            let rows = page.rows.filter { $0.title != page.title }.map { row in
+            // Its rows; a feature's switch repeats the page's name, and a link the name of the page it leads to, so
+            // they're left out.
+            let rows = page.rows.filter { $0.title != page.title && !$0.isLink }.map { row in
                 // Opens the page the row is on.
                 IslandCommand(
                     id: "settings.\(page.id).\(row.id)", title: row.title,

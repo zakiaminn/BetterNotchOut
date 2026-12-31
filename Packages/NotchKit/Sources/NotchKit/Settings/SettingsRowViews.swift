@@ -241,40 +241,51 @@ struct FeatureToggleRow: View {
 
     /// Toggle plus status.
     var body: some View {
-        // Read the switch through the registry, write through it so the feature starts or stops.
-        Toggle(
-            isOn: Binding(
-                get: { registry.isEnabled(type) },
-                set: { enabled in
-                    // Starting and stopping are async.
-                    Task { await registry.setEnabled(enabled, for: type) }
-                })
-        ) {
+        // Starts or stops the feature.
+        Toggle(isOn: registry.binding(for: type)) {
             // The feature's name.
             Text(type.displayName)
             // Its summary and, when relevant, its status.
-            if let detail = detailText {
+            if let detail = registry.detail(of: type, saysHowToStart: saysHowToStart) {
                 // The second line.
                 Text(detail)
             }
         }
     }
+}
 
-    /// The summary, followed by a status note when the feature is waiting or failed.
-    private var detailText: String? {
+extension FeatureRegistry {
+    /// A feature's switch. It's read through the registry and written through it, so the feature starts or stops.
+    /// - Parameter type: The feature.
+    func binding(for type: any Feature.Type) -> Binding<Bool> {
+        // Both ways.
+        Binding(
+            get: { self.isEnabled(type) },
+            set: { enabled in
+                // Starting and stopping are async.
+                Task { await self.setEnabled(enabled, for: type) }
+            })
+    }
+
+    /// The line below a feature's name: its summary, followed by a note when it's waiting or failed.
+    /// - Parameters:
+    ///   - type: The feature.
+    ///   - saysHowToStart: Whether to say how it's started.
+    /// - Returns: nil when there's nothing to say.
+    func detail(of type: any Feature.Type, saysHowToStart: Bool = true) -> String? {
         // Start with the summary.
         var parts: [String] = type.summary.isEmpty ? [] : [type.summary]
         // Add a status note.
-        switch registry.status(of: type.id) {
+        switch status(of: type.id) {
         case .needsPermission(let missing):
             // The missing permissions, as System Settings calls them.
-            let names = missing.map { registry.name(of: $0) }.formatted(.list(type: .and))
+            let names = missing.map { name(of: $0) }.formatted(.list(type: .and))
             // What it waits for.
             parts.append(String(localized: "Waiting for permission: \(names)", bundle: .texts))
         case .failed(let message):
             // Show the error.
             parts.append(String(localized: "Couldn't start: \(message)", bundle: .texts))
-        case .running where saysHowToStart && registry.waitsForItsButton(type):
+        case .running where saysHowToStart && waitsForItsButton(type):
             // Nothing happens before that, so say where it is.
             parts.append(String(localized: "Start it with its button at the top of the open island.", bundle: .texts))
         default:

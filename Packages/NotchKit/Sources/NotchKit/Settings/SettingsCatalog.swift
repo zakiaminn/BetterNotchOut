@@ -17,6 +17,9 @@ public struct SettingsRow: Identifiable {
     public let keywords: [String]
     /// Builds the row's control.
     public let content: @MainActor () -> AnyView
+    /// Whether the row only stands for the page that has its ID, and leads there. The search and the palette leave it
+    /// out, because they find that page itself.
+    var isLink = false
 
     /// Creates a row.
     /// - Parameters:
@@ -43,17 +46,31 @@ public struct SettingsRow: Identifiable {
         // Erase the view type so rows from different pages fit together.
         self.content = { AnyView(content()) }
     }
+
+    /// A row that leads to another page and has its name and its ID.
+    /// - Parameters:
+    ///   - page: The page.
+    ///   - section: Group heading.
+    @MainActor
+    static func link(to page: SettingsPage, section: String) -> SettingsRow {
+        // Its symbol, its name and an arrow.
+        var row = SettingsRow(id: page.id, title: page.title, section: section) { PageLinkRow(page: page) }
+        // The search finds the page itself.
+        row.isLink = true
+        // Ready.
+        return row
+    }
 }
 
-/// One page in the Settings sidebar.
+/// One page in Settings: in the sidebar, or listed on another page.
 public struct SettingsPage: Identifiable {
     /// Stable key, e.g. "general".
     public let id: String
-    /// Sidebar label.
+    /// What it's called.
     public let title: String
-    /// SF Symbol for the sidebar.
+    /// Its SF Symbol.
     public let systemImage: String
-    /// Sidebar position; lower comes first.
+    /// Its position; lower comes first.
     public let order: Int
     /// The page's rows, in display order.
     public let rows: [SettingsRow]
@@ -63,6 +80,15 @@ public struct SettingsPage: Identifiable {
     /// The header buttons that features are started with, if this page decides whether they're on the island. They
     /// belong to what's turned on, so "Restore Defaults" doesn't take them away.
     var startButtons: [String] = []
+    /// The page that lists this one, where its way back leads; nil for a page in the sidebar. The app sets it, so a
+    /// feature's page doesn't have to know where it ends up.
+    var parentID: String?
+    /// The heading above it in the sidebar; nil for the pages that come first.
+    var heading: String?
+    /// The color behind its symbol.
+    var tint = Color(nsColor: .systemGray)
+    /// Draws the page's sections instead of `rows`, for one whose rows change while it's open. `rows` stays empty then.
+    var liveContent: (@MainActor () -> AnyView)?
 
     /// Creates a page.
     /// - Parameters:
@@ -89,6 +115,17 @@ public struct SettingsPage: Identifiable {
         self.settingPrefixes = settingPrefixes
     }
 
+    /// The page with another color behind its symbol.
+    /// - Parameter tint: The color.
+    func tinted(_ tint: Color) -> SettingsPage {
+        // Changed below.
+        var page = self
+        // The color.
+        page.tint = tint
+        // Ready.
+        return page
+    }
+
     /// The rows grouped by section, in the order sections first appear.
     public var sections: [(title: String?, rows: [SettingsRow])] {
         // Groups built so far.
@@ -112,11 +149,12 @@ public struct SettingsPage: Identifiable {
 /// Every Settings page, and search across all of their rows (APP-01).
 ///
 /// The core registers its pages at launch; later milestones register their own pages from their
-/// own files, so the Settings window never needs a central list.
+/// own files, so the Settings window never needs a central list. Only a few of them are in the sidebar; the others are
+/// listed on one of those (`SettingsPage.parentID`).
 @MainActor
 @Observable
 public final class SettingsCatalog {
-    /// Pages in sidebar order.
+    /// All pages, also those that aren't in the sidebar.
     public private(set) var pages: [SettingsPage] = []
     /// What the search looks through: made when the window opens, and again only after
     /// another page came in.
@@ -134,7 +172,7 @@ public final class SettingsCatalog {
         pages.removeAll { $0.id == page.id }
         // Add the new one.
         pages.append(page)
-        // Keep sidebar order.
+        // Keep their order.
         pages.sort { ($0.order, $0.title) < ($1.order, $1.title) }
         // The next search has to know it.
         index = nil
@@ -145,6 +183,49 @@ public final class SettingsCatalog {
     public func page(id: String) -> SettingsPage? {
         // Linear search; there are a few dozen pages at most.
         pages.first { $0.id == id }
+    }
+
+    /// The pages in the sidebar, under their headings. One whose parent doesn't exist is there too, so that no page can
+    /// ever get lost.
+    var sidebar: [(heading: String?, pages: [SettingsPage])] {
+        // Groups built so far.
+        var groups: [(heading: String?, pages: [SettingsPage])] = []
+        // Those without a parent.
+        for page in pages where parent(of: page.id) == nil {
+            // Under the same heading as the one before.
+            if let last = groups.indices.last, groups[last].heading == page.heading {
+                // Same group.
+                groups[last].pages.append(page)
+            } else {
+                // A new group.
+                groups.append((heading: page.heading, pages: [page]))
+            }
+        }
+        // Hand back the groups.
+        return groups
+    }
+
+    /// The page that lists another one, if that one isn't in the sidebar.
+    /// - Parameter id: The page's key.
+    func parent(of id: String) -> SettingsPage? {
+        // Where it says it belongs, if that's there.
+        page(id: id)?.parentID.flatMap(page(id:))
+    }
+
+    /// The page in the sidebar that a page belongs to: itself, or the one that leads to it.
+    /// - Parameter id: The page's key.
+    func sidebarPage(for id: String) -> SettingsPage? {
+        // From here.
+        guard var found = page(id: id) else { return nil }
+        // Up, but never in circles.
+        for _ in 0..<pages.count {
+            // Until there's nothing above it.
+            guard let above = parent(of: found.id) else { break }
+            // One up.
+            found = above
+        }
+        // The top.
+        return found
     }
 
     /// The rows and pages that have every word of `query`, the best first. An empty query finds nothing.

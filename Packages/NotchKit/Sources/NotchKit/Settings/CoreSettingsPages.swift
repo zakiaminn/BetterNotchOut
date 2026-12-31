@@ -9,7 +9,7 @@ import SwiftUI
 
 /// Stable IDs of the core Settings pages, for deep links (`settingsWindow.show(pageID:)`).
 public enum CorePageID {
-    /// General: login item and recovery.
+    /// General: login item, recovery, and the way to the pages that aren't in the sidebar.
     public static let general = "general"
     /// Language & Time: the app's language and 12 or 24 hours (APP-04).
     public static let language = "language"
@@ -23,7 +23,7 @@ public enum CorePageID {
     public static let shortcuts = "shortcuts"
     /// Guide: things people want, each with the way to its setting (APP-03).
     public static let guide = "guide"
-    /// Features: one switch per feature.
+    /// Turned On: the features that are on. The others are on the pages of their groups (`FeatureGroup.pageID`).
     public static let features = "features"
     /// Permissions: the permissions center.
     public static let permissions = "permissions"
@@ -111,50 +111,71 @@ public struct CoreSettingsServices {
 /// Builds and registers the core Settings pages. Later milestones add their own pages the same way.
 @MainActor
 public enum CoreSettingsPages {
+    /// Position of the first page about features; the groups follow it.
+    static let featuresOrder = 40
+    /// The heading above the pages about features in the sidebar.
+    static var featuresHeading: String { String(localized: "Features", bundle: .texts) }
+
     /// Registers every core page.
     /// - Parameters:
     ///   - catalog: Where pages go.
     ///   - services: What the pages read and change.
     public static func register(in catalog: SettingsCatalog, services: CoreSettingsServices) {
-        // General.
-        catalog.register(general(services))
-        // The language and the time format.
-        catalog.register(language())
+        // What somebody needs now and then, so General lists it and the sidebar stays short: first what's set up once.
+        var setup: [SettingsPage] = []
         // The guide, when there's a tour to show.
         if let welcome = services.welcome {
             // Its goals lead to all the other pages.
-            catalog.register(SettingsGuide.page(welcome: welcome, actions: services.island.actions))
+            setup.append(SettingsGuide.page(welcome: welcome, actions: services.island.actions).tinted(.orange))
         }
-        // Appearance.
-        catalog.register(appearance(services))
-        // Island behavior.
-        catalog.register(island(services))
-        // Tabs and header buttons.
-        catalog.register(tabs(services))
-        // Shortcuts.
-        catalog.register(shortcuts())
-        // Feature switches.
-        catalog.register(features(services))
-        // Permissions.
-        catalog.register(permissions(services))
+        // The language and the time format, the shortcuts and the permissions.
+        setup += [language().tinted(.blue), shortcuts(), permissions(services).tinted(.blue)]
+        // Then what keeps the app going.
+        var care: [SettingsPage] = []
         // Updates, where there's a real updater behind it.
-        if let updates = services.updates { catalog.register(self.updates(updates, settings: services.settings)) }
+        if let updates = services.updates { care.append(self.updates(updates, settings: services.settings)) }
         // Backup, reset and uninstall.
         if let housekeeping = services.housekeeping {
             // Only where there's something real behind it.
-            catalog.register(backup(housekeeping, settings: services.settings))
+            care.append(backup(housekeeping, settings: services.settings))
         }
         // Feedback, with the crash reports.
-        if let crashLogs = services.crashLogs { catalog.register(feedback(crashLogs, services: services)) }
+        if let crashLogs = services.crashLogs { care.append(feedback(crashLogs, services: services)) }
         // About.
-        catalog.register(about())
-        // Each feature's own page.
+        care.append(about())
+        // Each of them.
+        for var page in setup + care {
+            // Back leads to General.
+            page.parentID = CorePageID.general
+            // Known to the search and to links, like every page.
+            catalog.register(page)
+        }
+        // General, which leads to all of those.
+        catalog.register(general(services, setup: setup, care: care))
+        // Appearance.
+        catalog.register(appearance(services).tinted(.cyan))
+        // Island behavior.
+        catalog.register(island(services).tinted(.blue))
+        // Tabs and header buttons.
+        catalog.register(tabs(services).tinted(.indigo))
+        // Each feature's own page, and the groups that list them.
         FeatureSettingsPages.register(in: catalog, services: services)
+        // Above the groups: what's on.
+        catalog.register(features(services, featurePages: catalog.pages))
     }
 
-    /// General: open at login and recovery (CORE-11, CORE-12).
-    /// - Parameter services: The shared services.
-    static func general(_ services: CoreSettingsServices) -> SettingsPage {
+    /// General: open at login, the pages that aren't in the sidebar, and recovery (CORE-11, CORE-12).
+    /// - Parameters:
+    ///   - services: The shared services.
+    ///   - setup: The pages for setting the app up.
+    ///   - care: The pages for looking after it.
+    static func general(
+        _ services: CoreSettingsServices, setup: [SettingsPage], care: [SettingsPage]
+    ) -> SettingsPage {
+        // The heading above the first pages.
+        let settingUp = String(localized: "Setting it up", bundle: .texts)
+        // The heading above the others.
+        let lookingAfter = String(localized: "Looking after it", bundle: .texts)
         // The "Recovery" heading.
         let recovery = String(localized: "Recovery", bundle: .texts)
         // Build the page.
@@ -171,55 +192,59 @@ public enum CoreSettingsPages {
                 ) {
                     // Toggle plus notes.
                     LoginItemRow(loginItem: services.loginItem)
-                },
-                // The emergency shortcut switch.
-                SettingsRow(
-                    id: "emergencyShortcut", title: String(localized: "Emergency quit shortcut", bundle: .texts),
-                    section: recovery, keywords: ["escape", "panic", "kill", "stuck", "force quit"]
-                ) {
-                    // Toggle with explanation.
-                    SettingToggleRow(
-                        settings: services.settings, key: CoreSettings.emergencyShortcutEnabled,
-                        title: String(localized: "Emergency quit shortcut", bundle: .texts),
-                        detail: String(
-                            localized: "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way.",
-                            bundle: .texts))
-                },
-                // Restart.
-                SettingsRow(
-                    id: "restart", title: String(localized: "Restart BetterNotchOut", bundle: .texts),
-                    section: recovery, keywords: ["relaunch", "reload"]
-                ) {
-                    // Label plus button.
-                    LabeledContent(String(localized: "Restart BetterNotchOut", bundle: .texts)) {
-                        // Quit and reopen.
-                        Button {
-                            // Relaunch.
-                            AppLifecycle.restart()
-                        } label: {
-                            // Label.
-                            Text("Restart", bundle: .texts)
+                }
+            ]
+                // The pages, each in a row.
+                + setup.map { .link(to: $0, section: settingUp) } + care.map { .link(to: $0, section: lookingAfter) }
+                + [
+                    // The emergency shortcut switch.
+                    SettingsRow(
+                        id: "emergencyShortcut", title: String(localized: "Emergency quit shortcut", bundle: .texts),
+                        section: recovery, keywords: ["escape", "panic", "kill", "stuck", "force quit"]
+                    ) {
+                        // Toggle with explanation.
+                        SettingToggleRow(
+                            settings: services.settings, key: CoreSettings.emergencyShortcutEnabled,
+                            title: String(localized: "Emergency quit shortcut", bundle: .texts),
+                            detail: String(
+                                localized: "Press ⌃⌥⌘⎋ to quit BetterNotchOut at once if it ever gets in your way.",
+                                bundle: .texts))
+                    },
+                    // Restart.
+                    SettingsRow(
+                        id: "restart", title: String(localized: "Restart BetterNotchOut", bundle: .texts),
+                        section: recovery, keywords: ["relaunch", "reload"]
+                    ) {
+                        // Label plus button.
+                        LabeledContent(String(localized: "Restart BetterNotchOut", bundle: .texts)) {
+                            // Quit and reopen.
+                            Button {
+                                // Relaunch.
+                                AppLifecycle.restart()
+                            } label: {
+                                // Label.
+                                Text("Restart", bundle: .texts)
+                            }
                         }
-                    }
-                },
-                // Force quit.
-                SettingsRow(
-                    id: "forceQuit", title: String(localized: "Force quit BetterNotchOut", bundle: .texts),
-                    section: recovery, keywords: ["kill", "stop", "exit"]
-                ) {
-                    // Label plus button.
-                    LabeledContent(String(localized: "Force quit BetterNotchOut", bundle: .texts)) {
-                        // Quit without cleanup.
-                        Button(role: .destructive) {
-                            // End the process.
-                            AppLifecycle.forceQuit()
-                        } label: {
-                            // Label.
-                            Text("Force Quit", bundle: .texts)
+                    },
+                    // Force quit.
+                    SettingsRow(
+                        id: "forceQuit", title: String(localized: "Force quit BetterNotchOut", bundle: .texts),
+                        section: recovery, keywords: ["kill", "stop", "exit"]
+                    ) {
+                        // Label plus button.
+                        LabeledContent(String(localized: "Force quit BetterNotchOut", bundle: .texts)) {
+                            // Quit without cleanup.
+                            Button(role: .destructive) {
+                                // End the process.
+                                AppLifecycle.forceQuit()
+                            } label: {
+                                // Label.
+                                Text("Force Quit", bundle: .texts)
+                            }
                         }
-                    }
-                },
-            ], settingPrefixes: ["app."])
+                    },
+                ], settingPrefixes: ["app."])
     }
 
     /// Island: how it opens and closes (CORE-04, CORE-05).
@@ -373,38 +398,29 @@ public enum CoreSettingsPages {
             ], settingPrefixes: ["\(AppTraces.shortcutPrefix)toggleIsland", "\(AppTraces.shortcutPrefix)hideIsland"])
     }
 
-    /// Features: one switch per feature found at launch.
-    /// - Parameter services: The shared services.
-    static func features(_ services: CoreSettingsServices) -> SettingsPage {
-        // One row per feature.
-        var rows = services.features.featureTypes.map { type in
-            // The feature's switch.
-            SettingsRow(
-                id: "feature.\(type.id.rawValue)", title: type.displayName,
-                keywords: [type.id.rawValue, type.summary]
-            ) {
-                // Toggle plus status.
-                FeatureToggleRow(type: type, registry: services.features)
-            }
-        }
-        // An explanation for builds without features.
-        if rows.isEmpty {
-            // A plain text row.
-            rows.append(
-                SettingsRow(id: "noFeatures", title: String(localized: "No features yet", bundle: .texts)) {
-                    // Explanation.
-                    Text("This build doesn't include any features yet.", bundle: .texts)
-                        // Dimmed.
-                        .foregroundStyle(.secondary)
-                })
+    /// Turned On: the features that are on, from all groups. Its ID is still "features", because that's where links,
+    /// the guide and the tour have always led.
+    /// - Parameters:
+    ///   - services: The shared services.
+    ///   - featurePages: The features' own pages.
+    static func features(_ services: CoreSettingsServices, featurePages: [SettingsPage]) -> SettingsPage {
+        // Every feature, by name.
+        let items = FeatureListItem.sorted(services.features.featureTypes).map {
+            // What its row shows.
+            FeatureListItem(type: $0, featurePages: featurePages)
         }
         // Build the page.
-        return SettingsPage(
-            id: CorePageID.features,
-            title: String(localized: "Features", bundle: .texts),
-            systemImage: "puzzlepiece.extension",
-            order: 40,
-            rows: rows)
+        var page = SettingsPage(
+            id: CorePageID.features, title: String(localized: "Turned On", bundle: .texts), systemImage: "switch.2",
+            order: featuresOrder, rows: [])
+        // Its rows change with the switches.
+        page.liveContent = { AnyView(TurnedOnList(items: items, registry: services.features)) }
+        // With the groups.
+        page.heading = featuresHeading
+        // The color of a switch that's on.
+        page.tint = .green
+        // Ready.
+        return page
     }
 
     /// Permissions: the permissions center (APP-02).
