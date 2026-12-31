@@ -119,7 +119,7 @@ targets:
       - package: NotchUI
       # Every feature.
       - package: Features
-    # The translations, in the compact form the app reads (docs/adr/0013).
+    # The languages in App/Languages/shipped.txt, in the compact form the app reads (docs/adr/0013).
     postBuildScripts:
       - name: Pack languages
         script: |

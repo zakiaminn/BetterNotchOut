@@ -1,0 +1,6 @@
+# The languages the app comes with, one code per line. Only this list decides: a language that isn't on it stays in
+# the source, where Scripts/languages.py still checks it, and doesn't get into the app.
+# A language can go on the list once somebody who speaks it has read its file (docs/adr/0013).
+
+# English is written in the code itself.
+en
