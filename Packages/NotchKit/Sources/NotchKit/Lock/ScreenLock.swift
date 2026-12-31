@@ -306,7 +306,8 @@ public final class ScreenLock {
     ///
     /// On macOS 26 that's the only sign that somebody woke a locked Mac from its screen saver, because the saver is
     /// said to end only at the unlock. If nobody types for half a minute, the field goes and the saver covers the
-    /// screen again, also without another word. Without a saver, as after ⌃⌘Q, the field changes nothing here.
+    /// screen again; macOS's log shows nothing else that says so. Without a saver, as after ⌃⌘Q, the field changes
+    /// nothing here.
     /// - Parameter isShown: Whether it's there.
     public func receive(fieldShown isShown: Bool) {
         // Only the newest word counts.
@@ -330,7 +331,7 @@ public final class ScreenLock {
             guard let self, !Task.isCancelled, isSaverRunning, isLocked, session.state().isLocked else { return }
             // Noted, as well.
             Log.displays.notice("the screen saver is back")
-            // The desktop is at rest since the lock.
+            // No lock follows, so no window has to wait for one.
             setSaver(true)
         }
     }
