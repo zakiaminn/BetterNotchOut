@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Click to choose a city in Settings." : {
+
+    },
     "°C" : {
 
     },
@@ -16,9 +19,6 @@
           }
         }
       }
-    },
-    "Choose a city in Settings → Weather." : {
-
     },
     "City" : {
 

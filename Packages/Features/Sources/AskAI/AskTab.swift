@@ -9,7 +9,7 @@ import SwiftUI
 struct AskTab: View {
     /// The conversation.
     @Bindable var model: AskModel
-    /// The settings page with the key.
+    /// The way to the settings page with the key.
     let page: String
     /// Asks what's in the field.
     let send: @MainActor () -> Void
@@ -59,6 +59,8 @@ struct AskTab: View {
             if model.hasKey == false {
                 // Where to go.
                 IslandNote(Text(verbatim: ClaudeError.noKey.message(page: page)))
+                    // There.
+                    .opensSettings(at: AskAIFeature.settingsPlace("anthropicKey"))
             } else {
                 // What's sent.
                 IslandNote(
@@ -155,7 +157,7 @@ private struct AskButton: View {
 private struct AskTurnView: View {
     /// Both.
     let turn: AskTurn
-    /// The settings page with the key.
+    /// The way to the settings page with the key.
     let page: String
     /// Asks it again; nil if it isn't the last one.
     let repeatLast: (@MainActor () -> Void)?

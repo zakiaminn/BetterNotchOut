@@ -279,7 +279,7 @@ public enum CoreSettingsPages {
                 // Hover delay.
                 SettingsRow(
                     id: "hoverOpenDelay", title: String(localized: "Hover delay", bundle: .texts),
-                    section: opening, keywords: ["hover", "delay", "wait", "speed"]
+                    section: opening, keywords: ["hover", "delay", "wait", "speed"], isMore: true
                 ) {
                     // Seconds slider.
                     SecondsSliderRow(
@@ -301,7 +301,7 @@ public enum CoreSettingsPages {
                 // Exit delay.
                 SettingsRow(
                     id: "pointerExitCloseDelay", title: String(localized: "Close delay", bundle: .texts),
-                    section: closing, keywords: ["leave", "exit", "delay"]
+                    section: closing, keywords: ["leave", "exit", "delay"], isMore: true
                 ) {
                     // Seconds slider.
                     SecondsSliderRow(
@@ -312,7 +312,7 @@ public enum CoreSettingsPages {
                 // Idle timeout.
                 SettingsRow(
                     id: "idleCloseTimeout", title: String(localized: "Close after inactivity", bundle: .texts),
-                    section: closing, keywords: ["idle", "timeout", "inactive", "never"]
+                    section: closing, keywords: ["idle", "timeout", "inactive", "never"], isMore: true
                 ) {
                     // Picker.
                     TimeoutPickerRow(
@@ -324,7 +324,7 @@ public enum CoreSettingsPages {
                 SettingsRow(
                     id: "closeOnClickOutside",
                     title: String(localized: "Close when clicking elsewhere", bundle: .texts),
-                    section: closing, keywords: ["click", "outside", "elsewhere"]
+                    section: closing, keywords: ["click", "outside", "elsewhere"], isMore: true
                 ) {
                     // Toggle with a note about Esc.
                     SettingToggleRow(

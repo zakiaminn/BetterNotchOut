@@ -25,7 +25,7 @@ extension ScreenshotsFeature {
                 // Which app takes them.
                 SettingsRow(
                     id: "engine", title: String(localized: "Take screenshots with", bundle: .texts), section: app,
-                    keywords: ["shottr", "cleanshot", "app", "engine"]
+                    keywords: ["shottr", "cleanshot", "app", "engine"], isMore: true
                 ) {
                     // The three choices.
                     ChoicePickerRow(
@@ -69,7 +69,7 @@ extension ScreenshotsFeature {
                 // Scrolling.
                 SettingsRow(
                     id: "scrollingKey", title: String(localized: "Scrolling capture", bundle: .texts), section: keys,
-                    keywords: ["hotkey", "scrolling", "long"]
+                    keywords: ["hotkey", "scrolling", "long"], isMore: true
                 ) {
                     // Recorder.
                     FeatureShortcutRow(
@@ -86,7 +86,7 @@ extension ScreenshotsFeature {
                 // The file name.
                 SettingsRow(
                     id: "pattern", title: String(localized: "File name", bundle: .texts), section: files,
-                    keywords: ["name", "pattern"]
+                    keywords: ["name", "pattern"], isMore: true
                 ) {
                     // The shared pattern row.
                     CapturePatternRow(
@@ -96,7 +96,7 @@ extension ScreenshotsFeature {
                 // The format.
                 SettingsRow(
                     id: "format", title: String(localized: "Format", bundle: .texts), section: files,
-                    keywords: ["png", "jpeg", "jpg"]
+                    keywords: ["png", "jpeg", "jpg"], isMore: true
                 ) {
                     // PNG or JPEG.
                     ChoicePickerRow(
@@ -117,7 +117,7 @@ extension ScreenshotsFeature {
                 // Placement.
                 SettingsRow(
                     id: "preview", title: String(localized: "Show a preview", bundle: .texts), section: preview,
-                    keywords: ["preview", "thumbnail", "corner"]
+                    keywords: ["preview", "thumbnail", "corner"], isMore: true
                 ) {
                     // Corner, notch or none.
                     ChoicePickerRow(
@@ -137,7 +137,7 @@ extension ScreenshotsFeature {
                 // Which corner.
                 SettingsRow(
                     id: "corner", title: String(localized: "Corner", bundle: .texts), section: preview,
-                    keywords: ["corner", "left", "right"]
+                    keywords: ["corner", "left", "right"], isMore: true
                 ) {
                     // Left or right.
                     ChoicePickerRow(
@@ -151,7 +151,7 @@ extension ScreenshotsFeature {
                 // How long.
                 SettingsRow(
                     id: "seconds", title: String(localized: "Preview stays for", bundle: .texts), section: preview,
-                    keywords: ["seconds", "time"]
+                    keywords: ["seconds", "time"], isMore: true
                 ) {
                     // Seconds.
                     SecondsSliderRow(

@@ -7,7 +7,10 @@
     "%@ on" : {
 
     },
-    "Allow Full Disk Access in Settings to see your Focus modes." : {
+    "Click to allow Full Disk Access in Settings, to see your Focus modes." : {
+
+    },
+    "Click to pick a Shortcut for this in Settings." : {
 
     },
     "Focus" : {
@@ -29,9 +32,6 @@
 
     },
     "Permission" : {
-
-    },
-    "Pick a Shortcut for this in Settings → Focus Modes." : {
 
     },
     "See which Focus is on and switch modes from the notch with your Shortcuts." : {

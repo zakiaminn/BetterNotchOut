@@ -365,7 +365,7 @@ private struct QuestionReview: View {
                     .buttonStyle(IslandPillButtonStyle()).disabled(!sawEnd)
                     .help(
                         Text(
-                            "Only exactly this, only in this folder. You can take it back in Settings → Agent Approvals.",
+                            "Only exactly this, only in this folder. You can take it back in Settings → Work & Code → Agent Approvals.",
                             bundle: .texts))
                 // Apart.
                 Spacer(minLength: 0)

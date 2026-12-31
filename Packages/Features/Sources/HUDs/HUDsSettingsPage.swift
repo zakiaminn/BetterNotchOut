@@ -19,11 +19,12 @@ extension HUDsFeature {
         // Permission.
         let permission = String(localized: "Permission", bundle: .texts)
         // One toggle row.
-        func toggle(_ id: String, _ key: SettingKey<Bool>, _ title: String, _ section: String, _ keywords: [String])
-            -> SettingsRow
-        {
+        func toggle(
+            _ id: String, _ key: SettingKey<Bool>, _ title: String, _ section: String, _ keywords: [String],
+            isMore: Bool = false
+        ) -> SettingsRow {
             // The row.
-            SettingsRow(id: id, title: title, section: section, keywords: keywords) {
+            SettingsRow(id: id, title: title, section: section, keywords: keywords, isMore: isMore) {
                 // The toggle.
                 SettingToggleRow(settings: settings, key: key, title: title)
             }
@@ -54,7 +55,7 @@ extension HUDsFeature {
                 // Style.
                 SettingsRow(
                     id: "style", title: String(localized: "Level", bundle: .texts), section: look,
-                    keywords: ["steps", "bar", "segments", "style"]
+                    keywords: ["steps", "bar", "segments", "style"], isMore: true
                 ) {
                     // Steps or a bar.
                     ChoicePickerRow(
@@ -74,11 +75,11 @@ extension HUDsFeature {
                 toggle(
                     "sounds", HUDSettings.sounds,
                     String(localized: "Play feedback when the volume changes", bundle: .texts),
-                    sound, ["sound", "feedback", "click"]),
+                    sound, ["sound", "feedback", "click"], isMore: true),
                 // Quiet in Focus.
                 SettingsRow(
                     id: "quietInFocus", title: String(localized: "Quiet while a Focus is on", bundle: .texts),
-                    section: sound, keywords: ["focus", "quiet", "do not disturb"]
+                    section: sound, keywords: ["focus", "quiet", "do not disturb"], isMore: true
                 ) {
                     // The toggle, explaining what it needs.
                     SettingToggleRow(

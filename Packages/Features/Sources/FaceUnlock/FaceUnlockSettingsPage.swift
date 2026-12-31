@@ -90,17 +90,21 @@ extension FaceUnlockFeature {
                         ) { $0.formatted(.percent.precision(.fractionLength(0))) }
                     },
                     // Which camera.
-                    SettingsRow(id: "camera", title: camera, section: looking, keywords: ["usb", "webcam"]) {
+                    SettingsRow(
+                        id: "camera", title: camera, section: looking, keywords: ["usb", "webcam"], isMore: true
+                    ) {
                         // The ones there are.
                         FaceCameraRow(settings: settings, title: camera)
                     },
                     // On wake.
-                    SettingsRow(id: "wake", title: wake, section: looking, keywords: ["display", "lid"]) {
+                    SettingsRow(id: "wake", title: wake, section: looking, keywords: ["display", "lid"], isMore: true) {
                         // A switch.
                         SettingToggleRow(settings: settings, key: FaceUnlockSettings.scansOnWake, title: wake)
                     },
                     // After a key.
-                    SettingsRow(id: "key", title: key, section: looking, keywords: ["space", "shift", "key"]) {
+                    SettingsRow(
+                        id: "key", title: key, section: looking, keywords: ["space", "shift", "key"], isMore: true
+                    ) {
                         // A switch.
                         SettingToggleRow(
                             settings: settings, key: FaceUnlockSettings.scansOnKey, title: key,
@@ -110,7 +114,9 @@ extension FaceUnlockFeature {
                                 bundle: .texts))
                     },
                     // In the dark.
-                    SettingsRow(id: "light", title: light, section: looking, keywords: ["dark", "screen"]) {
+                    SettingsRow(
+                        id: "light", title: light, section: looking, keywords: ["dark", "screen"], isMore: true
+                    ) {
                         // A switch.
                         SettingToggleRow(
                             settings: settings, key: FaceUnlockSettings.screenLight, title: light,
@@ -119,7 +125,9 @@ extension FaceUnlockFeature {
                                 bundle: .texts))
                     },
                     // Everything else off.
-                    SettingsRow(id: "only", title: onlyThis, section: only, keywords: ["battery", "power"]) {
+                    SettingsRow(
+                        id: "only", title: onlyThis, section: only, keywords: ["battery", "power"], isMore: true
+                    ) {
                         // A switch of its own: it stores this feature's name.
                         OnlyFaceUnlockRow(settings: settings, title: onlyThis)
                     },

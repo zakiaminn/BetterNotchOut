@@ -20,9 +20,6 @@
     "Add a task, like “Call the bank tomorrow at 10”" : {
 
     },
-    "Add your Todoist API token in Settings → Reminders to see your tasks." : {
-
-    },
     "Allow access" : {
 
     },
@@ -33,6 +30,9 @@
 
     },
     "BetterNotchOut needs access to show your reminders." : {
+
+    },
+    "Click to add your Todoist API token in Settings." : {
 
     },
     "Complete" : {
@@ -101,7 +101,7 @@
     "Todoist" : {
 
     },
-    "Todoist didn't accept the API token. Check it in Settings → Reminders." : {
+    "Todoist didn't accept the API token. Check it in Settings → Calendar & Time → Reminders." : {
 
     },
     "Tomorrow" : {

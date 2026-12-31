@@ -25,8 +25,11 @@ struct NotchIconsTab: View {
                 // Where to fix it.
                 IslandNote(
                     Text(
-                        "Allow Accessibility in Settings → Icons Behind the Notch to find menu bar icons.",
-                        bundle: .texts))
+                        "Click to allow Accessibility in Settings, to find menu bar icons.",
+                        bundle: .texts)
+                )
+                // There.
+                .opensSettings(at: NotchIconsFeature.settingsPlace("permission.accessibility"))
             } else if let icons = model.icons {
                 // Looked already.
                 // None.

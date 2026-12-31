@@ -50,7 +50,7 @@ enum ChargeLimitSettingsPage {
                 // Drifting.
                 SettingsRow(
                     id: "sails", title: String(localized: "Drift before recharging", bundle: .texts), section: more,
-                    keywords: ["sailing", "drift"]
+                    keywords: ["sailing", "drift"], isMore: true
                 ) {
                     // What it's for.
                     SettingToggleRow(
@@ -64,7 +64,7 @@ enum ChargeLimitSettingsPage {
                 // How far.
                 SettingsRow(
                     id: "gap", title: String(localized: "Drift by", bundle: .texts), section: more,
-                    keywords: ["sailing", "range"]
+                    keywords: ["sailing", "range"], isMore: true
                 ) {
                     // A little to a lot.
                     NumberSliderRow(
@@ -75,7 +75,7 @@ enum ChargeLimitSettingsPage {
                 // Running down.
                 SettingsRow(
                     id: "discharges", title: String(localized: "Run down to the limit", bundle: .texts), section: more,
-                    keywords: ["discharge", "above"]
+                    keywords: ["discharge", "above"], isMore: true
                 ) {
                     // What it's for.
                     SettingToggleRow(

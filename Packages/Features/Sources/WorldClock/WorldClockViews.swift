@@ -152,7 +152,7 @@ struct WorldClockEmptyView: View {
                 // Dimmed.
                 .foregroundStyle(theme.secondary)
             // Where to add cities.
-            Text("Add cities in Settings → World Clock.", bundle: .texts)
+            Text("Click to add cities in Settings.", bundle: .texts)
                 // Small.
                 .font(theme.font(.caption))
                 // Dimmed.
@@ -162,5 +162,7 @@ struct WorldClockEmptyView: View {
         }
         // Fill the card, centered.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // There.
+        .opensSettings(at: WorldClockFeature.settingsPlace("cities"))
     }
 }

@@ -55,7 +55,8 @@ extension KnockFeature {
             },
             // How light.
             SettingsRow(
-                id: "sensitivity", title: sensitivity, section: chassis, keywords: ["strength", "threshold"]
+                id: "sensitivity", title: sensitivity, section: chassis, keywords: ["strength", "threshold"],
+                isMore: true
             ) {
                 // From firm to light.
                 NumberSliderRow(
@@ -63,7 +64,9 @@ extension KnockFeature {
                 ) { $0.formatted(.percent.precision(.fractionLength(0))) }
             },
             // The meter.
-            SettingsRow(id: "meter", title: meter, section: chassis, keywords: ["calibrate", "meter", "test"]) {
+            SettingsRow(
+                id: "meter", title: meter, section: chassis, keywords: ["calibrate", "meter", "test"], isMore: true
+            ) {
                 // Live.
                 KnockMeterRow(settings: settings, title: meter)
             },
@@ -73,7 +76,9 @@ extension KnockFeature {
                 SettingToggleRow(settings: settings, key: KnockSettings.usesTrackpad, title: trackpad)
             },
             // How many fingers.
-            SettingsRow(id: "fingers", title: fingers, section: trackpad, keywords: ["three", "four", "five"]) {
+            SettingsRow(
+                id: "fingers", title: fingers, section: trackpad, keywords: ["three", "four", "five"], isMore: true
+            ) {
                 // Three to five: fewer are everyday clicks.
                 ChoicePickerRow(
                     settings: settings, key: KnockSettings.fingers, title: fingers,
@@ -88,7 +93,9 @@ extension KnockFeature {
                     detail: String(localized: "Pressing it with other keys works as usual.", bundle: .texts))
             },
             // Which key.
-            SettingsRow(id: "key", title: modifier, section: key, keywords: ["command", "option", "control", "fn"]) {
+            SettingsRow(
+                id: "key", title: modifier, section: key, keywords: ["command", "option", "control", "fn"], isMore: true
+            ) {
                 // Left and right are told apart.
                 ChoicePickerRow(
                     settings: settings, key: KnockSettings.modifier, title: modifier,

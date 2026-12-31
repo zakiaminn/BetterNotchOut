@@ -43,7 +43,7 @@ extension CoreSettingsPages {
             // Extra height.
             SettingsRow(
                 id: "pillExtraHeight", title: String(localized: "Extra height", bundle: .texts), section: section,
-                keywords: ["pill", "height", "taller", "align", "notch"]
+                keywords: ["pill", "height", "taller", "align", "notch"], isMore: true
             ) {
                 // 0–6 pt.
                 NumberSliderRow(
@@ -54,7 +54,7 @@ extension CoreSettingsPages {
             // Per-display shape lives with the displays.
             SettingsRow(
                 id: "shapeInfo", title: String(localized: "Shape per display", bundle: .texts), section: section,
-                keywords: ["notch", "pill", "floating", "monitor", "external"]
+                keywords: ["notch", "pill", "floating", "monitor", "external"], isMore: true
             ) {
                 // Explanation.
                 Text(
@@ -97,7 +97,7 @@ extension CoreSettingsPages {
             // Translucency.
             SettingsRow(
                 id: "translucency", title: String(localized: "Translucency", bundle: .texts), section: material,
-                keywords: ["glass", "transparent", "opacity"]
+                keywords: ["glass", "transparent", "opacity"], isMore: true
             ) {
                 // 0–100 %.
                 NumberSliderRow(
@@ -108,7 +108,7 @@ extension CoreSettingsPages {
             // Highlighted edge.
             SettingsRow(
                 id: "highlightEdge", title: String(localized: "Highlighted edge", bundle: .texts), section: material,
-                keywords: ["border", "outline", "stroke", "rim"]
+                keywords: ["border", "outline", "stroke", "rim"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -144,7 +144,7 @@ extension CoreSettingsPages {
             // Second color.
             SettingsRow(
                 id: "fillSecondColor", title: String(localized: "Second color", bundle: .texts), section: fill,
-                keywords: ["gradient", "end color"]
+                keywords: ["gradient", "end color"], isMore: true
             ) {
                 // A color well.
                 ColorSettingRow(
@@ -154,7 +154,7 @@ extension CoreSettingsPages {
             // Angle.
             SettingsRow(
                 id: "fillAngle", title: String(localized: "Gradient angle", bundle: .texts), section: fill,
-                keywords: ["direction", "rotation"]
+                keywords: ["direction", "rotation"], isMore: true
             ) {
                 // 0–360°.
                 NumberSliderRow(
@@ -165,7 +165,7 @@ extension CoreSettingsPages {
             // Opacity.
             SettingsRow(
                 id: "fillOpacity", title: String(localized: "Fill opacity", bundle: .texts), section: fill,
-                keywords: ["transparent", "alpha"]
+                keywords: ["transparent", "alpha"], isMore: true
             ) {
                 // 0–100 %.
                 NumberSliderRow(
@@ -176,7 +176,7 @@ extension CoreSettingsPages {
             // Fade the bottom edge.
             SettingsRow(
                 id: "fadeBottomEdge", title: String(localized: "Fade the bottom edge", bundle: .texts), section: fill,
-                keywords: ["fade", "soft", "blend"]
+                keywords: ["fade", "soft", "blend"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -186,7 +186,7 @@ extension CoreSettingsPages {
             // Pill matches the panel.
             SettingsRow(
                 id: "pillMatchesPanel", title: String(localized: "Closed island uses the fill too", bundle: .texts),
-                section: fill, keywords: ["pill", "match", "closed"]
+                section: fill, keywords: ["pill", "match", "closed"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -224,7 +224,7 @@ extension CoreSettingsPages {
             // Monochrome.
             SettingsRow(
                 id: "monochrome", title: String(localized: "Monochrome", bundle: .texts), section: fill,
-                keywords: ["color", "accent", "white", "gray"]
+                keywords: ["color", "accent", "white", "gray"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -235,7 +235,7 @@ extension CoreSettingsPages {
             // Color-coded levels.
             SettingsRow(
                 id: "colorCodedLevels", title: String(localized: "Color-coded levels", bundle: .texts),
-                section: fill, keywords: ["battery", "red", "amber", "green", "usage"]
+                section: fill, keywords: ["battery", "red", "amber", "green", "usage"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -261,7 +261,7 @@ extension CoreSettingsPages {
             // Clock on or off.
             SettingsRow(
                 id: "clockEnabled", title: String(localized: "Show the time on the pill", bundle: .texts),
-                section: clock, keywords: ["clock", "time", "date", "external"]
+                section: clock, keywords: ["clock", "time", "date", "external"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -272,7 +272,7 @@ extension CoreSettingsPages {
             // 12/24 h.
             SettingsRow(
                 id: "clockHourCycle", title: String(localized: "Time format", bundle: .texts), section: clock,
-                keywords: ["12", "24", "hour", "am", "pm"]
+                keywords: ["12", "24", "hour", "am", "pm"], isMore: true
             ) {
                 // Three choices.
                 ChoicePickerRow(
@@ -287,7 +287,7 @@ extension CoreSettingsPages {
             // Date.
             SettingsRow(
                 id: "clockDateStyle", title: String(localized: "Date", bundle: .texts), section: clock,
-                keywords: ["day", "weekday", "month"]
+                keywords: ["day", "weekday", "month"], isMore: true
             ) {
                 // Five choices.
                 ChoicePickerRow(
@@ -304,7 +304,7 @@ extension CoreSettingsPages {
             // Width.
             SettingsRow(
                 id: "panelWidth", title: String(localized: "Width", bundle: .texts), section: panel,
-                keywords: ["panel", "wide", "size"]
+                keywords: ["panel", "wide", "size"], isMore: true
             ) {
                 // 440–900 pt.
                 NumberSliderRow(
@@ -315,7 +315,7 @@ extension CoreSettingsPages {
             // Fixed or dynamic.
             SettingsRow(
                 id: "panelHeightMode", title: String(localized: "Height", bundle: .texts), section: panel,
-                keywords: ["dynamic", "fixed", "tall", "fit"]
+                keywords: ["dynamic", "fixed", "tall", "fit"], isMore: true
             ) {
                 // Two choices.
                 ChoicePickerRow(
@@ -330,7 +330,7 @@ extension CoreSettingsPages {
             // Fixed height.
             SettingsRow(
                 id: "panelHeight", title: String(localized: "Fixed height", bundle: .texts), section: panel,
-                keywords: ["panel", "tall", "size"]
+                keywords: ["panel", "tall", "size"], isMore: true
             ) {
                 // 110–520 pt.
                 NumberSliderRow(
@@ -341,7 +341,7 @@ extension CoreSettingsPages {
             // Maximum height.
             SettingsRow(
                 id: "panelMaxHeight", title: String(localized: "Maximum height", bundle: .texts), section: panel,
-                keywords: ["dynamic", "limit", "cap"]
+                keywords: ["dynamic", "limit", "cap"], isMore: true
             ) {
                 // 110–520 pt.
                 NumberSliderRow(
@@ -352,7 +352,7 @@ extension CoreSettingsPages {
             // Presets.
             SettingsRow(
                 id: "panelPresets", title: String(localized: "Presets", bundle: .texts), section: panel,
-                keywords: ["compact", "default", "small"]
+                keywords: ["compact", "default", "small"], isMore: true
             ) {
                 // Two buttons.
                 PanelPresetsRow(settings: settings)
@@ -372,7 +372,7 @@ extension CoreSettingsPages {
             // Typeface.
             SettingsRow(
                 id: "fontDesign", title: String(localized: "Font", bundle: .texts), section: section,
-                keywords: ["typeface", "rounded", "serif", "monospaced"]
+                keywords: ["typeface", "rounded", "serif", "monospaced"], isMore: true
             ) {
                 // Four choices.
                 ChoicePickerRow(
@@ -416,7 +416,7 @@ extension CoreSettingsPages {
             // Style.
             SettingsRow(
                 id: "motionStyle", title: String(localized: "Animation style", bundle: .texts), section: section,
-                keywords: ["spring", "bouncy", "snappy", "gentle"]
+                keywords: ["spring", "bouncy", "snappy", "gentle"], isMore: true
             ) {
                 // Four presets.
                 ChoicePickerRow(
@@ -432,7 +432,7 @@ extension CoreSettingsPages {
             // Speed.
             SettingsRow(
                 id: "motionSpeed", title: String(localized: "Animation speed", bundle: .texts), section: section,
-                keywords: ["fast", "slow", "multiplier"]
+                keywords: ["fast", "slow", "multiplier"], isMore: true
             ) {
                 // 0.5–2×.
                 NumberSliderRow(
@@ -443,7 +443,7 @@ extension CoreSettingsPages {
             // Reduce Motion.
             SettingsRow(
                 id: "reduceMotion", title: String(localized: "Reduce motion", bundle: .texts), section: section,
-                keywords: ["accessibility", "fade", "no animation"]
+                keywords: ["accessibility", "fade", "no animation"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -457,7 +457,7 @@ extension CoreSettingsPages {
             // Haptics.
             SettingsRow(
                 id: "haptics", title: String(localized: "Trackpad haptics", bundle: .texts), section: section,
-                keywords: ["feedback", "vibration", "force touch"]
+                keywords: ["feedback", "vibration", "force touch"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -482,7 +482,7 @@ extension CoreSettingsPages {
             // Minimal on or off.
             SettingsRow(
                 id: "minimalEnabled", title: String(localized: "Minimal layout", bundle: .texts), section: minimal,
-                keywords: ["compact", "smaller", "simple"]
+                keywords: ["compact", "smaller", "simple"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -495,7 +495,7 @@ extension CoreSettingsPages {
             // Scale.
             SettingsRow(
                 id: "minimalScale", title: String(localized: "Minimal size", bundle: .texts), section: minimal,
-                keywords: ["scale", "smaller"]
+                keywords: ["scale", "smaller"], isMore: true
             ) {
                 // 60–100 %.
                 NumberSliderRow(
@@ -506,7 +506,7 @@ extension CoreSettingsPages {
             // Tabs.
             SettingsRow(
                 id: "minimalTabs", title: String(localized: "Tabs in the minimal layout", bundle: .texts),
-                section: minimal, keywords: ["choose", "tabs"]
+                section: minimal, keywords: ["choose", "tabs"], isMore: true
             ) {
                 // One switch per tab.
                 MinimalTabsRow(services: services.island)
@@ -514,7 +514,7 @@ extension CoreSettingsPages {
             // Buttons.
             SettingsRow(
                 id: "minimalButtons", title: String(localized: "Buttons in the minimal layout", bundle: .texts),
-                section: minimal, keywords: ["choose", "header"]
+                section: minimal, keywords: ["choose", "header"], isMore: true
             ) {
                 // Which buttons and their order.
                 HeaderButtonListRow(services: services.island, choices: .minimal(in: settings))
@@ -522,7 +522,7 @@ extension CoreSettingsPages {
             // Notifications only.
             SettingsRow(
                 id: "notificationsOnly", title: String(localized: "Notifications only", bundle: .texts),
-                section: minimal, keywords: ["popups", "never open", "quiet"]
+                section: minimal, keywords: ["popups", "never open", "quiet"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -536,7 +536,7 @@ extension CoreSettingsPages {
             // Black out the menu bar strip.
             SettingsRow(
                 id: "hideNotch", title: String(localized: "Hide the notch", bundle: .texts), section: screen,
-                keywords: ["black", "menu bar", "camera", "bezel"]
+                keywords: ["black", "menu bar", "camera", "bezel"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -549,7 +549,7 @@ extension CoreSettingsPages {
             // Round the corners.
             SettingsRow(
                 id: "roundScreenCorners", title: String(localized: "Round the screen corners", bundle: .texts),
-                section: screen, keywords: ["corners", "rounded", "radius"]
+                section: screen, keywords: ["corners", "rounded", "radius"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -559,7 +559,7 @@ extension CoreSettingsPages {
             // Radius.
             SettingsRow(
                 id: "screenCornerRadius", title: String(localized: "Corner radius", bundle: .texts), section: screen,
-                keywords: ["corners", "rounded"]
+                keywords: ["corners", "rounded"], isMore: true
             ) {
                 // 4–24 pt.
                 NumberSliderRow(
@@ -580,7 +580,7 @@ extension CoreSettingsPages {
             // Hover shows details.
             SettingsRow(
                 id: "activityHover", title: String(localized: "Show details on hover", bundle: .texts),
-                section: section, keywords: ["activity", "mini player", "peek", "hover", "now playing"]
+                section: section, keywords: ["activity", "mini player", "peek", "hover", "now playing"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -594,7 +594,7 @@ extension CoreSettingsPages {
             // Split island.
             SettingsRow(
                 id: "activitySplit", title: String(localized: "Split between two activities", bundle: .texts),
-                section: section, keywords: ["activity", "split", "two", "both sides"]
+                section: section, keywords: ["activity", "split", "two", "both sides"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -606,7 +606,7 @@ extension CoreSettingsPages {
             // Line under popups.
             SettingsRow(
                 id: "activityLine", title: String(localized: "Keep a line under popups", bundle: .texts),
-                section: section, keywords: ["activity", "popup", "line", "covered"]
+                section: section, keywords: ["activity", "popup", "line", "covered"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -640,7 +640,7 @@ extension CoreSettingsPages {
             // Invisible until hover.
             SettingsRow(
                 id: "invisibleUntilHover", title: String(localized: "Invisible until hovered", bundle: .texts),
-                section: visibility, keywords: ["hide", "hidden", "transparent", "pill"]
+                section: visibility, keywords: ["hide", "hidden", "transparent", "pill"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -651,7 +651,7 @@ extension CoreSettingsPages {
             // Menus.
             SettingsRow(
                 id: "hideWhenMenusOverlap", title: String(localized: "Hide when menus reach it", bundle: .texts),
-                section: visibility, keywords: ["menu bar", "overlap", "menus"]
+                section: visibility, keywords: ["menu bar", "overlap", "menus"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -680,7 +680,7 @@ extension CoreSettingsPages {
             // Mission Control.
             SettingsRow(
                 id: "hideInMissionControl", title: String(localized: "Hide in Mission Control", bundle: .texts),
-                section: visibility, keywords: ["expose", "app exposé", "spaces"]
+                section: visibility, keywords: ["expose", "app exposé", "spaces"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -691,7 +691,7 @@ extension CoreSettingsPages {
             // App list.
             SettingsRow(
                 id: "hiddenApps", title: String(localized: "Hide in these apps", bundle: .texts),
-                section: visibility, keywords: ["apps", "exclude", "blacklist", "ignore"]
+                section: visibility, keywords: ["apps", "exclude", "blacklist", "ignore"], isMore: true
             ) {
                 // The list.
                 AppListRow(
@@ -720,7 +720,7 @@ extension CoreSettingsPages {
             // Mirroring.
             SettingsRow(
                 id: "hideWhileMirroring", title: String(localized: "Hide while mirroring", bundle: .texts),
-                section: privacy, keywords: ["projector", "airplay", "mirror", "presentation"]
+                section: privacy, keywords: ["projector", "airplay", "mirror", "presentation"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -730,7 +730,7 @@ extension CoreSettingsPages {
             // Swipes.
             SettingsRow(
                 id: "swipeGestures", title: String(localized: "Two-finger swipes", bundle: .texts), section: gestures,
-                keywords: ["trackpad", "swipe", "gesture", "scroll"]
+                keywords: ["trackpad", "swipe", "gesture", "scroll"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -744,7 +744,7 @@ extension CoreSettingsPages {
             // Double-click.
             SettingsRow(
                 id: "doubleClickToOpen", title: String(localized: "Double-click to open", bundle: .texts),
-                section: gestures, keywords: ["click", "accidental"]
+                section: gestures, keywords: ["click", "accidental"], isMore: true
             ) {
                 // Toggle with explanation.
                 SettingToggleRow(
@@ -764,7 +764,7 @@ extension CoreSettingsPages {
             SettingsRow(
                 id: "popupsFollowPointer",
                 title: String(localized: "Notifications only on the display with the pointer", bundle: .texts),
-                section: displays, keywords: ["popup", "notification", "monitor"]
+                section: displays, keywords: ["popup", "notification", "monitor"], isMore: true
             ) {
                 // Toggle.
                 SettingToggleRow(
@@ -805,7 +805,7 @@ extension CoreSettingsPages {
                 // Activity.
                 SettingsRow(
                     id: "openOnActivity", title: String(localized: "Open on the current activity", bundle: .texts),
-                    section: opening, keywords: ["now playing", "timer", "activity"]
+                    section: opening, keywords: ["now playing", "timer", "activity"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -832,7 +832,7 @@ extension CoreSettingsPages {
                 // Labels.
                 SettingsRow(
                     id: "tabLabels", title: String(localized: "Show tab names", bundle: .texts), section: bar,
-                    keywords: ["labels", "text", "icons only"]
+                    keywords: ["labels", "text", "icons only"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(
@@ -842,7 +842,7 @@ extension CoreSettingsPages {
                 // How to use them.
                 SettingsRow(
                     id: "tabKeysInfo", title: String(localized: "Keyboard", bundle: .texts), section: bar,
-                    keywords: ["command", "arrows", "⌘1", "keys", "resize", "corner", "right-click"]
+                    keywords: ["command", "arrows", "⌘1", "keys", "resize", "corner", "right-click"], isMore: true
                 ) {
                     // Explanation.
                     Text(
@@ -871,7 +871,7 @@ extension CoreSettingsPages {
                 // Hover labels.
                 SettingsRow(
                     id: "headerHoverLabels", title: String(localized: "Show names on hover", bundle: .texts),
-                    section: buttons, keywords: ["tooltip", "labels"]
+                    section: buttons, keywords: ["tooltip", "labels"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(

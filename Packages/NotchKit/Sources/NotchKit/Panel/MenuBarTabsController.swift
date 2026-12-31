@@ -154,7 +154,8 @@ public final class MenuBarTabsController: NSObject {
         // Dark, like the island.
         popover.appearance = NSAppearance(named: .darkAqua)
         // The tab's content, themed.
-        popover.contentViewController = TabPopoverController(tab: tab, theme: services.theme, size: size)
+        popover.contentViewController = TabPopoverController(
+            tab: tab, theme: services.theme, size: size, openSettings: services.actions.openSettings)
         // Its size.
         popover.contentSize = size
         // Show it under the item.
@@ -192,7 +193,10 @@ final class TabPopoverController: NSHostingController<AnyView> {
     ///   - tab: The tab.
     ///   - theme: The island's theme.
     ///   - size: The content size.
-    init(tab: IslandTab, theme: IslandTheme, size: CGSize) {
+    ///   - openSettings: Opens Settings at a place.
+    init(
+        tab: IslandTab, theme: IslandTheme, size: CGSize, openSettings: @escaping @MainActor (_ place: String?) -> Void
+    ) {
         // Remember which tab it is.
         tabID = tab.id
         // The tab's content with the island's look.
@@ -205,6 +209,8 @@ final class TabPopoverController: NSHostingController<AnyView> {
             .foregroundStyle(theme.primary)
             // Feature views read the theme.
             .environment(\.islandTheme, theme)
+            // Their hints lead to the settings.
+            .environment(\.openSettingsPlace, openSettings)
         // Host it.
         super.init(rootView: AnyView(root))
     }

@@ -39,7 +39,9 @@ struct StocksCardView: View {
         // Pick by state.
         if symbols.isEmpty {
             // Nothing to show yet.
-            StocksHintView(text: String(localized: "Add tickers in Settings → Stocks.", bundle: .texts))
+            StocksHintView(text: String(localized: "Click to add tickers in Settings.", bundle: .texts))
+                // There.
+                .opensSettings(at: StocksFeature.settingsPlace("symbols"))
         } else if let problem = model.problem, model.quotes.isEmpty {
             // No key, nothing older to show.
             StocksHintView(text: problem)

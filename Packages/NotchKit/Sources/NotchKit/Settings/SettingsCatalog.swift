@@ -15,6 +15,9 @@ public struct SettingsRow: Identifiable {
     public let section: String?
     /// Extra search words (synonyms, the setting's old name…).
     public let keywords: [String]
+    /// Whether it waits under "More options", because most people never need it. Every row says so itself, so no list
+    /// has to know them. The feature's own switch, whatever it can't work without, and what warns or undoes stay out.
+    public let isMore: Bool
     /// Builds the row's control.
     public let content: @MainActor () -> AnyView
     /// Whether the row only stands for the page that has its ID, and leads there. The search and the palette leave it
@@ -27,12 +30,14 @@ public struct SettingsRow: Identifiable {
     ///   - title: Label, also used for search.
     ///   - section: Group heading.
     ///   - keywords: Extra search words.
+    ///   - isMore: Whether it waits under "More options".
     ///   - content: Builds the control.
     public init(
         id: String,
         title: String,
         section: String? = nil,
         keywords: [String] = [],
+        isMore: Bool = false,
         @ViewBuilder content: @escaping @MainActor () -> some View
     ) {
         // Store the key.
@@ -43,6 +48,8 @@ public struct SettingsRow: Identifiable {
         self.section = section
         // Store the search words.
         self.keywords = keywords
+        // Store where it waits.
+        self.isMore = isMore
         // Erase the view type so rows from different pages fit together.
         self.content = { AnyView(content()) }
     }
@@ -126,24 +133,58 @@ public struct SettingsPage: Identifiable {
         return page
     }
 
-    /// The rows grouped by section, in the order sections first appear.
-    public var sections: [(title: String?, rows: [SettingsRow])] {
+    /// What shows as soon as the page opens, by heading.
+    var firstSections: [SettingsSection] {
+        // Everything that doesn't wait.
+        Self.sections(of: rows.filter { !$0.isMore })
+    }
+
+    /// What waits under "More options", by heading; empty on a short page.
+    var moreSections: [SettingsSection] {
+        // The rest.
+        Self.sections(of: rows.filter(\.isMore))
+    }
+
+    /// Whether a row waits under "More options".
+    /// - Parameter rowID: The row's ID, if there's one.
+    func isMore(_ rowID: String?) -> Bool {
+        // Not on this page, or not hidden.
+        rows.contains { $0.id == rowID && $0.isMore }
+    }
+
+    /// Rows grouped by heading, in the order the headings first appear. Each heading is there once, also when its rows
+    /// aren't next to each other. Rows without one stay where they are.
+    /// - Parameter rows: The rows, in display order.
+    static func sections(of rows: [SettingsRow]) -> [SettingsSection] {
         // Groups built so far.
-        var groups: [(title: String?, rows: [SettingsRow])] = []
+        var groups: [SettingsSection] = []
         // Walk the rows in order.
         for row in rows {
-            // Append to the last group if it has the same heading.
-            if let last = groups.indices.last, groups[last].title == row.section {
+            // The group with its heading; without a heading, only the one right before.
+            let index =
+                row.section == nil
+                ? groups.indices.last.flatMap { groups[$0].title == nil ? $0 : nil }
+                : groups.firstIndex { $0.title == row.section }
+            // Append to it.
+            if let index {
                 // Same group.
-                groups[last].rows.append(row)
+                groups[index].rows.append(row)
             } else {
                 // A new group.
-                groups.append((title: row.section, rows: [row]))
+                groups.append(SettingsSection(title: row.section, rows: [row]))
             }
         }
         // Hand back the groups.
         return groups
     }
+}
+
+/// Some rows of a page under one heading.
+struct SettingsSection {
+    /// The heading, or nil for rows without one.
+    let title: String?
+    /// The rows, in display order.
+    var rows: [SettingsRow]
 }
 
 /// Every Settings page, and search across all of their rows (APP-01).

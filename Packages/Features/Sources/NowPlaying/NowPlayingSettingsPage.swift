@@ -50,7 +50,7 @@ extension NowPlayingFeature {
                 // Hide after pause.
                 SettingsRow(
                     id: "hideAfterPause", title: String(localized: "Hide after pausing", bundle: .texts),
-                    section: island, keywords: ["pause", "hide", "linger", "timeout"]
+                    section: island, keywords: ["pause", "hide", "linger", "timeout"], isMore: true
                 ) {
                     // Seconds, or never.
                     TimeoutPickerRow(
@@ -61,7 +61,7 @@ extension NowPlayingFeature {
                 // Swipes.
                 SettingsRow(
                     id: "swipeChangesTrack", title: String(localized: "Swipe to change song", bundle: .texts),
-                    section: island, keywords: ["swipe", "gesture", "next", "previous", "trackpad"]
+                    section: island, keywords: ["swipe", "gesture", "next", "previous", "trackpad"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -73,7 +73,7 @@ extension NowPlayingFeature {
                 // Square artwork.
                 SettingsRow(
                     id: "squareArtwork", title: String(localized: "Square artwork", bundle: .texts), section: player,
-                    keywords: ["artwork", "cover", "corners"]
+                    keywords: ["artwork", "cover", "corners"], isMore: true
                 ) {
                     // Toggle.
                     SettingToggleRow(
@@ -83,7 +83,7 @@ extension NowPlayingFeature {
                 // What moves the bars.
                 SettingsRow(
                     id: "visualizer", title: String(localized: "Bars", bundle: .texts), section: player,
-                    keywords: ["visualizer", "bars", "equalizer", "spectrum", "audio"]
+                    keywords: ["visualizer", "bars", "equalizer", "spectrum", "audio"], isMore: true
                 ) {
                     // Rhythm or live.
                     ChoicePickerRow(
@@ -103,7 +103,7 @@ extension NowPlayingFeature {
                 // Tint.
                 SettingsRow(
                     id: "tintFromArtwork", title: String(localized: "Color from artwork", bundle: .texts),
-                    section: player, keywords: ["color", "tint", "accent", "bars"]
+                    section: player, keywords: ["color", "tint", "accent", "bars"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -116,7 +116,7 @@ extension NowPlayingFeature {
                 // Spoken word.
                 SettingsRow(
                     id: "spokenWordSkips", title: String(localized: "Skip 15 seconds in podcasts", bundle: .texts),
-                    section: player, keywords: ["podcast", "audiobook", "skip", "15"]
+                    section: player, keywords: ["podcast", "audiobook", "skip", "15"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -169,7 +169,7 @@ extension NowPlayingFeature {
                 // Timing offset.
                 SettingsRow(
                     id: "lyricsOffset", title: String(localized: "Lyrics timing", bundle: .texts), section: lyrics,
-                    keywords: ["lyrics", "offset", "timing", "delay", "sync"]
+                    keywords: ["lyrics", "offset", "timing", "delay", "sync"], isMore: true
                 ) {
                     // Earlier or later by up to a second.
                     ChoicePickerRow(
@@ -185,7 +185,7 @@ extension NowPlayingFeature {
                 // Floating lyrics.
                 SettingsRow(
                     id: "desktopLyrics", title: String(localized: "Lyrics on the desktop", bundle: .texts),
-                    section: lyrics, keywords: ["lyrics", "desktop", "floating", "karaoke", "subtitles"]
+                    section: lyrics, keywords: ["lyrics", "desktop", "floating", "karaoke", "subtitles"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -199,7 +199,7 @@ extension NowPlayingFeature {
                 // Where lyrics come from.
                 SettingsRow(
                     id: "lyricsSource", title: String(localized: "Lyrics source", bundle: .texts), section: lyrics,
-                    keywords: ["lyrics", "source", "provider", "lrclib", "netease", "translation"]
+                    keywords: ["lyrics", "source", "provider", "lrclib", "netease", "translation"], isMore: true
                 ) {
                     // A menu of three.
                     ChoicePickerRow(
@@ -223,7 +223,7 @@ extension NowPlayingFeature {
                 // Translations.
                 SettingsRow(
                     id: "lyricsTranslations", title: String(localized: "Translations", bundle: .texts),
-                    section: lyrics, keywords: ["lyrics", "translation", "translate", "netease"]
+                    section: lyrics, keywords: ["lyrics", "translation", "translate", "netease"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -237,7 +237,7 @@ extension NowPlayingFeature {
                 // Floating player.
                 SettingsRow(
                     id: "floatingPlayer", title: String(localized: "Floating player", bundle: .texts),
-                    section: player, keywords: ["floating", "mini", "player", "window", "pip"]
+                    section: player, keywords: ["floating", "mini", "player", "window", "pip"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -251,7 +251,7 @@ extension NowPlayingFeature {
                 // Media keys.
                 SettingsRow(
                     id: "mediaKeys", title: String(localized: "Media keys", bundle: .texts), section: player,
-                    keywords: ["media keys", "play", "pause", "next", "previous", "keyboard", "f8"]
+                    keywords: ["media keys", "play", "pause", "next", "previous", "keyboard", "f8"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -259,7 +259,7 @@ extension NowPlayingFeature {
                         title: String(localized: "Media keys control the island's player", bundle: .texts),
                         detail: String(
                             localized:
-                                "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → Permissions); without it the keys work as usual.",
+                                "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → General → Permissions); without it the keys work as usual.",
                             bundle: .texts))
                 },
                 // Browsers.
@@ -276,7 +276,7 @@ extension NowPlayingFeature {
                 // YouTube Music's API.
                 SettingsRow(
                     id: "youTubeMusicAPI", title: String(localized: "YouTube Music app", bundle: .texts),
-                    section: sources, keywords: ["youtube music", "like", "thumbs up", "seek", "api"]
+                    section: sources, keywords: ["youtube music", "like", "thumbs up", "seek", "api"], isMore: true
                 ) {
                     // Toggle with explanation.
                     SettingToggleRow(
@@ -290,7 +290,8 @@ extension NowPlayingFeature {
                 // Speed in browsers.
                 SettingsRow(
                     id: "browserSpeed", title: String(localized: "Playback speed in browsers", bundle: .texts),
-                    section: sources, keywords: ["speed", "rate", "faster", "browser", "javascript", "video"]
+                    section: sources, keywords: ["speed", "rate", "faster", "browser", "javascript", "video"],
+                    isMore: true
                 ) {
                     // A toggle per browser.
                     BrowserSpeedRow(settings: settings)
@@ -298,7 +299,7 @@ extension NowPlayingFeature {
                 // Ignored apps.
                 SettingsRow(
                     id: "ignoredApps", title: String(localized: "Ignore these apps", bundle: .texts),
-                    section: sources, keywords: ["ignore", "exclude", "apps", "calls"]
+                    section: sources, keywords: ["ignore", "exclude", "apps", "calls"], isMore: true
                 ) {
                     // The app list.
                     VStack(alignment: .leading, spacing: 4) {

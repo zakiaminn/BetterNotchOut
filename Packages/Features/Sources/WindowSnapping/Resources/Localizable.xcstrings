@@ -4,9 +4,6 @@
     "Add Zone" : {
 
     },
-    "Allow Accessibility in Settings → Window Snapping to snap windows." : {
-
-    },
     "Bottom Half" : {
 
     },
@@ -20,6 +17,9 @@
 
     },
     "Center Third" : {
+
+    },
+    "Click to allow Accessibility in Settings, to snap windows." : {
 
     },
     "Drag a window to the notch, or press a shortcut, to snap it to a part of the screen." : {

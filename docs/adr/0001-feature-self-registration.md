@@ -16,6 +16,7 @@ Adding a feature should mean adding its folder and nothing else.
 2. **The app finds the types at runtime.** `FeatureDiscovery.featureTypes(inImageContaining:)` asks the Objective-C runtime for every class in our own binary image (`dladdr` on `#dsohandle`, then `objc_copyClassNamesForImage`), looks each one up, and keeps those that conform to `Feature`. Swift classes are registered with the Objective-C runtime on Apple platforms even without `@objc`, so plain `final class X: Feature` is enough.
 3. **Only our own image is scanned.** Scanning one image instead of every loaded framework keeps discovery cheap (a few milliseconds at launch) and keeps system classes out.
 4. **A feature names its own group in Settings** (added on 2026-12-31, [#67](https://github.com/zakiaminn/BetterNotchOut-dev/issues/67)). `static let group: FeatureGroup = .music` is part of the protocol and has no default, so a feature without a group doesn't compile, and there's no list of who belongs where. The groups are an enum in NotchKit (`Features/FeatureGroup.swift`) and rarely change; the sidebar has room for about as many as there are.
+5. **A settings row says itself whether it waits under "More options"** (added on 2026-12-31, same issue): `SettingsRow(…, isMore: true)`. A test fails when a page shows more than six settings at first.
 5. **IDs must be unique.** A duplicate ID is logged as a fault and the second type is skipped. A test asserts uniqueness.
 
 ## Consequences

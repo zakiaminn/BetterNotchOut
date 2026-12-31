@@ -19,11 +19,13 @@ struct FocusModesView: View {
             // No modes: the database can't be read yet.
             if model.snapshot.modes.isEmpty {
                 // Explain.
-                Text("Allow Full Disk Access in Settings to see your Focus modes.", bundle: .texts)
+                Text("Click to allow Full Disk Access in Settings, to see your Focus modes.", bundle: .texts)
                     // Small and dim.
                     .font(theme.font(.caption)).foregroundStyle(theme.secondary)
                     // Centered.
                     .multilineTextAlignment(.center)
+                    // There.
+                    .opensSettings(at: FocusModesFeature.settingsPlace("permission.fullDiskAccess"))
             } else {
                 // The tiles, scrolling when there are many.
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -48,6 +50,9 @@ struct FocusModesView: View {
             if let problem = model.problem {
                 // Its words.
                 Text(Self.text(for: problem)).font(theme.font(.caption)).foregroundStyle(theme.secondary)
+                    // To the Shortcuts, when one is missing.
+                    .opensSettings(
+                        at: problem == .noShortcut ? FocusModesFeature.settingsPlace("shortcuts") : nil)
             }
         }
         // The island's text color.
@@ -63,7 +68,7 @@ struct FocusModesView: View {
         switch problem {
         case .noShortcut:
             // How to fix it.
-            return String(localized: "Pick a Shortcut for this in Settings → Focus Modes.", bundle: .texts)
+            return String(localized: "Click to pick a Shortcut for this in Settings.", bundle: .texts)
         case .shortcutFailed(let name):
             // Which one failed.
             return String(localized: "The Shortcut “\(name)” didn't finish.", bundle: .texts)

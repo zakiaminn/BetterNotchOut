@@ -241,7 +241,7 @@
     "Play opens" : {
 
     },
-    "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → Permissions); without it the keys work as usual." : {
+    "Play, next and previous go to the app shown on the island instead of the system's Now Playing. Needs Accessibility (Settings → General → Permissions); without it the keys work as usual." : {
 
     },
     "Playback speed" : {

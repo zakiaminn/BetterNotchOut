@@ -122,12 +122,17 @@ final class AlertSoundsFeature: Feature {
         let playing = String(localized: "Playing", bundle: .texts)
         // One player for every preview on the page.
         let preview = SystemAlertSoundPlayer()
+        // What nearly everybody hears; the others wait under "More options".
+        let common: Set<AlertKind> = [.calls, .messages, .breaks]
         // A row per kind.
         let rows = AlertKind.allCases.map { kind in
             // Its name.
             let title = AlertSoundsSettings.name(of: kind)
             // The row.
-            return SettingsRow(id: kind.rawValue, title: title, section: sounds, keywords: ["sound", "alert", title]) {
+            return SettingsRow(
+                id: kind.rawValue, title: title, section: sounds, keywords: ["sound", "alert", title],
+                isMore: !common.contains(kind)
+            ) {
                 // The choice.
                 AlertSoundRow(settings: settings, kind: kind, title: title, preview: preview)
             }

@@ -211,6 +211,230 @@ struct SettingsPagesTests {
         }
     }
 
+    /// Pages that may show more settings at first, each with the reason. Short pages need no reason.
+    private static let longPages = [
+        // Hiding some of its questions would hide their answers.
+        CorePageID.guide: "It has no settings: every line is a question that leads to one"
+    ]
+
+    /// Rows that a feature can't work without, or that warn or undo something. They never wait under "More options".
+    private static let neverHidden: Set<String> = [
+        // Its own switch.
+        "enabled",
+        // What it needs: a program, macOS's say, a place or a key.
+        "helper", "access", "place", "cities", "anthropicKey", "finnhubKey", "todoistToken",
+        // Warnings.
+        "warning", "space", "shell",
+        // Ways back.
+        "resetFill", "reset", "clear", "manage", "standing",
+    ]
+
+    /// No page shows more than six settings at once, beside its feature's own switch and permissions. The rest waits
+    /// under "More options", which never holds only one or two.
+    @Test func pagesAreShort() {
+        // How many pages have "More options".
+        var long = 0
+        // The real pages.
+        for page in Self.makeCatalog().pages {
+            // What waits.
+            let hidden = page.rows.filter(\.isMore)
+            // Settings; not the ways to other pages, the feature's own switch and what it has to be allowed.
+            let shown = page.rows.filter {
+                // Each of those has a mark or a name.
+                !$0.isMore && !$0.isLink && $0.id != "enabled" && !$0.id.hasPrefix("permission.")
+            }
+            // One with a reason.
+            if Self.longPages[page.id] != nil {
+                // The reason is still needed.
+                #expect(shown.count > 6, "\(page.id) is short now, so take it off the list")
+            } else {
+                // Short.
+                #expect(shown.count <= 6, "\(page.id) shows \(shown.map(\.id)): mark what most people never need")
+            }
+            // A short page.
+            guard !hidden.isEmpty else { continue }
+            // One more.
+            long += 1
+            // Worth a click.
+            #expect(hidden.count >= 3, "\(page.id) hides only \(hidden.map(\.id))")
+            // And not everything.
+            #expect(shown.count >= 3, "\(page.id) shows only \(shown.map(\.id))")
+            // What's needed, warns or undoes stays in sight.
+            for row in hidden {
+                // Neither by its name, nor a permission, nor a way to another page.
+                #expect(
+                    !Self.neverHidden.contains(row.id) && !row.id.hasPrefix("permission.") && !row.isLink,
+                    "\(page.id)#\(row.id)")
+            }
+        }
+        // The long ones are there; without them the test would look at nothing.
+        #expect(long > 20)
+    }
+
+    /// A link to a row far down a long page opens "More options" and scrolls there, from another page and from the top of
+    /// the same one.
+    @Test(arguments: [CorePageID.general, CorePageID.appearance])
+    func linksScrollToTheRow(from start: String) async throws {
+        // The services.
+        let services = Self.makeServices()
+        // Somewhere else, or on the page.
+        let navigation = SettingsNavigation(selectedPageID: start)
+        // The real pages.
+        let root = SettingsDetailView(
+            catalog: Self.makeCatalog(services), navigation: navigation, settings: services.settings)
+        // Never put on screen.
+        let window = NSWindow(contentViewController: NSHostingController(rootView: root))
+        // Ours to release.
+        window.isReleasedWhenClosed = false
+        // Closed at the end.
+        defer { window.close() }
+        // Far too low for all of the page.
+        window.setContentSize(NSSize(width: 560, height: 600))
+        /// Finds what scrolls.
+        /// - Parameter view: Where to look.
+        func scroll(in view: NSView?) -> NSScrollView? {
+            // This one, or the first one inside.
+            (view as? NSScrollView) ?? view?.subviews.lazy.compactMap { scroll(in: $0) }.first
+        }
+        /// Lets the window draw itself until something is true. It counts looks, not seconds.
+        /// - Parameter condition: What should become true.
+        func draw(until condition: () -> Bool) async throws -> Bool {
+            // Far more often than it takes.
+            for _ in 0..<500 {
+                // Now.
+                window.contentView?.layoutSubtreeIfNeeded()
+                // There.
+                if condition() { return true }
+                // What SwiftUI does later.
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            // Never.
+            return false
+        }
+        // The first page is there.
+        #expect(try await draw { scroll(in: window.contentView)?.documentView != nil })
+        // As the search, a tip or the guide would go there.
+        navigation.go(to: "\(CorePageID.appearance)#roundScreenCorners")
+        // It's the last but one, so there's little left below what shows.
+        #expect(
+            try await draw {
+                // What scrolls now.
+                guard let view = scroll(in: window.contentView), let page = view.documentView else { return false }
+                // Long, and nearly at its end.
+                return page.frame.height > 1500 && view.documentVisibleRect.maxY > page.frame.height - 400
+            })
+    }
+
+    /// The texts of the app and its features.
+    /// - Returns: Every English text there is.
+    private static func texts() throws -> [String] {
+        // The packages.
+        let packages = URL(fileURLWithPath: #filePath)
+            // Up from the test, its folder, the tests and the package.
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        // Where the two of them are that have texts.
+        return try ["Features/Sources", "NotchKit/Sources"].flatMap { folder in
+            // Each target.
+            try FileManager.default.contentsOfDirectory(
+                at: packages.appendingPathComponent(folder), includingPropertiesForKeys: nil)
+        }.flatMap { target -> [String] in
+            // Its texts.
+            let file = target.appendingPathComponent("Resources/Localizable.xcstrings")
+            // Not every target has some.
+            guard let data = try? Data(contentsOf: file) else { return [] }
+            // A catalog.
+            let catalog = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            // The English ones.
+            return (catalog?["strings"] as? [String: Any]).map { Array($0.keys) } ?? []
+        }
+    }
+
+    /// A sentence like "Settings → Calendar & Time → World Clock" names the whole way, and a real one.
+    @Test func hintsNameTheWholeWay() throws {
+        // The real pages.
+        let catalog = Self.makeCatalog()
+        // The texts.
+        let texts = try Self.texts()
+        // The catalogs were found.
+        #expect(texts.count > 1000)
+        // How many name a way.
+        var ways = 0
+        // Each that does, in our own settings and not in macOS's.
+        for text in texts where text.contains("Settings → ") && !text.contains("System Settings → ") {
+            // Where it begins.
+            for way in text.components(separatedBy: "Settings → ").dropFirst() {
+                // Up to the end of the sentence, step by step.
+                let steps = way.prefix { !".;,)".contains($0) }.components(separatedBy: " → ")
+                // The page it begins with; another program's settings have other names.
+                guard
+                    let page = catalog.pages.first(where: { steps[0] == $0.title || steps[0].hasPrefix($0.title + " ") }
+                    )
+                else { continue }
+                // One of the sidebar.
+                #expect(catalog.parent(of: page.id) == nil, "\(text)")
+                // And from there to one that it lists.
+                if steps.count > 1 {
+                    // There.
+                    #expect(
+                        catalog.pages.contains {
+                            // By name, below that page.
+                            steps[1].hasPrefix($0.title) && catalog.parent(of: $0.id)?.id == page.id
+                        }, "\(text)")
+                    // One more.
+                    ways += 1
+                }
+            }
+        }
+        // Some do.
+        #expect(ways >= 5)
+    }
+
+    /// Every hint that can be clicked leads to a row that's there.
+    @Test func clickableHintsLeadSomewhere() throws {
+        // The services.
+        let services = Self.makeServices()
+        // What the app knows about permissions, so their rows are there too.
+        services.permissions.registerCoreDescriptors()
+        // The real pages.
+        let catalog = Self.makeCatalog(services)
+        // Where the features are.
+        let sources = URL(fileURLWithPath: #filePath)
+            // Up from the test, its folder and the tests.
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            // Their code.
+            .appendingPathComponent("Sources")
+        // A place in the code: a feature and a row.
+        let expression = try NSRegularExpression(pattern: #"(\w+Feature)\.settingsPlace\("([^"]+)"\)"#)
+        // How many there are.
+        var count = 0
+        // Every file.
+        let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
+        // Each of them.
+        while let file = files?.nextObject() as? URL {
+            // Swift only.
+            guard file.pathExtension == "swift", let text = try? String(contentsOf: file, encoding: .utf8) else {
+                // The next one.
+                continue
+            }
+            // Each place in it.
+            for match in expression.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                // The feature's type and the row.
+                let words = (1...2).compactMap { Range(match.range(at: $0), in: text).map { String(text[$0]) } }
+                // The feature.
+                let type = try #require(BuiltInFeatures.all().first { String(describing: $0) == words[0] }, "\(words)")
+                // Its page.
+                let page = catalog.page(id: FeatureSettingsContext.pageID(for: type.id))
+                // With the row.
+                #expect(page?.rows.contains { $0.id == words[1] } == true, "\(words)")
+                // One more.
+                count += 1
+            }
+        }
+        // The search works.
+        #expect(count >= 15)
+    }
+
     /// The whole sidebar shows at the window's first size, without scrolling.
     @Test func sidebarFits() async throws {
         // The services.

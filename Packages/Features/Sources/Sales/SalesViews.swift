@@ -44,7 +44,10 @@ struct SalesCardView: View {
             // Point to Settings.
             SalesMessage(
                 systemImage: "chart.line.uptrend.xyaxis",
-                text: String(localized: "Add a store's API key in Settings → Sales.", bundle: .texts))
+                text: String(localized: "Click to add a store's API key in Settings.", bundle: .texts)
+            )
+            // There, at the first store.
+            .opensSettings(at: SalesFeature.settingsPlace("key.stripe"))
         } else if let summary = model.summary {
             // The numbers.
             numbers(summary)

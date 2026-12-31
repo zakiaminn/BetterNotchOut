@@ -64,7 +64,7 @@ enum StockError: Error, Equatable, LocalizedError {
         // Unknown ticker.
         case .notFound(let symbol): String(localized: "No quote for \(symbol).", bundle: .texts)
         // No key.
-        case .missingKey: String(localized: "Add your Finnhub key in Settings → Stocks.", bundle: .texts)
+        case .missingKey: String(localized: "Add your Finnhub key in Settings → Home & Notes → Stocks.", bundle: .texts)
         }
     }
 }

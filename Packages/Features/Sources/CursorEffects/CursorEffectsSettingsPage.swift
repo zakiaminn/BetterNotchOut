@@ -79,7 +79,7 @@ extension CursorEffectsFeature {
                 // Size.
                 SettingsRow(
                     id: "pointerScale", title: String(localized: "Pointer size", bundle: .texts), section: pointer,
-                    keywords: ["big", "larger"]
+                    keywords: ["big", "larger"], isMore: true
                 ) {
                     // A choice.
                     ChoicePickerRow(
@@ -96,7 +96,7 @@ extension CursorEffectsFeature {
                 // Hide when idle.
                 SettingsRow(
                     id: "hideWhenIdle", title: String(localized: "Hide pointer when idle", bundle: .texts),
-                    section: pointer, keywords: ["hide", "idle"]
+                    section: pointer, keywords: ["hide", "idle"], isMore: true
                 ) {
                     // A switch.
                     SettingToggleRow(
@@ -106,7 +106,7 @@ extension CursorEffectsFeature {
                 // How long.
                 SettingsRow(
                     id: "idleSeconds", title: String(localized: "Hide after", bundle: .texts), section: pointer,
-                    keywords: ["idle", "delay"]
+                    keywords: ["idle", "delay"], isMore: true
                 ) {
                     // A choice.
                     ChoicePickerRow(
@@ -120,7 +120,7 @@ extension CursorEffectsFeature {
                 // The shortcut.
                 SettingsRow(
                     id: "toggleKey", title: String(localized: "Turn on or off", bundle: .texts), section: effects,
-                    keywords: ["hotkey"]
+                    keywords: ["hotkey"], isMore: true
                 ) {
                     // Recorder.
                     FeatureShortcutRow(toggleShortcut, title: String(localized: "Turn on or off", bundle: .texts))

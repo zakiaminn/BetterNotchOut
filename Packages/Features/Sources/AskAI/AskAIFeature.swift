@@ -64,7 +64,7 @@ final class AskAIFeature: Feature {
             ) { [weak self, model] in
                 // With what its buttons do.
                 AskTab(
-                    model: model, page: Self.displayName, send: { self?.send() }, repeatLast: { self?.sendAgain() },
+                    model: model, page: Self.settingsPath, send: { self?.send() }, repeatLast: { self?.sendAgain() },
                     stopAnswer: { self?.stopAnswer() }, clear: { self?.clear() }, copy: { self?.copy($0) })
             })
         // From the palette.

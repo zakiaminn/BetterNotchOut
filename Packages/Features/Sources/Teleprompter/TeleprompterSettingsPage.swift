@@ -34,7 +34,7 @@ extension TeleprompterFeature {
                 // Lines.
                 SettingsRow(
                     id: "lines", title: String(localized: "Lines shown", bundle: .texts), section: look,
-                    keywords: ["height", "lines"]
+                    keywords: ["height", "lines"], isMore: true
                 ) {
                     // A choice.
                     ChoicePickerRow(
@@ -45,7 +45,7 @@ extension TeleprompterFeature {
                 // Width.
                 SettingsRow(
                     id: "width", title: String(localized: "Width", bundle: .texts), section: look,
-                    keywords: ["size", "width"]
+                    keywords: ["size", "width"], isMore: true
                 ) {
                     // A choice.
                     ChoicePickerRow(
@@ -60,7 +60,7 @@ extension TeleprompterFeature {
                 // Alignment.
                 SettingsRow(
                     id: "alignment", title: String(localized: "Alignment", bundle: .texts), section: look,
-                    keywords: ["center", "left"]
+                    keywords: ["center", "left"], isMore: true
                 ) {
                     // A choice.
                     ChoicePickerRow(
@@ -115,7 +115,7 @@ extension TeleprompterFeature {
                 // Faster.
                 SettingsRow(
                     id: "fasterKey", title: String(localized: "Faster", bundle: .texts), section: keys,
-                    keywords: ["hotkey", "speed"]
+                    keywords: ["hotkey", "speed"], isMore: true
                 ) {
                     // Recorder.
                     FeatureShortcutRow(fasterShortcut, title: String(localized: "Faster", bundle: .texts))
@@ -123,7 +123,7 @@ extension TeleprompterFeature {
                 // Slower.
                 SettingsRow(
                     id: "slowerKey", title: String(localized: "Slower", bundle: .texts), section: keys,
-                    keywords: ["hotkey", "speed"]
+                    keywords: ["hotkey", "speed"], isMore: true
                 ) {
                     // Recorder.
                     FeatureShortcutRow(slowerShortcut, title: String(localized: "Slower", bundle: .texts))

@@ -25,7 +25,7 @@ enum ObsidianError: Error, Equatable, Sendable {
         // One sentence per case.
         switch self {
         // Not set up.
-        case .notConfigured: String(localized: "Choose a vault and a note in Settings → Obsidian.", bundle: .texts)
+        case .notConfigured: String(localized: "Click to choose a vault and a note in Settings.", bundle: .texts)
         // Escapes the vault.
         case .outsideVault: String(localized: "The note isn't inside the vault.", bundle: .texts)
         // Not Markdown.

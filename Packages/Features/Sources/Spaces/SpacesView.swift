@@ -38,7 +38,9 @@ struct SpacesTabView: View {
                 // Clicking does nothing yet.
                 if !model.canSwitch {
                     // Say why.
-                    note(Text("Allow Accessibility in Settings → Permissions to switch from here.", bundle: .texts))
+                    note(Text("Click to allow Accessibility in Settings, to switch from here.", bundle: .texts))
+                        // There.
+                        .opensSettings(at: SpacesFeature.settingsPlace("permission.accessibility"))
                 }
             }
         }
