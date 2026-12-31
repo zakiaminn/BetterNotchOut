@@ -296,8 +296,9 @@ struct SettingsPageView: View {
                 ForEach(section.rows) { row in
                     // Each row builds its own control.
                     row.content()
-                        // Found by the scroller.
-                        .id(row.id)
+                        // Found by the scroller. The mark is behind the row, because in a form SwiftUI doesn't find the ID
+                        // of a view whose type is erased.
+                        .background { Color.clear.id(row.id) }
                         // Lit up for a moment after a jump.
                         .modifier(SettingsRowLight(isLit: litRowID == row.id))
                 }
