@@ -50,7 +50,7 @@ struct FeatureHarness {
         // Nothing real is heard or shown.
         screenLock = ScreenLock(
             session: session, space: lockSpace, listensToSystem: false, checkInterval: .milliseconds(5),
-            settleLength: settleLength)
+            settleLength: settleLength, returnLength: .milliseconds(5))
         // Everything wired together.
         context = FeatureContext(
             featureID: id, settings: settings, permissions: permissions ?? PermissionsCenter(), tabs: tabs,
