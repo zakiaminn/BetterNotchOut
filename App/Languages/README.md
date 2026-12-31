@@ -2,7 +2,9 @@
 
 BetterNotchOut is written in English. Every other language is one file in this folder, named after its code: `de.json`, `ar.json`, `pt-BR.json`.
 
-So far they were translated by a machine, and nobody who speaks the language has checked them. If something reads wrong to you, it probably is: please correct it.
+The app comes in English only for now. The other languages were translated by a machine, and nobody who speaks them has read them yet, so they stay in the source. If you speak one, you can change that: read its file and correct what's wrong.
+
+[`shipped.txt`](shipped.txt) says which languages are in the app. Once somebody has read a language, its code goes on that list, and nothing else has to change.
 
 ## Correct something
 
@@ -44,7 +46,7 @@ This writes all English texts with empty translations. Fill them in, and add the
 "origin": "people",
 ```
 
-`origin` is `machine` for a translation that nobody has checked. The app says so in its settings.
+`origin` is `machine` for a translation that nobody has checked.
 
 ## Check it
 
@@ -54,4 +56,4 @@ Scripts/languages.py check
 
 It finds missing placeholders and texts that aren't in the app any more. Texts without a translation stay English, so a file doesn't have to be complete.
 
-To see your language in the app, build it and choose the language in Settings → Language & Time. `infoPlist` has the reasons macOS shows when it asks for a permission.
+To see your language in the app, add its code to `shipped.txt`, [build the app](../../CONTRIBUTING.md#building-from-source) and choose the language in Settings → General → Language & Time. `infoPlist` has the reasons macOS shows when it asks for a permission.

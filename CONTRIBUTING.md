@@ -63,4 +63,4 @@ The source has an updater that isn't in a download yet. It's a small program of 
 
 ## Translations
 
-The app is written in English. German and Arabic are in the source, translated by a machine and not checked by anybody yet. Each language is one text file, so correcting one needs nothing but a browser: [App/Languages](App/Languages/README.md) says how, also for a new language.
+The app is in English only. German and Arabic are in the source, translated by a machine, but they aren't in the app, because nobody has read them yet. A language gets in once somebody who speaks it has read it. Each one is a text file, so correcting it needs nothing but a browser: [App/Languages](App/Languages/README.md) says how, also for a new language.
