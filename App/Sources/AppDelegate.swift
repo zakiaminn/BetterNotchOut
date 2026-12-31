@@ -190,6 +190,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         displays.start()
         // The pill is visible from here.
         Log.signposter.endInterval("launch", launch)
+        // A language that was chosen once may not be in the app any more. Before any feature asks for the user's.
+        Languages.removeLeftovers()
         // Global shortcuts.
         shortcuts.start()
         // Tabs the user moved to the menu bar.
