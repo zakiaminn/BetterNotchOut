@@ -3,17 +3,28 @@
 
   languages.py todo CODE          prints the texts that CODE lacks, ready to fill in
   languages.py check              looks for mistakes in all languages; CI runs it
-  languages.py pack RESOURCES     writes the packed languages into the app's Resources folder
+  languages.py pack RESOURCES     writes the languages that ship into the app's Resources folder; with codes after
+                                  the folder those instead, for tests and pictures
+  languages.py trim FOLDER        takes the languages that don't ship out of a library that brings its own
+  languages.py verify APP         fails if a built app has other languages than those that ship; CI runs it
   languages.py size               says how large each language is, packed and as ordinary tables
+
+App/Languages/shipped.txt says which languages ship.
 """
 # JSON is the format of the catalogs and the translations.
 import json
 # LZMA packs them; macOS can read it.
 import lzma
+# Xcode says in the environment who signs.
+import os
 # Property lists are what macOS looks texts up in.
 import plistlib
 # Regular expressions find placeholders.
 import re
+# Folders with something in them are deleted with this.
+import shutil
+# codesign is a program.
+import subprocess
 # Arguments and exit codes.
 import sys
 # Folders and files.
@@ -23,6 +34,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The translations, one file per language.
 LANGUAGES = ROOT / "App/Languages"
+# The codes of the languages that ship, one per line.
+SHIPPED = LANGUAGES / "shipped.txt"
 # A placeholder: %@, %lld, %.1f, %2$@ or %%. A space isn't part of one, or "80% up" would hold a number.
 PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?([-+0#]*\d*(?:\.\d+)?)(@|lld|llu|ld|lf|d|u|f|%)")
 # Key combinations in a sentence, like ⌃⌥⌘K.
@@ -135,6 +148,20 @@ def languages():
     return found
 
 
+def shipped():
+    """The codes of the languages that ship, in the order of the list."""
+    # One per line; what follows a # explains it.
+    lines = (line.split("#")[0].strip() for line in SHIPPED.read_text(encoding="utf-8").splitlines())
+    # Without the empty ones.
+    return [line for line in lines if line]
+
+
+def family(code):
+    """The language without its country or script: "pt" for "pt-BR" and "pt_PT"."""
+    # Older libraries write an underscore.
+    return re.split("[-_]", code)[0]
+
+
 def translated(language, module, key):
     """A text's translation in a module, or None."""
     # The module's own meaning, or everybody's.
@@ -161,7 +188,17 @@ def check():
     # Every text, wherever it's used.
     everything = {key for keys in english.values() for key in keys}
     failed = False
-    for code, language in languages().items():
+    found_languages, ships = languages(), shipped()
+    # Without English the app has nothing to fall back to.
+    if "en" not in ships:
+        print(f"{SHIPPED.name}: “en” is missing")
+        failed = True
+    # A language that ships needs a file. English is in the code.
+    for code in ships:
+        if code != "en" and code not in found_languages:
+            print(f"{SHIPPED.name}: there's no {code}.json")
+            failed = True
+    for code, language in found_languages.items():
         found = []
         # Where a translation can be.
         places = {"texts": language["texts"], **{f"modules/{m}": t for m, t in language.get("modules", {}).items()}}
@@ -186,7 +223,8 @@ def check():
         if language.get("origin") not in ("machine", "people"):
             found.append("“origin” must be “machine” or “people”")
         # Said for each language.
-        print(f"{code}: {share(language, english):.1%} translated, {len(found)} mistakes")
+        state = "ships" if code in ships else "doesn't ship"
+        print(f"{code}: {share(language, english):.1%} translated, {len(found)} mistakes, {state}")
         for line in found:
             print(f"  {line}")
         failed = failed or bool(found)
@@ -217,33 +255,95 @@ def native(texts):
     return plistlib.dumps({key: value for key, value in texts.items() if isinstance(value, str)}, fmt=plistlib.FMT_BINARY)
 
 
-def pack(resources):
-    """Writes everything into the app."""
-    found, english = languages(), catalogs()
+def pack(resources, codes):
+    """Writes the languages with these codes into the app, and takes all others out."""
+    everything, english = languages(), catalogs()
+    # Said plainly, because this stops a build.
+    if missing := set(codes) - everything.keys() - {"en"}:
+        sys.exit(f"error: there's no file for {', '.join(sorted(missing))} in {LANGUAGES}")
+    # Only these; English is in the code.
+    found = {code: everything[code] for code in codes if code != "en"}
     folder = resources / "Languages"
-    folder.mkdir(parents=True, exist_ok=True)
-    # Whatever was there from a language that's gone.
-    for old in folder.iterdir():
-        old.unlink()
-    # The English texts that anybody translated, once for all languages.
-    keys = sorted({key for language in found.values() for key in language["texts"]})
-    (folder / "keys.pack").write_bytes(compress(keys))
-    # What the settings show about each language.
-    index = {}
-    for code, language in found.items():
-        (folder / f"{code}.pack").write_bytes(packed(language, keys))
-        index[code] = {"machine": language["origin"] == "machine", "share": round(share(language, english), 3)}
-    (folder / "index.json").write_text(json.dumps(index, sort_keys=True), encoding="utf-8")
+    # Whatever was there from an earlier build.
+    shutil.rmtree(folder, ignore_errors=True)
+    # Also the folders of languages that don't ship any more, or macOS would still offer them.
+    for code in everything.keys() - found.keys():
+        shutil.rmtree(resources / f"{code}.lproj", ignore_errors=True)
+    # The app needs none of this for English alone.
+    if found:
+        folder.mkdir(parents=True)
+        # The English texts that anybody translated, once for all languages.
+        keys = sorted({key for language in found.values() for key in language["texts"]})
+        (folder / "keys.pack").write_bytes(compress(keys))
+        # What the settings show about each language.
+        index = {}
+        for code, language in found.items():
+            (folder / f"{code}.pack").write_bytes(packed(language, keys))
+            index[code] = {"machine": language["origin"] == "machine", "share": round(share(language, english), 3)}
+        (folder / "index.json").write_text(json.dumps(index, sort_keys=True), encoding="utf-8")
     # The folders that tell macOS which languages there are, with what macOS itself shows.
     for code, language in {"en": {"texts": {}, "infoPlist": reasons()}, **found}.items():
         own = resources / f"{code}.lproj"
-        own.mkdir(exist_ok=True)
+        own.mkdir(parents=True, exist_ok=True)
         (own / "InfoPlist.strings").write_bytes(native(language.get("infoPlist", {})))
         # The app's own texts; the modules' are in the pack.
         texts = {key: translated(language, "App", key) for key in english["App"]}
         # English is in the code already.
         if code != "en":
             (own / "Localizable.strings").write_bytes(native({k: v for k, v in texts.items() if v is not None}))
+    # The packages' folders of texts lie beside them, and some packages bring languages of their own.
+    for bundle in sorted(resources.glob("*.bundle")):
+        # Xcode signed it before it was copied here, and a file less makes that signature wrong.
+        if trim(bundle, codes) and (bundle / "Contents/_CodeSignature").exists():
+            # Whoever signs the app; ad hoc when nobody does.
+            identity = os.environ.get("EXPANDED_CODE_SIGN_IDENTITY") or "-"
+            subprocess.run(["codesign", "--force", "--sign", identity, "--timestamp=none", str(bundle)], check=True)
+
+
+def foreign(folder, codes):
+    """The language folders in a library whose language isn't one of these."""
+    # English always stays, and so does "Base", which some libraries have in its place.
+    families = {"Base", "en"} | {family(code) for code in codes}
+    # At any depth; links aren't followed, so a framework's are there once.
+    return sorted(path for path in folder.rglob("*.lproj") if family(path.stem) not in families)
+
+
+def trim(folder, codes):
+    """Takes all other languages out of a library that brings its own; says whether there were any."""
+    # macOS would never show them, because it goes by the app's languages, but they'd be in the app.
+    found = foreign(folder, codes)
+    for path in found:
+        shutil.rmtree(path)
+    return bool(found)
+
+
+def verify(app):
+    """Looks for languages in a built app that aren't on the list, and for some that are missing."""
+    resources = app / "Contents/Resources"
+    if not resources.is_dir():
+        print(f"{app} isn't an app")
+        return 1
+    ships = shipped()
+    # Every folder of a language, also in the libraries and in the programs inside.
+    found = [f"{path.relative_to(app)} isn't on the list" for path in foreign(app, ships)]
+    # The app's own are exactly those on the list: these are the languages that macOS offers.
+    own = {path.stem for path in resources.glob("*.lproj")} - {"Base"}
+    # Here it isn't enough that the language is the same: "pt-PT" is another one than "pt-BR".
+    close = {code for code in own - set(ships) if family(code) in map(family, ships)}
+    found += [f"the app has {code}.lproj, which isn't on the list" for code in sorted(close)]
+    found += [f"the app has no {code}.lproj" for code in sorted(set(ships) - own)]
+    # The texts. English needs none.
+    packs = {path.stem for path in resources.glob("Languages/*.pack")} - {"keys"}
+    found += [f"the app has the texts of {code}, which isn't on the list" for code in sorted(packs - set(ships))]
+    found += [f"the app has no texts for {code}" for code in sorted(set(ships) - {"en"} - packs)]
+    # The other way of telling macOS about languages.
+    declared = plistlib.loads((app / "Contents/Info.plist").read_bytes()).get("CFBundleLocalizations", [])
+    found += [f"Info.plist names {code}, which isn't on the list" for code in sorted(set(declared) - set(ships))]
+    # Said either way.
+    print(f"languages that ship: {', '.join(ships)}; {len(found)} mistakes")
+    for line in found:
+        print(f"  {line}")
+    return 1 if found else 0
 
 
 def size():
@@ -277,8 +377,13 @@ def main():
         todo(rest[0])
     elif command == "check" and not rest:
         return check()
-    elif command == "pack" and len(rest) == 1:
-        pack(Path(rest[0]))
+    elif command == "pack" and rest:
+        # Those on the list, unless others were asked for.
+        pack(Path(rest[0]), rest[1:] or shipped())
+    elif command == "trim" and len(rest) == 1:
+        trim(Path(rest[0]), shipped())
+    elif command == "verify" and len(rest) == 1:
+        return verify(Path(rest[0]))
     elif command == "size" and not rest:
         size()
     else:

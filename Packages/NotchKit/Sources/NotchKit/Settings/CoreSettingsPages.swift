@@ -11,7 +11,7 @@ import SwiftUI
 public enum CorePageID {
     /// General: login item, recovery, and the way to the pages that aren't in the sidebar.
     public static let general = "general"
-    /// Language & Time: the app's language and 12 or 24 hours (APP-04).
+    /// 12 or 24 hours, and the app's language if it has more than one (APP-04).
     public static let language = "language"
     /// Behavior: opening, closing, hiding, privacy, gestures and displays.
     public static let island = "island"
@@ -128,7 +128,7 @@ public enum CoreSettingsPages {
             // Its goals lead to all the other pages.
             setup.append(SettingsGuide.page(welcome: welcome, actions: services.island.actions).tinted(.orange))
         }
-        // The language and the time format, the shortcuts and the permissions.
+        // The time format (with the language, if there are several), the shortcuts and the permissions.
         setup += [language().tinted(.blue), shortcuts(), permissions(services).tinted(.blue)]
         // Then what keeps the app going.
         var care: [SettingsPage] = []

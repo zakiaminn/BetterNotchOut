@@ -2,25 +2,35 @@
 import SwiftUI
 
 extension CoreSettingsPages {
-    /// The Language page (APP-04): which language, and 12 or 24 hours.
-    static func language() -> SettingsPage {
+    /// The Language page (APP-04): 12 or 24 hours, and which language, if the app has more than one.
+    /// - Parameter languages: The languages the app has.
+    static func language(languages: [Languages.Shipped] = Languages.shipped) -> SettingsPage {
         // Both are among the app's own settings.
         let choice = LanguageChoice()
-        // The page.
+        // The hours.
+        let hours = SettingsRow(
+            id: "hourCycle", title: String(localized: "Time format", bundle: .texts),
+            keywords: ["12", "24", "clock", "am", "pm", "hours"]
+        ) { HourCycleRow(choice: choice) }
+        // With one language there's nothing to choose, so neither the page nor the search speaks of languages.
+        guard languages.count > 1 else {
+            // The same page, so links to it stay right.
+            return SettingsPage(
+                id: CorePageID.language, title: String(localized: "12 or 24 Hours", bundle: .texts),
+                systemImage: "clock", order: 5, rows: [hours])
+        }
+        // With several.
         return SettingsPage(
             id: CorePageID.language, title: String(localized: "Language & Time", bundle: .texts),
             systemImage: "globe", order: 5,
             rows: [
-                // The language.
+                // The language, which is also found by its own name.
                 SettingsRow(
                     id: "language", title: String(localized: "Language", bundle: .texts),
-                    keywords: ["translation", "english", "deutsch", "العربية", "locale", "region"]
-                ) { LanguageRow(choice: choice) },
-                // The hours.
-                SettingsRow(
-                    id: "hourCycle", title: String(localized: "Time format", bundle: .texts),
-                    keywords: ["12", "24", "clock", "am", "pm", "hours"]
-                ) { HourCycleRow(choice: choice) },
+                    keywords: ["translation", "locale", "region"] + languages.map(\.name)
+                ) { LanguageRow(choice: choice, languages: languages) },
+                // The time format.
+                hours,
                 // Translating.
                 SettingsRow(
                     id: "translate", title: String(localized: "Help with a translation", bundle: .texts),
@@ -63,7 +73,7 @@ struct LanguageRow: View {
     /// Where the choice is kept.
     let choice: LanguageChoice
     /// What there is to choose from.
-    var languages = Languages.shipped
+    let languages: [Languages.Shipped]
     /// What the app speaks right now.
     var current = Languages.current
     /// The chosen one, for the picker; empty for the Mac's.

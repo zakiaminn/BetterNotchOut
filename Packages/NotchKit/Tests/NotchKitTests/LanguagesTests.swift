@@ -1,5 +1,7 @@
 // Foundation provides bundles and files.
 import Foundation
+// Settings that leave no files behind.
+import NotchTestSupport
 // Swift Testing provides @Test, @Suite and #expect.
 import Testing
 
@@ -54,7 +56,73 @@ struct LanguagesTests {
         #expect(result.status == 0, "\(result.output)")
     }
 
-    /// What the packer writes, the app can read, and macOS finds the texts in it.
+    /// Every language in the repository, whether it ships or not, without English.
+    private static func translations() throws -> [String] {
+        // One file each.
+        try FileManager.default.contentsOfDirectory(atPath: repository.appendingPathComponent("App/Languages").path)
+            // Named after its code.
+            .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }.sorted()
+    }
+
+    /// The languages that ship, as the list has them.
+    private static func list() throws -> [String] {
+        // One code per line.
+        try String(contentsOf: repository.appendingPathComponent("App/Languages/shipped.txt"), encoding: .utf8)
+            // Without the lines that explain it.
+            .split(separator: "\n").filter { !$0.hasPrefix("#") }.map(String.init)
+    }
+
+    /// An app gets the languages on the list and no others, also when an earlier build had more.
+    @Test func onlyTheListShips() throws {
+        // Stands for the built app.
+        let app = try Self.makeFolder()
+        // Gone afterwards.
+        defer { try? FileManager.default.removeItem(at: app) }
+        // Its resources.
+        let resources = app.appendingPathComponent("Contents/Resources")
+        // A library that brings languages of its own.
+        let library = resources.appendingPathComponent("Library.bundle/Contents/Resources")
+        // As they come: with a script, with a country, and the one without a language.
+        for code in ["en", "Base", "de", "ar", "zh_TW", "pt-BR"] {
+            // A folder each.
+            try FileManager.default.createDirectory(
+                at: library.appendingPathComponent("\(code).lproj"), withIntermediateDirectories: true)
+        }
+        // What every app has.
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleName": "Test"], format: .xml, options: 0)
+            .write(to: app.appendingPathComponent("Contents/Info.plist"))
+        // What's on the list.
+        let list = try Self.list()
+        // Never without English.
+        #expect(list.contains("en"))
+        // An earlier build with everything there is.
+        #expect(try Self.runScript(["pack", resources.path] + Self.translations()).status == 0)
+        // It has them all.
+        #expect(try Set(Languages.shipped(in: resources).map(\.id)) == Set(Self.translations() + ["en"]))
+        // The usual build, over it.
+        #expect(try Self.runScript(["pack", resources.path]).status == 0)
+        // Those on the list are left.
+        #expect(Set(Languages.shipped(in: resources).map(\.id)) == Set(list))
+        // macOS sees the same ones.
+        #expect(try Set(#require(Bundle(url: app)).localizations).subtracting(["Base"]) == Set(list))
+        // The library has English and what it falls back to, and nothing that isn't on the list.
+        let left = try Set(FileManager.default.contentsOfDirectory(atPath: library.path))
+        // Both are there.
+        #expect(left.isSuperset(of: ["en.lproj", "Base.lproj"]))
+        // The check agrees.
+        let good = try Self.runScript(["verify", app.path])
+        // With its reasons, if it doesn't.
+        #expect(good.status == 0, "\(good.output)")
+        // A language that nobody put on the list, deep inside.
+        try FileManager.default.createDirectory(
+            at: library.appendingPathComponent("tlh.lproj"), withIntermediateDirectories: true)
+        // It's noticed.
+        let bad = try Self.runScript(["verify", app.path])
+        // By name.
+        #expect(bad.status == 1 && bad.output.contains("tlh.lproj"))
+    }
+
+    /// What the packer writes, the app can read, and macOS finds the texts in it. Also in languages that don't ship.
     @Test func packedLanguagesAreRead() throws {
         // Stands for the app's resources.
         let resources = try Self.makeFolder()
@@ -62,8 +130,8 @@ struct LanguagesTests {
         let support = try Self.makeFolder()
         // Gone afterwards.
         defer { for folder in [resources, support] { try? FileManager.default.removeItem(at: folder) } }
-        // Packed.
-        #expect(try Self.runScript(["pack", resources.path]).status == 0)
+        // Packed, whatever the list says.
+        #expect(try Self.runScript(["pack", resources.path] + Self.translations()).status == 0)
         // English and the others.
         let shipped = Languages.shipped(in: resources)
         // At least one that's read from the right.
@@ -176,6 +244,107 @@ struct LanguagesTests {
         #expect(throws: (any Error).self) { try LanguagePack(data: Data("x".utf8), keys: keys) }
         // Another file, another name.
         #expect(LanguagePack.fingerprint(keys, keys) != LanguagePack.fingerprint(Data(), keys))
+    }
+
+    /// Whoever chose a language that isn't in the app any more gets English, and nothing of it stays.
+    @MainActor @Test(arguments: [["de"], ["ar"], ["de-DE", "en-DE"], ["xx"], []])
+    func leftoversGo(chosen: [String]) throws {
+        // Stands for the app's data.
+        let data = try Self.makeFolder()
+        // Gone afterwards.
+        defer { try? FileManager.default.removeItem(at: data) }
+        // The folder for unpacked languages.
+        let support = data.appendingPathComponent("languages")
+        // With one in it.
+        try LanguagePack(texts: ["Open": .plain("Öffnen")]).write(
+            "de", to: support.appendingPathComponent("de-0123456789ab"))
+        // Something else of the app's, beside it.
+        try Data("x".utf8).write(to: data.appendingPathComponent("other"))
+        // Made-up settings.
+        let defaults = MemoryDefaults()
+        // As System Settings and the app's own picker write it.
+        defaults.set(chosen, forKey: "AppleLanguages")
+        // One of the app's settings.
+        defaults.set(true, forKey: "island.openOnHover")
+        // The choice.
+        let choice = LanguageChoice(defaults: defaults, domain: "test")
+        // With 24 hours.
+        choice.setHourCycle(.twentyFour)
+        // The app starts, with English alone.
+        Languages.removeLeftovers(of: choice, shipped: ["en"], current: "en", support: support)
+        // No choice any more, neither for the app nor for macOS.
+        #expect(choice.language == nil && defaults.object(forKey: "AppleLanguages") == nil)
+        // The hours stay, and so does everything else.
+        #expect(choice.hourCycle == .twentyFour && defaults.bool(forKey: "island.openOnHover"))
+        // The texts are gone, the other file isn't.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: data.path) == ["other"])
+        // The next start finds nothing to do.
+        Languages.removeLeftovers(of: choice, shipped: ["en"], current: "en", support: support)
+        // The same.
+        #expect(defaults.dictionaryRepresentation().count == 2)
+    }
+
+    /// The choice of a language that the app has stays, also with a country, and so do its texts.
+    @MainActor @Test func goodChoicesStay() throws {
+        // Stands for the folder for unpacked languages.
+        let support = try Self.makeFolder()
+        // Gone afterwards.
+        defer { try? FileManager.default.removeItem(at: support) }
+        // Each with the languages of the app.
+        for (chosen, shipped) in [
+            // The only one, also as System Settings writes it.
+            ("en", ["en"]), ("en-GB", ["en"]),
+            // One of several, also from another country.
+            ("de", ["en", "de"]), ("pt-PT", ["en", "pt-BR"]),
+        ] {
+            // Made-up settings.
+            let choice = LanguageChoice(defaults: MemoryDefaults(), domain: "test")
+            // Chosen.
+            choice.setLanguage(chosen)
+            // The app starts in another language than English.
+            Languages.removeLeftovers(of: choice, shipped: shipped, current: "de", support: support)
+            // As it was.
+            #expect(choice.language == chosen)
+        }
+        // Whatever is in use stays, too.
+        #expect(FileManager.default.fileExists(atPath: support.path))
+    }
+
+    /// With one language, the page and the search only know the time format; with several, everything is there.
+    @MainActor @Test func pageFollowsTheLanguages() {
+        // English.
+        let english = Languages.Shipped(id: "en", isMachineMade: false, share: 1)
+        // Two others.
+        let others = ["de", "ar"].map { Languages.Shipped(id: $0, isMachineMade: true, share: 1) }
+        // As the search sees a page.
+        func catalog(_ languages: [Languages.Shipped]) -> SettingsCatalog {
+            // An empty one.
+            let catalog = SettingsCatalog()
+            // With this page.
+            catalog.register(CoreSettingsPages.language(languages: languages))
+            // Ready.
+            return catalog
+        }
+        // One language.
+        let one = catalog([english])
+        // Only the hours, on the page that links know.
+        #expect(one.page(id: CorePageID.language)?.rows.map(\.id) == ["hourCycle"])
+        // Nothing promises another language.
+        for word in ["language", "translation", "deutsch", "العربية", "english"] {
+            // Not found.
+            #expect(one.search(word).isEmpty)
+        }
+        // The hours are.
+        #expect(one.search("24").contains { $0.id == "language#hourCycle" })
+        // Several.
+        let several = catalog([english] + others)
+        // The language, the hours and how to help.
+        #expect(several.page(id: CorePageID.language)?.rows.map(\.id) == ["language", "hourCycle", "translate"])
+        // Each is found by its own name.
+        for word in ["deutsch", "العربية", "english"] {
+            // The picker.
+            #expect(several.search(word).map(\.id) == ["language#language"])
+        }
     }
 
     /// The choice for this app is kept where macOS looks, and nothing else is touched.

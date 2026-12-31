@@ -7,6 +7,7 @@ import os
 ///
 /// macOS chooses: the app has a small folder for each language it ships, so the order of languages in System
 /// Settings decides, or the one set for this app only. The texts of all modules come from a compact file.
+/// `App/Languages/shipped.txt` says which languages the app has; with English alone, most of this rests.
 public enum Languages {
     /// A language that ships with the app.
     public struct Shipped: Identifiable, Equatable, Sendable {
@@ -72,12 +73,13 @@ public enum Languages {
         return (code, URL(fileURLWithPath: folder))
     }()
 
+    /// The folder for unpacked languages, beside the app's other files.
+    private static var support: URL { FeatureDataFile<String>.defaultDirectory.appendingPathComponent("languages") }
+
     /// Where the unpacked language is; nil for English.
     private static let unpacked: URL? = {
         // English is in the modules themselves.
         guard current != "en", let resources = trial?.resources ?? Bundle.main.resourceURL else { return nil }
-        // Beside the app's other files.
-        let support = FeatureDataFile<String>.defaultDirectory.appendingPathComponent("languages")
         // English is better than nothing.
         do { return try unpack(current, from: resources, to: support) } catch {
             // Said once.
@@ -112,6 +114,33 @@ public enum Languages {
         try LanguagePack(data: data, keys: keys).write(code, to: folder)
         // There it is.
         return folder
+    }
+
+    /// Clears away what a language leaves behind that the app had once and doesn't have any more: somebody's choice,
+    /// and its unpacked texts. Called at every start; usually there's nothing to do.
+    @MainActor
+    public static func removeLeftovers() {
+        // This app's own.
+        removeLeftovers(of: LanguageChoice(), shipped: shipped.map(\.id), current: current, support: support)
+    }
+
+    /// Clears away what a language leaves behind.
+    /// - Parameters:
+    ///   - choice: Where the choice is kept.
+    ///   - shipped: The languages the app has.
+    ///   - current: The language it runs in.
+    ///   - support: The folder for unpacked languages.
+    @MainActor
+    static func removeLeftovers(of choice: LanguageChoice, shipped: [String], current: String, support: URL) {
+        // Whoever chose it gets the Mac's language again, or English.
+        choice.forgetLanguage(unlessIn: shipped)
+        // Any other language is unpacked there right now, and deletes older ones itself.
+        guard current == "en", FileManager.default.fileExists(atPath: support.path) else { return }
+        // English is in the modules, so nobody reads these.
+        do { try FileManager.default.removeItem(at: support) } catch {
+            // It's only a few files that nobody needs; the next start tries again.
+            Logger(subsystem: "BetterNotchOut", category: "languages").error("can't delete old texts: \(error)")
+        }
     }
 
     /// Where a module's texts are in the language the app runs in.
@@ -188,6 +217,20 @@ public struct LanguageChoice {
             // The Mac's again.
             defaults.removeObject(forKey: Self.languagesKey)
         }
+    }
+
+    /// Removes the choice of a language that the app doesn't have. Without this it would stay for good: there's no
+    /// picker for it any more, and macOS would go on telling the app that it's the user's language.
+    /// - Parameter shipped: The languages the app has.
+    func forgetLanguage(unlessIn shipped: [String]) {
+        // Nothing was chosen. This looks at the value itself, so one that makes no sense goes too.
+        guard defaults.persistentDomain(forName: domain)?[Self.languagesKey] != nil else { return }
+        // The language without its country, because System Settings writes "en-GB" where the app has "en".
+        func family(_ code: String) -> String? { Locale.Language(identifier: code).languageCode?.identifier }
+        // One that the app has stays as it was chosen.
+        if let language, shipped.contains(where: { family($0) == family(language) }) { return }
+        // The Mac's again.
+        setLanguage(nil)
     }
 
     /// The time format that was chosen for this app.
