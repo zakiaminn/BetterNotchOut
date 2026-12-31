@@ -244,35 +244,27 @@ struct SettingsPageView: View {
     let settings: SettingsStore
     /// The row that's lit up right now.
     @State private var litRowID: String?
+    /// Whether "More options" is open. Closed again whenever the page is opened anew.
+    @State private var showsMore = false
 
     /// The page's sections and rows.
     var body: some View {
+        // Read once.
+        let more = page.moreSections
         // Scrolls to a row when asked.
         ScrollViewReader { scroller in
             // A grouped form, like System Settings.
             Form {
                 // Rows that change while the page is open.
                 if let live = page.liveContent { live() }
-                // Each section.
-                ForEach(Array(page.sections.enumerated()), id: \.offset) { _, section in
-                    // With its heading, if any.
-                    Section {
-                        // Its rows.
-                        ForEach(section.rows) { row in
-                            // Each row builds its own control.
-                            row.content()
-                                // Found by the scroller.
-                                .id(row.id)
-                                // Lit up for a moment after a jump.
-                                .modifier(SettingsRowLight(isLit: litRowID == row.id))
-                        }
-                    } header: {
-                        // The heading, if the section has one.
-                        if let title = section.title {
-                            // Plain text heading.
-                            Text(title)
-                        }
-                    }
+                // What matters most.
+                sections(page.firstSections)
+                // The rest, on a long page.
+                if !more.isEmpty {
+                    // One row that opens and closes it.
+                    Section { MoreOptionsRow(sections: more, isOpen: $showsMore) }
+                    // Nothing of it is built while it's closed.
+                    if showsMore { sections(more) }
                 }
                 // Back to how it was.
                 if !page.settingPrefixes.isEmpty {
@@ -293,6 +285,32 @@ struct SettingsPageView: View {
         }
     }
 
+    /// Some of the page's sections, each with its rows.
+    /// - Parameter sections: Which ones.
+    private func sections(_ sections: [SettingsSection]) -> some View {
+        // Each section.
+        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+            // With its heading, if any.
+            Section {
+                // Its rows.
+                ForEach(section.rows) { row in
+                    // Each row builds its own control.
+                    row.content()
+                        // Found by the scroller.
+                        .id(row.id)
+                        // Lit up for a moment after a jump.
+                        .modifier(SettingsRowLight(isLit: litRowID == row.id))
+                }
+            } header: {
+                // The heading, if the section has one.
+                if let title = section.title {
+                    // Plain text heading.
+                    Text(title)
+                }
+            }
+        }
+    }
+
     /// Scrolls as far as it takes to see the row of the page that Back just left.
     /// - Parameter scroller: Scrolls the form.
     private func returnToRow(with scroller: ScrollViewProxy) async {
@@ -300,6 +318,8 @@ struct SettingsPageView: View {
         guard let left = navigation.leftPageID else { return }
         // Once.
         navigation.leftPageID = nil
+        // Its row may be among the rest.
+        if page.isMore(left) { showsMore = true }
         // The form needs a moment to lay out its rows.
         try? await Task.sleep(for: .milliseconds(50))
         // The row has the page's ID.
@@ -311,6 +331,8 @@ struct SettingsPageView: View {
     private func point(with scroller: ScrollViewProxy) async {
         // Nothing asked for, or not on this page.
         guard let target = navigation.targetRowID, page.rows.contains(where: { $0.id == target }) else { return }
+        // It may be among the rest, which opens by itself then.
+        if page.isMore(target) { showsMore = true }
         // The form needs a moment to lay out its rows.
         try? await Task.sleep(for: .milliseconds(120))
         // In the middle, so the rows around it show too.

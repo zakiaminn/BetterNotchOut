@@ -211,9 +211,9 @@ struct SettingsCatalogTests {
                 SettingsRow(id: "3", title: "Three", section: "B") { Text("3") },
             ])
         // Two groups: untitled with one row, "B" with two.
-        #expect(page.sections.map(\.title) == [nil, "B"])
+        #expect(SettingsPage.sections(of: page.rows).map(\.title) == [nil, "B"])
         // Row counts per group.
-        #expect(page.sections.map(\.rows.count) == [1, 2])
+        #expect(SettingsPage.sections(of: page.rows).map(\.rows.count) == [1, 2])
     }
 
     /// A link can name a page, or a page and one of its rows.
