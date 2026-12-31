@@ -28,6 +28,27 @@ import Testing
 // The review's pictures.
 @testable import YearInReview
 
+/// A window that stays where it's put, also behind the wallpaper.
+private final class HiddenWindow: NSWindow {
+    /// macOS would move it below the menu bar.
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        // Not here.
+        frameRect
+    }
+
+    /// Drawn like the window somebody works in, without taking the keyboard from anybody.
+    override var isKeyWindow: Bool {
+        // It only looks like it.
+        true
+    }
+
+    /// The same for its title bar.
+    override var isMainWindow: Bool {
+        // It only looks like it.
+        true
+    }
+}
+
 /// Draws the tour and the settings pages into picture files, without showing a window: to look at them while
 /// somebody uses the Mac, and in languages that are read from the right.
 ///
@@ -88,6 +109,74 @@ struct PagePictures {
             to: folder.appendingPathComponent("\(name).png"))
         // Done with it.
         window.close()
+    }
+
+    /// Draws a view with a sidebar and a toolbar, in a window that has both. Its glass only exists on the screen, so
+    /// the window is there, but behind the wallpaper, where nobody sees it, and macOS's own tool takes the picture. That
+    /// needs a shell that may do it already; nobody is asked.
+    /// - Parameters:
+    ///   - view: The view.
+    ///   - title: The title it begins with.
+    ///   - name: The file's name.
+    ///   - size: The window's size.
+    ///   - isDark: Whether it's dark.
+    private func drawWindow(
+        _ view: some View, title: String, as name: String, size: CGSize, isDark: Bool
+    ) async throws {
+        // As the settings window is made; the toolbar and the title come from the view.
+        let window = HiddenWindow(
+            contentViewController: NSHostingController(
+                // In color, like the window somebody works in.
+                rootView: view.environment(\.controlActiveState, .key)
+                    // Both directions.
+                    .environment(\.layoutDirection, isRightToLeft ? .rightToLeft : .leftToRight)))
+        // Ours to release.
+        window.isReleasedWhenClosed = false
+        // The first page's name.
+        window.title = title
+        // The same parts.
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        // The same toolbar.
+        window.toolbarStyle = .unified
+        // Light or dark; the search field asks the app, not the window.
+        NSApplication.shared.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        // As the Mac is set, for the other pictures.
+        defer { NSApplication.shared.appearance = nil }
+        // As large as asked.
+        window.setContentSize(size)
+        // Behind the wallpaper.
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+        // On the display with the finest pixels.
+        let screen = try #require(NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor })
+        // In its corner.
+        window.setFrameOrigin(screen.frame.origin)
+        // It's drawn from now on, without taking the keyboard from anybody.
+        window.orderFrontRegardless()
+        // Done with it at the end.
+        defer { window.close() }
+        // The sidebar and the toolbar come in after the first layout.
+        for _ in 0..<12 {
+            // Now.
+            window.contentView?.superview?.layoutSubtreeIfNeeded()
+            // And what follows from it.
+            try await Task.sleep(for: .milliseconds(60))
+        }
+        // The folder.
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Without the permission macOS would ask for it.
+        try #require(CGPreflightScreenCaptureAccess(), "Allow Screen Recording for the terminal first")
+        // Only this window, without its shadow and without a sound.
+        let camera = Process()
+        // macOS's own.
+        camera.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        // The window and the file.
+        camera.arguments = ["-x", "-o", "-l\(window.windowNumber)", folder.appendingPathComponent("\(name).png").path]
+        // Take it.
+        try camera.run()
+        // The window has to stay until then.
+        while camera.isRunning { try await Task.sleep(for: .milliseconds(20)) }
+        // It worked.
+        #expect(camera.terminationStatus == 0)
     }
 
     /// The tour's pages and What's New.
@@ -463,6 +552,47 @@ struct PagePictures {
             try await draw(
                 Form { row }.formStyle(.grouped), as: "contacts-\(state.rawValue)",
                 size: CGSize(width: 560, height: 300))
+        }
+    }
+
+    /// The whole settings window, sidebar and all, in light and dark, at its first size and at its smallest: on General,
+    /// or on the places in `BNO_PICTURES_PAGES`, where `?battery` is a search. Some features are switched on, but none of them runs.
+    @Test func settingsWindow() async throws {
+        // The services.
+        let services = SettingsPagesTests.makeServices()
+        // What the app knows about permissions.
+        services.permissions.registerCoreDescriptors()
+        // The real pages.
+        let catalog = SettingsPagesTests.makeCatalog(services)
+        // What somebody might use.
+        let on: Set<FeatureID> = ["huds", "notifications", "calls", "weather", "windowSnapping", "battery", "songID"]
+        // Only their switches; a feature that ran would look at this Mac.
+        for type in services.features.featureTypes where on.contains(type.id) {
+            // Nothing starts it.
+            services.settings[FeatureRegistry.enabledKey(for: type)] = true
+        }
+        // Where to look.
+        for place in wanted ?? ["general"] {
+            // Both looks and both sizes.
+            for (look, size) in [
+                ("light", SettingsWindowController.firstSize), ("dark", SettingsWindowController.firstSize),
+                ("light-small", SettingsWindowController.smallestSize),
+                ("dark-small", SettingsWindowController.smallestSize),
+            ] {
+                // The place.
+                let navigation = SettingsNavigation()
+                // As a link would go there.
+                navigation.go(to: place)
+                // Or somebody typed it: `?battery`.
+                if place.hasPrefix("?") { navigation.query = String(place.dropFirst()) }
+                // The real view.
+                let root = SettingsRootView(catalog: catalog, navigation: navigation, settings: services.settings)
+                // Drawn.
+                try await drawWindow(
+                    root, title: catalog.page(id: navigation.selectedPageID ?? "")?.title ?? "",
+                    as: "window-\(place.replacing(/[#?]/, with: "-"))-\(look)", size: size,
+                    isDark: look.hasPrefix("dark"))
+            }
         }
     }
 
