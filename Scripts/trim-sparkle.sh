@@ -17,6 +17,8 @@ rm -rf "$version/XPCServices" "$framework/XPCServices"
 rm -rf "$version/Headers" "$version/PrivateHeaders" "$version/Modules"
 # Nor through these links.
 rm -f "$framework/Headers" "$framework/PrivateHeaders" "$framework/Modules"
+# Its windows follow the app's languages, so it needs no others than the app.
+/usr/bin/python3 "$(dirname "${BASH_SOURCE[0]}")/languages.py" trim "$framework"
 
 # The identity Xcode signs with; ad hoc when there's none.
 identity="${EXPANDED_CODE_SIGN_IDENTITY:--}"
