@@ -238,6 +238,21 @@ private final class MadeUpOwner: OwnerConfirming, @unchecked Sendable {
     }
 }
 
+/// A clock for the time since the lock that only moves when a test says so.
+@MainActor
+private final class MadeUpTime {
+    /// When the test began.
+    private let start = ContinuousClock.now
+    /// How many tenths of a second have passed since. Whole ones, so nothing is lost to rounding.
+    var tenths = 0
+    /// The same, as Face Unlock reads it.
+    var clock: FaceUnlockClock {
+        // Both kinds of time move together.
+        FaceUnlockClock(
+            now: { self.start + .milliseconds(self.tenths * 100) }, uptime: { Double(self.tenths) / 10 })
+    }
+}
+
 /// Knows one made-up password.
 private struct MadeUpPasswords: PasswordChecking {
     /// The right one. It isn't anybody's.
@@ -274,6 +289,8 @@ struct FaceUnlockTests {
         let light = MadeUpLight()
         /// Where the setup's window would be.
         let desktop = MadeUpDesktop()
+        /// The time, if the test moves it.
+        let time: MadeUpTime
         /// The feature.
         let feature: FaceUnlockFeature
 
@@ -283,12 +300,13 @@ struct FaceUnlockTests {
         ///   - island: An island that shows the popups; without one they're only recorded.
         ///   - passLength: How long a scan that passed counts.
         ///   - quietAfterLock: How long nothing is scanned after a lock.
+        ///   - time: A clock that the test moves; nil takes the Mac's.
         ///   - onKey: Runs after each typed key.
         ///   - onRead: Runs before the password is handed out.
         ///   - before: Runs right before the feature starts.
         init(
             isSetUp: Bool = true, island: IslandController? = nil, passLength: Duration = .milliseconds(40),
-            quietAfterLock: Duration = .zero,
+            quietAfterLock: Duration = .zero, time: MadeUpTime? = nil,
             onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in },
             onRead: @escaping @Sendable (MemoryLoginSession) -> Void = { _ in },
             before: @MainActor (FeatureHarness) -> Void = { _ in }
@@ -319,10 +337,13 @@ struct FaceUnlockTests {
             )
             // As the test wants.
             timing.passLength = passLength
+            // Kept, to move it.
+            self.time = time ?? MadeUpTime()
             // The parts.
             let parts = FaceUnlockParts(
                 vault: vault, passwords: MadeUpPasswords(), owner: owner, camera: camera, keys: keys,
                 pointer: pointer, session: session, printing: { .available },
+                clock: time?.clock ?? FaceUnlockClock(),
                 lighting: { [light] _, place in light.places.append(place) },
                 opening: { [desktop] _, purpose in desktop.setups.append(purpose) }
             )
@@ -388,6 +409,22 @@ struct FaceUnlockTests {
             harness.screenLock.receive(.saverStarted)
             // The lock comes a moment later.
             set(locked: true)
+        }
+
+        /// Moves the made-up clock, and looks at the keys as often as the timer does. Nothing else runs meanwhile.
+        /// - Parameters:
+        ///   - end: Until when, in tenths of a second since the test began.
+        ///   - moments: What happens on the way, and when.
+        func run(to end: Int, _ moments: [Int: @MainActor () -> Void] = [:]) {
+            // Step by step.
+            while time.tenths < end {
+                // A tenth of a second.
+                time.tenths += 1
+                // Whatever happens now.
+                moments[time.tenths]?()
+                // Five looks a second.
+                if time.tenths.isMultiple(of: 2) { feature.lookAtKeys() }
+            }
         }
 
         /// Gives the keyboard to somebody while the made-up Mac is locked, as a click on the lock screen does.
@@ -1574,6 +1611,440 @@ struct FaceUnlockTests {
         await bench.settle()
         // Nobody looked.
         #expect(bench.camera.starts == 0 && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// A made-up Mac with the real three seconds on a clock that the test moves. Nobody is in front of the camera, so
+    /// no scan ends the lock or uses up a try, and one too many would be seen.
+    /// - Parameter onKey: Runs after each typed key.
+    /// - Returns: The bench, ready for a lock.
+    private func quietBench(
+        onKey: @escaping @Sendable (MemoryLoginSession, MemoryLockScreenKeys.Key) -> Void = { _, _ in }
+    ) async throws -> Bench {
+        // As long as in the app.
+        let bench = try await Bench(
+            quietAfterLock: FaceUnlockTiming().quietAfterLock, time: MadeUpTime(), onKey: onKey)
+        // Nobody.
+        bench.camera.frames = MadeUpFaces.frames([nil, nil])
+        // Touch ID.
+        #expect(await bench.feature.confirm() && bench.feature.model.state == .ready)
+        // Ready.
+        return bench
+    }
+
+    /// A key pressed in the first three seconds isn't lost: the camera looks once when they're over. The last three
+    /// are so late that the pause after the key ends after them.
+    /// - Parameter moment: When the key is pressed, in tenths of a second.
+    @Test(arguments: [3, 5, 11, 23, 26, 28, 29]) func earlyKeyLooksOnce(moment: Int) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // One key.
+        bench.run(to: 29, [moment: { bench.keys.press(keys: 1) }])
+        // After a while.
+        await bench.settle()
+        // Not yet.
+        #expect(bench.camera.starts == 0 && !bench.isShown)
+        // The three seconds are over, and so is the pause after the latest key.
+        bench.run(to: 34)
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Nobody was there.
+        await bench.settle()
+        // Half a minute.
+        bench.run(to: 300)
+        // After a while.
+        await bench.settle()
+        // Once is all.
+        #expect(bench.camera.starts == 1 && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+        // Clean.
+        #expect(bench.harness.context.resources.isEmpty)
+    }
+
+    /// Several single presses are still one look.
+    @Test func earlyKeysLookOnce() async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // Somebody who wonders why nothing happens.
+        bench.run(
+            to: 34,
+            [
+                // Once.
+                5: { bench.keys.press(keys: 1) },
+                // Again.
+                13: { bench.keys.press(keys: 1) },
+                // And again.
+                21: { bench.keys.press(keys: 1) },
+            ])
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Nobody was there.
+        await bench.settle()
+        // Half a minute.
+        bench.run(to: 300)
+        // After a while.
+        await bench.settle()
+        // Once is all.
+        #expect(bench.camera.starts == 1)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Without a key the camera stays off, whatever is let go of after ⌃⌘Q. Letting go of Control and Command counts as
+    /// much as a press of Shift, and a Q that's held down repeats.
+    /// - Parameters:
+    ///   - repeated: When Q comes once more, in tenths of a second; nil if it doesn't.
+    ///   - release: When Control and Command are let go; nil for a lock without any keys.
+    @Test(
+        arguments: [
+            // A lock without keys, and hands that are quick or slow.
+            (nil, nil), (nil, 1), (nil, 3), (nil, 5), (nil, 12), (nil, 27),
+            // The same with a Q that repeats, together with letting go or before it.
+            (1, 1), (3, 3), (3, 5), (5, 12), (24, 27),
+        ] as [(Int?, Int?)])
+    func lockAloneLooksNever(repeated: Int?, release: Int?) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // Half a minute, tenth by tenth.
+        for tenth in 1...300 {
+            // Q.
+            if tenth == repeated { bench.keys.press(keys: 1) }
+            // One of the two goes up, and the other a moment later.
+            if let release, tenth == release || tenth == release + 1 { bench.keys.press(modifiers: 1) }
+            // Time goes by.
+            bench.run(to: tenth)
+        }
+        // After a while.
+        await bench.settle()
+        // Never.
+        #expect(bench.camera.starts == 0 && !bench.isShown)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Letting go of ⌃⌘Q doesn't use up the key that comes right after it.
+    @Test func keyAfterTheShortcutCounts() async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // Control and Command go up, and Space goes down.
+        bench.run(to: 34, [3: { bench.keys.press(modifiers: 2) }, 5: { bench.keys.press(keys: 1) }])
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Whoever types the password by hand is left alone, whether they begin early, late or just when the three seconds
+    /// are over.
+    /// - Parameter start: When they begin, in tenths of a second.
+    @Test(arguments: [9, 15, 24, 27, 28, 29, 30]) func earlyKeyThenTyping(start: Int) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // A key for the password field.
+        var moments: [Int: @MainActor () -> Void] = [5: { bench.keys.press(keys: 1) }]
+        // Then eight letters, five a second.
+        for letter in 0..<8 { moments[start + letter * 2] = { bench.keys.press(keys: 1) } }
+        // Everything typed.
+        bench.run(to: start + 16, moments)
+        // After a while.
+        await bench.settle()
+        // Half a minute.
+        bench.run(to: 300)
+        // After a while.
+        await bench.settle()
+        // Nobody looked.
+        #expect(bench.camera.starts == 0 && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// An unlock ends it. The next lock begins anew, with three seconds and a key of its own.
+    @Test func earlyKeyEndsWithTheUnlock() async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Locked.
+        bench.set(locked: true)
+        // A key, and a finger on the sensor.
+        bench.run(to: 24, [5: { bench.keys.press(keys: 1) }, 20: { bench.set(locked: false) }])
+        // Locked again.
+        bench.set(locked: true)
+        // Past the first three seconds, and the second.
+        bench.run(to: 80)
+        // After a while.
+        await bench.settle()
+        // Nobody pressed a key in this lock.
+        #expect(bench.camera.starts == 0)
+        // Unlocked.
+        bench.set(locked: false)
+        // Locked for the third time.
+        bench.set(locked: true)
+        // With a key, but the three seconds aren't over.
+        bench.run(to: 108, [90: { bench.keys.press(keys: 1) }])
+        // After a while.
+        await bench.settle()
+        // Not yet.
+        #expect(bench.camera.starts == 0)
+        // Now they are.
+        bench.run(to: 110)
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The display goes dark before the three seconds are over, so nobody looks then, and the key doesn't count later.
+    /// - Parameter wake: When it's bright again, in tenths of a second.
+    @Test(arguments: [18, 50]) func earlyKeyEndsWithTheDisplay(wake: Int) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Waking up alone doesn't start a scan, or it would hide one that the key started.
+        bench.harness.settings[FaceUnlockSettings.scansOnWake] = false
+        // Locked.
+        bench.set(locked: true)
+        // A key, and the dark.
+        bench.run(
+            to: 100,
+            [
+                // Early.
+                5: { bench.keys.press(keys: 1) },
+                // Dark.
+                12: { bench.harness.screenLock.receive(.displaysSlept) },
+                // Bright.
+                wake: { bench.harness.screenLock.receive(.displaysWoke) },
+            ])
+        // After a while.
+        await bench.settle()
+        // Nobody looked.
+        #expect(bench.camera.starts == 0)
+        // Another key.
+        bench.run(to: 110, [102: { bench.keys.press(keys: 1) }])
+        // That one works as always.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The screen saver locked the Mac, and a key within three seconds brings the password field: the camera looks once
+    /// when they're over, also when the lock screen waking up asks for a look at about the same time.
+    /// - Parameters:
+    ///   - onWake: Whether waking up starts a scan, too.
+    ///   - moment: When the key is pressed, in tenths of a second.
+    @Test(arguments: [true, false], [5, 15, 25]) func earlyKeyEndsTheSaver(onWake: Bool, moment: Int) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Both ways to start one, or only the key.
+        bench.harness.settings[FaceUnlockSettings.scansOnWake] = onWake
+        // Locked by the saver.
+        bench.lockBySaver()
+        // The key, and a moment later the field.
+        bench.run(
+            to: moment + 4,
+            [
+                // One key.
+                moment: { bench.keys.press(keys: 1) },
+                // The field.
+                moment + 2: { bench.harness.screenLock.receive(fieldShown: true) },
+            ])
+        // The look for the field comes 0.7 seconds after it. If the three seconds aren't over by then, it comes now.
+        if moment + 9 < 30 {
+            // After a while.
+            await bench.settle()
+            // Too early for that one.
+            #expect(bench.camera.starts == 0)
+        }
+        // They're over.
+        bench.run(to: 34)
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Nobody was there.
+        await bench.settle()
+        // Half a minute.
+        bench.run(to: 300)
+        // After a while.
+        await bench.settle()
+        // Once is all.
+        #expect(bench.camera.starts == 1)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// A screen saver that covers the screen when the three seconds are over keeps the camera off, and the key doesn't
+    /// count later.
+    /// - Parameter comesBack: Whether the password field was there in between.
+    @Test(arguments: [false, true]) func earlyKeyWaitsForNoSaver(comesBack: Bool) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Only the key could start one.
+        bench.harness.settings[FaceUnlockSettings.scansOnWake] = false
+        // Locked by the saver.
+        bench.lockBySaver()
+        // A key.
+        bench.run(to: 10, [5: { bench.keys.press(keys: 1) }])
+        // The field comes and goes.
+        if comesBack {
+            // There.
+            bench.harness.screenLock.receive(fieldShown: true)
+            // Gone.
+            bench.harness.screenLock.receive(fieldShown: false)
+            // The saver is back.
+            #expect(await bench.harness.eventually { bench.harness.screenLock.isSaverOn })
+        }
+        // The three seconds are over.
+        bench.run(to: 60)
+        // After a while.
+        await bench.settle()
+        // Nobody looked behind the saver.
+        #expect(bench.camera.starts == 0 && bench.harness.screenLock.isSaverOn)
+        // The pointer moves, and the field comes up.
+        bench.harness.screenLock.receive(fieldShown: true)
+        // For a while.
+        bench.run(to: 300)
+        // After a while.
+        await bench.settle()
+        // The key isn't remembered for that long.
+        #expect(bench.camera.starts == 0)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// What keeps Face Unlock from looking.
+    enum Hindrance: CaseIterable {
+        /// The password hasn't been checked since it failed.
+        case unprovenPassword
+        /// Typing isn't allowed any more.
+        case permission
+        /// Only some program said that the Mac is locked.
+        case forgedLock
+        /// The user doesn't want a key press to start a scan.
+        case setting
+    }
+
+    /// An early key opens nothing that's closed: the same has to be in order as for any other key, at the end of the
+    /// three seconds.
+    @Test(arguments: Hindrance.allCases) func earlyKeyPassesNoGuard(hindrance: Hindrance) async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Switched off before the lock.
+        if hindrance == .setting { bench.harness.settings[FaceUnlockSettings.scansOnKey] = false }
+        // Locked.
+        bench.set(locked: true)
+        // The window server says otherwise.
+        if hindrance == .forgedLock { bench.harness.session.set(LoginSessionState(isLocked: false)) }
+        // A key, and something that goes missing after it.
+        bench.run(
+            to: 50,
+            [
+                // Early.
+                5: { bench.keys.press(keys: 1) },
+                // Before the end.
+                20: {
+                    // One of them.
+                    switch hindrance {
+                    // As after a wrong password.
+                    case .unprovenPassword: bench.harness.settings[FaceUnlockSettings.needsPassword] = true
+                    // Taken back in System Settings.
+                    case .permission: bench.keys.allow(false)
+                    // These were there before.
+                    case .forgedLock, .setting: break
+                    }
+                },
+            ])
+        // After a while.
+        await bench.settle()
+        // The camera stayed off, and nothing was read or typed.
+        #expect(bench.camera.starts == 0 && bench.vault.passwordReads == 0 && bench.keys.typed.isEmpty)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The look after an early key is one of the three that strangers get, not one more.
+    @Test func earlyKeyIsNoExtraTry() async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // Somebody else.
+        bench.camera.frames = MadeUpFaces.frames(
+            Array(repeating: MadeUpFaces.face(similarity: 0.6), count: 200))
+        // Locked.
+        bench.set(locked: true)
+        // An early key.
+        bench.run(to: 30, [5: { bench.keys.press(keys: 1) }])
+        // The first look.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // Until it's over.
+        await bench.settle()
+        // More keys than there are tries.
+        for turn in 1...5 {
+            // One, and a pause.
+            bench.run(to: 30 + turn * 100, [turn * 100: { bench.keys.press(keys: 1) }])
+            // Until the scan is over.
+            await bench.settle()
+        }
+        // Three in all.
+        #expect(bench.camera.starts == FaceUnlockFeature.mostRefusals && bench.keys.typed.isEmpty)
+        // The password was never read.
+        #expect(bench.vault.passwordReads == 0)
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// The whole way: an early key, the user's face, and the password once. The early key is deleted from the field
+    /// first, or it would be part of the password.
+    @Test func earlyKeyUnlocksForTheUser() async throws {
+        // Return unlocks the made-up Mac.
+        let bench = try await quietBench { session, key in
+            // Like the real one.
+            if key == .enter { session.set(LoginSessionState(isLocked: false)) }
+        }
+        // The user.
+        bench.camera.frames = MadeUpFaces.blinking
+        // Locked.
+        bench.set(locked: true)
+        // An early key.
+        bench.run(to: 30, [5: { bench.keys.press(keys: 1) }])
+        // The password was typed.
+        #expect(await bench.harness.eventually { bench.keys.typed.last == .enter })
+        // Once, after a Delete for the key and one more, as always.
+        #expect(bench.text == MadeUpPasswords.right && bench.keys.typed.count { $0 == .delete } == 2)
+        // One look and one Return.
+        #expect(bench.camera.starts == 1 && bench.keys.typed.count { $0 == .enter } == 1)
+        // Unlocked.
+        bench.set(locked: false)
+        // It worked, and the island says so.
+        #expect(bench.feature.model.phase == .unlocked && !bench.harness.settings[FaceUnlockSettings.needsPassword])
+        // Stopped.
+        await bench.feature.stop()
+    }
+
+    /// Whoever starts to type while the camera looks after an early key is left alone.
+    @Test func typingEndsTheLookAfterAnEarlyKey() async throws {
+        // Three seconds.
+        let bench = try await quietBench()
+        // The user.
+        bench.camera.frames = MadeUpFaces.blinking
+        // Two keys while the camera looks. One more than the one that may still come.
+        bench.camera.onFrame = { [keys = bench.keys] index in if index == 4 { keys.press(keys: 2) } }
+        // Locked.
+        bench.set(locked: true)
+        // An early key.
+        bench.run(to: 30, [5: { bench.keys.press(keys: 1) }])
+        // It looks.
+        #expect(await bench.harness.eventually { bench.camera.starts == 1 })
+        // After a while.
+        await bench.settle()
+        // Nothing was read or typed.
+        #expect(bench.vault.passwordReads == 0 && bench.keys.typed.isEmpty)
         // Stopped.
         await bench.feature.stop()
     }
